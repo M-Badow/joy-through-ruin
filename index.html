@@ -462,14 +462,14 @@ let ICN=0;
 function shade(h,f){const c=new THREE.Color(h),t=f<0?0:1,k=Math.abs(f);c.r+=(t-c.r)*k;c.g+=(t-c.g)*k;c.b+=(t-c.b)*k;return '#'+c.getHexString()}
 const QCOL=['#9d9d9d','#ffffff','#1eff00','#3f9bff','#c37cff','#ff8000'],QB=['#5a5a5a','#a8a196','#1ec800','#0070dd','#a335ee','#ff8000'];
 function quality(id){const it=ITEMS[id];if(it.leg)return 5;if(it.u)return 4;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
- if(id==='ember_warhorse')return 4;if(id==='riding_horse')return 3;if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
+ if(id==='ember_warhorse'||['frost_heart','wyrm_heart','hollow_crown','void_heart'].includes(id))return 4;if(/^void|voidstone|starwood|nightshade|moth_|shade_|voidsilk|voideel|rune_might4/.test(id))return 3;if(/mithril|adamant|frost|charwood|drake|magma|icechar|firethorn|lizard|obsidian|molten|troll|snow|sunfruit|superior|restoring_elixir|rune_might3|rune_ward2/.test(id))return 3;if(id==='riding_horse')return 3;if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
  if(/iron|oak|trout|spider|bandit|bat_|bone|moonpetal|fox|flax|leather|sapphire|ruby|ward|stoneskin|mana|bomb/.test(id))return 2;return 1}
 const qn=id=>`<b data-item="${id}" style="color:${QCOL[quality(id)]}">${esc(ITEMS[id].n)}</b>`;
 function glyphOf(id){const it=ITEMS[id];if(it.w)return it.w;if(it.tool)return't_'+it.tool;
  if(it.t==='head')return it.hp?'hood':'helm';if(it.t==='body')return it.hp?'robe':'chest';if(it.t==='off')return'shield';
  const T={seed:'seed',potion:'potion',ring:'ring',neck:'amulet',rune:'rune',bomb:'bomb',mount:'horse'}[it.t];if(T)return T;
  if(id.endsWith('_ore'))return'ore';if(id.endsWith('_bar'))return'bar';if(id.endsWith('_log'))return'log';if(id.endsWith('_plank'))return'plank';if(id.startsWith('raw_')&&id!=='raw_meat')return'rawfish';
- const X={slime_gel:'gel',wolf_pelt:'pelt',boar_tusk:'tusk',goblin_ear:'ear',spider_silk:'silk',bandit_badge:'badge',bat_wing:'wing',old_bone:'bone',golem_core:'gem',wraith_essence:'wisp',gravel_heart:'heart',widow_fang:'fang',ashen_crown:'crown',
+ const X={frost_pelt:'pelt',troll_hide:'pelt',void_pelt:'pelt',snow_fur:'pelt',frost_essence:'wisp',shade_essence:'wisp',molten_core:'gem',obsidian_shard:'gem',void_gem:'gem',void_heart:'heart',frost_heart:'heart',wyrm_heart:'heart',hollow_crown:'crown',drake_scale:'scale',lizard_scale:'scale',moth_wing:'wing',frostbloom:'herb',firethorn:'herb',nightshade:'herb',frostberry:'pepper',sunfruit:'potato',frostberry_pie:'bowl',frostweave:'cloth',drakehide:'cloth',voidsilk:'cloth',frostpine_bench:'chair',charwood_wardrobe:'chair',starwood_throne:'chair',slime_gel:'gel',wolf_pelt:'pelt',boar_tusk:'tusk',goblin_ear:'ear',spider_silk:'silk',bandit_badge:'badge',bat_wing:'wing',old_bone:'bone',golem_core:'gem',wraith_essence:'wisp',gravel_heart:'heart',widow_fang:'fang',ashen_crown:'crown',
   sunleaf:'herb',moonpetal:'herb',emberbloom:'herb',flax:'herb',rabbit_fur:'pelt',fox_fur:'pelt',salamander_scale:'scale',raw_meat:'meat',cooked_meat:'meat',potato:'potato',baked_potato:'potato',ember_pepper:'pepper',ember_stew:'bowl',
   linen:'cloth',leather:'cloth',silk_cloth:'cloth',sapphire:'gem',ruby:'gem',emberheart:'gem',nails:'nails',wooden_chair:'chair',oak_table:'chair',ash_cabinet:'chair',blast_powder:'powder'}[id];if(X)return X;
  return'cookfish'}
@@ -831,7 +831,7 @@ function pickable(obj,ref){obj.traverse(o=>{if(o.isMesh){o.userData.ref=ref;pick
 
 /* ================= terrain ================= */
 const LAKE={x:10,z:95};
-function H(x,z){
+function H(x,z){if(x<-400)return H2(x,z);
  const d=Math.hypot(x,z);
  let h=Math.sin(x*.05)*Math.cos(z*.045)*2.2+Math.sin(x*.13+z*.07)*.8;
  h+=7*Math.exp(-((x-95)**2+(z+85)**2)/1600);
@@ -842,10 +842,13 @@ function H(x,z){
  if(z<-118&&Math.abs(x)>9)h+=(-118-z)*.6*smooth(9,16,Math.abs(x));
  return h;
 }
-const nearLake=(x,z)=>Math.hypot(x-LAKE.x,z-LAKE.z)<46;
-function road(x,z){return (Math.abs(x)<2.6&&z<-13&&z>-128)||(Math.abs(x-LAKE.x*Math.max(0,(z-14)/56))<2.6&&z>13&&z<70)}
+function H2(x,z){const lx=x+1000;let h=Math.sin(lx*.045)*Math.cos(z*.05)*2.6+Math.sin(lx*.11+z*.08)*1.1;
+ h+=8*Math.exp(-((lx-60)**2+(z+112)**2)/900)*0;const e=Math.max(Math.abs(lx),Math.abs(z));h+=Math.max(0,e-128)*1.2;if(Math.hypot(lx,z+118)<16)h*=.2;return h}
+const nearLake=(x,z)=>x>-400&&Math.hypot(x-LAKE.x,z-LAKE.z)<46;
+function road(x,z){return x>-400&&((Math.abs(x)<2.6&&z<-13&&z>-128)||(Math.abs(x-LAKE.x*Math.max(0,(z-14)/56))<2.6&&z>13&&z<70))}
 const _c=new THREE.Color(),_c2=new THREE.Color();
-function groundColor(x,z,h){
+function groundColor(x,z,h){if(x<-400){const j=(Math.sin(x*1.7+z*2.3)*.5+.5)*.08,e=Math.max(Math.abs(x+1000),Math.abs(z));if(e>130)return _c.set(0x6a6470).offsetHSL(0,0,j);
+  const zn=z<-45?0xe8f0f6:z<45?0x5a3a2c:0x3a2a4a;_c.set(zn);if(z>-55&&z<-35)_c.lerp(_c2.set(0x5a3a2c),(z+55)/20);if(z>35&&z<55)_c.lerp(_c2.set(0x3a2a4a),(z-35)/20);if(Math.hypot(x+1000,z+118)<14)_c.set(0xb0a898);return _c.offsetHSL(0,0,j-.04)}
  const d=Math.hypot(x,z),j=(Math.sin(x*1.7+z*2.3)*.5+.5)*.08;
  if(nearLake(x,z)&&h<-.6)return _c.set(0xd9c58f).offsetHSL(0,0,j-.04);
  if(road(x,z)||d<13)return _c.set(0xb99a6a).offsetHSL(0,0,j-.04);
@@ -882,6 +885,9 @@ function addTree(type,x,z){
  const crown=new THREE.Group();g.add(crown);
  if(type==='pine'){for(let i=0;i<3;i++)crown.add(part(GC,i%2?0x2f6b3a:0x3a7a40,(1.6-i*.4)*s,1.6*s,(1.6-i*.4)*s,0,(1.9+i*.9)*s,0))}
  else if(type==='oak'){crown.add(part(GS,0x5a9a3a,1.7*s,1.4*s,1.7*s,0,2.6*s,0),part(GS,0x6aaa44,1.1*s,1*s,1.1*s,.8*s,3.1*s,.3*s))}
+ else if(type==='frostpine'){for(let i=0;i<3;i++)crown.add(part(GC,i%2?0xdcefff:0xb8d8ec,(1.7-i*.4)*s,1.7*s,(1.7-i*.4)*s,0,(2+i*.95)*s,0))}
+ else if(type==='charwood'){trunk.material=M(0x1a1414);crown.add(part(GD,0x2a1a18,1.4*s,1.2*s,1.4*s,0,2.6*s,0),part(GS,0xff5a1a,.5*s,.5*s,.5*s,.5*s,3*s,.3*s,{emissive:0xff3a00,emissiveIntensity:1}))}
+ else if(type==='starwood'){crown.add(part(GO,0xc8a0ff,1.3*s,1.8*s,1.3*s,0,3*s,0,{emissive:0x6a3aff,emissiveIntensity:.6}),part(GS,0xfff0ff,.25*s,.25*s,.25*s,0,4.2*s,0,{emissive:0xffffff,emissiveIntensity:1}))}
  else{crown.add(part(GS,0xffb35a,1.5*s,1.5*s,1.5*s,0,2.8*s,0,{emissive:0x7a2a00,emissiveIntensity:.35}),part(GS,0xff8a3d,.9*s,.9*s,.9*s,-.6*s,3.5*s,.2*s,{emissive:0x7a2a00,emissiveIntensity:.35}))}
  const stump=part(GCy,0x8a5a32,.28*s,.35*s,.28*s,0,.17,0);stump.visible=false;g.add(stump);
  scene.add(g);addNode(type,x,z,g,{crown,trunk,stump});OB.push({x,z,r:.7});
@@ -889,8 +895,8 @@ function addTree(type,x,z){
 function addRock(type,x,z){
  const g=new THREE.Group(),y=H(x,z);g.position.set(x,y,z);g.rotation.y=rr(0,TAU);
  g.add(part(GD,0x8a8580,1.4,1,1.2,0,.6,0));
- const ores=new THREE.Group(),oc={copper:0xd9823e,iron:0xa86a5a,emberite:0xff7a2e}[type];
- for(let i=0;i<4;i++)ores.add(part(GO,oc,.3,.3,.3,Math.cos(i*1.7)*.9,.8+(i%2)*.4,Math.sin(i*1.7)*.8,type==='emberite'?{emissive:0xff4a00,emissiveIntensity:.8}:{}));
+ const ores=new THREE.Group(),oc={copper:0xd9823e,iron:0xa86a5a,emberite:0xff7a2e,mithril:0x7ad0e0,adamant:0x4ad07a,voidstone:0xa06aff}[type];
+ for(let i=0;i<4;i++)ores.add(part(GO,oc,.3,.3,.3,Math.cos(i*1.7)*.9,.8+(i%2)*.4,Math.sin(i*1.7)*.8,type==='emberite'?{emissive:0xff4a00,emissiveIntensity:.8}:type==='voidstone'?{emissive:0x6a2aff,emissiveIntensity:.8}:type==='mithril'?{emissive:0x2a6a8a,emissiveIntensity:.4}:{}));
  g.add(ores);scene.add(g);addNode(type,x,z,g,{ores});OB.push({x,z,r:1.4});
 }
 function addNode(type,x,z,g,parts){const n={kind:'node',type,def:NODES[type],x,z,g,parts,alive:true,t:0};nodes.push(n);pickable(g,n);return n}
@@ -915,13 +921,13 @@ function fishSpot(type,ang){let r=10;while(r<46&&H(LAKE.x+Math.cos(ang)*r,LAKE.z
 [-2.2,-1.75,-1.3,-.9].forEach(a=>fishSpot('minnow',a));[0,.35,3.0,2.6].forEach(a=>fishSpot('trout',a));[1.2,1.55,1.9].forEach(a=>fishSpot('glowfin',a));
 function addHerb(type,x,z){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=rr(0,TAU);
  g.add(part(GS,0x3f8a34,.6,.42,.6,0,.3,0),part(GS,0x4a9a3a,.38,.32,.38,.38,.35,.2));
- const fl=new THREE.Group(),c={sunleaf:0xffe04a,moonpetal:0xb8d0ff,emberbloom:0xff6a1a}[type];
- for(let i=0;i<6;i++)fl.add(part(GS,c,.13,.13,.13,Math.cos(i*1.1)*.42,.68+(i%2)*.1,Math.sin(i*1.1)*.42,type==='emberbloom'?{emissive:0xff4000,emissiveIntensity:.8}:type==='moonpetal'?{emissive:0x3a5aff,emissiveIntensity:.35}:{}));
+ const fl=new THREE.Group(),c={sunleaf:0xffe04a,moonpetal:0xb8d0ff,emberbloom:0xff6a1a,frostbloom:0xd8f0ff,firethorn:0xff3a1a,nightshade:0x8a4aff}[type];
+ for(let i=0;i<6;i++)fl.add(part(GS,c,.13,.13,.13,Math.cos(i*1.1)*.42,.68+(i%2)*.1,Math.sin(i*1.1)*.42,type==='emberbloom'||type==='firethorn'?{emissive:0xff4000,emissiveIntensity:.8}:type==='nightshade'?{emissive:0x5a2aff,emissiveIntensity:.7}:type==='moonpetal'?{emissive:0x3a5aff,emissiveIntensity:.35}:{}));
  g.add(fl);scene.add(g);addNode(type,x,z,g,{ores:fl})}
 function addBurrow(type,x,z){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=rr(0,TAU);
- const c={rabbit:0x8a6a44,fox:0x7a5a3a,salamander:0x5a4a44}[type],cc={rabbit:0xe8dcc8,fox:0xe07a3a,salamander:0xff5a3a}[type];
+ const c={rabbit:0x8a6a44,fox:0x7a5a3a,salamander:0x5a4a44,snowhare:0xc8d8e0,lavalizard:0x3a2a28,voidmoth:0x2a2036}[type],cc={rabbit:0xe8dcc8,fox:0xe07a3a,salamander:0xff5a3a,snowhare:0xffffff,lavalizard:0xff6a2a,voidmoth:0xc8a0ff}[type];
  g.add(part(GS,c,.95,.38,.95,0,.05,0),part(GCy,0x1a120c,.34,.05,.34,0,.4,.2));
- const cr=new THREE.Group();cr.add(part(GS,cc,.2,.18,.24,0,.5,.2));if(type!=='salamander')cr.add(part(GC,cc,.05,.2,.05,-.07,.72,.16),part(GC,cc,.05,.2,.05,.07,.72,.16));g.add(cr);
+ const cr=new THREE.Group();cr.add(part(GS,cc,.2,.18,.24,0,.5,.2));if(!['salamander','lavalizard','voidmoth'].includes(type))cr.add(part(GC,cc,.05,.2,.05,-.07,.72,.16),part(GC,cc,.05,.2,.05,.07,.72,.16));g.add(cr);
  const ph=rr(0,9);anim.push(t=>{cr.position.y=Math.max(0,Math.sin(t*1.2+ph))*.18});scene.add(g);addNode(type,x,z,g,{ores:cr})}
 scatter(16,-75,75,24,85,(x,z)=>addHerb('sunleaf',x,z),6);scatter(10,-130,-40,-122,-20,(x,z)=>addHerb('moonpetal',x,z),6);scatter(9,-128,-55,72,135,(x,z)=>addHerb('emberbloom',x,z),6);
 scatter(9,-70,70,-30,45,(x,z)=>addBurrow('rabbit',x,z),7);scatter(7,-128,-60,5,58,(x,z)=>addBurrow('fox',x,z),7);scatter(6,86,135,-128,-58,(x,z)=>addBurrow('salamander',x,z),7);
@@ -1056,6 +1062,7 @@ const gateOpen={gravelmaw:false,widow:false};const gateMesh={};
 }
 function walkable(x,z,r){
  if(inDungeon(x)){const lx=x-DX;return DR.some(q=>!(q.gate&&!gateOpen[q.gate])&&lx>q.x0+r&&lx<q.x1-r&&z>q.z0+r&&z<q.z1-r)}
+ if(x<-400)return Math.abs(x+1000)<=136&&Math.abs(z)<=136;
  if(Math.abs(x)>146||Math.abs(z)>146)return false;
  if(nearLake(x,z)&&H(x,z)<-1.5)return false;
  if(z<-126&&Math.abs(x)>2.5||z<-131)return false;
@@ -1131,6 +1138,142 @@ placeGroup('spider',-82,98,6,13);placeGroup('bandit',88,92,6,14);placeGroup('gol
 [[-12,-50],[12,-72],[0,-92],[2,-102]].forEach(([x,z])=>spawnMonster('skeleton',DX+x,z));
 [[-12,-115],[12,-140],[0,-152],[1,-164]].forEach(([x,z])=>spawnMonster('wraith',DX+x,z));
 spawnMonster('gravelmaw',DX,-61);spawnMonster('widow',DX,-128);spawnMonster('warden',DX,-192);
+/* ===================== v0.7: the Outlands (levels 35-99) ===================== */
+const OXC=-1000;const inOut=x=>x<-400;
+const OZONE=z=>z<-45?'tundra':z<45?'badlands':'void';
+{ // ground for the Outlands
+ const g=new THREE.PlaneGeometry(300,300,100,100);g.rotateX(-Math.PI/2);g.translate(OXC,0,0);
+ const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));
+ const n=g.toNonIndexed(),q=n.attributes.position,col=new Float32Array(q.count*3);
+ for(let i=0;i<q.count;i+=3){const cx=(q.getX(i)+q.getX(i+1)+q.getX(i+2))/3,cz=(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3,cy=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3;
+  const c=groundColor(cx,cz,cy);for(let k=0;k<3;k++){col[(i+k)*3]=c.r;col[(i+k)*3+1]=c.g;col[(i+k)*3+2]=c.b}}
+ n.setAttribute('color',new THREE.BufferAttribute(col,3));n.computeVertexNormals();
+ const t=new THREE.Mesh(n,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));t.receiveShadow=true;scene.add(t);ground.push(t);
+ // decorations: ice spires, lava rocks, void crystals
+ for(let i=0;i<70;i++){const x=OXC+rr(-135,135),z=rr(-135,135);if(Math.hypot(x-OXC,z+120)<14)continue;const zn=OZONE(z),y=H(x,z),s=rr(.6,1.4);
+  if(zn==='tundra'){const m=part(GC,0xd8f0ff,.5*s,2.6*s,.5*s,x,y+1.3*s,z,{emissive:0x3a6a8a,emissiveIntensity:.2});scene.add(m)}
+  else if(zn==='badlands'){const m=part(GD,0x2a2020,1*s,.7*s,1*s,x,y+.3,z);scene.add(m);if(i%3===0){const l=part(GS,0xff5a1a,.35*s,.15,.35*s,x+.6,y+.05,z,{emissive:0xff3a00,emissiveIntensity:1});scene.add(l)}}
+  else{const m=part(GO,0xa06aff,.4*s,1.8*s,.4*s,x,y+.9*s,z,{emissive:0x5a2aaa,emissiveIntensity:.6});scene.add(m)}
+  OB.push({x,z,r:.6*s})}
+}
+Object.assign(MON,{
+ frost_wolf:{n:'Frost wolf',lvl:38,hp:455,dmg:40,spd:5.4,shape:'quad',c:0xc8dceb,sc:1.1,drop:['frost_pelt',.5],ag:13},
+ ice_troll:{n:'Ice troll',lvl:45,hp:560,dmg:48,spd:3.8,shape:'golem',c:0x8ab8d8,sc:1.3,drop:['troll_hide',.45],ag:12},
+ frost_wraith:{n:'Frost wraith',lvl:52,hp:600,dmg:55,spd:4.8,shape:'ghost',c:0x9ae8ff,sc:1.15,fly:1,drop:['frost_essence',.5],ag:14},
+ lava_hound:{n:'Lava hound',lvl:58,hp:665,dmg:61,spd:5.6,shape:'quad',c:0x8a2a1a,sc:1.15,drop:['molten_core',.4],ag:14},
+ obsidian_golem:{n:'Obsidian golem',lvl:66,hp:780,dmg:70,spd:3.6,shape:'golem',c:0x2a2428,sc:1.35,drop:['obsidian_shard',.5],ag:12},
+ fire_drake:{n:'Fire drake',lvl:72,hp:820,dmg:76,spd:5.2,shape:'bat',c:0xd8401a,sc:2,fly:1,drop:['drake_scale',.5],ag:15},
+ void_stalker:{n:'Void stalker',lvl:80,hp:905,dmg:84,spd:5.8,shape:'quad',c:0x5a2a8a,sc:1.15,drop:['void_pelt',.5],ag:15},
+ shade_knight:{n:'Shade knight',lvl:88,hp:1000,dmg:93,spd:4.4,shape:'humanoid',c:0x2a2236,sc:1.1,look:{skin:0x1a1424,shirt:0x2a2236,pants:0x1a1424,hair:0x8a5aff},wpn:0x8a5aff,drop:['shade_essence',.5],ag:14},
+ void_horror:{n:'Void horror',lvl:95,hp:1080,dmg:100,spd:4.6,shape:'spider',c:0x6a2aaa,sc:1.6,drop:['void_heart',.35],ag:15},
+ hrimnir:{n:'Hrimnir the Frost Giant',lvl:58,hp:7000,dmg:72,spd:3.6,shape:'golem',c:0xe0f0ff,sc:3,boss:1,drop:['frost_heart',1],ag:16,xp:2600},
+ cinderwyrm:{n:'The Cinderwyrm',lvl:78,hp:10000,dmg:98,spd:4.4,shape:'bat',c:0xff4a1a,sc:4.2,fly:1,boss:1,drop:['wyrm_heart',1],ag:18,xp:4200},
+ hollow_king:{n:'The Hollow King',lvl:99,hp:14000,dmg:125,spd:4.4,shape:'humanoid',c:0x1a1424,sc:2.5,boss:1,look:{skin:0x120c18,shirt:0x2a1a3a,pants:0x120c18,hair:0xb07aff},wpn:0xb07aff,drop:['hollow_crown',1],ag:18,xp:6500},
+});
+Object.assign(NODES,{
+ frostpine:{n:'Frostpine tree',sk:'woodcutting',req:40,item:'frostpine_log',xp:110,dep:.35,rs:26},charwood:{n:'Charwood tree',sk:'woodcutting',req:55,item:'charwood_log',xp:165,dep:.35,rs:30},starwood:{n:'Starwood tree',sk:'woodcutting',req:70,item:'starwood_log',xp:240,dep:.4,rs:34},
+ mithril:{n:'Mithril rock',sk:'mining',req:40,item:'mithril_ore',xp:115,dep:.5,rs:24,gems:[['sapphire',.05],['ruby',.04]]},adamant:{n:'Adamant rock',sk:'mining',req:55,item:'adamant_ore',xp:170,dep:.5,rs:28,gems:[['ruby',.05],['emberheart',.04]]},voidstone:{n:'Voidstone rock',sk:'mining',req:70,item:'voidstone_ore',xp:250,dep:.55,rs:32,gems:[['void_gem',.05],['emberheart',.03]]},
+ icechar:{n:'Ice-hole char',sk:'fishing',req:40,item:'raw_icechar',xp:110,dep:0},magmaeel:{n:'Lava pool eels',sk:'fishing',req:55,item:'raw_magmaeel',xp:165,dep:0},voideel:{n:'Void pool eels',sk:'fishing',req:70,item:'raw_voideel',xp:240,dep:0},
+ frostbloom:{n:'Frostbloom',sk:'herbalism',req:40,item:'frostbloom',xp:105,dep:.5,rs:22,seed:['frostberry_seed',.1]},firethorn:{n:'Firethorn',sk:'herbalism',req:55,item:'firethorn',xp:160,dep:.5,rs:26,seed:['sunfruit_seed',.08]},nightshade:{n:'Nightshade',sk:'herbalism',req:70,item:'nightshade',xp:235,dep:.55,rs:30},
+ snowhare:{n:'Snow hare warren',sk:'hunting',req:40,item:'snow_fur',xp:110,dep:.4,rs:24,extra:['raw_meat',.5]},lavalizard:{n:'Lava lizard nest',sk:'hunting',req:55,item:'lizard_scale',xp:165,dep:.4,rs:28,extra:['raw_meat',.5]},voidmoth:{n:'Void moth roost',sk:'hunting',req:70,item:'moth_wing',xp:240,dep:.45,rs:32},
+});
+{const W=(n,c,cls,pow,req,w,v)=>I(n,'weapon',v,c,{cls,pow,req,w}),A=(n,t,c,def,req,v,x)=>I(n,t,v,c,Object.assign({def,req},x||{}));
+ const T=[['mithril','Mithril','#7ad0e0',32,40,13,21,17,4],['adamant','Adamant','#5ad07a',42,55,18,28,23,5],['void','Voidsteel','#a06aff',54,70,24,36,30,6]];
+ const WD=[['frostpine','Frostpine','#cfe8ff',32,40,4],['charwood','Charwood','#5a3a30',42,55,5],['starwood','Starwood','#c8a0ff',54,70,6]];
+ const add={};
+ T.forEach(([k,N,c,pow,req,hd,cd,sd,tier],i)=>{const v=[300,700,1500][i];
+  add[k+'_ore']=I(N==='Voidsteel'?'Voidstone ore':N+' ore','mat',[40,70,120][i],c);add[k+'_bar']=I(N+' bar','mat',[90,160,280][i],c);
+  add[k+'_sword']=W(N+' sword',c,'warrior',pow,req,'sword',v);add[k+'_dagger']=W(N+' dagger',c,'assassin',pow,req,'dagger',v);add[k+'_mace']=W(N+' mace',c,'priest',pow,req,'mace',v);
+  add[k+'_helm']=A(N+' helm','head',c,hd,req,v*.7);add[k+'_chest']=A(N+' chestplate','body',c,cd,req,v*1.1);add[k+'_shield']=A(N+' shield','off',c,sd,req,v*.8,{cls:'warrior'});
+  add[k+'_pickaxe']=TL(N+' pickaxe',v*.8,c,'pickaxe',tier);add[k+'_hatchet']=TL(N+' hatchet',v*.8,c,'hatchet',tier);add[k+'_sickle']=TL(N+' sickle',v*.8,c,'sickle',tier);
+  add[k+'_ring']=I(N+' ring','ring',v*.7,c,{hp:[60,80,110][i],pow:[6,9,13][i],req});add[k+'_bomb']=I(N+' bomb','bomb',[160,260,400][i],c,{dmg:[320,480,700][i]})});
+ delete add.void_ore;add.voidstone_ore=I('Voidstone ore','mat',120,'#a06aff');
+ WD.forEach(([k,N,c,pow,req,tier],i)=>{const v=[300,700,1500][i];add[k+'_log']=I(N+' log','mat',[35,60,100][i],c);add[k+'_plank']=I(N+' plank','mat',[70,120,200][i],c);
+  add[k+'_staff']=W(N+' staff',c,['mage','necromancer'],pow,req,'staff',v);add[k+'_bow']=W(N+' bow',c,'ranger',pow,req,'bow',v);add[k+'_rod']=TL(N+' fishing rod',v*.8,c,'rod',tier)});
+ Object.assign(add,{
+  frost_pelt:I('Frost pelt','mat',45,'#d8ecf8'),troll_hide:I('Troll hide','mat',60,'#8ab8d8'),frost_essence:I('Frost essence','mat',80,'#9ae8ff'),molten_core:I('Molten core','mat',95,'#ff6a1a'),obsidian_shard:I('Obsidian shard','mat',110,'#3a3038'),
+  drake_scale:I('Drake scale','mat',130,'#e04a1a'),void_pelt:I('Void pelt','mat',150,'#6a3a9a'),shade_essence:I('Shade essence','mat',170,'#8a5aff'),void_heart:I('Void heart','mat',260,'#b07aff'),
+  frost_heart:I("Hrimnir's frost heart",'mat',900,'#bfe8ff'),wyrm_heart:I("Cinderwyrm's heart",'mat',1400,'#ff5a1a'),hollow_crown:I('Crown of shadows','mat',2200,'#b07aff'),
+  void_gem:I('Void gem','mat',220,'#9a5aff'),frostbloom:I('Frostbloom','mat',40,'#bfe8ff'),firethorn:I('Firethorn','mat',65,'#ff5a2a'),nightshade:I('Nightshade','mat',100,'#7a4aaa'),
+  snow_fur:I('Snow-hare fur','mat',40,'#f0f4f8'),lizard_scale:I('Lava lizard scale','mat',65,'#ff7a3a'),moth_wing:I('Void moth wing','mat',100,'#b88aff'),
+  raw_icechar:I('Raw ice char','mat',35,'#cfe0f0'),raw_magmaeel:I('Raw magma eel','mat',60,'#ff8a5a'),raw_voideel:I('Raw void eel','mat',100,'#9a7aff'),
+  icechar:I('Cooked ice char','food',70,'#f0d0a0',{heal:260}),magmaeel:I('Cooked magma eel','food',120,'#ff9a5a',{heal:340}),voideel:I('Cooked void eel','food',200,'#c8a0ff',{heal:450}),
+  frostberry_seed:I('Frostberry seed','seed',30,'#a0c8ff',{crop:'frostberry',req:40,grow:200,xp:70,hx:110}),sunfruit_seed:I('Sunfruit seed','seed',60,'#ffc83a',{crop:'sunfruit',req:65,grow:260,xp:130,hx:200}),
+  frostberry:I('Frostberry','mat',35,'#8ab8ff'),sunfruit:I('Sunfruit','mat',70,'#ffc83a'),frostberry_pie:I('Frostberry pie','food',110,'#c890d0',{heal:320}),
+  superior_healing:I('Superior healing draught','potion',140,'#ff2a6a',{heal:420}),restoring_elixir:I('Restoring elixir','potion',160,'#4ab0ff',{res:100}),
+  rune_ward2:I('Rune of frost warding','rune',300,'#bfe8ff',{ench:'body',val:8}),rune_might3:I('Rune of fire','rune',500,'#ff5a1a',{ench:'weapon',val:9}),rune_might4:I('Rune of the void','rune',900,'#a06aff',{ench:'weapon',val:14}),
+  frostweave:I('Frostweave','mat',90,'#d8ecf8'),drakehide:I('Drakehide','mat',150,'#c8401a'),voidsilk:I('Voidsilk','mat',240,'#9a6aff'),
+  frost_hood:I('Frostweave hood','head',380,'#d8ecf8',{def:10,hp:90,req:40}),frost_robe:I('Frostweave robe','body',520,'#d8ecf8',{def:17,hp:140,req:40}),
+  drake_cowl:I('Drakehide cowl','head',800,'#c8401a',{def:15,hp:120,req:55}),drake_vest:I('Drakehide vest','body',1100,'#c8401a',{def:24,hp:180,req:55}),
+  void_hood:I('Voidsilk hood','head',1500,'#9a6aff',{def:20,hp:160,req:70}),void_robe:I('Voidsilk robe','body',2100,'#9a6aff',{def:32,hp:240,req:70}),
+  frostpine_bench:I('Frostpine bench','junk',260,'#cfe8ff'),charwood_wardrobe:I('Charwood wardrobe','junk',520,'#5a3a30'),starwood_throne:I('Starwood throne','junk',1100,'#c8a0ff'),
+  hrimnir_heart:U("Hrimnir's Heart",'neck',2400,'#bfe8ff',{hp:170,pow:16,req:55}),wyrm_mantle:U('Wyrmscale Mantle','body',3800,'#ff5a1a',{def:40,hp:240,req:75}),hollow_crownhelm:U('Crown of the Hollow King','head',6000,'#b07aff',{def:32,hp:220,req:90}),
+  voidfall_blade:I('Voidfall Blade','weapon',6000,'#b07aff',{cls:'warrior',pow:72,req:85,w:'sword',leg:1}),voidfall_staff:I('Voidfall Staff','weapon',6000,'#b07aff',{cls:['mage','necromancer'],pow:72,req:85,w:'staff',leg:1}),
+  voidfall_bow:I('Voidfall Bow','weapon',6000,'#b07aff',{cls:'ranger',pow:72,req:85,w:'bow',leg:1}),voidfall_mace:I('Voidfall Mace','weapon',6000,'#b07aff',{cls:'priest',pow:72,req:85,w:'mace',leg:1}),voidfall_fang:I('Voidfall Fang','weapon',6000,'#b07aff',{cls:'assassin',pow:72,req:85,w:'dagger',leg:1}),
+ });
+ Object.assign(ITEMS,add);
+ const RC=[];
+ T.forEach(([k,N,c,pow,req],i)=>{const ore=k==='void'?'voidstone_ore':k+'_ore',b=k+'_bar',L=req,m=[['frost_pelt','troll_hide'],['molten_core','obsidian_shard'],['void_pelt','shade_essence']][i],xs=[1,1.5,2.1][i];
+  RC.push([b,'forge','smithing',L,Math.round(55*xs),{[ore]:1}],[k+'_sword','forge','smithing',L+1,Math.round(160*xs),{[b]:2,[m[0]]:1}],[k+'_dagger','forge','smithing',L+1,Math.round(150*xs),{[b]:2,[m[0]]:1}],[k+'_mace','forge','smithing',L+2,Math.round(160*xs),{[b]:2,[m[1]]:1}],
+   [k+'_helm','forge','smithing',L+2,Math.round(160*xs),{[b]:2}],[k+'_shield','forge','smithing',L+3,Math.round(175*xs),{[b]:2,[m[1]]:1}],[k+'_chest','forge','smithing',L+4,Math.round(240*xs),{[b]:3,[m[1]]:2}],
+   [k+'_pickaxe','forge','smithing',L+1,Math.round(150*xs),{[b]:2}],[k+'_hatchet','forge','smithing',L+1,Math.round(150*xs),{[b]:2}],[k+'_sickle','forge','smithing',L+1,Math.round(150*xs),{[b]:2}],
+   [k+'_ring','jewel','jewelcrafting',L,Math.round(170*xs),{[b]:1,[['sapphire','ruby','void_gem'][i]]:1}],[k+'_bomb','eng','engineering',L+5,Math.round(170*xs),{[b]:1,blast_powder:4}])});
+ WD.forEach(([k,N,c,pow,req],i)=>{const lg=k+'_log',L=req,xs=[1,1.5,2.1][i],m=[['frost_essence','frost_pelt'],['drake_scale','molten_core'],['shade_essence','moth_wing']][i];
+  RC.push([k+'_staff','bench','fletching',L+1,Math.round(155*xs),{[lg]:2,[m[0]]:1}],[k+'_bow','bench','fletching',L+2,Math.round(160*xs),{[lg]:2,[m[1]]:1}],[k+'_rod','bench','fletching',L,Math.round(140*xs),{[lg]:2}],
+   [k+'_plank','house','construction',L,Math.round(60*xs),{[lg]:1}],[[ 'frostpine_bench','charwood_wardrobe','starwood_throne'][i],'house','construction',L+3,Math.round(220*xs),{[k+'_plank']:3,nails:8}])});
+ RC.push(['icechar','fire','cooking',40,140,{raw_icechar:1}],['magmaeel','fire','cooking',55,200,{raw_magmaeel:1}],['voideel','fire','cooking',70,280,{raw_voideel:1}],['frostberry_pie','fire','cooking',48,190,{frostberry:2,potato:1}],
+  ['superior_healing','lab','alchemy',45,180,{frostbloom:2,frostberry:1}],['restoring_elixir','lab','alchemy',58,230,{firethorn:2,sunfruit:1}],
+  ['rune_ward2','altar','enchanting',40,220,{frostbloom:2,frost_essence:1}],['rune_might3','altar','enchanting',55,320,{firethorn:2,molten_core:1}],['rune_might4','altar','enchanting',75,500,{nightshade:2,void_heart:1}],
+  ['frostweave','loom','tailoring',40,90,{frost_pelt:1,snow_fur:1}],['frost_hood','loom','tailoring',42,200,{frostweave:2,frostbloom:1}],['frost_robe','loom','tailoring',45,260,{frostweave:3,frost_essence:1}],
+  ['drakehide','loom','tailoring',55,140,{drake_scale:1,lizard_scale:1}],['drake_cowl','loom','tailoring',57,300,{drakehide:2,firethorn:1}],['drake_vest','loom','tailoring',60,380,{drakehide:3,molten_core:1}],
+  ['voidsilk','loom','tailoring',70,200,{void_pelt:1,moth_wing:1}],['void_hood','loom','tailoring',72,420,{voidsilk:2,nightshade:1}],['void_robe','loom','tailoring',75,520,{voidsilk:3,shade_essence:1}],
+  ['voidfall_blade','forge','smithing',85,1200,{void_bar:4,hollow_crown:1,void_heart:2}],['voidfall_mace','forge','smithing',85,1200,{void_bar:4,hollow_crown:1,shade_essence:3}],['voidfall_fang','forge','smithing',85,1200,{void_bar:3,hollow_crown:1,void_heart:2}],
+  ['voidfall_staff','bench','fletching',85,1200,{starwood_log:4,hollow_crown:1,void_heart:2}],['voidfall_bow','bench','fletching',85,1200,{starwood_log:4,hollow_crown:1,moth_wing:4}]);
+ RECIPES.push(...RC.map(([id,st,sk,lvl,xp,inp])=>({id,st,sk,lvl,xp,inp,out:1,unlock:id.startsWith('voidfall')?'voidfall':undefined})));
+}
+UNLOCKS.voidfall=['o4','The legendary Voidfall recipes'];
+// world features
+{const zs=[['tundra',-135,-50],['badlands',-40,40],['void',50,135]];
+ const sc=(n,z0,z1,fn,min)=>{let k=0,tries=0;while(k<n&&tries++<n*40){const x=OXC+rr(-128,128),z=rr(z0,z1);if(!OB.some(o=>Math.hypot(o.x-x,o.z-z)<(min||4.5))&&Math.hypot(x-OXC,z+120)>16){fn(x,z);k++}}};
+ sc(20,-135,-50,(x,z)=>addTree('frostpine',x,z),5);sc(16,-40,40,(x,z)=>addTree('charwood',x,z),5);sc(14,50,135,(x,z)=>addTree('starwood',x,z),5);
+ sc(8,-135,-50,(x,z)=>addRock('mithril',x,z),5);sc(7,-40,40,(x,z)=>addRock('adamant',x,z),5);sc(6,50,135,(x,z)=>addRock('voidstone',x,z),5);
+ sc(8,-135,-50,(x,z)=>addHerb('frostbloom',x,z),6);sc(7,-40,40,(x,z)=>addHerb('firethorn',x,z),6);sc(6,50,135,(x,z)=>addHerb('nightshade',x,z),6);
+ sc(6,-135,-50,(x,z)=>addBurrow('snowhare',x,z),7);sc(6,-40,40,(x,z)=>addBurrow('lavalizard',x,z),7);sc(5,50,135,(x,z)=>addBurrow('voidmoth',x,z),7);
+ const pool=(type,x,z)=>{const g=new THREE.Group(),y=H(x,z);g.position.set(x,y+.06,z);const c={icechar:0x9ad8ff,magmaeel:0xff5a1a,voideel:0x8a4aff}[type];
+  const d=new THREE.Mesh(new THREE.CircleGeometry(2.2,16),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:type==='icechar'?.15:.7,flatShading:true}));d.rotation.x=-Math.PI/2;g.add(d);
+  const rings=[];for(let i=0;i<2;i++){const m=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;g.add(m);rings.push(m)}
+  const hit=new THREE.Mesh(new THREE.CylinderGeometry(2,2,.6,8),new THREE.MeshBasicMaterial({visible:false}));g.add(hit);scene.add(g);addNode(type,x,z,g,{});OB.push({x,z,r:1.9});
+  anim.push(t=>rings.forEach((m,i)=>{const k=(t*.4+i/2)%1;m.scale.setScalar(.3+k*1.6);m.material.opacity=.6*(1-k)}))};
+ sc(5,-135,-50,(x,z)=>pool('icechar',x,z),8);sc(5,-40,40,(x,z)=>pool('magmaeel',x,z),8);sc(4,50,135,(x,z)=>pool('voideel',x,z),8);
+ const grp=(type,cx,cz,n,sp)=>{for(let i=0;i<n;i++){let x,z,k=0;do{x=cx+rr(-sp,sp);z=cz+rr(-sp,sp)}while(k++<30&&!(walkable(x,z,.8)&&!OB.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1)));spawnMonster(type,x,z)}};
+ grp('frost_wolf',OXC-60,-110,6,14);grp('frost_wolf',OXC+40,-95,5,12);grp('ice_troll',OXC-70,-70,5,13);grp('ice_troll',OXC+90,-120,4,10);grp('frost_wraith',OXC+20,-62,5,12);grp('frost_wraith',OXC-110,-100,4,10);
+ grp('lava_hound',OXC-80,-25,6,13);grp('lava_hound',OXC+70,-30,5,12);grp('obsidian_golem',OXC+20,10,5,13);grp('obsidian_golem',OXC+100,25,4,10);grp('fire_drake',OXC-30,30,5,13);grp('fire_drake',OXC+80,5,4,10);
+ grp('void_stalker',OXC-70,70,6,13);grp('void_stalker',OXC+60,65,5,12);grp('shade_knight',OXC+20,95,5,13);grp('shade_knight',OXC-100,110,4,10);grp('void_horror',OXC-40,125,4,11);grp('void_horror',OXC+90,118,4,10);
+ spawnMonster('hrimnir',OXC+60,-112);spawnMonster('cinderwyrm',OXC-60,2);spawnMonster('hollow_king',OXC,118);
+ // waygates
+ const gate=(c)=>{const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x5a5468,1,5.6,1,a,2.8,0)));g.add(part(GB,0x5a5468,6,1,1.1,0,5.8,0));
+  const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);anim.push(t=>{pm.material.opacity=.55+Math.sin(t*2)*.15});return g};
+ station('waygate','Outlands Waygate',9,-36,4,gate(0x8a5aff),()=>clsLvl()>=35?travel(OXC,-116,'The waygate hums, and you step out into the frozen Outlands.'):msg(`The waygate stays dark. You need class level 35 to pass through (you are ${clsLvl()}).`,'#ff9a8a'),'Step through the waygate (level 35)',1.4);
+ station('waygate_back','Ashford Waygate',OXC,-126,4,gate(0xff8a3d),()=>travel(9,-31,'You step back through the waygate into Ashford.'),'Return to Ashford',1.4);
+ const camp=new THREE.Group();camp.add(part(GC,0x8a6a48,2.6,2.4,2.6,0,1.2,0));camp.add(part(GCy,0xff7a1a,.5,.4,.5,3.4,.2,0,{emissive:0xff5a00,emissiveIntensity:1}));camp.position.set(OXC-6,H(OXC-6,-112),-112);scene.add(camp);OB.push({x:OXC-6,z:-112,r:2.4});
+ npc('kaela','Scout Kaela',LOOK(0x4a6a8a,0xe8e8f0,0xd9a07a,0x3a3a48),OXC+5,-112,Math.PI,()=>openPanel('npc','kaela'),'Talk to Scout Kaela');
+}
+QUESTS.push(
+ {id:'o1',n:'Beyond the Waygate',arc:'The Outlands',npc:'kaela',req:[],intro:'You made it through! The Outlands are wild: frost, fire and worse. Prove you can survive the cold before I send you deeper.',
+  steps:[S_('kill',{mon:'frost_wolf',n:6},'Defeat 6 frost wolves in the Frostfell Tundra'),S_('kill',{mon:'ice_troll',n:3},'Defeat 3 ice trolls'),S_('talk',{npc:'kaela',say:'Good. You will need that grit. Something huge stirs in the north.'},'Report to Scout Kaela')],
+  done:'Mithril, frostpine and frostbloom grow in the tundra for those strong enough to take them.',rw:{g:1500,xp:{combat:30000,defence:6000}}},
+ {id:'o2',n:'Giant of the North',arc:'The Outlands',npc:'kaela',req:['o1'],intro:'Hrimnir, the Frost Giant, walks the northeast ice. Bring friends. Bring food. Bring him down.',
+  steps:[S_('kill',{mon:'hrimnir'},'Defeat Hrimnir the Frost Giant (northeast tundra)'),S_('talk',{npc:'kaela',say:'His heart still beats cold. Wear it, and the frost will never touch you.'},'Return to Scout Kaela')],
+  done:'South of the tundra lie the Scorched Badlands.',rw:{g:4000,xp:{combat:90000},it:[['hrimnir_heart',1]]}},
+ {id:'o3',n:'Embers of the Wyrm',arc:'The Outlands',npc:'kaela',req:['o2'],intro:'The Badlands burn because the Cinderwyrm breathes. Thin out its obsidian guardians, then end it.',
+  steps:[S_('kill',{mon:'obsidian_golem',n:5},'Defeat 5 obsidian golems in the Scorched Badlands'),S_('kill',{mon:'cinderwyrm'},'Slay the Cinderwyrm (western Badlands)'),S_('talk',{npc:'kaela',say:'The fires are already cooling. One shadow remains, at the bottom of the world.'},'Return to Scout Kaela')],
+  done:'Beyond the Badlands lies the Voidmarch.',rw:{g:8000,xp:{combat:220000},it:[['wyrm_mantle',1]]}},
+ {id:'o4',n:'The Hollow King',arc:'The Outlands',npc:'kaela',req:['o3'],intro:'The Hollow King rules the Voidmarch with knights made of shadow. Break his guard, then break his crown.',
+  steps:[S_('kill',{mon:'shade_knight',n:5},'Defeat 5 shade knights in the Voidmarch'),S_('kill',{mon:'hollow_king'},'Defeat the Hollow King (southern Voidmarch)'),S_('talk',{npc:'kaela',say:'You did what no one else could. Take his crown, and take the old Voidfall designs to your forge.'},'Return to Scout Kaela')],
+  done:'You can now craft the legendary Voidfall weapons (Smithing or Fletching 85).',rw:{g:20000,xp:{combat:500000},it:[['hollow_crownhelm',1]],unlock:['voidfall']}},
+);
+GREET.kaela='The Outlands chew up the careless. Stay sharp.';
+
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
@@ -1434,7 +1577,7 @@ function startGather(n){if(P.mount)dismount();
  const d=n.def;if(skLvl(d.sk)<d.req){msg(`You need ${SKILLS[d.sk]} level ${d.req} for this ${d.n.toLowerCase()}.`,'#ff9a8a');return}
  if(!needTool(d.sk))return;
  if(!n.alive){msg('There is nothing left here. It will grow back soon.','#ff9a8a');return}
- const tier=ITEMS[S.tools[TOOLFOR[d.sk]]].tier,tb=[0,0,.2,.35,.45][tier]||0;
+ const tier=ITEMS[S.tools[TOOLFOR[d.sk]]].tier,tb=[0,0,.2,.35,.45,.52,.6][tier]||0;
  P.goto=null;P.gather={n,t:0,dur:2.4*(1-Math.min(.5,(skLvl(d.sk)-d.req)*.02))*(1-tb)};P.face=Math.atan2(n.x-P.x,n.z-P.z);
 }
 function stopGather(){P.gather=null;$('#cast').hidden=true}
@@ -1532,7 +1675,7 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='potion')s.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
  if(it.t==='rune')s.push(`Permanently adds +${it.val} ${it.ench==='weapon'?'power to your equipped weapon':'armour to your equipped body armour'}`);
  if(it.t==='bomb')s.push(`Throw at your target (key 7): ${it.dmg} damage to everything nearby`);
- if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster'][it.tier]}`:''}`);
+ if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster','52% faster','60% faster'][it.tier]}`:''}`);
  if(it.t==='mount')s.push(`Mount · ${Math.round((it.spd-1)*100)}% faster travel · needs level ${it.req} · press R to ride · kept in your stable, not your bag`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
  if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
@@ -1629,7 +1772,7 @@ const render={
   const qx=QUESTS.filter(q=>q.rw.xp&&q.rw.xp[k]).map(q=>`<div class="gl${qDoneId(q.id)?' lock':''}"><span class="lv">${qDoneId(q.id)?'✓':'!'}</span><div><b>${esc(q.n)}</b> <small>· ${q.rw.xp[k].toLocaleString()} xp · from ${esc(npcs[q.npc].name)}</small></div></div>`).join('');
   return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}`]},
  shrine(){return['Ember Shrine',`<p>The shrine lets you take up any combat style. Each class keeps its own level, so nothing is lost when you switch.</p>${Object.keys(CLASSES).map(c=>`<div class="row">${skillSVG(c)}<div class="grow"><b>${CLASSES[c].n} · level ${clsLvl(c)}</b><small>${CLASSES[c].role}. ${CLASSES[c].desc}</small><small>Abilities: ${ABIL[c].map(a=>a.n).join(', ')}</small></div>${c===S.cls?'<span class="m">Active</span>':`<button class="btn" data-act="cls" data-id="${c}">Attune</button>`}</div>`).join('')}`]},
- map(){return['World map',`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road.</p>`]},
+ map(){if(P.x<-400)return['The Outlands',`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas></div><p class="m">Three zones get harder as you go south: the Frostfell Tundra (levels 35-55), the Scorched Badlands (55-75) and the Voidmarch (75-99). Each holds a world boss best fought in a group. The waygate at the camp leads back to Ashford.</p>`];return['World map',`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road. The purple waygate beside the north road leads to the Outlands (class level 35).</p>`]},
  help(){return['How to play',`<h3>Controls</h3><p><kbd>W A S D</kbd> move · <kbd>Space</kbd> jump · drag to turn the camera · scroll to zoom · <kbd>Shift</kbd> run<br>Click a monster to target it, click it again to attack · <kbd>Tab</kbd> next target<br><kbd>1</kbd>–<kbd>4</kbd> abilities · <kbd>5</kbd> eat · <kbd>6</kbd> healing draught · <kbd>7</kbd> throw bomb · <kbd>E</kbd> interact · click the ground to walk<br><kbd>I</kbd> hero · <kbd>T</kbd> toolbelt · <kbd>K</kbd> skills · <kbd>L</kbd> quests · <kbd>M</kbd> map · <kbd>Esc</kbd> close</p>
   <h3>Classes</h3><p>Warrior, Mage, Ranger, Priest, Assassin and Necromancer. Attune to any of them at the Ember Shrine; each keeps its own level.</p>
   <h3>Skills</h3><p>All 24 skills from the design: nine combat skills trained by fighting (Attack, Strength, Defence, Ranged, Magic, Vitality, Faith, Summoning, Assassination), six gathering skills (Mining, Woodcutting, Fishing, Herbalism, Hunting, Farming) and nine production skills (Smithing, Cooking, Alchemy, Tailoring, Jewelcrafting, Enchanting, Construction, Fletching, Engineering).</p>
@@ -1753,23 +1896,28 @@ $('#pclose').onclick=closePanel;
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panelKind===b.dataset.open?closePanel():openPanel(b.dataset.open));
 
 /* ================= maps ================= */
-const MAPLAB=[['Ashford',0,-4],['Whisperpine Forest',-80,-70],['Ashwood Grove',-122,-128],['Copperback Mines',55,-50],['Golem Ridge',112,-98],['Mirrorglass Lake',10,95],['Tuskfield',-90,30],['Silkfen Marsh',-82,108],['Goblin Hollows',90,10],['Redcap Road',90,108],['Cinder Hollow',0,-138],['Farm',29,-15],['House plot',-31,-14],['Glimmer Isle',10,84],['Sela',-56,66],['Aldous',-42,-36]];
+const MAPLAB=[['Ashford',0,-4],['Outlands Waygate',16,-36],['Whisperpine Forest',-80,-70],['Ashwood Grove',-122,-128],['Copperback Mines',55,-50],['Golem Ridge',112,-98],['Mirrorglass Lake',10,95],['Tuskfield',-90,30],['Silkfen Marsh',-82,108],['Goblin Hollows',90,10],['Redcap Road',90,108],['Cinder Hollow',0,-138],['Farm',29,-15],['House plot',-31,-14],['Glimmer Isle',10,84],['Sela',-56,66],['Aldous',-42,-36]];
 const world=document.createElement('canvas');world.width=world.height=320;
 {const c=world.getContext('2d'),im=c.createImageData(320,320);for(let py=0;py<320;py++)for(let px=0;px<320;px++){const x=px-160,z=py-160,h=H(x,z);let col;
  if(nearLake(x,z)&&h<-1.2)col=_c.set(0x3a8ad0);else col=groundColor(x,z,h);
  if(OB.some(o=>o.r<1&&Math.abs(o.x-x)<1&&Math.abs(o.z-z)<1))col=_c.set(0x2f5a30);
  const i=(py*320+px)*4;im.data[i]=col.r*255;im.data[i+1]=col.g*255;im.data[i+2]=col.b*255;im.data[i+3]=255}c.putImageData(im,0,0)}
+const world2=document.createElement('canvas');world2.width=world2.height=300;
+{const c=world2.getContext('2d'),im=c.createImageData(300,300);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=OXC+px-150,z=py-150,col=groundColor(x,z,H(x,z));const i=(py*300+px)*4;im.data[i]=col.r*255;im.data[i+1]=col.g*255;im.data[i+2]=col.b*255;im.data[i+3]=255}c.putImageData(im,0,0)}
 const mini=$('#mini'),mc=mini.getContext('2d');
 function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';mc.fillRect(0,0,W,W);mc.translate(W/2,W/2);
  if(inDungeon(P.x)){mc.fillStyle='#4a3a36';DR.forEach(q=>{if(q.gate&&!gateOpen[q.gate])return;mc.fillRect((q.x0+DX-P.x)*s,(q.z0-P.z)*s,(q.x1-q.x0)*s,(q.z1-q.z0)*s)})}
- else mc.drawImage(world,(-160-P.x)*s,(-160-P.z)*s,320*s,320*s);
+ else if(P.x<-400)mc.drawImage(world2,(OXC-150-P.x)*s,(-150-P.z)*s,300*s,300*s);else mc.drawImage(world,(-160-P.x)*s,(-160-P.z)*s,320*s,320*s);
  for(const m of mons)if(!m.dead){const x=(m.x-P.x)*s,y=(m.z-P.z)*s;if(Math.abs(x)<W/2&&Math.abs(y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc((b.x-P.x)*s,(b.z-P.z)*s,2.2,0,TAU);mc.fill()}
  for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle=inParty(r.id)?'#d0a8ff':'#9fe0a0';mc.beginPath();mc.arc((r.x-P.x)*s,(r.z-P.z)*s,3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
  for(const L of LOOT){mc.fillStyle=QB[L.q];mc.fillRect((L.x-P.x)*s-2,(L.z-P.z)*s-2,4,4)}
  for(const k in npcs){const n=npcs[k];mc.fillStyle='#ffd166';mc.beginPath();mc.arc((n.x-P.x)*s,(n.z-P.z)*s,2.6,0,TAU);mc.fill()}
  mc.rotate(-P.face+Math.PI);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(0,-6);mc.lineTo(4,5);mc.lineTo(-4,5);mc.fill();mc.restore()}
-function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(world,0,0,640,640);
+function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ if(P.x<-400){x.drawImage(world2,0,0,640,640);const k=640/300;x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';[['Waygate Camp',0,-108],['Frostfell Tundra · 35-55',-40,-80],['Scorched Badlands · 55-75',0,0],['The Voidmarch · 75-99',0,85],['Hrimnir',60,-100],['Cinderwyrm',-60,14],['Hollow King',0,128]].forEach(([t,lx,lz])=>{x.fillStyle='#fff';x.strokeText(t,(lx+150)*k,(lz+150)*k);x.fillText(t,(lx+150)*k,(lz+150)*k)});
+  x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc((P.x-OXC+150)*k,(P.z+150)*k,7,0,TAU);x.fill();x.stroke();return}
+ x.drawImage(world,0,0,640,640);
  const px=inDungeon(P.x)?320:(P.x+160)*2,pz=inDungeon(P.x)?2*(160-128):(P.z+160)*2;x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(px,pz,7,0,TAU);x.fill();x.stroke()}
 
 /* ================= HUD ================= */
@@ -1777,7 +1925,7 @@ const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$(
 function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}" title="${a.n}${a.cost?` · ${a.cost} ${CLASSES[S.cls].res}`:''}${a.cd?` · ${a.cd}s cooldown`:''}">${abilSVG(a.n)}<span class="cd"></span><kbd>${i+1}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}" title="${t}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
-function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
+function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';if(x<-400){if(Math.hypot(x+1000,z+118)<16)return 'Waygate Camp';return z<-45?'Frostfell Tundra':z<45?'Scorched Badlands':'The Voidmarch'}if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
  if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
 let near=null;
 function hud(){

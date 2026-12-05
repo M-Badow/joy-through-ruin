@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.6**
+**Current version: v0.7**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.7 | [versions/v0.7](versions/v0.7/) | The Outlands: levels 35–99, three zones, world bosses, new gear tiers |
 | v0.6 | [versions/v0.6](versions/v0.6/) | Mounts, ranger companions, bank and 28-slot bag, guilds, duels and the Ember Arena |
 | v0.5 | [versions/v0.5](versions/v0.5/) | Shared monsters and loot, parties, trading, whispers |
 | v0.4 | [versions/v0.4](versions/v0.4/) | Multiplayer: see other real players, chat |
@@ -21,9 +22,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`).
 
 ## Changelog
+
+### v0.7
+- **The Outlands (levels 35–99):** a purple waygate beside the north road (class level 35) leads to a new region with three zones that get harder as you head south: the Frostfell Tundra (35–55), the Scorched Badlands (55–75) and the Voidmarch (75–99).
+- **9 new monsters and 3 world bosses:** frost wolves, ice trolls, frost wraiths, lava hounds, obsidian golems, fire drakes, void stalkers, shade knights and void horrors; Hrimnir the Frost Giant, the Cinderwyrm and the Hollow King, built for groups.
+- **Gathering to level 70+:** mithril, adamant and voidstone rocks; frostpine, charwood and starwood trees; ice char, magma eel and void eel fishing pools; frostbloom, firethorn and nightshade herbs; snow hares, lava lizards and void moths; frostberry and sunfruit seeds.
+- **New gear tiers:** Mithril (40), Adamant (55) and Voidsteel (70) weapons, armour, tools, rings and bombs; Frostpine, Charwood and Starwood staves, bows and rods; Frostweave, Drakehide and Voidsilk cloth armour; new food, potions, runes and furniture. Tools now go up to 60% faster.
+- **Story:** Scout Kaela at the Waygate Camp gives four quests ending with the Hollow King. Rewards include Hrimnir's Heart, the Wyrmscale Mantle, the Crown of the Hollow King and the recipes for the legendary Voidfall weapons (power 72, Smithing or Fletching 85).
+
 
 ### v0.6
 - **Mounts:** Pell sells a Riding horse (level 10, 60% faster) and an Ember warhorse (level 30, twice as fast). Press R to ride; you dismount when you fight, gather or get hit. Horses live in your stable, not your bag, and other players see you riding.
