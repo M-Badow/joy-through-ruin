@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.5**
+**Current version: v0.6**
 
 ## Play
 
@@ -14,15 +14,24 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.6 | [versions/v0.6](versions/v0.6/) | Mounts, ranger companions, bank and 28-slot bag, guilds, duels and the Ember Arena |
 | v0.5 | [versions/v0.5](versions/v0.5/) | Shared monsters and loot, parties, trading, whispers |
 | v0.4 | [versions/v0.4](versions/v0.4/) | Multiplayer: see other real players, chat |
 | v0.3 | [versions/v0.3](versions/v0.3/) | Accounts and online saves, skill guides, bot players, quest markers |
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`).
 
 ## Changelog
+
+### v0.6
+- **Mounts:** Pell sells a Riding horse (level 10, 60% faster) and an Ember warhorse (level 30, twice as fast). Press R to ride; you dismount when you fight, gather or get hit. Horses live in your stable, not your bag, and other players see you riding.
+- **Ranger companions:** Rangers choose a Timber wolf (level 5), Bristleback boar (level 15, takes 15% of the damage aimed at you) or Ember fox (level 25, most damage) with P. Companions follow you, attack your target and train Summoning.
+- **Bank and bag limit:** the bag holds 28 different items (stacks). A bank chest east of the market stall stores everything else. Full bags stop gathering, leave loot on the ground, and send rewards and purchases to the bank. Older saves with more than 28 stacks move the extras to the bank automatically.
+- **Guilds:** press G. Found a guild for 1,000 gold with a name and a 2–4 letter tag shown next to members' names. Officers invite and set the message of the day; the leader promotes and removes. `/g` guild chat, `/ginvite`, `/gleave`. Guilds are saved on the world server.
+- **PvP:** click a player to challenge them to a duel (the loser drops to 1 health; nobody dies), or enter the Ember Arena west of the slimes, where everyone inside can fight. Falling in the arena costs nothing. PvP damage is halved so fights last longer.
+
 
 ### v0.5
 - **Shared monsters:** everyone online fights the same monsters. Health, kills and respawns are kept by the world server; a monster's movement and attacks are driven by the player it is fighting and shown to everyone else.

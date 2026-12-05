@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
   <div id="cast" hidden><i></i><span></span></div>
   <div id="prompt" hidden></div>
   <div id="bar"></div>
-  <div id="menu"><button data-open="hero">Hero<kbd>I</kbd></button><button data-open="tools">Tools<kbd>T</kbd></button><button data-open="skills">Skills<kbd>K</kbd></button><button data-open="quests">Quests<kbd>L</kbd></button><button data-open="map">Map<kbd>M</kbd></button><button data-open="help">Help<kbd>H</kbd></button></div>
+  <div id="menu"><button data-open="hero">Hero<kbd>I</kbd></button><button data-open="tools">Tools<kbd>T</kbd></button><button data-open="skills">Skills<kbd>K</kbd></button><button data-open="quests">Quests<kbd>L</kbd></button><button data-open="map">Map<kbd>M</kbd></button><button data-open="help">Help<kbd>H</kbd></button><button id="mountb">Ride<kbd>R</kbd></button><button data-open="guild">Guild<kbd>G</kbd></button></div>
   <div id="xpb"><i></i></div>
   <div id="joy"><i></i></div>
   <button id="jumpb" aria-label="Jump">Jump</button>
@@ -219,6 +219,7 @@ const lvlOf=xp=>{for(let l=99;l>1;l--)if(xp>=XPT[l])return l;return 1};
 /* ================= data ================= */
 const I=(n,t,v,c,x={})=>Object.assign({n,t,v,c},x);
 const ITEMS={
+riding_horse:I('Riding horse','mount',600,'#8a5a32',{spd:1.6,req:10}),ember_warhorse:I('Ember warhorse','mount',6000,'#ff7a2e',{spd:2,req:30}),
 copper_ore:I('Copper ore','mat',4,'#c27a45'),iron_ore:I('Iron ore','mat',10,'#9a8a84'),emberite_ore:I('Emberite ore','mat',24,'#ff7a2e'),
 copper_bar:I('Copper bar','mat',10,'#e09a5e'),iron_bar:I('Iron bar','mat',24,'#b9b2b0'),emberite_bar:I('Emberite bar','mat',55,'#ffa04c'),
 pine_log:I('Pine log','mat',3,'#9a6a3e'),oak_log:I('Oak log','mat',9,'#b07a46'),ash_log:I('Ashwood log','mat',22,'#e8c49a'),
@@ -341,7 +342,7 @@ RECIPES.push(...[
  ['blast_powder','eng','engineering',1,10,{copper_ore:1,sunleaf:1},2],['copper_bomb','eng','engineering',3,25,{copper_bar:1,blast_powder:2}],['iron_bomb','eng','engineering',14,60,{iron_bar:1,blast_powder:3}],['ember_bomb','eng','engineering',27,130,{emberite_bar:1,blast_powder:3,emberbloom:1}],
 ].map(([id,st,sk,lvl,xp,inp,out])=>({id,st,sk,lvl,xp,inp,out:out||1})));
 const HOUSE=[{n:'Foundation',lvl:1,inp:{pine_plank:4,nails:10},xp:60,b:'A place to call your own.'},{n:'Walls',lvl:6,inp:{pine_plank:10,nails:15},xp:150,b:'Shelter from the wind.'},{n:'Roof',lvl:12,inp:{oak_plank:6,nails:15},xp:300,b:'Well rested: +5% skill experience.'},{n:'Hearth',lvl:20,inp:{oak_plank:6,iron_bar:4,nails:20},xp:500,b:'Warm hearth: health regenerates twice as fast.'},{n:'Trophy hall',lvl:30,inp:{ash_plank:8,gravel_heart:1,nails:30},xp:1000,b:'Trophy hall: +10% gold from loot.'}];
-const SHOP=['copper_pickaxe','copper_hatchet','pine_rod','copper_sickle','hunting_snare','trowel','hammer','knife','needle','chisel','mortar','saw','wrench','stylus','potato_seed','flax_seed','pepper_seed'];
+const SHOP=['riding_horse','ember_warhorse','copper_pickaxe','copper_hatchet','pine_rod','copper_sickle','hunting_snare','trowel','hammer','knife','needle','chisel','mortar','saw','wrench','stylus','potato_seed','flax_seed','pepper_seed'];
 const STARTER_TOOLS=['copper_pickaxe','copper_hatchet','pine_rod','hammer','knife'];
 const STN={forge:'Forge',fire:'Cooking fire',bench:'Workbench',lab:'Alchemy table',loom:'Loom',jewel:'Jeweller’s bench',altar:'Rune altar',eng:'Tinker’s bench',house:'House plot'};
 /* ===== storyline: unique rewards, quest items, unlocks ===== */
@@ -461,12 +462,12 @@ let ICN=0;
 function shade(h,f){const c=new THREE.Color(h),t=f<0?0:1,k=Math.abs(f);c.r+=(t-c.r)*k;c.g+=(t-c.g)*k;c.b+=(t-c.b)*k;return '#'+c.getHexString()}
 const QCOL=['#9d9d9d','#ffffff','#1eff00','#3f9bff','#c37cff','#ff8000'],QB=['#5a5a5a','#a8a196','#1ec800','#0070dd','#a335ee','#ff8000'];
 function quality(id){const it=ITEMS[id];if(it.leg)return 5;if(it.u)return 4;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
- if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
+ if(id==='ember_warhorse')return 4;if(id==='riding_horse')return 3;if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
  if(/iron|oak|trout|spider|bandit|bat_|bone|moonpetal|fox|flax|leather|sapphire|ruby|ward|stoneskin|mana|bomb/.test(id))return 2;return 1}
 const qn=id=>`<b data-item="${id}" style="color:${QCOL[quality(id)]}">${esc(ITEMS[id].n)}</b>`;
 function glyphOf(id){const it=ITEMS[id];if(it.w)return it.w;if(it.tool)return't_'+it.tool;
  if(it.t==='head')return it.hp?'hood':'helm';if(it.t==='body')return it.hp?'robe':'chest';if(it.t==='off')return'shield';
- const T={seed:'seed',potion:'potion',ring:'ring',neck:'amulet',rune:'rune',bomb:'bomb'}[it.t];if(T)return T;
+ const T={seed:'seed',potion:'potion',ring:'ring',neck:'amulet',rune:'rune',bomb:'bomb',mount:'horse'}[it.t];if(T)return T;
  if(id.endsWith('_ore'))return'ore';if(id.endsWith('_bar'))return'bar';if(id.endsWith('_log'))return'log';if(id.endsWith('_plank'))return'plank';if(id.startsWith('raw_')&&id!=='raw_meat')return'rawfish';
  const X={slime_gel:'gel',wolf_pelt:'pelt',boar_tusk:'tusk',goblin_ear:'ear',spider_silk:'silk',bandit_badge:'badge',bat_wing:'wing',old_bone:'bone',golem_core:'gem',wraith_essence:'wisp',gravel_heart:'heart',widow_fang:'fang',ashen_crown:'crown',
   sunleaf:'herb',moonpetal:'herb',emberbloom:'herb',flax:'herb',rabbit_fur:'pelt',fox_fur:'pelt',salamander_scale:'scale',raw_meat:'meat',cooked_meat:'meat',potato:'potato',baked_potato:'potato',ember_pepper:'pepper',ember_stew:'bowl',
@@ -522,6 +523,7 @@ Object.assign(GL,{
  chair:(C,D,L)=>`<rect x="18" y="8" width="8" height="48" fill="${C}"/><rect x="18" y="30" width="30" height="7" fill="${L}"/><rect x="42" y="30" width="6" height="26" fill="${C}"/><rect x="18" y="14" width="8" height="4" fill="${D}" stroke="none"/>`,
  powder:(C,D,L)=>`<path d="M9 52 C16 34 26 26 32 26 C38 26 48 34 55 52Z" fill="#5a5050" stroke="#1a1414"/><circle cx="26" cy="42" r="2" fill="#ff8a3d" stroke="none"/><circle cx="38" cy="45" r="2" fill="#ff8a3d" stroke="none"/><circle cx="33" cy="35" r="1.6" fill="#ffd166" stroke="none"/>`,
  bomb:(C,D,L)=>`<circle cx="30" cy="38" r="17" fill="#3a3a40" stroke="#111"/><rect x="25" y="16" width="10" height="7" fill="${C}"/><path d="M33 16 C36 8 44 8 48 12" fill="none" stroke="#c8a060" stroke-width="2.5"/><circle cx="49" cy="11" r="4" fill="#ffb03a" stroke="#ff6a00"/><circle cx="23" cy="31" r="4" fill="#fff" fill-opacity=".25" stroke="none"/>`,
+ horse:(C,D,L)=>`<path d="M12 46 C12 34 20 28 30 28 H40 L48 14 L56 18 L52 30 C54 36 52 44 46 46 Z" fill="${C}"/><path d="M16 46 V58 M24 46 V58 M40 46 V58 M48 44 V56" stroke="${D}" stroke-width="4"/><path d="M44 16 C38 20 36 26 36 30" stroke="#2a1a0a" stroke-width="4" fill="none"/><circle cx="51" cy="20" r="1.8" fill="#111" stroke="none"/>`,
  t_pickaxe:(C,D,L)=>hdl(18,56,42,22)+`<path d="M10 26 C24 10 46 8 58 20 C44 16 32 16 20 30Z" fill="${C}"/>`,
  t_hatchet:(C,D,L)=>hdl(20,58,40,14)+`<path d="M35 11 C46 6 57 13 57 27 C49 22 42 24 38 29Z" fill="${C}"/>`,
  t_sickle:(C,D,L)=>hdl(17,58,26,41)+`<path d="M26 41 C13 27 22 8 42 8 C54 8 58 18 56 24 C50 14 36 12 30 22 C26 28 28 34 30 38Z" fill="${C}"/>`,
@@ -619,13 +621,14 @@ Object.assign(SG,{
 const skillSVG=k=>`<svg class="si" viewBox="0 0 64 64" aria-hidden="true">${SG[k]}</svg>`;
 
 /* ================= state ================= */
-const KEY='emberfall-save-v1';
+const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 function migrate(s){s.got=s.got||{};for(const c in CLASSES)s.cx[c]=s.cx[c]||0;for(const k in SKILLS)s.sx[k]=s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
  if(!s.tools){s.tools={};STARTER_TOOLS.forEach(id=>s.tools[ITEMS[id].tool]=id)}
- s.farm=s.farm||[null,null,null,null];s.house=s.house||0;s.ench=s.ench||{};if(s.qv!==2){s.q={};s.flags={};s.qv=2}s.flags=s.flags||{};return s}
+ s.farm=s.farm||[null,null,null,null];s.house=s.house||0;s.ench=s.ench||{};if(s.qv!==2){s.q={};s.flags={};s.qv=2}s.flags=s.flags||{};s.bank=s.bank||{};s.mounts=s.mounts||{};if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}
+ const ks=Object.keys(s.inv).filter(k=>s.inv[k]>0&&ITEMS[k]);if(ks.length>BAG){ks.sort((a,b)=>ITEMS[a].v*s.inv[a]-ITEMS[b].v*s.inv[b]).slice(0,ks.length-BAG).forEach(k=>{s.bank[k]=(s.bank[k]||0)+s.inv[k];delete s.inv[k]});s._moved=1}return s}
 function save(){if(!S)return;if(state==='play')S.pos=P.dead?null:{x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10,f:Math.round(P.face*100)/100};
  if(ONLINE){cloudDirty=true;return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -674,7 +677,11 @@ async function deleteCloud(){if(!ONLINE||!TOKEN)return;try{await fetch(SB_URL+'/
 /* ================= multiplayer (Cloudflare world server) ================= */
 const MP_URL='wss://jtr-server.mr-mohd-badow.workers.dev/ws';
 let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0,mpPosT=0,mpPartyT=0,lastWh='';const MPL={};
-let PARTY={id:null,leader:null,m:[]},TR=null;
+let PARTY={id:null,leader:null,m:[]},TR=null,GUILD=null,DUEL=null;
+const pvpOK=r=>r&&r.kind==='pc'&&!r.dead&&((DUEL&&DUEL.id===r.id&&performance.now()>=DUEL.start)||(!DUEL&&inArena(P.x,P.z)&&inArena(r.x,r.z)));
+function pvpHurt(m){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=Math.max(1,Math.round(m.d*.5*(1-def/(def+40))));if(P.wall>0)d=Math.round(d*.5);
+ P.hp-=d;P.combatT=0;floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
+ if(P.hp<=0){if(DUEL&&DUEL.id===m.from){P.hp=1;mpSend({t:'pdown',by:m.from});P.target=null;P.attacking=false}else if(inArena(P.x,P.z)){P.hp=maxHP();mpSend({t:'pdown',by:m.from});travel(ARENA.x,ARENA.z-ARENA.r-3,`${m.n} defeated you in the arena. You get back up at the gate.`)}else P.hp=1}}
 const myId=()=>USER?USER.id:null,isSync=m=>mpOn&&m.sid!=null,inParty=id=>PARTY.m.some(p=>p.id===id);
 function mClaim(m){if(m.claimT&&T-m.claimT<2)return;m.claimT=T;if(!m.owner)m.owner=myId();mpSend({t:'mclaim',id:m.sid,max:m.max})}
 function mpMonReset(){if(typeof MSID==='undefined')return;for(const m of MSID){if(m.owner&&m.owner!==myId()&&!m.dead)m.state='return';m.owner=null}}
@@ -684,10 +691,10 @@ function askNext(){clearTimeout(askTO);askCur=ASKQ.shift()||null;const b=$('#ask
 function askDo(y){const c=askCur;if(!c)return;askCur=null;try{(y?c.onY:c.onN)()}catch(e){}askNext()}
 $('#askY').onclick=()=>askDo(true);$('#askN').onclick=()=>askDo(false);
 function openPMenu(r,x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),inP=inParty(r.id);
- pm.innerHTML=`<b>${esc(r.name)}</b>${inP?'':`<button class="btn alt" data-pm="inv">Invite to party</button>`}<button class="btn alt" data-pm="trade">Trade</button><button class="btn alt" data-pm="wh">Whisper</button>${inP&&lead?`<button class="btn alt" data-pm="kick">Remove from party</button>`:''}`;
+ pm.innerHTML=`<b>${esc(r.name)}</b>${inP?'':`<button class="btn alt" data-pm="inv">Invite to party</button>`}<button class="btn alt" data-pm="trade">Trade</button><button class="btn alt" data-pm="wh">Whisper</button><button class="btn alt" data-pm="duel">Challenge to a duel</button>${inP&&lead?`<button class="btn alt" data-pm="kick">Remove from party</button>`:''}`;
  pm.hidden=false;pm.style.left=Math.min(x,innerWidth-190)+'px';pm.style.top=Math.min(y,innerHeight-200)+'px';
  pm.onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm;pm.hidden=true;
-  if(k==='inv')mpSend({t:'pinv',id:r.id});else if(k==='trade')mpSend({t:'treq',id:r.id});else if(k==='kick')mpSend({t:'pkick',id:r.id});else{openChat();$('#chatin').value=`/w ${r.name} `}}}
+  if(k==='inv')mpSend({t:'pinv',id:r.id});else if(k==='trade')mpSend({t:'treq',id:r.id});else if(k==='kick')mpSend({t:'pkick',id:r.id});else if(k==='duel')mpSend({t:'dreq',id:r.id});else{openChat();$('#chatin').value=`/w ${r.name} `}}}
 addEventListener('pointerdown',e=>{const pm=$('#pmenu');if(!pm.hidden&&!pm.contains(e.target))setTimeout(()=>{pm.hidden=true},0)},true);
 function partyUI(){const el=$('#party');if(!PARTY.m.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
  const mem=PARTY.m.filter(p=>p.id!==myId()).map(p=>{const r=MPL[p.id],hp=r?r.hp:0,mh=r?r.mh:1,far=!r||Math.hypot(r.x-P.x,r.z-P.z)>60||inDungeon(r.x)!==inDungeon(P.x);
@@ -702,7 +709,7 @@ function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=
 function mpConnect(){if(!ONLINE||!TOKEN||mpWS)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
  ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:TOKEN}));
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
- ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;for(const id in MPL)mpRemove(id);mpMonReset();PARTY={id:null,leader:null,m:[]};partyUI();if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}onlineCount();$('#chatbtn').hidden=true;closeChat();
+ ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;GUILD=null;DUEL=null;for(const id in MPL)mpRemove(id);mpMonReset();PARTY={id:null,leader:null,m:[]};partyUI();if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}onlineCount();$('#chatbtn').hidden=true;closeChat();
   if(e.code===4002){msg('You signed in somewhere else, so this window is no longer connected to the world.','#ff9a8a');return}
   if(was)msg('Lost connection to the world server. Reconnecting…','#ff9a8a');mpLater()};
  ws.onerror=()=>{}}
@@ -715,8 +722,15 @@ function mpMsg(m){
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
  else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
  else if(m.t==='s'){mpState(MPL[m.id]||mpAdd(m.id,'Player',null),m.s)}
- else if(m.t==='c'){if(m.ch==='p')msg(`[Party] ${m.n}: ${m.m}`,'#d0a8ff');else if(m.ch==='w'){if(m.id===myId())msg(`To ${m.to}: ${m.m}`,'#ff9ad5');else{lastWh=m.n;msg(`From ${m.n}: ${m.m}`,'#ff9ad5')}}else msg(`[${m.n}]: ${m.m}`,m.id===myId()?'#ffe2b0':'#ffffff')}
+ else if(m.t==='c'){if(m.ch==='p')msg(`[Party] ${m.n}: ${m.m}`,'#d0a8ff');else if(m.ch==='w'){if(m.id===myId())msg(`To ${m.to}: ${m.m}`,'#ff9ad5');else{lastWh=m.n;msg(`From ${m.n}: ${m.m}`,'#ff9ad5')}}else if(m.ch==='g')msg(`[Guild] ${m.n}: ${m.m}`,'#7fe0c0');else msg(`[${m.n}]: ${m.m}`,m.id===myId()?'#ffe2b0':'#ffffff')}
  else if(m.t==='sys')msg(m.m,'#d0a8ff');
+ else if(m.t==='guild'){GUILD=m.g;if(panelKind==='guild')refreshPanel()}
+ else if(m.t==='gcreated'){S.gold=Math.max(0,S.gold-1000);save();msg('Your guild is founded. Press G to manage it.','#7fe0c0')}
+ else if(m.t==='ginv')askBox(`${m.n} invites you to the guild ${m.g} <${m.tag}>.`,'Join guild',()=>mpSend({t:'gacc'}),()=>mpSend({t:'gdec'}));
+ else if(m.t==='dreq')askBox(`${m.n} challenges you to a duel.`,'Duel',()=>mpSend({t:'dacc'}),()=>mpSend({t:'ddec'}));
+ else if(m.t==='duel'){DUEL={id:m.id,n:m.n,start:performance.now()+m.in*1000};msg(`Duel with ${m.n}! It starts in ${m.in} seconds. The first to fall to 1 health loses; nobody dies.`,'#ffb36b');[3,2,1].forEach((c,i)=>setTimeout(()=>{if(DUEL)toast(String(c))},i*1000));setTimeout(()=>{if(DUEL){toast('Fight!');const r=MPL[DUEL.id];if(r)setTarget(r)}},3000)}
+ else if(m.t==='duelend'){DUEL=null;if(P.target&&P.target.kind==='pc'){P.target=null;P.attacking=false}}
+ else if(m.t==='phit')pvpHurt(m);
  else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
  else if(m.t==='mown'){const q=MSID[m.id];if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
  else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=MSID[sid];if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
@@ -731,8 +745,8 @@ function mpMsg(m){
  else if(m.t==='tclose'){if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}msg(m.why||'Trade closed.','#ff9a8a')}
  else if(m.t==='tdone')tradeDone(m)
  else if(m.t==='e'){msg(`${m.n} ${m.e}`,'#9fe0a0')}}
-function mpAdd(id,n,s){let r=MPL[id];if(!r){r=MPL[id]={kind:'pc',id,name:n||'Player',cls:'warrior',lvl:1,x:0,z:6,tx:0,tz:6,face:0,tf:0,y:0,ty:0,moving:false,swing:0,k:0,ph:0,act:'',g:null,u:null,key:'',seen:false,dead:false,actT:0}}else if(n&&n!=='Player')r.name=n;if(s)mpState(r,s);return r}
-function mpRemove(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r)}delete MPL[id]}
+function mpAdd(id,n,s){let r=MPL[id];if(!r){r=MPL[id]={kind:'pc',rad:.5,h:2,d:{n:n||'Player'},max:1,tag:'',id,name:n||'Player',cls:'warrior',lvl:1,x:0,z:6,tx:0,tz:6,face:0,tf:0,y:0,ty:0,moving:false,swing:0,k:0,ph:0,act:'',g:null,u:null,key:'',seen:false,dead:false,actT:0}}else if(n&&n!=='Player'){r.name=n;r.d.n=n}if(s)mpState(r,s);return r}
+function mpRemove(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r)}if(r.horse)scene.remove(r.horse);if(r.petG)scene.remove(r.petG.g);if(P.target===r){P.target=null;P.attacking=false}delete MPL[id]}
 function mpModel(r,s){const key=[s.c,s.w,s.h,s.b,s.o].join('|');if(r.g&&r.key===key)return;r.key=key;if(r.g){scene.remove(r.g);unpick(r)}
  const cls=CLASSES[s.c]?s.c:'warrior',f=figure(Object.assign(LOOK(CLASSES[cls].shirt,0x3a2a1a),{belt:0x3a2a1a})),u=f.userData;
  if(ITEMS[s.w])u.hand.add(weaponModel(s.w));
@@ -740,22 +754,26 @@ function mpModel(r,s){const key=[s.c,s.w,s.h,s.b,s.o].join('|');if(r.g&&r.key===
  if(ITEMS[s.h])u.helm.add(part(GS,ITEMS[s.h].c,.38,.24,.4,0,0,0,{metalness:.3}));
  if(ITEMS[s.b])u.torso.material=M(new THREE.Color(ITEMS[s.b].c).getHex(),{metalness:.3});
  f.position.set(r.x,gy(r.x,r.z),r.z);f.rotation.y=r.face;scene.add(f);pickable(f,r);r.g=f;r.u=u}
-function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;r.hp=s.hp||0;r.mh=s.mh||1;
+function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;r.hp=s.hp||0;r.mh=s.mh||1;r.max=r.mh;r.tag=s.g||'';
+ if((r.mountId||'')!==(s.r||'')){if(r.horse){scene.remove(r.horse);r.horse=null}r.mountId=s.r||'';if(ITEMS[r.mountId]&&ITEMS[r.mountId].t==='mount'){r.horse=horseModel(r.mountId);scene.add(r.horse)}}
+ if((r.petId||'')!==(s.p||'')){if(r.petG){scene.remove(r.petG.g);r.petG=null}r.petId=s.p||'';const pd=PETS[r.petId];if(pd){const b=buildMonster(Object.assign({},MON[pd.base],{c:pd.c,sc:pd.sc}));scene.add(b.g);r.petG={g:b.g,U:b.U,x:s.x-1.5,z:s.z-1.5,ph:0}}}
  if(!r.seen||Math.hypot(r.x-s.x,r.z-s.z)>25){r.seen=true;r.x=s.x;r.z=s.z;r.face=s.f}
  if(s.k!==r.k){if(r.k)r.swing=.35;r.k=s.k}mpModel(r,s)}
 function mpTick(dt){
  if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
-  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP()},j=JSON.stringify(st);
+  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),r:P.mount||'',p:pet?pet.type:''},j=JSON.stringify(st);
    if(j!==mpLast||mpBeat>4){mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}
   mpPosT+=dt;if(mpPosT>=.2){mpPosT=0;const me=myId(),l=[];for(const q of MSID)if(q.owner===me&&!q.dead&&q.state!=='idle')l.push([q.sid,Math.round(q.x*100)/100,Math.round(q.z*100)/100,Math.round(q.face*100)/100,q.state==='chase'?1:2,q.swc||0]);if(l.length)mpSend({t:'mpos',l})}
   mpPartyT+=dt;if(mpPartyT>.3&&PARTY.m.length){mpPartyT=0;partyUI()}}
- for(const id in MPL){const r=MPL[id],g=r.g;if(!g)continue;g.visible=!r.dead;if(r.dead)continue;
+ for(const id in MPL){const r=MPL[id],g=r.g;if(!g)continue;g.visible=!r.dead;if(r.horse)r.horse.visible=!r.dead;if(r.petG)r.petG.g.visible=!r.dead;if(r.dead)continue;
   const k=Math.min(1,dt*9),dx=r.tx-r.x,dz=r.tz-r.z;r.x+=dx*k;r.z+=dz*k;r.y+=(r.ty-r.y)*Math.min(1,dt*12);const mv=r.moving||Math.hypot(dx,dz)>.15;
   let df=r.tf-r.face;df=Math.atan2(Math.sin(df),Math.cos(df));r.face+=df*Math.min(1,dt*12);
   r.ph+=dt;r.swing=Math.max(0,r.swing-dt);if(r.act==='gat'){r.actT+=dt;if(r.actT>.9){r.actT=0;r.swing=.3}}
-  g.position.set(r.x,gy(r.x,r.z)+r.y,r.z);g.rotation.y=r.face;const u=r.u,w=mv?Math.sin(r.ph*11):0;
+  g.position.set(r.x,gy(r.x,r.z)+r.y+(r.horse?1.25:0),r.z);g.rotation.y=r.face;const u=r.u,w=mv?Math.sin(r.ph*11):0;
+  if(r.horse){r.horse.visible=true;r.horse.position.set(r.x,gy(r.x,r.z),r.z);r.horse.rotation.y=r.face;r.horse.userData.legs.forEach((l,i)=>l.rotation.x=(i%3?w:-w)*.8)}
+  if(r.petG){const q=r.petG,px=r.x-Math.sin(r.face)*2,pz=r.z-Math.cos(r.face)*2,dd=Math.hypot(px-q.x,pz-q.z);if(dd>20){q.x=px;q.z=pz}else if(dd>.6){q.x+=(px-q.x)*Math.min(1,dt*4);q.z+=(pz-q.z)*Math.min(1,dt*4)}q.ph+=dt;q.g.position.set(q.x,gy(q.x,q.z),q.z);q.g.rotation.y=Math.atan2(r.x-q.x,r.z-q.z);const pw=dd>.7?Math.sin(q.ph*12):0;if(q.U.legs)q.U.legs.forEach((l,j)=>{l.rotation.x=(j%2?pw:-pw)*.6})}
   u.legL.rotation.x=w*.75;u.legR.rotation.x=-w*.75;u.armL.rotation.x=-w*.55;u.armR.rotation.x=r.swing>0?-Math.sin(r.swing/.35*Math.PI)*1.7:w*.55;
-  if(r.y>.05){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}}}
+  if(r.y>.05){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}if(r.horse){u.legL.rotation.x=-1.3;u.legR.rotation.x=-1.3}}}
 function openChat(){if(!mpOn){msg('Chat needs a connection to the world server (sign in with an account).','#ff9a8a');return}$('#chatbox').hidden=false;$('#chatbtn').hidden=true;const i=$('#chatin');i.value='';i.focus()}
 function closeChat(){const b=$('#chatbox');if(!b)return;b.hidden=true;$('#chatin').blur();if(mpOn)$('#chatbtn').hidden=false;for(const k in K)K[k]=false}
 function chatCmd(t){const m=t.match(/^\/(\w+)\s*(.*)$/);if(!m)return mpSend({t:'c',m:t});const c=m[1].toLowerCase(),rest=m[2].trim();
@@ -766,8 +784,12 @@ function chatCmd(t){const m=t.match(/^\/(\w+)\s*(.*)$/);if(!m)return mpSend({t:'
  if(c==='leave')return mpSend({t:'pleave'});
  if(c==='kick'){const p=PARTY.m.find(x=>x.n.toLowerCase()===rest.toLowerCase());return p?mpSend({t:'pkick',id:p.id}):msg('No party member with that name.','#ff9a8a')}
  if(c==='trade')return rest?mpSend({t:'treq',to:rest}):msg('Use /trade name','#ff9a8a');
+ if(c==='g'||c==='guild')return rest&&mpSend({t:'gc',m:rest});
+ if(c==='ginvite')return rest?mpSend({t:'ginv',to:rest}):msg('Use /ginvite name','#ff9a8a');
+ if(c==='gleave')return mpSend({t:'gleave'});
+ if(c==='duel')return rest?mpSend({t:'dreq',to:rest}):msg('Use /duel name','#ff9a8a');
  if(c==='who'){const n=Object.values(MPL).map(r=>r.name);return msg(n.length?'Online: '+n.join(', '):'No other real players online.','#9fe0a0')}
- msg('Chat commands: /p message (party) · /w name message (whisper) · /r message (reply) · /invite name · /leave · /kick name · /trade name · /who','#9fe0a0')}
+ msg('Chat commands: /p party · /g guild · /w name whisper · /r reply · /invite name · /leave · /kick name · /trade name · /duel name · /ginvite name · /gleave · /who','#9fe0a0')}
 $('#chatbox').onsubmit=e=>{e.preventDefault();const t=$('#chatin').value.trim();if(t)chatCmd(t);closeChat()};
 $('#chatin').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopPropagation()});
 $('#chatbtn').onclick=openChat;
@@ -979,6 +1001,15 @@ const legs4=(g,c,h=1)=>[[-1,-.45],[1,-.45],[-1,.45],[1,.45]].forEach(([a,b])=>g.
 {const g=new THREE.Group();g.add(part(GB,0x6a5a4a,2.4,.15,1.2,0,1,0));legs4(g,0x4a4040);const cog=part(GCy,0x9a9aa0,.45,.12,.45,-.5,1.15,0,{metalness:.4});g.add(cog);anim.push(t=>{cog.rotation.y=t*2});
  g.add(part(GS,0x3a3a40,.2,.2,.2,.5,1.27,.1),part(GS,0x3a3a40,.16,.16,.16,.8,1.22,-.2));
  station('eng','Tinker’s bench',12,12,3.2,g,()=>openPanel('craft','eng'),'Tinker at the bench (engineering)',1.4)}
+{const g=new THREE.Group();g.add(part(GB,0x6a4426,1.8,1,1.1,0,.5,0));g.add(part(GB,0x7a5230,1.85,.35,1.15,0,1.15,0));[-.75,.75].forEach(a=>g.add(part(GB,0xd8b040,.12,1.1,1.18,a,.62,0,{metalness:.5})));g.add(part(GB,0xffd166,.3,.3,.1,0,.8,.58,{metalness:.6,emissive:0x553300}));
+ station('bank','Bank chest',15,-11,3,g,()=>openPanel('bank'),'Open your bank',1.1)}
+const ARENA={x:-30,z:40,r:12};const inArena=(x,z)=>!inDungeon(x)&&Math.hypot(x-ARENA.x,z-ARENA.z)<=ARENA.r;
+{const g=new THREE.Group(),y0=H(ARENA.x,ARENA.z);const sand=new THREE.Mesh(new THREE.CircleGeometry(ARENA.r,40),M(0xd8b878));sand.rotation.x=-Math.PI/2;sand.position.y=.08;sand.receiveShadow=true;g.add(sand);
+ for(let i=0;i<16;i++){const a=i/16*TAU;g.add(part(GB,i%2?0x8a6a48:0x6a645c,.7,i%4===0?3:1.8,.7,Math.cos(a)*ARENA.r,i%4===0?1.5:.9,Math.sin(a)*ARENA.r))}
+ [0,Math.PI].forEach(a=>g.add(part(GB,0xc0281e,.08,1.2,.9,Math.cos(a)*(ARENA.r+.1),2.6,Math.sin(a)*(ARENA.r+.1))));
+ g.position.set(ARENA.x,y0,ARENA.z);scene.add(g);
+ const sg=new THREE.Group();sg.add(part(GCy,0x5a3a22,.12,1.6,.12,0,.8,0));sg.add(part(GB,0x8a5a32,1.4,.8,.12,0,1.7,0));
+ station('arena','Ember Arena',ARENA.x,ARENA.z-ARENA.r-2,3,sg,()=>msg('The Ember Arena: signed-in players inside the ring can fight each other. Falling here costs nothing; you get back up at the gate. Duels can be started anywhere by clicking a player.','#ffd166'),'Read the arena sign',.4)}
 /* farm patches */
 const FARM={x:29,z:-6},farmPlants=[];
 {const g=new THREE.Group();g.position.set(FARM.x,H(FARM.x,FARM.z),FARM.z);scene.add(g);
@@ -1146,8 +1177,8 @@ function overlay(dt){
  NP.forEach((p,i)=>{const it=list[i];if(!it){p.e.style.display='none';return}const o=it[1];
   const isB=o.kind==='bot'||o.kind==='pc',isPC=o.kind==='pc',y=o.kind==='mon'?gy(o.x,o.z)+o.h+.5:gy(o.x,o.z)+2.9+(o.y||0),s=proj(o.x,y,o.z);if(!s){p.e.style.display='none';return}
   p.e.style.display='';p.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-100%)`;
-  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl+(isPC&&inParty(o.id)):o.name+mk;
-  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?(inParty(o.id)?' pc pt':' pc'):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
+  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl+(isPC&&inParty(o.id))+(o.tag||'')+(isPC&&pvpOK(o)):o.name+mk;
+  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name}${o.tag?' <'+o.tag+'>':''} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?(pvpOK(o)?' boss':inParty(o.id)?' pc pt':' pc'):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
   if(isM)p.i.style.width=(o.hp/o.max*100)+'%'});
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const s=proj(f.x+f.dx*f.t,f.y+f.t*1.6,f.z);
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
@@ -1162,11 +1193,15 @@ function addXP(kind,key,amt,quiet){
  if(!(amt>0))return;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
  const name=kind==='c'?CLASSES[key].n:SKILLS[key];
  if(!quiet)floatText(P.x,P.y+2.6,P.z,`+${Math.round(amt)} ${name} xp`,'xp');
- if(after>before){botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
+ if(after>before){if(kind==='c'&&key==='ranger'&&[5,15,25].includes(after))msg('A new animal companion is ready to join you. Press P to choose it.','#9fe0a0');if(kind==='c'&&key===S.cls&&after===10&&!Object.keys(S.mounts).length)msg('You are now level 10: Pell the Trader can sell you a riding horse.','#ffd166');botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
  skDirty=true;if(!quiet)refreshPanel();
 }
 function invAdd(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id]}
-function addItem(id,n=1){invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
+const nearBank=()=>!inDungeon(P.x)&&Math.hypot(P.x-15,P.z+11)<7;
+const bagUsed=()=>Object.keys(S.inv).filter(k=>S.inv[k]>0).length,bagFree=id=>have(id)>0||bagUsed()<BAG||ITEMS[id].t==='tool';
+function addItem(id,n=1){if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
+ if(!bagFree(id)){S.bank[id]=(S.bank[id]||0)+n;msg(`Your bag is full, so ${n>1?n+' ':''}${ITEMS[id].n} went to your bank.`,'#ffb36b');qEvent('get',id,n);refreshPanel();return}
+ invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
 const have=id=>S.inv[id]||0;
 
 /* ===== quest engine ===== */
@@ -1213,7 +1248,7 @@ const CL=()=>CLASSES[S.cls],isMelee=()=>!!CL().melee,mr=()=>CL().range+.4;
 function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.01:0);return{d:Math.round(d*(c?cm:1)),c}}
 function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
-function dealDmg(m,d,c,split,col){if(m.dead)return;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(d,split||CL().split);
+function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(d,split||CL().split);
  if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:m.sid,d,max:m.max,rt:m.d.boss?150:25});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
 function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
@@ -1230,11 +1265,11 @@ function rewardKill(m,full){const base=m.d.xp||Math.round(m.d.hp*.4),xp=full?bas
  const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)}
-function hurtPlayer(dmg){if(P.dead||state!=='play')return;const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
+function hurtPlayer(dmg){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
- P.hp-=d;P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
+ if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard);d-=g}P.hp-=d;P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
-function die(){P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
+function die(){if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
  setTimeout(()=>{P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()},3000)}
 function inRange(t,r){return Math.hypot(t.x-P.x,t.z-P.z)-t.rad<=r}
 function faceTarget(){if(P.target)P.face=Math.atan2(P.target.x-P.x,P.target.z-P.z)}
@@ -1273,7 +1308,7 @@ const ABIL={
   {n:'Raise Skeleton',cd:25,cost:35,self:1,fn(){raiseMinion()}},
   {n:'Life Drain',cd:8,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x7aff8a,m=>hitMon(m,1.3,{drain:.6}),.3)}}],
 };
-function useAbility(i){
+function useAbility(i){if(P.mount)dismount();
  if(state!=='play'||P.dead)return;const a=ABIL[S.cls][i];
  if(P.cds[i]>0||(a.cd===0&&P.gcd>0))return;if(P.gcd>0&&!a.self)return;
  if(P.res<a.cost){msg(`Not enough ${CLASSES[S.cls].res.toLowerCase()}.`,'#ff9a8a');return}
@@ -1283,12 +1318,26 @@ function useAbility(i){
 function autoAttack(dt){
  const t=P.target;if(!P.attacking||!t||t.dead||P.dead||P.stealth>0)return;P.autoT-=dt;const c=CL();
  const rng=isMelee()?mr():c.range;if(P.autoT>0||!inRange(t,rng)||P.moving&&!isMelee())return;
- P.autoT=c.auto;faceTarget();P.swing=.35;P.combatT=0;
+ if(P.mount)dismount();P.autoT=c.auto;faceTarget();P.swing=.35;P.combatT=0;
  if(isMelee()){hitMon(t,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+8)}
  else shoot(P,t,{mage:0xb0a0ff,ranger:0xffe08a,priest:0xfff0b0,necromancer:0x9a5aff}[S.cls],m=>hitMon(m,1),.13);
 }
 function setTarget(m){P.target=m;if(m)P.autoT=Math.min(P.autoT,.4)}
 function tabTarget(){const c=mons.filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.z-P.z)<32).sort((a,b)=>dist(a,P)-dist(b,P));if(!c.length)return;const i=c.indexOf(P.target);setTarget(c[(i+1)%c.length])}
+/* ranger animal companions */
+const PETS={wolf:{n:'Timber wolf',lvl:5,base:'wolf',c:0x8a8c94,mult:1,sc:.85,d:'Fast and loyal. Solid damage.'},boar:{n:'Bristleback boar',lvl:15,base:'boar',c:0x7a5238,mult:.85,sc:.95,guard:.15,d:'Sturdy. Takes 15% of the damage aimed at you.'},fox:{n:'Ember fox',lvl:25,base:'wolf',c:0xff7a2e,mult:1.3,sc:.7,d:'A fire-touched fox. The most damage.'}};
+let pet=null;
+function petWanted(){return S&&S.cls==='ranger'&&S.pet&&PETS[S.pet]&&!S.petOff&&clsLvl()>=PETS[S.pet].lvl&&!P.dead&&state==='play'}
+function spawnPet(){despawnPet();const d=PETS[S.pet],md=Object.assign({},MON[d.base],{c:d.c,sc:d.sc}),{g,U}=buildMonster(md);scene.add(g);pet={type:S.pet,d,x:P.x-1.5,z:P.z-1.5,g,U,atkT:1,face:P.face,ph:0,swing:0}}
+function despawnPet(){if(!pet)return;scene.remove(pet.g);pet=null}
+function updatePet(dt){if(petWanted()){if(!pet||pet.type!==S.pet)spawnPet()}else{if(pet)despawnPet();return}
+ const m=pet;m.atkT-=dt;m.ph+=dt;m.swing=Math.max(0,m.swing-dt);
+ const t=P.attacking&&P.target&&!P.target.dead&&P.target.kind==='mon'&&Math.hypot(P.target.x-P.x,P.target.z-P.z)<30?P.target:null;
+ const tx=t?t.x:P.x-Math.sin(P.face)*2+Math.cos(P.face)*1.2,tz=t?t.z:P.z-Math.cos(P.face)*2-Math.sin(P.face)*1.2,reach=t?t.rad+1.3:.8;
+ const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let walk=0;
+ if(d>25){m.x=tx;m.z=tz}else if(d>reach){const sp=Math.min(d-reach+.01,(P.mount?14:9)*dt);tryMove(m,dx/d*sp,dz/d*sp,.4);m.face=Math.atan2(dx,dz);walk=1}
+ else if(t&&m.atkT<=0){m.atkT=1.6;m.swing=.4;m.face=Math.atan2(dx,dz);dealDmg(t,Math.round((3+clsLvl()*.9+skLvl('summoning')*1.1)*m.d.mult*rnd(.85,1.15)),false,{summoning:.6,ranged:.4},'shadow')}
+ m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*12):0;if(m.U.legs)m.U.legs.forEach((l,j)=>{l.rotation.x=(j%2?w:-w)*.6});if(m.U.bob)m.U.bob.scale.y=.75+Math.sin(m.ph*(walk?9:4))*.08}
 /* necromancer minion */
 const MINION_DEF=Object.assign({},MON.skeleton,{look:{skin:0xb8e0b0,shirt:0x5a7a5a,pants:0x3a4a3a,hair:0xb8e0b0,eye:0x7aff8a},sc:.9});
 let minion=null;
@@ -1370,7 +1419,8 @@ function dropLoot(x,z,items,gold){
  g.position.set(x,gy(x,z),z);g.rotation.y=rnd(0,TAU);scene.add(g);
  const L={kind:'loot',x,z,r:2.6,items,gold,g,beam,t:120,q};L.label=`Loot ${lootList(L)}`;L.act=()=>lootPile(L);LOOT.push(L);pickable(g,L);
 }
-function lootPile(L){if(!LOOT.includes(L)||P.dead)return;for(const[id,n]of L.items)addItem(id,n);
+function lootPile(L){if(!LOOT.includes(L)||P.dead)return;const left=[];for(const[id,n]of L.items){if(bagFree(id))addItem(id,n);else left.push([id,n])}
+ if(left.length){if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot');L.gold=0}L.items=left;msg(`Your bag is full (${BAG} slots). Visit the bank chest in Ashford, or drop something, to pick up the rest.`,'#ff9a8a');save();refreshPanel();return}
  if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot')}
  msg(`Looted ${lootList(L)}.`,'#ffd166');fxRing(L.x,L.z,1.2,0xffd166,.35);removeLoot(L);save();refreshPanel()}
 function removeLoot(L){const i=LOOT.indexOf(L);if(i<0)return;LOOT.splice(i,1);unpick(L);scene.remove(L.g);L.beam.material.dispose()}
@@ -1380,7 +1430,7 @@ function updateLoot(dt){for(const L of LOOT.slice()){L.t-=dt;L.beam.material.opa
 const VERB={mining:'Mine',woodcutting:'Chop',fishing:'Fish at',herbalism:'Pick',hunting:'Trap at'},ING={mining:'Mining',woodcutting:'Chopping',fishing:'Fishing',herbalism:'Picking',hunting:'Trapping'};
 const toolOK=sk=>!TOOLFOR[sk]||!!S.tools[TOOLFOR[sk]];
 function needTool(sk){if(toolOK(sk))return true;msg(`You need a ${TOOLN[TOOLFOR[sk]].toLowerCase()} on your toolbelt for ${SKILLS[sk]}. Pell the Trader sells one.`,'#ff9a8a');return false}
-function startGather(n){
+function startGather(n){if(P.mount)dismount();
  const d=n.def;if(skLvl(d.sk)<d.req){msg(`You need ${SKILLS[d.sk]} level ${d.req} for this ${d.n.toLowerCase()}.`,'#ff9a8a');return}
  if(!needTool(d.sk))return;
  if(!n.alive){msg('There is nothing left here. It will grow back soon.','#ff9a8a');return}
@@ -1391,7 +1441,7 @@ function stopGather(){P.gather=null;$('#cast').hidden=true}
 function updateGather(dt){
  const g=P.gather;if(!g){return}const n=g.n,d=n.def;g.t+=dt;P.swing=P.swing>0?P.swing:(g.t%.8<.05?.3:0);
  $('#cast').hidden=false;$('#cast i').style.width=(g.t/g.dur*100)+'%';if(g.lab!==d.n){g.lab=d.n;$('#cast span').innerHTML=`${skillSVG(d.sk)}${ING[d.sk]} · ${d.n}`}
- if(g.t>=g.dur){addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
+ if(g.t>=g.dur){if(!bagFree(d.item)){msg(`Your bag is full (${BAG} slots). Bank items at the chest in Ashford.`,'#ff9a8a');stopGather();return}addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
   for(const[q,st]of activeSteps())if(st.t==='get'&&st.from===d.sk&&!have(st.item)&&Math.random()<.25){msg(`You hook something shiny: ${ITEMS[st.item].n}!`,'#ffd166');addItem(st.item,1)}
   if(d.gems)for(const[gid,ch]of d.gems)if(Math.random()<ch*(S.tools.pickaxe==='master_pickaxe'?2:1)){addItem(gid,1);msg(`You find a ${ITEMS[gid].n.toLowerCase()}!`,'#7fd0ff')}
   addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
@@ -1463,12 +1513,12 @@ function restock(){const pool=Object.keys(ITEMS).filter(k=>!['gravel_heart','wid
 restock();
 function sell(id,n){n=Math.min(n,have(id));let g=0;for(let i=0;i<n;i++){g+=price(id);MK.f[id]=Math.max(.4,(MK.f[id]||1)*.97)}invAdd(id,-n);S.gold+=g;msg(`Sold ${n} ${ITEMS[id].n} for ${g} gold.`);qEvent('sell','any',n);save();refreshPanel()}
 function buy(i){const s=MK.stock[i];if(!s)return;if(S.gold<s.p){msg('Not enough gold.','#ff9a8a');return}S.gold-=s.p;s.n--;addItem(s.id,1);if(s.n<=0)MK.stock.splice(i,1);save();refreshPanel()}
-function buySupply(id){const p=ITEMS[id].v;if(S.gold<p){msg('Not enough gold.','#ff9a8a');return}S.gold-=p;addItem(id,1);msg(`Bought ${ITEMS[id].n} for ${p} gold.`);save();refreshPanel()}
+function buySupply(id){const p=ITEMS[id].v;if(ITEMS[id].t==='mount'&&S.mounts[id]){msg('You already own that horse.','#ff9a8a');return}if(S.gold<p){msg('Not enough gold.','#ff9a8a');return}S.gold-=p;addItem(id,1);msg(`Bought ${ITEMS[id].n} for ${p} gold.`);save();refreshPanel()}
 
 /* travel */
 let lastEnv=null;
 function setEnv(d){if(lastEnv===d)return;lastEnv=d;const c=d?0x1a1012:SKY;scene.background.set(c);scene.fog.color.set(c);scene.fog.near=d?25:70;scene.fog.far=d?90:200;hemi.intensity=d?.45:.8;hemi.color.set(d?0xffb080:0xfff2dd);sun.intensity=d?.25:.95}
-function travel(x,z,t){removeMinion();P.x=x;P.z=z;P.jy=P.vy=0;P.goto=null;P.target=null;P.attacking=false;stopGather();if(t)msg(t);cam.yaw=0;setEnv(inDungeon(x))}
+function travel(x,z,t){removeMinion();if(P.mount&&inDungeon(x))dismount();P.x=x;P.z=z;P.jy=P.vy=0;P.goto=null;P.target=null;P.attacking=false;stopGather();if(t)msg(t);cam.yaw=0;setEnv(inDungeon(x))}
 
 /* ================= UI panels ================= */
 let panelKind=null,panelArg=null,invSel=null,mkTab='sell';
@@ -1483,6 +1533,7 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='rune')s.push(`Permanently adds +${it.val} ${it.ench==='weapon'?'power to your equipped weapon':'armour to your equipped body armour'}`);
  if(it.t==='bomb')s.push(`Throw at your target (key 7): ${it.dmg} damage to everything nearby`);
  if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster'][it.tier]}`:''}`);
+ if(it.t==='mount')s.push(`Mount · ${Math.round((it.spd-1)*100)}% faster travel · needs level ${it.req} · press R to ride · kept in your stable, not your bag`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
  if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
 function openPanel(k,a){panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
@@ -1494,6 +1545,30 @@ function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=max
 const xbar=(x,l)=>`<div class="bar"><i style="width:${l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100}%"></i></div>`;
 const totalSkill=()=>Object.keys(SKILLS).reduce((a,k)=>a+skLvl(k),0);
 const render={
+ bank(){const near=nearBank(),srt=o=>Object.keys(o).filter(k=>o[k]>0&&ITEMS[k]).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n)),inv=srt(S.inv),bk=srt(S.bank);
+  const row=(id,n,btns)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id].n)}</span>${btns}</div>`;
+  return['Bank',`${near?'':'<p class="m" style="color:#ff9a8a">Walk to the bank chest in Ashford (east of the market stall) to deposit or withdraw. You can look from anywhere.</p>'}
+  <p class="m">Your bag holds ${BAG} different items; each stack counts once however many it holds. The bank holds everything else. Tools ride on your toolbelt and horses wait in your stable, so neither uses bag space.</p>
+  <div class="trow"><b>Bag ${bagUsed()} / ${BAG}</b><span style="flex:1"></span>${near&&inv.length?'<button class="btn alt" data-act="bdepall">Deposit all</button>':''}</div>
+  ${inv.map(id=>row(id,S.inv[id],near?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="1">1</button>${S.inv[id]>1?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="${S.inv[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Your bag is empty.</p>'}
+  <h3 style="margin-top:12px">Bank · ${bk.length} item${bk.length===1?'':'s'}</h3>
+  ${bk.map(id=>row(id,S.bank[id],near?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="1">1</button>${S.bank[id]>1?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="${S.bank[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Nothing stored yet.</p>'}
+  <h3 style="margin-top:12px">Stable</h3>${Object.keys(S.mounts).length?Object.keys(S.mounts).map(id=>row(id,1,`<span class="m">${clsLvl()>=ITEMS[id].req?'Press R to ride':'Needs level '+ITEMS[id].req}</span>`)).join(''):'<p class="m">No horses yet. Pell the Trader sells them.</p>'}`]},
+ pet(){if(S.cls!=='ranger')return['Companion','<p class="m">Animal companions fight beside Rangers and train Summoning. Attune to the Ranger class at the Ember Shrine to call one.</p>'];
+  const L=clsLvl();return['Companion',`<p class="m">Your companion follows you everywhere, attacks whatever you attack, and trains your Summoning skill. It cannot be killed. Damage grows with your Ranger level and Summoning level.</p>
+  ${Object.entries(PETS).map(([k,d])=>`<div class="row"><div class="grow"><b style="color:${L>=d.lvl?'#ffd166':'#8a8a9a'}">${d.n}</b><small>${esc(d.d)} · Ranger level ${d.lvl}</small></div>${L<d.lvl?'<span class="m">Locked</span>':S.pet===k?'<span class="m" style="color:#7fd36a">Chosen</span>':`<button class="btn" data-act="petpick" data-id="${k}">Choose</button>`}</div>`).join('')}
+  ${S.pet?`<p><button class="btn alt" data-act="pettog">${S.petOff?'Call companion':'Send companion home'}</button></p>`:''}`]},
+ guild(){if(!ONLINE||!mpOn)return['Guild','<p class="m">Guilds need an online account and a connection to the world server. Sign in from the title screen.</p>'];
+  const inp=(id,ph,ml,w)=>`<input id="${id}" placeholder="${ph}" maxlength="${ml}" style="width:${w};font:15px 'Nunito Sans';padding:7px;border-radius:8px;border:1px solid var(--edge);background:#1d1a20;color:var(--ink)">`;
+  if(!GUILD)return['Guild',`<p class="m">Guilds are permanent groups with their own chat (<code>/g</code>), a message of the day and a tag shown next to members' names. Found one for 1,000 gold, or ask a guild officer to invite you.</p>
+   <div class="trow">${inp('gname','Guild name','24','100%')}</div><div class="trow">${inp('gtag','Tag (2-4)','4','110px')}<button class="btn" data-act="gcreate">Found guild · 1,000 gold</button></div><p class="m">You have ${S.gold} gold.</p>`];
+  const me=GUILD.m.find(x=>x.id===myId())||{r:'member'},off=me.r!=='member',lead=me.r==='leader',RK={leader:0,officer:1,member:2};
+  const mem=GUILD.m.slice().sort((a,b)=>(b.on-a.on)||(RK[a.r]-RK[b.r])||a.n.localeCompare(b.n));
+  return[`${esc(GUILD.n)} <${esc(GUILD.tag)}>`,`<p style="margin:0 0 8px;color:#7fe0c0">${esc(GUILD.motd)}</p>
+   ${off?`<div class="trow">${inp('gmotd','New message of the day','140','100%')}<button class="btn alt" data-act="gmotd">Set</button></div><div class="trow">${inp('ginv','Player name','16','100%')}<button class="btn alt" data-act="ginvite">Invite</button></div>`:''}
+   <h3>Members · ${GUILD.m.filter(x=>x.on).length} online / ${GUILD.m.length}</h3>
+   ${mem.map(x=>`<div class="trow"><span style="width:9px;height:9px;border-radius:50%;background:${x.on?'#7fd36a':'#555'};flex:none"></span><span class="nm"><b>${esc(x.n)}</b> <span class="m">${x.r}</span></span>${x.id!==myId()&&lead&&x.r==='member'?`<button class="btn alt" data-act="gpromote" data-id="${esc(x.n)}">Promote</button>`:''}${x.id!==myId()&&lead&&x.r==='officer'?`<button class="btn alt" data-act="gdemote" data-id="${esc(x.n)}">Demote</button>`:''}${x.id!==myId()&&(lead||(off&&x.r==='member'))?`<button class="btn alt" data-act="gkick" data-id="${esc(x.n)}">Remove</button>`:''}</div>`).join('')}
+   <p style="margin-top:12px"><button class="btn alt" data-act="gleave">Leave guild</button></p><p class="m">Guild chat: <code>/g message</code></p>`]},
  trade(){if(!TR)return['Trade','<p class="m">No trade open.</p>'];const row=(id,n,act)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id]?ITEMS[id].n:id)}</span>${act||''}</div>`;
   const list=(o,mine)=>{const ks=Object.keys(o.items||{}).filter(id=>ITEMS[id]);return (ks.length?ks.map(id=>row(id,o.items[id],mine?`<button class="btn alt" data-act="trem" data-id="${id}" aria-label="Remove">−</button>`:'')).join(''):'<p class="m">Nothing yet.</p>')+(o.gold?`<div class="trow" style="color:#ffd166">${o.gold} gold</div>`:'')};
   const off=TR.mine.items||{},bag=Object.keys(S.inv).filter(id=>ITEMS[id]&&ITEMS[id].t!=='quest'&&have(id)-(off[id]||0)>0).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n));
@@ -1511,7 +1586,7 @@ const render={
   return[esc(S.name),`<div class="stats"><div><b>${clsLvl()}</b>${CLASSES[S.cls].n}</div><div><b>${maxHP()}</b>Health</div><div><b>${Math.round(effDef())}</b>Armour</div><div><b>${Math.round(basePow())}</b>Power</div><div><b>${S.gold}</b>Gold</div><div><b>${totalSkill()}</b>Total level</div></div>${buffs.length?`<p class="m">Active: ${buffs.join(' · ')}</p>`:''}
   <h3>Equipment</h3><div class="slots">${eqs.map(([s,l])=>`<div class="slot"><b>${l}</b>${S.eq[s]?`<span style="display:flex;align-items:center;gap:8px">${icon(S.eq[s])}${qn(S.eq[s])}</span><button class="btn alt" style="min-height:30px;padding:3px 8px;float:right" data-act="uneq" data-id="${s}">Remove</button>`:'<span class="m">Empty</span>'}</div>`).join('')}</div>
   <h3>Toolbelt <button class="btn alt" style="min-height:30px;padding:3px 10px;font-size:12px;margin-left:6px" data-act="open" data-id="tools">Open</button></h3><div class="belt">${Object.keys(TOOLN).map(t=>S.tools[t]?icon(S.tools[t]):`<span class="ic empty" title="${esc(TOOLN[t])}: missing"></span>`).join('')}</div>
-  <h3>Bag</h3>${inv.length?`<div class="grid">${inv.map(k=>`<button class="it${k===invSel?' sel':''}" data-act="sel" data-id="${k}" data-item="${k}">${icon(k)}<span style="color:${QCOL[quality(k)]}">${esc(ITEMS[k].n)}</span>${S.inv[k]>1?`<span class="n">${S.inv[k]}</span>`:''}</button>`).join('')}</div>`:'<p class="m">Your bag is empty. Gather, fight and craft to fill it.</p>'}<div id="det">${det}</div>`]},
+  <h3>Bag <span class="m">${bagUsed()} / ${BAG}</span> <button class="btn alt" style="min-height:30px;padding:3px 10px;font-size:12px;margin-left:6px" data-act="open" data-id="bank">Bank</button>${S.cls==='ranger'?` <button class="btn alt" style="min-height:30px;padding:3px 10px;font-size:12px" data-act="open" data-id="pet">Companion</button>`:''}</h3>${inv.length?`<div class="grid">${inv.map(k=>`<button class="it${k===invSel?' sel':''}" data-act="sel" data-id="${k}" data-item="${k}">${icon(k)}<span style="color:${QCOL[quality(k)]}">${esc(ITEMS[k].n)}</span>${S.inv[k]>1?`<span class="n">${S.inv[k]}</span>`:''}</button>`).join('')}</div>`:'<p class="m">Your bag is empty. Gather, fight and craft to fill it.</p>'}<div id="det">${det}</div>`]},
  tools(){return['Toolbelt',`<p class="m">Tools hang on your belt, not in your bag. Every gathering and crafting skill except Cooking needs its tool. Better pickaxes, hatchets, sickles and rods gather faster. Pell the Trader sells the basic tools; better ones are crafted. Crafting or buying a better tool puts it on the belt automatically.</p>
   ${Object.keys(TOOLN).map(t=>{const id=S.tools[t],rs=RECIPES.filter(r=>ITEMS[r.id].tool===t).map(r=>`${ITEMS[r.id].n} (${SKILLS[r.sk]} ${r.lvl})`),src=[SHOP.some(k=>ITEMS[k].tool===t)?'Pell sells the basic one':'',rs.length?'Craft: '+rs.join(', '):''].filter(Boolean).join(' · ');
    return `<div class="row">${id?icon(id):`<span class="ic empty"></span>`}<div class="grow"><b>${esc(TOOLN[t])}</b><small>For ${skillsForTool(t)} · ${id?qn(id):'<span style="color:#ff9a8a">missing</span>'}</small><small>${esc(src)}</small></div>${id?`<button class="btn alt" data-act="unbelt" data-id="${t}">To bag</button>`:''}</div>`}).join('')}`]},
@@ -1545,7 +1620,7 @@ const render={
  market(){const inv=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k].t!=='quest');
   const sellH=inv.length?inv.map(k=>`<div class="row">${icon(k)}<div class="grow">${qn(k)} × ${S.inv[k]}<small>${price(k)} gold each${(MK.f[k]||1)<.95?' · price falling from oversupply':''}</small></div><button class="btn" data-act="sell" data-id="${k}" data-n="1">Sell 1</button><button class="btn alt" data-act="sell" data-id="${k}" data-n="9999">Sell all</button></div>`).join(''):'<p class="m">Nothing to sell.</p>';
   const buyH=MK.stock.length?MK.stock.map((x,i)=>`<div class="row">${icon(x.id)}<div class="grow">${qn(x.id)}<small>${x.n} listed by ${esc(x.by)} · ${esc(itemDesc(x.id).split(' · ')[0])}</small></div><button class="btn" data-act="buy" data-id="${i}" ${S.gold<x.p?'disabled':''}>Buy · ${x.p}g</button></div>`).join(''):'<p class="m">Sold out. New listings arrive soon.</p>';
-  const supH=SHOP.map(id=>{const it=ITEMS[id],onBelt=it.tool&&S.tools[it.tool];return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${esc(itemDesc(id).split(' · ').slice(0,2).join(' · '))}</small></div>${onBelt?'<span class="m">On your belt</span>':`<button class="btn" data-act="buysup" data-id="${id}" ${S.gold<it.v?'disabled':''}>Buy · ${it.v}g</button>`}</div>`}).join('');
+  const supH=SHOP.map(id=>{const it=ITEMS[id],onBelt=(it.tool&&S.tools[it.tool])||(it.t==='mount'&&S.mounts[id]);return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${esc(itemDesc(id).split(' · ').slice(0,2).join(' · '))}</small></div>${onBelt?'<span class="m">On your belt</span>':`<button class="btn" data-act="buysup" data-id="${id}" ${S.gold<it.v?'disabled':''}>Buy · ${it.v}g</button>`}</div>`}).join('');
   return['Ember Exchange',`<p class="m">You have <b style="color:#ffd166">${S.gold} gold</b>. Prices move with supply: flood the market and they fall, then slowly recover. Listings come from other players (computer-controlled bots in this prototype). Pell keeps tools and seeds in stock at fixed prices.</p>
   <div class="tabs"><button class="btn ${mkTab==='sell'?'':'alt'}" data-act="tab" data-id="sell">Sell</button><button class="btn ${mkTab==='buy'?'':'alt'}" data-act="tab" data-id="buy">Buy</button><button class="btn ${mkTab==='sup'?'':'alt'}" data-act="tab" data-id="sup">Tools &amp; seeds</button></div>${mkTab==='sell'?sellH:mkTab==='buy'?buyH:supH}`]},
  skill(k){if(CLASSES[k])return classGuide(k);const x=Math.floor(S.sx[k]),l=lvlOf(x),tk=TOOLFOR[k];
@@ -1562,7 +1637,8 @@ const render={
   <h3>The loop</h3><p>Explore and take quests, fight for loot or gather, craft gear, potions and bombs, build your house, trade at the Ember Exchange, and grow stronger. Boss materials from the Cinder Hollow feed the legendary Emberfall weapons.</p>
   <h3>Playing together</h3><p>Sign in with an account to join the shared world. Real players have green names; your party members are purple. Monsters are shared: everyone fights the same monster, kills count for everyone who hit it, and each of you gets your own loot roll. Party members within 60 m also get quest credit, their own loot and half the kill's experience.</p>
   <p><kbd>Enter</kbd> chat · click a player to invite, trade or whisper · <code>/p</code> party chat · <code>/w name</code> whisper · <code>/r</code> reply · <code>/invite name</code> · <code>/leave</code> · <code>/trade name</code> · <code>/who</code></p>
-  <p class="m">Blue names are computer-controlled bots. Not included yet: guilds, PvP, raids and mounts. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
+  <h3>Bank, mounts, companions, guilds and PvP</h3><p>Your bag holds 28 different items; store the rest in the bank chest east of the market stall. Pell sells horses from class level 10: press <kbd>R</kbd> to ride (you dismount when you fight or are hit). Rangers can call an animal companion with <kbd>P</kbd>. Press <kbd>G</kbd> for your guild (founding one costs 1,000 gold). Click a player to challenge them to a duel, or step into the Ember Arena west of the slimes, where everyone inside can fight. PvP never costs anything.</p>
+  <p class="m">Blue names are computer-controlled bots. Not included yet: raids. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
 };
 function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NODES[t].req>l)o.push([NODES[t].req,NODES[t].n]);for(const r of RECIPES)if(r.sk===k&&r.lvl>l)o.push([r.lvl,ITEMS[r.id].n]);
@@ -1660,7 +1736,19 @@ $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='logout')logout();
  else if(a==='tadd'||a==='trem'||a==='tgold'){if(!TR)return;const o={items:Object.assign({},TR.mine.items),gold:TR.mine.gold||0};
   if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
- else if(a==='tok')mpSend({t:'tok'});else if(a==='tcancel')closePanel();});
+ else if(a==='tok')mpSend({t:'tok'});else if(a==='tcancel')closePanel();
+ else if(a==='bdep'||a==='bwd'||a==='bdepall'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}
+  if(a==='bdepall'){for(const k of Object.keys(S.inv))if(S.inv[k]>0){S.bank[k]=(S.bank[k]||0)+S.inv[k];delete S.inv[k]}}
+  else if(a==='bdep'){const c=Math.min(n,have(id));if(c>0){invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c}}
+  else{if(!bagFree(id)){msg(`Your bag is full (${BAG} slots).`,'#ff9a8a');return}const c=Math.min(n,S.bank[id]||0);if(c>0){S.bank[id]-=c;if(S.bank[id]<=0)delete S.bank[id];invAdd(id,c)}}
+  save();refreshPanel()}
+ else if(a==='petpick'){S.pet=id;S.petOff=false;save();refreshPanel();msg(`${PETS[id].n} will fight beside you.`,'#9fe0a0')}
+ else if(a==='pettog'){S.petOff=!S.petOff;save();refreshPanel()}
+ else if(a==='gcreate'){if(S.gold<1000){msg('You need 1,000 gold to found a guild.','#ff9a8a');return}mpSend({t:'gcreate',n:$('#gname').value.trim(),tag:$('#gtag').value.trim()})}
+ else if(a==='ginvite'){const v=$('#ginv').value.trim();if(v)mpSend({t:'ginv',to:v})}
+ else if(a==='gmotd')mpSend({t:'gmotd',m:$('#gmotd').value.trim()});
+ else if(a==='gkick'||a==='gpromote'||a==='gdemote')mpSend({t:a,to:id});
+ else if(a==='gleave')mpSend({t:'gleave'});});
 $('#pclose').onclick=closePanel;
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panelKind===b.dataset.open?closePanel():openPanel(b.dataset.open));
 
@@ -1689,7 +1777,7 @@ const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$(
 function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}" title="${a.n}${a.cost?` · ${a.cost} ${CLASSES[S.cls].res}`:''}${a.cd?` · ${a.cd}s cooldown`:''}">${abilSVG(a.n)}<span class="cd"></span><kbd>${i+1}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}" title="${t}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
-function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
+function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
  if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
 let near=null;
 function hud(){
@@ -1733,11 +1821,12 @@ function goInteract(ref){const r=ref.kind==='node'?(ref.def.sk==='fishing'?5.5:2
 const K={};let state='menu';
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;if(state!=='play')return;
  if(k===' '){e.preventDefault();jump()}else if(k==='tab'){e.preventDefault();tabTarget()}else if(k>='1'&&k<='4')useAbility(+k-1);else if(k==='5')eatBest();else if(k==='6')drinkBest();else if(k==='7')throwBomb();else if(k==='e')interact();
+ else if(k==='r')toggleMount();else if(k==='g')panelKind==='guild'?closePanel():openPanel('guild');else if(k==='p')panelKind==='pet'?closePanel():openPanel('pet');
  else if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}}
  else{const m={i:'hero',c:'hero',t:'tools',k:'skills',l:'quests',m:'map',h:'help'}[k];if(m)panelKind===m?closePanel():openPanel(m)}});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
 function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;P.vy=8;P.jy=.001;if(P.gather)stopGather()}
-$('#jumpb').onclick=()=>jump();
+$('#jumpb').onclick=()=>jump();$('#mountb').onclick=()=>toggleMount();
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 const cam={yaw:0,pitch:.55,dist:15};
 const cv=renderer.domElement;let drag=null;
@@ -1750,7 +1839,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ray=new THREE.Raycaster(),_m=new THREE.Vector2();
 function click(cx,cy){if(P.dead)return;_m.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(_m,camera);
  for(const h of ray.intersectObjects(pickables,false)){const r=h.object.userData.ref;if(!r)continue;
-  if(r.kind==='pc'){openPMenu(r,cx,cy);return}
+  if(r.kind==='pc'){if(pvpOK(r)){if(P.target===r)P.attacking=true;else setTarget(r)}else openPMenu(r,cx,cy);return}
   if(r.kind==='mon'){if(r.dead)continue;if(P.target===r){P.attacking=true;if(isMelee()&&!inRange(r,mr()))P.goto={x:r.x,z:r.z,r:r.rad+2.2,follow:r}}else setTarget(r);return}
   if(r.cond&&!r.cond())continue;if(r.kind==='node'||r.kind==='int'||r.kind==='loot'){goInteract(r);return}}
  const g=ray.intersectObjects(ground,false)[0];if(g){P.goto=makeGoto(g.point.x,g.point.z,.4);fxRing(g.point.x,g.point.z,.8,0xffd166,.4)}}
@@ -1763,7 +1852,7 @@ function hoverLabel(r){
  if(r.kind==='mon'){if(r.dead)return null;const ar=aggroRange(r);return `<b style="color:${diffCol(r.lvl)}">${esc(r.d.n)}</b><small>${r.d.boss?'Boss · ':''}Level ${r.lvl} · ${Math.ceil(r.hp)} / ${r.max} health</small><small style="color:${ar?'#ff9a8a':'#7fd36a'}">${ar?`Aggressive · notices you within ${Math.round(ar)} m`:'Passive · only fights back'}</small>`}
  if(r.kind==='node'){const d=r.def,ok=skLvl(d.sk)>=d.req,tk=TOOLFOR[d.sk];return `<b>${esc(d.n)}</b><small><span style="color:${ok?'#7fd36a':'#ff9a8a'}">${SKILLS[d.sk]} ${d.req}</span> · ${esc(ITEMS[d.item].n)}${tk?` · <span style="color:${S.tools[tk]?'#b9ab95':'#ff9a8a'}">${esc(TOOLN[tk])}${S.tools[tk]?'':' needed'}</span>`:''}${r.alive?'':' · depleted'}</small>`}
  if(r.kind==='loot')return `<b>Loot</b><small>${r.items.map(([id,n])=>`<span style="color:${QCOL[quality(id)]}">${n>1?n+' ':''}${esc(ITEMS[id].n)}</span>`).join('<br>')}${r.gold?`${r.items.length?'<br>':''}<span style="color:#ffd166">${r.gold} gold</span>`:''}</small>`;
- if(r.kind==='pc')return r.dead?null:`<b style="color:#9fe0a0">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small style="color:#9fe0a0">Real player${inParty(r.id)?' · in your party':''} · click for party, trade or whisper</small>`;
+ if(r.kind==='pc')return r.dead?null:`<b style="color:#9fe0a0">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small style="color:#9fe0a0">Real player${r.tag?' · &lt;'+esc(r.tag)+'&gt;':''}${inParty(r.id)?' · in your party':''}</small><small style="color:${pvpOK(r)?'#ff9a8a':'#9fe0a0'}">${pvpOK(r)?'Hostile: click to attack':'Click for party, trade, whisper or duel'}</small>`;
  if(r.kind==='bot')return r.dead?null:`<b style="color:#8fd0ff">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small>${esc(botActText(r))}</small><small style="color:#8a8a9a">Computer-controlled player</small>`;
  if(r.cond&&!r.cond())return null;if(r.kind==='int')return `<b style="color:${npcs[r.id]?'#ffd166':'#f3ead9'}">${esc(r.name)}</b><small>${esc(r.label)}</small>`;
  return null}
@@ -1800,7 +1889,7 @@ function updatePlayer(dt){
     const wp=g.path[g.pi];if(!wp){P.goto=null;if(g.then)msg('You can\u2019t get any closer to that.','#ff9a8a')}
     else{const dx=wp[0]-P.x,dz=wp[1]-P.z,d=Math.hypot(dx,dz);if(d<.35&&g.pi<g.path.length-1)g.pi++;else if(d<.35){P.goto=null;if(g.then)msg('You can\u2019t get any closer to that.','#ff9a8a')}else{mx=dx/d;mz=dz/d}}}}}
  const l=Math.hypot(mx,mz);
- if(l>.05){const sp=(P.combatT>5?7.5:6)*(K.shift?1.3:1)*Math.min(1,l);mx/=l;mz/=l;const ox=P.x,oz=P.z;tryMove(P,mx*sp*dt,mz*sp*dt,.6);pushOut(P,.6);
+ if(l>.05){const sp=(P.combatT>5?7.5:6)*(K.shift?1.3:1)*Math.min(1,l)*(P.mount?ITEMS[P.mount].spd:1);mx/=l;mz/=l;const ox=P.x,oz=P.z;tryMove(P,mx*sp*dt,mz*sp*dt,.6);pushOut(P,.6);
   P.moving=Math.hypot(P.x-ox,P.z-oz)>.001;P.face=Math.atan2(mx,mz);if(P.gather)stopGather()}else P.moving=false;
  P.y=gy(P.x,P.z)+P.jy;
  if(P.attacking&&P.target&&!P.moving)faceTarget();
@@ -1856,10 +1945,22 @@ function bossMech(m,dt){
  else{m.mech=m.enr?4.2:6;for(let i=0;i<4;i++)tele(P.x+rnd(-7,7),P.z+rnd(-7,7),3.4,1.6,48,0xff7a1a);tele(P.x,P.z,3.4,1.9,56,0xff7a1a)}
 }
 function updateNodes(dt){for(const n of nodes)if(!n.alive){n.t-=dt;if(n.t<=0)restoreNode(n)}}
-function animPlayer(dt){if(!PF)return;PF.visible=state==='play';PF.position.set(P.x,P.y,P.z);let df=P.face-PF.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));PF.rotation.y+=df*Math.min(1,dt*14);
+function horseModel(id){const c=id==='ember_warhorse'?0x3a2a28:0x8a5a32,mane=id==='ember_warhorse'?0xff7a2e:0x2a1a10,g=new THREE.Group();
+ g.add(part(GB,c,.9,.85,2,0,1.25,0));g.add(part(GB,c,.5,.9,.55,0,1.9,.95));g.add(part(GB,c,.42,.4,.8,0,2.25,1.35));g.add(part(GB,mane,.12,.7,.9,0,2.2,.7));g.add(part(GB,mane,.1,.6,.2,0,1.3,-1.05));
+ if(id==='ember_warhorse'){g.add(part(GB,0xc0281e,.95,.35,1,0,1.62,-.1));g.add(part(GS,0xff9a3c,.12,.12,.12,0,2.5,1.6,{emissive:0xff6a1a,emissiveIntensity:1}))}else g.add(part(GB,0x6a3a1a,.95,.15,.9,0,1.72,-.1));
+ const legs=[];[[-.3,.75],[.3,.75],[-.3,-.75],[.3,-.75]].forEach(([x,z])=>{const l=new THREE.Group();l.position.set(x,.85,z);l.add(part(GB,c,.22,.85,.22,0,-.42,0));g.add(l);legs.push(l)});g.userData.legs=legs;return g}
+function toggleMount(){if(state!=='play'||P.dead)return;if(P.mount){dismount();return}
+ const ids=Object.keys(S.mounts||{}).filter(id=>clsLvl()>=ITEMS[id].req).sort((a,b)=>ITEMS[b].spd-ITEMS[a].spd);
+ if(!ids.length){msg(Object.keys(S.mounts||{}).length?`You need a higher class level to ride your horse.`:'You have no mount. Pell the Trader sells a riding horse (class level 10).','#ff9a8a');return}
+ if(inDungeon(P.x)){msg('You cannot ride inside the Cinder Hollow.','#ff9a8a');return}if(P.combatT<4){msg('You cannot mount while in combat.','#ff9a8a');return}
+ if(P.gather)stopGather();P.mount=ids[0];P.mountG=horseModel(P.mount);scene.add(P.mountG);fxRing(P.x,P.z,1.6,0xffd166,.4)}
+function dismount(){if(!P.mount)return;P.mount=null;if(P.mountG){scene.remove(P.mountG);P.mountG=null}}
+function animPlayer(dt){if(!PF)return;PF.visible=state==='play';PF.position.set(P.x,P.y+(P.mount?1.25:0),P.z);let df=P.face-PF.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));PF.rotation.y+=df*Math.min(1,dt*14);
  const u=PF.userData;if(P.moving)P.ph+=dt*11;const w=P.moving?Math.sin(P.ph):0;u.legL.rotation.x=w*.75;u.legR.rotation.x=-w*.75;u.armL.rotation.x=-w*.55;
  u.armR.rotation.x=P.swing>0?-Math.sin(P.swing/.35*Math.PI)*1.7:(S.eq.weapon&&ITEMS[S.eq.weapon].w==='staff'?-.3:w*.55);
- if(P.jy>0){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}}
+ if(P.jy>0){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}
+ if(P.mountG){const h=P.mountG;h.visible=PF.visible;h.position.set(P.x,P.y,P.z);h.rotation.y=PF.rotation.y;u.legL.rotation.x=-1.3;u.legR.rotation.x=-1.3;const w=P.moving?Math.sin(P.ph*1.2):0;h.userData.legs.forEach((l,i)=>l.rotation.x=(i%3?w:-w)*.8)}
+ updatePet(dt)}
 function updateCamera(dt){
  if(state==='menu'){cam.yaw+=dt*.06;const tx=0,tz=0,ty=2;camera.position.set(tx+Math.sin(cam.yaw)*42,ty+16,tz+Math.cos(cam.yaw)*42);camera.lookAt(tx,ty,tz);return}
  const ty=P.y+1.7,cp=Math.cos(cam.pitch);let x=P.x+Math.sin(cam.yaw)*cp*cam.dist,z=P.z+Math.cos(cam.yaw)*cp*cam.dist,y=ty+Math.sin(cam.pitch)*cam.dist;
@@ -1896,7 +1997,7 @@ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
  P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){cloudPut();cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
- msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
+ if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
 boot();$('#loading').remove();
 requestAnimationFrame(frame);
 }

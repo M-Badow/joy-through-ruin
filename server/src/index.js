@@ -5,7 +5,9 @@ import { DurableObject } from "cloudflare:workers";
 const SB_URL = "https://vnnegkglkcsstjsugrdn.supabase.co";
 const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
 const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" };
-const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25;
+const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
+const ARENA = { x: -30, z: 40, r: 12 };
+const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
 
 export default {
   async fetch(req, env) {
@@ -35,7 +37,7 @@ const txt = (v, l) => str(v, 400).replace(/[\u0000-\u001f\u007f]/g, "").trim().s
 function clean(s) {
   return { x: num(s.x), z: num(s.z), y: num(s.y), f: num(s.f), m: s.m ? 1 : 0, a: str(s.a, 8), k: num(s.k) | 0,
     c: str(s.c, 12), l: num(s.l) | 0, w: str(s.w, 24), h: str(s.h, 24), b: str(s.b, 24), o: str(s.o, 24), d: s.d ? 1 : 0,
-    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6) };
+    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), g: "" };
 }
 function cleanOffer(o) {
   const items = {};
@@ -59,6 +61,34 @@ export class World extends DurableObject {
     this.trades = new Map();  // tid -> {a,b,off:{},acc:{}}
     this.tof = new Map();     // uid -> tid
     this.seq = 1;
+    this.duels = new Map();   // uid -> {o, start}
+    this.dreq = new Map();    // target uid -> requester uid
+    this.ginv = new Map();    // invitee uid -> {gid, from}
+    this.guilds = {};         // gid -> {n, tag, leader, motd, m:{uid:{n,r}}}
+    ctx.blockConcurrencyWhile(async () => { this.guilds = (await ctx.storage.get("guilds")) || {}; });
+  }
+
+  // ---------- guilds ----------
+  gidOf(uid) { for (const g in this.guilds) if (this.guilds[g].m[uid]) return g; return null; }
+  tagOf(uid) { const g = this.gidOf(uid); return g ? this.guilds[g].tag : ""; }
+  async gsave() { await this.ctx.storage.put("guilds", this.guilds); }
+  gview(gid) {
+    const g = this.guilds[gid];
+    if (!g) return null;
+    const on = new Set(this.users().map(w => this.att(w).id));
+    return { id: gid, n: g.n, tag: g.tag, leader: g.leader, motd: g.motd || "", m: Object.entries(g.m).map(([id, v]) => ({ id, n: v.n, r: v.r, on: on.has(id) })) };
+  }
+  gsend(gid) { const g = this.guilds[gid]; if (!g) return; const v = this.gview(gid); for (const u in g.m) this.to(u, { t: "guild", g: v }); }
+  gsys(gid, m) { const g = this.guilds[gid]; if (g) for (const u in g.m) this.sys(u, "[Guild] " + m); }
+  rank(gid, uid) { const g = this.guilds[gid]; return g && g.m[uid] ? g.m[uid].r : null; }
+
+  // ---------- duels ----------
+  duelEnd(uid, msg) {
+    const d = this.duels.get(uid);
+    if (!d) return;
+    this.duels.delete(uid); this.duels.delete(d.o);
+    for (const u of [uid, d.o]) this.to(u, { t: "duelend" });
+    if (msg) this.all({ t: "sys", m: msg });
   }
 
   async fetch(req) {
@@ -173,6 +203,8 @@ export class World extends DurableObject {
       ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0 });
       const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id).map(b => ({ id: b.id, n: b.n, s: b.s }));
       ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList() }));
+      const myg = this.gidOf(u.id);
+      if (myg) { this.guilds[myg].m[u.id].n = name; this.gsend(myg); }
       this.all({ t: "j", id: u.id, n: name }, ws);
       return;
     }
@@ -182,7 +214,10 @@ export class World extends DurableObject {
       case "s": {
         if (!m.s || typeof m.s !== "object") return;
         const s = clean(m.s);
+        s.g = this.tagOf(me);
         a.s = s; ws.serializeAttachment(a);
+        const d = this.duels.get(me);
+        if (d && (this.dist(s, this.pos(d.o)) > DUEL_RANGE || Date.now() - d.start > DUEL_TIME)) this.duelEnd(me, `The duel between ${a.n} and ${this.name(d.o)} ended in a draw.`);
         this.all({ t: "s", id: me, s }, ws);
         return;
       }
@@ -355,6 +390,132 @@ export class World extends DurableObject {
         return;
       }
       case "tcancel": this.tradeEnd(me, `${a.n} cancelled the trade.`); return;
+
+      // ----- PvP: duels and the Ember Arena -----
+      case "dreq": {
+        const w = m.id ? this.sock(str(m.id, 64)) : this.byName(m.to);
+        if (!w) { this.sys(me, "That player is not online."); return; }
+        const tid = this.att(w).id;
+        if (tid === me) return;
+        if (this.duels.get(me) || this.duels.get(tid)) { this.sys(me, "One of you is already in a duel."); return; }
+        if (this.dist(this.pos(me), this.pos(tid)) > 30) { this.sys(me, `Move closer to ${this.att(w).n} to duel (within 30 m).`); return; }
+        this.dreq.set(tid, me);
+        this.to(tid, { t: "dreq", from: me, n: a.n });
+        this.sys(me, `Duel challenge sent to ${this.att(w).n}.`);
+        return;
+      }
+      case "dacc": {
+        const from = this.dreq.get(me);
+        this.dreq.delete(me);
+        if (!from || !this.sock(from) || this.duels.get(me) || this.duels.get(from)) { this.sys(me, "That challenge has expired."); return; }
+        const start = Date.now() + 3000;
+        this.duels.set(me, { o: from, start }); this.duels.set(from, { o: me, start });
+        this.to(me, { t: "duel", id: from, n: this.name(from), in: 3 });
+        this.to(from, { t: "duel", id: me, n: a.n, in: 3 });
+        return;
+      }
+      case "ddec": { const from = this.dreq.get(me); this.dreq.delete(me); if (from) this.sys(from, `${a.n} declined your duel.`); return; }
+      case "pvp": {
+        const tid = str(m.id, 64), d = int(m.d, 0, 3000), w = this.sock(tid);
+        if (!w || !d || tid === me) return;
+        const duel = this.duels.get(me), now = Date.now();
+        const okDuel = duel && duel.o === tid && now >= duel.start;
+        const okArena = inArena(this.pos(me)) && inArena(this.pos(tid)) && !this.duels.get(me) && !this.duels.get(tid);
+        if (!okDuel && !okArena) return;
+        if (this.dist(this.pos(me), this.pos(tid)) > 40) return;
+        this.to(tid, { t: "phit", from: me, n: a.n, d });
+        return;
+      }
+      case "pdown": {
+        const by = str(m.by, 64), duel = this.duels.get(me);
+        if (duel && duel.o === by) { this.duelEnd(me, `${this.name(by)} won a duel against ${a.n}!`); return; }
+        if (inArena(this.pos(me))) this.all({ t: "sys", m: `${this.name(by)} defeated ${a.n} in the Ember Arena.` });
+        return;
+      }
+
+      // ----- guilds -----
+      case "gcreate": {
+        if (this.gidOf(me)) { this.sys(me, "You are already in a guild."); return; }
+        const n = txt(m.n, 24), tag = txt(m.tag, 4).toUpperCase();
+        if (!/^[A-Za-z0-9 ']{3,24}$/.test(n) || !/^[A-Z0-9]{2,4}$/.test(tag)) { this.sys(me, "Guild names need 3-24 letters or numbers; tags need 2-4 letters or numbers."); return; }
+        for (const g of Object.values(this.guilds)) if (g.n.toLowerCase() === n.toLowerCase() || g.tag === tag) { this.sys(me, "That guild name or tag is already taken."); return; }
+        const gid = "g" + Date.now().toString(36);
+        this.guilds[gid] = { n, tag, leader: me, motd: "Welcome to " + n + "!", m: { [me]: { n: a.n, r: "leader" } } };
+        await this.gsave();
+        this.to(me, { t: "gcreated" });
+        this.gsend(gid);
+        this.all({ t: "sys", m: `${a.n} founded the guild ${n} <${tag}>.` });
+        return;
+      }
+      case "ginv": {
+        const gid = this.gidOf(me), rk = this.rank(gid, me);
+        if (!gid || rk === "member") { this.sys(me, "Only guild officers and the leader can invite."); return; }
+        const w = this.byName(m.to);
+        if (!w) { this.sys(me, "That player is not online."); return; }
+        const tid = this.att(w).id;
+        if (this.gidOf(tid)) { this.sys(me, `${this.att(w).n} is already in a guild.`); return; }
+        if (Object.keys(this.guilds[gid].m).length >= GUILD_MAX) { this.sys(me, "Your guild is full."); return; }
+        this.ginv.set(tid, { gid, from: me });
+        this.to(tid, { t: "ginv", n: a.n, g: this.guilds[gid].n, tag: this.guilds[gid].tag });
+        this.sys(me, `Guild invite sent to ${this.att(w).n}.`);
+        return;
+      }
+      case "gacc": {
+        const iv = this.ginv.get(me); this.ginv.delete(me);
+        if (!iv || !this.guilds[iv.gid] || this.gidOf(me)) { this.sys(me, "That guild invite has expired."); return; }
+        this.guilds[iv.gid].m[me] = { n: a.n, r: "member" };
+        await this.gsave();
+        this.gsys(iv.gid, `${a.n} joined the guild.`);
+        this.gsend(iv.gid);
+        return;
+      }
+      case "gdec": { const iv = this.ginv.get(me); this.ginv.delete(me); if (iv) this.sys(iv.from, `${a.n} declined your guild invite.`); return; }
+      case "gleave": {
+        const gid = this.gidOf(me);
+        if (!gid) return;
+        const g = this.guilds[gid];
+        delete g.m[me];
+        this.to(me, { t: "guild", g: null });
+        const left = Object.keys(g.m);
+        if (!left.length) { delete this.guilds[gid]; await this.gsave(); return; }
+        if (g.leader === me) { const nl = left.find(u => g.m[u].r === "officer") || left[0]; g.leader = nl; g.m[nl].r = "leader"; this.gsys(gid, `${g.m[nl].n} is now the guild leader.`); }
+        await this.gsave();
+        this.gsys(gid, `${a.n} left the guild.`);
+        this.gsend(gid);
+        return;
+      }
+      case "gkick": case "gpromote": case "gdemote": {
+        const gid = this.gidOf(me), g = gid && this.guilds[gid], rk = this.rank(gid, me);
+        if (!g) return;
+        const tid = Object.keys(g.m).find(u => g.m[u].n.toLowerCase() === String(m.to || "").toLowerCase());
+        if (!tid || tid === me) { this.sys(me, "No guild member with that name."); return; }
+        const tr = g.m[tid].r;
+        if (m.t === "gkick") {
+          if (!(rk === "leader" || (rk === "officer" && tr === "member"))) { this.sys(me, "You can't remove that member."); return; }
+          delete g.m[tid]; this.to(tid, { t: "guild", g: null }); this.sys(tid, `You were removed from ${g.n}.`);
+          this.gsys(gid, `${a.n} removed ${this.name(tid) === "Someone" ? "a member" : this.name(tid)} from the guild.`);
+        } else {
+          if (rk !== "leader") { this.sys(me, "Only the guild leader can change ranks."); return; }
+          g.m[tid].r = m.t === "gpromote" ? "officer" : "member";
+          this.gsys(gid, `${g.m[tid].n} is now ${m.t === "gpromote" ? "an officer" : "a member"}.`);
+        }
+        await this.gsave(); this.gsend(gid);
+        return;
+      }
+      case "gmotd": {
+        const gid = this.gidOf(me);
+        if (!gid || this.rank(gid, me) === "member") return;
+        this.guilds[gid].motd = txt(m.m, 140);
+        await this.gsave(); this.gsend(gid);
+        return;
+      }
+      case "gc": {
+        const gid = this.gidOf(me), text = txt(m.m, 160);
+        if (!text) return;
+        if (!gid) { this.sys(me, "You are not in a guild."); return; }
+        for (const u in this.guilds[gid].m) this.to(u, { t: "c", ch: "g", id: me, n: a.n, m: text });
+        return;
+      }
     }
   }
 
@@ -364,7 +525,10 @@ export class World extends DurableObject {
       this.tradeEnd(a.id, `${a.n} left the game, so the trade was cancelled.`);
       this.leaveParty(a.id, "left the game", a.n);
       this.release(a.id);
-      this.inv.delete(a.id); this.treq.delete(a.id);
+      this.inv.delete(a.id); this.treq.delete(a.id); this.dreq.delete(a.id); this.ginv.delete(a.id);
+      this.duelEnd(a.id, `${a.n} left the game, so the duel was cancelled.`);
+      const g = this.gidOf(a.id);
+      if (g) setTimeout(() => this.gsend(g), 50);
       this.all({ t: "l", id: a.id }, ws);
     }
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "bye"); } catch (e) {}
