@@ -54,7 +54,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #nps{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .np{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;font-size:11px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
 .np .b{width:64px;height:5px;margin:2px auto 0;background:#2a1a1a;border-radius:3px;overflow:hidden}.np .b i{display:block;height:100%;background:var(--hp)}
-.np.npc{color:var(--gold)}.np.pc{color:#9fe0a0}.np.pc span{font-size:12px}
+.np.npc{color:var(--gold)}.np.pc{color:#9fe0a0}.np.pc span{font-size:12px}.np.pt{color:#d0a8ff}
+#party{position:fixed;left:12px;top:84px;width:200px;display:grid;gap:5px;z-index:4}#party[hidden]{display:none}
+#party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
+#party .ph button{font-size:11px;min-height:24px;padding:2px 8px}
+.pm{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 7px}.pm .fn{font-size:12px;display:flex;justify-content:space-between;gap:6px}.pm .fn b{color:#e6d4ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm .fn span{color:var(--mute);font-size:11px;white-space:nowrap}
+.pm .bar{height:9px;margin-top:3px}.pm.far{opacity:.55}
+#ask{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;background:var(--plate2);border:1px solid #8a5ab0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;min-width:260px}#ask[hidden]{display:none}
+#ask p{margin:0 0 10px;font-weight:800}#ask .row{display:flex;gap:8px;justify-content:center}#ask .btn{min-height:40px;min-width:90px}
+#pmenu{position:fixed;z-index:9;background:var(--plate2);border:1px solid var(--edge);border-radius:10px;padding:6px;display:grid;gap:4px;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.6)}#pmenu[hidden]{display:none}
+#pmenu b{padding:2px 6px 4px;color:#9fe0a0}#pmenu .btn{text-align:left;min-height:36px}
+.tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tbox{border:1px solid var(--edge);border-radius:10px;padding:8px;min-height:90px}.tbox h3{margin:0 0 6px;font-size:14px}.tbox.ok{border-color:#7fd36a;box-shadow:0 0 0 1px #7fd36a inset}
+.trow{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 0}.trow .ic svg{width:22px;height:22px}.trow span.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .btn{min-height:28px;padding:2px 8px;font-size:12px}
+@media (max-width:700px){#party{top:150px;width:170px}}
 #chatbox{position:fixed;left:12px;bottom:52px;width:min(380px,70vw);z-index:6;display:flex;gap:6px}#chatbox[hidden]{display:none}#chatin{flex:1;font:15px "Nunito Sans";padding:7px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(22,20,26,.92);color:var(--ink);min-height:38px}#chatin:focus-visible{outline:2px solid var(--gold)}
 #chatbtn{position:fixed;left:12px;bottom:52px;z-index:5;font-size:12px;min-height:30px;padding:4px 10px}#chatbtn[hidden]{display:none}
 .np .qm{display:block;font:900 28px/1 Georgia,serif;margin-bottom:2px;text-shadow:0 0 6px rgba(0,0,0,.9),0 2px 2px #000,0 0 14px rgba(0,0,0,.6)}.np .qm.gold{color:#ffd23a}.np .qm.silver{color:#cfd4dc}.np .qm:empty{display:none}.np.bot{color:#8fd0ff}.ft.bot{color:#c8c8c8;font-size:12px}.np.boss{font-size:13px;color:#ffb36b}.np.tg{color:#fff}
@@ -84,6 +96,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
   <div id="mm"><canvas id="mini" width="170" height="170"></canvas><div id="zone"></div><div id="gold"></div><div id="online" style="font-size:11px;color:#8fd0ff"></div><div id="cloud" style="font-size:11px;color:#9a9"></div></div>
   <div id="sktab" title="Open skills"></div>
   <div id="tracker"></div>
+  <div id="party" hidden></div>
+  <div id="ask" hidden role="dialog"><p id="askT"></p><div class="row"><button class="btn" id="askY">Accept</button><button class="btn alt" id="askN">Decline</button></div></div>
+  <div id="pmenu" hidden></div>
   <div id="log"></div>
   <button class="btn alt" id="chatbtn" hidden title="Chat (Enter)">Chat · Enter</button>
   <form id="chatbox" hidden><input id="chatin" maxlength="160" autocomplete="off" placeholder="Say something to everyone online…" aria-label="Chat message"><button class="btn" type="submit">Send</button></form>
@@ -658,12 +673,36 @@ async function logout(){try{if(mpWS){mpWS.onclose=null;mpWS.close()}if(S){save()
 async function deleteCloud(){if(!ONLINE||!TOKEN)return;try{await fetch(SB_URL+'/rest/v1/players?id=eq.'+USER.id,{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN}})}catch(e){}}
 /* ================= multiplayer (Cloudflare world server) ================= */
 const MP_URL='wss://jtr-server.mr-mohd-badow.workers.dev/ws';
-let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0;const MPL={};
+let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0,mpPosT=0,mpPartyT=0,lastWh='';const MPL={};
+let PARTY={id:null,leader:null,m:[]},TR=null;
+const myId=()=>USER?USER.id:null,isSync=m=>mpOn&&m.sid!=null,inParty=id=>PARTY.m.some(p=>p.id===id);
+function mClaim(m){if(m.claimT&&T-m.claimT<2)return;m.claimT=T;if(!m.owner)m.owner=myId();mpSend({t:'mclaim',id:m.sid,max:m.max})}
+function mpMonReset(){if(typeof MSID==='undefined')return;for(const m of MSID){if(m.owner&&m.owner!==myId()&&!m.dead)m.state='return';m.owner=null}}
+const ASKQ=[];let askCur=null,askTO=0;
+function askBox(text,yes,onY,onN){ASKQ.push({text,yes,onY,onN});if(!askCur)askNext()}
+function askNext(){clearTimeout(askTO);askCur=ASKQ.shift()||null;const b=$('#ask');if(!askCur){b.hidden=true;return}$('#askT').textContent=askCur.text;$('#askY').textContent=askCur.yes;b.hidden=false;askTO=setTimeout(()=>askDo(false),30000)}
+function askDo(y){const c=askCur;if(!c)return;askCur=null;try{(y?c.onY:c.onN)()}catch(e){}askNext()}
+$('#askY').onclick=()=>askDo(true);$('#askN').onclick=()=>askDo(false);
+function openPMenu(r,x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),inP=inParty(r.id);
+ pm.innerHTML=`<b>${esc(r.name)}</b>${inP?'':`<button class="btn alt" data-pm="inv">Invite to party</button>`}<button class="btn alt" data-pm="trade">Trade</button><button class="btn alt" data-pm="wh">Whisper</button>${inP&&lead?`<button class="btn alt" data-pm="kick">Remove from party</button>`:''}`;
+ pm.hidden=false;pm.style.left=Math.min(x,innerWidth-190)+'px';pm.style.top=Math.min(y,innerHeight-200)+'px';
+ pm.onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm;pm.hidden=true;
+  if(k==='inv')mpSend({t:'pinv',id:r.id});else if(k==='trade')mpSend({t:'treq',id:r.id});else if(k==='kick')mpSend({t:'pkick',id:r.id});else{openChat();$('#chatin').value=`/w ${r.name} `}}}
+addEventListener('pointerdown',e=>{const pm=$('#pmenu');if(!pm.hidden&&!pm.contains(e.target))setTimeout(()=>{pm.hidden=true},0)},true);
+function partyUI(){const el=$('#party');if(!PARTY.m.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
+ const mem=PARTY.m.filter(p=>p.id!==myId()).map(p=>{const r=MPL[p.id],hp=r?r.hp:0,mh=r?r.mh:1,far=!r||Math.hypot(r.x-P.x,r.z-P.z)>60||inDungeon(r.x)!==inDungeon(P.x);
+  return `<div class="pm${far?' far':''}"><div class="fn"><b>${PARTY.leader===p.id?'★ ':''}${esc(p.n)}</b><span>${r?CLASSES[r.cls].n+' '+r.lvl:''}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,hp/mh*100))}%"></i></div></div>`}).join('');
+ el.innerHTML=`<div class="ph"><span>Party${PARTY.leader===myId()?' · you lead':''}</span><button class="btn alt" id="pleave">Leave</button></div>${mem}`;$('#pleave').onclick=()=>mpSend({t:'pleave'})}
+function tradeDone(m){const g=m.give||{items:{},gold:0},r=m.get||{items:{},gold:0};
+ for(const id in g.items)if(ITEMS[id])invAdd(id,-Math.min(have(id),g.items[id]));S.gold=Math.max(0,S.gold-Math.min(S.gold,g.gold||0));
+ for(const id in r.items)if(ITEMS[id])addItem(id,r.items[id]);S.gold+=r.gold||0;
+ const got=[...Object.keys(r.items).filter(id=>ITEMS[id]).map(id=>`${r.items[id]>1?r.items[id]+' ':''}${ITEMS[id].n}`),r.gold?r.gold+' gold':''].filter(Boolean).join(', ');
+ msg(`Trade with ${m.n} complete.${got?' You received '+got+'.':''}`,'#ffd166');TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}save();cloudPut(true);refreshPanel()}
 function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=mpOn?`${n+1} real player${n?'s':''} online · ${BOTS.length} bots`:`${BOTS.length+1} players online`}
 function mpConnect(){if(!ONLINE||!TOKEN||mpWS)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
  ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:TOKEN}));
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
- ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;for(const id in MPL)mpRemove(id);onlineCount();$('#chatbtn').hidden=true;closeChat();
+ ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;for(const id in MPL)mpRemove(id);mpMonReset();PARTY={id:null,leader:null,m:[]};partyUI();if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}onlineCount();$('#chatbtn').hidden=true;closeChat();
   if(e.code===4002){msg('You signed in somewhere else, so this window is no longer connected to the world.','#ff9a8a');return}
   if(was)msg('Lost connection to the world server. Reconnecting…','#ff9a8a');mpLater()};
  ws.onerror=()=>{}}
@@ -671,11 +710,26 @@ function mpLater(){if(!ONLINE)return;mpRetry=Math.min(30,(mpRetry||1)*2);setTime
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
  if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
-  const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat with everyone online.','#9fe0a0')}
+  if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null}else{q.hp=Math.min(q.max,hp);q.owner=o}}
+  const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat. Click a player to invite them to a party or trade. Type /help for chat commands.','#9fe0a0')}
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
  else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
  else if(m.t==='s'){mpState(MPL[m.id]||mpAdd(m.id,'Player',null),m.s)}
- else if(m.t==='c'){msg(`[${m.n}]: ${m.m}`,USER&&m.id===USER.id?'#ffe2b0':'#ffffff')}
+ else if(m.t==='c'){if(m.ch==='p')msg(`[Party] ${m.n}: ${m.m}`,'#d0a8ff');else if(m.ch==='w'){if(m.id===myId())msg(`To ${m.to}: ${m.m}`,'#ff9ad5');else{lastWh=m.n;msg(`From ${m.n}: ${m.m}`,'#ff9ad5')}}else msg(`[${m.n}]: ${m.m}`,m.id===myId()?'#ffe2b0':'#ffffff')}
+ else if(m.t==='sys')msg(m.m,'#d0a8ff');
+ else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
+ else if(m.t==='mown'){const q=MSID[m.id];if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
+ else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=MSID[sid];if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
+ else if(m.t==='mdie'){const q=MSID[m.id];if(!q)return;const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
+  if(cred){const mine=(m.dmg||{})[me]>0;rewardKill(q,mine);const others=Object.keys(m.dmg||{}).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(mine&&others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0')}
+  bossDown(q)}
+ else if(m.t==='party'){PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m}:{id:null,leader:null,m:[]};partyUI()}
+ else if(m.t==='pinv')askBox(`${m.n} invites you to a party.`,'Join party',()=>mpSend({t:'pacc'}),()=>mpSend({t:'pdec'}));
+ else if(m.t==='treq')askBox(`${m.n} wants to trade with you.`,'Trade',()=>mpSend({t:'tacc'}),()=>mpSend({t:'tdec'}));
+ else if(m.t==='topen'){TR={id:m.id,n:m.n,mine:{items:{},gold:0},theirs:{items:{},gold:0},acc:{}};$('#pmenu').hidden=true;openPanel('trade')}
+ else if(m.t==='tstate'){if(!TR)return;TR.mine=m.mine;TR.theirs=m.theirs;TR.acc=m.acc;if(panelKind==='trade')refreshPanel()}
+ else if(m.t==='tclose'){if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}msg(m.why||'Trade closed.','#ff9a8a')}
+ else if(m.t==='tdone')tradeDone(m)
  else if(m.t==='e'){msg(`${m.n} ${m.e}`,'#9fe0a0')}}
 function mpAdd(id,n,s){let r=MPL[id];if(!r){r=MPL[id]={kind:'pc',id,name:n||'Player',cls:'warrior',lvl:1,x:0,z:6,tx:0,tz:6,face:0,tf:0,y:0,ty:0,moving:false,swing:0,k:0,ph:0,act:'',g:null,u:null,key:'',seen:false,dead:false,actT:0}}else if(n&&n!=='Player')r.name=n;if(s)mpState(r,s);return r}
 function mpRemove(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r)}delete MPL[id]}
@@ -686,13 +740,15 @@ function mpModel(r,s){const key=[s.c,s.w,s.h,s.b,s.o].join('|');if(r.g&&r.key===
  if(ITEMS[s.h])u.helm.add(part(GS,ITEMS[s.h].c,.38,.24,.4,0,0,0,{metalness:.3}));
  if(ITEMS[s.b])u.torso.material=M(new THREE.Color(ITEMS[s.b].c).getHex(),{metalness:.3});
  f.position.set(r.x,gy(r.x,r.z),r.z);f.rotation.y=r.face;scene.add(f);pickable(f,r);r.g=f;r.u=u}
-function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;
+function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;r.hp=s.hp||0;r.mh=s.mh||1;
  if(!r.seen||Math.hypot(r.x-s.x,r.z-s.z)>25){r.seen=true;r.x=s.x;r.z=s.z;r.face=s.f}
  if(s.k!==r.k){if(r.k)r.swing=.35;r.k=s.k}mpModel(r,s)}
 function mpTick(dt){
  if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
-  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0},j=JSON.stringify(st);
-   if(j!==mpLast||mpBeat>4){mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}}
+  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP()},j=JSON.stringify(st);
+   if(j!==mpLast||mpBeat>4){mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}
+  mpPosT+=dt;if(mpPosT>=.2){mpPosT=0;const me=myId(),l=[];for(const q of MSID)if(q.owner===me&&!q.dead&&q.state!=='idle')l.push([q.sid,Math.round(q.x*100)/100,Math.round(q.z*100)/100,Math.round(q.face*100)/100,q.state==='chase'?1:2,q.swc||0]);if(l.length)mpSend({t:'mpos',l})}
+  mpPartyT+=dt;if(mpPartyT>.3&&PARTY.m.length){mpPartyT=0;partyUI()}}
  for(const id in MPL){const r=MPL[id],g=r.g;if(!g)continue;g.visible=!r.dead;if(r.dead)continue;
   const k=Math.min(1,dt*9),dx=r.tx-r.x,dz=r.tz-r.z;r.x+=dx*k;r.z+=dz*k;r.y+=(r.ty-r.y)*Math.min(1,dt*12);const mv=r.moving||Math.hypot(dx,dz)>.15;
   let df=r.tf-r.face;df=Math.atan2(Math.sin(df),Math.cos(df));r.face+=df*Math.min(1,dt*12);
@@ -702,7 +758,17 @@ function mpTick(dt){
   if(r.y>.05){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}}}
 function openChat(){if(!mpOn){msg('Chat needs a connection to the world server (sign in with an account).','#ff9a8a');return}$('#chatbox').hidden=false;$('#chatbtn').hidden=true;const i=$('#chatin');i.value='';i.focus()}
 function closeChat(){const b=$('#chatbox');if(!b)return;b.hidden=true;$('#chatin').blur();if(mpOn)$('#chatbtn').hidden=false;for(const k in K)K[k]=false}
-$('#chatbox').onsubmit=e=>{e.preventDefault();const t=$('#chatin').value.trim();if(t)mpSend({t:'c',m:t});closeChat()};
+function chatCmd(t){const m=t.match(/^\/(\w+)\s*(.*)$/);if(!m)return mpSend({t:'c',m:t});const c=m[1].toLowerCase(),rest=m[2].trim();
+ if(c==='p'||c==='party')return rest&&mpSend({t:'pc',m:rest});
+ if(c==='w'||c==='whisper'||c==='msg'){const mm=rest.match(/^(\S+)\s+(.+)$/);return mm?mpSend({t:'wh',to:mm[1],m:mm[2]}):msg('Use /w name message','#ff9a8a')}
+ if(c==='r'||c==='reply')return lastWh?mpSend({t:'wh',to:lastWh,m:rest}):msg('Nobody has whispered you yet.','#ff9a8a');
+ if(c==='invite'||c==='inv')return rest?mpSend({t:'pinv',to:rest}):msg('Use /invite name','#ff9a8a');
+ if(c==='leave')return mpSend({t:'pleave'});
+ if(c==='kick'){const p=PARTY.m.find(x=>x.n.toLowerCase()===rest.toLowerCase());return p?mpSend({t:'pkick',id:p.id}):msg('No party member with that name.','#ff9a8a')}
+ if(c==='trade')return rest?mpSend({t:'treq',to:rest}):msg('Use /trade name','#ff9a8a');
+ if(c==='who'){const n=Object.values(MPL).map(r=>r.name);return msg(n.length?'Online: '+n.join(', '):'No other real players online.','#9fe0a0')}
+ msg('Chat commands: /p message (party) · /w name message (whisper) · /r message (reply) · /invite name · /leave · /kick name · /trade name · /who','#9fe0a0')}
+$('#chatbox').onsubmit=e=>{e.preventDefault();const t=$('#chatin').value.trim();if(t)chatCmd(t);closeChat()};
 $('#chatin').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopPropagation()});
 $('#chatbtn').onclick=openChat;
 addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='play'&&e.target.tagName!=='INPUT'&&$('#chatbox').hidden){e.preventDefault();openChat()}});
@@ -1034,6 +1100,7 @@ placeGroup('spider',-82,98,6,13);placeGroup('bandit',88,92,6,14);placeGroup('gol
 [[-12,-50],[12,-72],[0,-92],[2,-102]].forEach(([x,z])=>spawnMonster('skeleton',DX+x,z));
 [[-12,-115],[12,-140],[0,-152],[1,-164]].forEach(([x,z])=>spawnMonster('wraith',DX+x,z));
 spawnMonster('gravelmaw',DX,-61);spawnMonster('widow',DX,-128);spawnMonster('warden',DX,-192);
+const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
 /* ================= player ================= */
@@ -1079,8 +1146,8 @@ function overlay(dt){
  NP.forEach((p,i)=>{const it=list[i];if(!it){p.e.style.display='none';return}const o=it[1];
   const isB=o.kind==='bot'||o.kind==='pc',isPC=o.kind==='pc',y=o.kind==='mon'?gy(o.x,o.z)+o.h+.5:gy(o.x,o.z)+2.9+(o.y||0),s=proj(o.x,y,o.z);if(!s){p.e.style.display='none';return}
   p.e.style.display='';p.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-100%)`;
-  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl:o.name+mk;
-  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?' pc':isB?' bot':' npc');p.b.style.display=isM?'':'none'}
+  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl+(isPC&&inParty(o.id)):o.name+mk;
+  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?(inParty(o.id)?' pc pt':' pc'):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
   if(isM)p.i.style.width=(o.hp/o.max*100)+'%'});
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const s=proj(f.x+f.dx*f.t,f.y+f.t*1.6,f.z);
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
@@ -1146,7 +1213,9 @@ const CL=()=>CLASSES[S.cls],isMelee=()=>!!CL().melee,mr=()=>CL().range+.4;
 function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.01:0);return{d:Math.round(d*(c?cm:1)),c}}
 function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
-function dealDmg(m,d,c,split,col){if(m.dead)return;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));if(m.state!=='return')m.state='chase';P.combatT=0;combatXP(d,split||CL().split);if(m.hp<=0)killMon(m)}
+function dealDmg(m,d,c,split,col){if(m.dead)return;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(d,split||CL().split);
+ if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:m.sid,d,max:m.max,rt:m.d.boss?150:25});if(m.hp<=0)m.hp=.5;return}
+ if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
 function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
 function addDot(m,total,dur,split,col){(m.dots=m.dots||[]).push({dps:total/dur,t:dur,acc:0,split,col});if(m.state!=='return')m.state='chase';P.combatT=0}
 function tickDots(m,dt){if(!m.dots||!m.dots.length)return;for(const d of m.dots){d.t-=dt;d.acc+=dt;if(d.acc>=1){d.acc-=1;dealDmg(m,Math.max(1,Math.round(d.dps)),false,d.split,d.col);if(m.dead)return}}m.dots=m.dots.filter(d=>d.t>0)}
@@ -1155,12 +1224,11 @@ const STEALTH_M=new THREE.MeshStandardMaterial({color:0x6a5a8a,transparent:true,
 function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om)o.userData.om=o.material;o.material=STEALTH_M}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}})}
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
- const xp=m.d.xp||Math.round(m.d.hp*.4);addXP('c',S.cls,xp);const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
+ if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
+function bossDown(m){if(!m.d.boss)return;toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper in the Hollow.')}}
+function rewardKill(m,full){const base=m.d.xp||Math.round(m.d.hp*.4),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);dropLoot(m.x,m.z,drops,gold);
- if(m.add)return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m));
- qEvent('kill',m.type,1);
- if(m.d.boss){toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper in the Hollow.')}}
- save()}
+ if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)}
 function hurtPlayer(dmg){if(P.dead||state!=='play')return;const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
@@ -1253,7 +1321,7 @@ function chatMsg(n,t){if(state==='play')msg(`[${n}]: ${t}`,'#8fd0ff')}
 function botChat(b,line){const pool=CHAT[b.act?b.act.t:'idle']||CHAT.idle;chatMsg(b.name,line||pool[Math.floor(Math.random()*pool.length)])}
 function botCongrats(){if(Math.random()<.6){const b=BOTS[Math.floor(Math.random()*BOTS.length)];setTimeout(()=>chatMsg(b.name,['gz','grats!','nice one','gz :)','congrats'][Math.floor(Math.random()*5)]),800+Math.random()*2000)}}
 function botPick(b){const r=Math.random(),L=b.lvl,idle=()=>({t:'idle',x:rnd(-14,14),z:rnd(-14,14),dur:rnd(20,50)});
- if(r<.25)return idle();
+ if(r<.25||(mpOn&&r>=.55))return idle();
  if(r<.55){const sk=['woodcutting','mining','fishing'][Math.floor(Math.random()*3)],types=Object.keys(NODES).filter(t=>NODES[t].sk===sk&&NODES[t].req<=L&&t!=='starlight'),t=types[Math.floor(Math.random()*types.length)],ns=nodes.filter(n=>n.type===t&&n.alive&&!(n.x<-100&&n.z<-100));
   if(!ns.length)return idle();return{t:'gather',n:ns[Math.floor(Math.random()*ns.length)],sk,dur:rnd(50,110)}}
  const types=Object.keys(MON).filter(k=>!MON[k].boss&&!MON[k].elite&&!['bat','skeleton','wraith'].includes(k)&&MON[k].lvl<=L+2&&MON[k].lvl>=L-10);if(!types.length)return idle();
@@ -1261,7 +1329,7 @@ function botPick(b){const r=Math.random(),L=b.lvl,idle=()=>({t:'idle',x:rnd(-14,
 function botGo(b,x,z){b.path=findPath(b.x,b.z,x,z)||[];b.pi=0}
 function botStep(b,dt,sp){const wp=b.path[b.pi];if(!wp)return true;const dx=wp[0]-b.x,dz=wp[1]-b.z,d=Math.hypot(dx,dz);if(d<.4){b.pi++;return b.pi>=b.path.length}
  const st=Math.min(d,sp*dt);tryMove(b,dx/d*st,dz/d*st,.5);pushOut(b,.5);b.face=Math.atan2(dx,dz);b.moving=true;return false}
-function botHit(b,m,d){if(m.dead||b.dead)return;m.hp-=d;if(Math.hypot(m.x-P.x,m.z-P.z)<25)floatText(m.x,gy(m.x,m.z)+m.h,m.z,d,'bot');if(m.state!=='chase'||m.tgt){m.state='chase';m.tgt=b}
+function botHit(b,m,d){if(m.dead||b.dead||isSync(m))return;m.hp-=d;if(Math.hypot(m.x-P.x,m.z-P.z)<25)floatText(m.x,gy(m.x,m.z)+m.h,m.z,d,'bot');if(m.state!=='chase'||m.tgt){m.state='chase';m.tgt=b}
  if(m.hp<=0){m.dead=true;m.hp=0;m.dots=[];m.rt=25;m.g.visible=false;m.tgt=null;if(P.target===m)P.target=null;b.tgt=null;if(Math.random()<.08&&dist(b,P)<40)chatMsg(b.name,['ez','gg','another one down','nice drop'][Math.floor(Math.random()*4)])}}
 function botHurt(b,dmg,m){b.hp-=Math.round(dmg*rnd(.5,.9));if(b.hp<b.max*.35&&b.eatT<=0){b.eatT=15;b.hp=Math.min(b.max,b.hp+b.max*.45)}
  if(b.hp<=0){b.dead=true;b.rt=12;b.g.visible=false;b.tgt=null;b.act=null;mons.forEach(o=>{if(o.tgt===b){o.tgt=null;o.state='return'}});if(dist(b,P)<40)setTimeout(()=>chatMsg(b.name,['brb, died lol','that '+m.d.n.toLowerCase()+' got me','ouch']  [Math.floor(Math.random()*3)]),4000)}}
@@ -1418,7 +1486,7 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
  if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
 function openPanel(k,a){panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
-function closePanel(){panelKind=null;$('#panel').hidden=true}
+function closePanel(){if(panelKind==='trade'&&TR)mpSend({t:'tcancel'});panelKind=null;$('#panel').hidden=true}
 function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;if(panelKind==='map')drawMap()}
 const inputsHTML=(inp)=>Object.entries(inp).map(([k,v])=>`<span style="color:${have(k)>=v?'#7fd36a':'#ff9a8a'}">${v} ${esc(ITEMS[k].n)} (${have(k)})</span>`).join(' · ');
 function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=maxCraft(r),lok=skLvl(r.sk)>=r.lvl,tk=TOOLFOR[r.sk],tok=toolOK(r.sk);
@@ -1426,6 +1494,14 @@ function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=max
 const xbar=(x,l)=>`<div class="bar"><i style="width:${l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100}%"></i></div>`;
 const totalSkill=()=>Object.keys(SKILLS).reduce((a,k)=>a+skLvl(k),0);
 const render={
+ trade(){if(!TR)return['Trade','<p class="m">No trade open.</p>'];const row=(id,n,act)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id]?ITEMS[id].n:id)}</span>${act||''}</div>`;
+  const list=(o,mine)=>{const ks=Object.keys(o.items||{}).filter(id=>ITEMS[id]);return (ks.length?ks.map(id=>row(id,o.items[id],mine?`<button class="btn alt" data-act="trem" data-id="${id}" aria-label="Remove">−</button>`:'')).join(''):'<p class="m">Nothing yet.</p>')+(o.gold?`<div class="trow" style="color:#ffd166">${o.gold} gold</div>`:'')};
+  const off=TR.mine.items||{},bag=Object.keys(S.inv).filter(id=>ITEMS[id]&&ITEMS[id].t!=='quest'&&have(id)-(off[id]||0)>0).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n));
+  return[`Trade with ${TR.n}`,`<p class="m">Add items and gold, then both of you press Accept. Changing an offer resets both accepts.</p>
+  <div class="tcols"><div class="tbox${TR.acc.me?' ok':''}"><h3>Your offer${TR.acc.me?' · accepted':''}</h3>${list(TR.mine,1)}</div><div class="tbox${TR.acc.them?' ok':''}"><h3>${esc(TR.n)}${TR.acc.them?' · accepted':''}</h3>${list(TR.theirs,0)}</div></div>
+  <div class="trow" style="margin:10px 0"><label for="tgold">Gold</label><input id="tgold" type="number" min="0" max="${S.gold}" value="${TR.mine.gold||0}" style="width:110px;font:15px 'Nunito Sans';padding:6px;border-radius:8px;border:1px solid var(--edge);background:#1d1a20;color:var(--ink)"><button class="btn alt" data-act="tgold">Set gold</button><span class="m">You have ${S.gold}</span></div>
+  <div class="trow" style="gap:8px"><button class="btn" data-act="tok"${TR.acc.me?' disabled':''}>${TR.acc.me?'Waiting for '+esc(TR.n)+'…':'Accept trade'}</button><button class="btn alt" data-act="tcancel">Cancel</button></div>
+  <h3 style="margin-top:14px">Your bag</h3>${bag.length?bag.map(id=>{const left=have(id)-(off[id]||0);return row(id,left,`<button class="btn alt" data-act="tadd" data-id="${id}" data-n="1">Add 1</button>${left>1?`<button class="btn alt" data-act="tadd" data-id="${id}" data-n="${left}">All</button>`:''}`)}).join(''):'<p class="m">Nothing tradeable in your bag.</p>'}`]},
  hero(){const eqs=[['weapon','Weapon'],['off','Off-hand'],['head','Head'],['body','Body'],['ring','Ring'],['neck','Neck']];
   const inv=Object.keys(S.inv).filter(k=>S.inv[k]>0);
   let det='<span class="m">Select an item to see what it does.</span>';
@@ -1484,7 +1560,9 @@ const render={
   <h3>Skills</h3><p>All 24 skills from the design: nine combat skills trained by fighting (Attack, Strength, Defence, Ranged, Magic, Vitality, Faith, Summoning, Assassination), six gathering skills (Mining, Woodcutting, Fishing, Herbalism, Hunting, Farming) and nine production skills (Smithing, Cooking, Alchemy, Tailoring, Jewelcrafting, Enchanting, Construction, Fletching, Engineering).</p>
   <h3>Toolbelt</h3><p>Each gathering and crafting skill except Cooking needs its tool on your belt. You start with a pickaxe, hatchet, fishing rod, hammer and knife; Pell sells the rest.</p>
   <h3>The loop</h3><p>Explore and take quests, fight for loot or gather, craft gear, potions and bombs, build your house, trade at the Ember Exchange, and grow stronger. Boss materials from the Cinder Hollow feed the legendary Emberfall weapons.</p>
-  <p class="m">The other players you meet are computer-controlled bots: they gather, hunt, chat and trade, but cannot join your party. Not included yet: real multiplayer and the 20-player target, guilds, PvP, raids and mounts. Sign in with an account to save your progress online, or play offline to keep it in this browser.</p>
+  <h3>Playing together</h3><p>Sign in with an account to join the shared world. Real players have green names; your party members are purple. Monsters are shared: everyone fights the same monster, kills count for everyone who hit it, and each of you gets your own loot roll. Party members within 60 m also get quest credit, their own loot and half the kill's experience.</p>
+  <p><kbd>Enter</kbd> chat · click a player to invite, trade or whisper · <code>/p</code> party chat · <code>/w name</code> whisper · <code>/r</code> reply · <code>/invite name</code> · <code>/leave</code> · <code>/trade name</code> · <code>/who</code></p>
+  <p class="m">Blue names are computer-controlled bots. Not included yet: guilds, PvP, raids and mounts. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
 };
 function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NODES[t].req>l)o.push([NODES[t].req,NODES[t].n]);for(const r of RECIPES)if(r.sk===k&&r.lvl>l)o.push([r.lvl,ITEMS[r.id].n]);
@@ -1579,7 +1657,10 @@ $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='tab'){mkTab=id;refreshPanel()}else if(a==='cls')switchClass(id);else if(a==='unbelt')unbelt(id);else if(a==='open')openPanel(id,b.dataset.s);
  else if(a==='build')build();else if(a==='plant')plant(+id,b.dataset.s);else if(a==='harvest')harvest(+id);
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Click again to permanently delete';return}S=null;if(ONLINE){deleteCloud().then(()=>location.reload());return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
- else if(a==='logout')logout();});
+ else if(a==='logout')logout();
+ else if(a==='tadd'||a==='trem'||a==='tgold'){if(!TR)return;const o={items:Object.assign({},TR.mine.items),gold:TR.mine.gold||0};
+  if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
+ else if(a==='tok')mpSend({t:'tok'});else if(a==='tcancel')closePanel();});
 $('#pclose').onclick=closePanel;
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panelKind===b.dataset.open?closePanel():openPanel(b.dataset.open));
 
@@ -1596,7 +1677,7 @@ function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';m
  else mc.drawImage(world,(-160-P.x)*s,(-160-P.z)*s,320*s,320*s);
  for(const m of mons)if(!m.dead){const x=(m.x-P.x)*s,y=(m.z-P.z)*s;if(Math.abs(x)<W/2&&Math.abs(y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc((b.x-P.x)*s,(b.z-P.z)*s,2.2,0,TAU);mc.fill()}
- for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle='#9fe0a0';mc.beginPath();mc.arc((r.x-P.x)*s,(r.z-P.z)*s,3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
+ for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle=inParty(r.id)?'#d0a8ff':'#9fe0a0';mc.beginPath();mc.arc((r.x-P.x)*s,(r.z-P.z)*s,3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
  for(const L of LOOT){mc.fillStyle=QB[L.q];mc.fillRect((L.x-P.x)*s-2,(L.z-P.z)*s-2,4,4)}
  for(const k in npcs){const n=npcs[k];mc.fillStyle='#ffd166';mc.beginPath();mc.arc((n.x-P.x)*s,(n.z-P.z)*s,2.6,0,TAU);mc.fill()}
  mc.rotate(-P.face+Math.PI);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(0,-6);mc.lineTo(4,5);mc.lineTo(-4,5);mc.fill();mc.restore()}
@@ -1669,6 +1750,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ray=new THREE.Raycaster(),_m=new THREE.Vector2();
 function click(cx,cy){if(P.dead)return;_m.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(_m,camera);
  for(const h of ray.intersectObjects(pickables,false)){const r=h.object.userData.ref;if(!r)continue;
+  if(r.kind==='pc'){openPMenu(r,cx,cy);return}
   if(r.kind==='mon'){if(r.dead)continue;if(P.target===r){P.attacking=true;if(isMelee()&&!inRange(r,mr()))P.goto={x:r.x,z:r.z,r:r.rad+2.2,follow:r}}else setTarget(r);return}
   if(r.cond&&!r.cond())continue;if(r.kind==='node'||r.kind==='int'||r.kind==='loot'){goInteract(r);return}}
  const g=ray.intersectObjects(ground,false)[0];if(g){P.goto=makeGoto(g.point.x,g.point.z,.4);fxRing(g.point.x,g.point.z,.8,0xffd166,.4)}}
@@ -1681,7 +1763,7 @@ function hoverLabel(r){
  if(r.kind==='mon'){if(r.dead)return null;const ar=aggroRange(r);return `<b style="color:${diffCol(r.lvl)}">${esc(r.d.n)}</b><small>${r.d.boss?'Boss · ':''}Level ${r.lvl} · ${Math.ceil(r.hp)} / ${r.max} health</small><small style="color:${ar?'#ff9a8a':'#7fd36a'}">${ar?`Aggressive · notices you within ${Math.round(ar)} m`:'Passive · only fights back'}</small>`}
  if(r.kind==='node'){const d=r.def,ok=skLvl(d.sk)>=d.req,tk=TOOLFOR[d.sk];return `<b>${esc(d.n)}</b><small><span style="color:${ok?'#7fd36a':'#ff9a8a'}">${SKILLS[d.sk]} ${d.req}</span> · ${esc(ITEMS[d.item].n)}${tk?` · <span style="color:${S.tools[tk]?'#b9ab95':'#ff9a8a'}">${esc(TOOLN[tk])}${S.tools[tk]?'':' needed'}</span>`:''}${r.alive?'':' · depleted'}</small>`}
  if(r.kind==='loot')return `<b>Loot</b><small>${r.items.map(([id,n])=>`<span style="color:${QCOL[quality(id)]}">${n>1?n+' ':''}${esc(ITEMS[id].n)}</span>`).join('<br>')}${r.gold?`${r.items.length?'<br>':''}<span style="color:#ffd166">${r.gold} gold</span>`:''}</small>`;
- if(r.kind==='pc')return r.dead?null:`<b style="color:#9fe0a0">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small style="color:#9fe0a0">Real player · press Enter to chat</small>`;
+ if(r.kind==='pc')return r.dead?null:`<b style="color:#9fe0a0">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small style="color:#9fe0a0">Real player${inParty(r.id)?' · in your party':''} · click for party, trade or whisper</small>`;
  if(r.kind==='bot')return r.dead?null:`<b style="color:#8fd0ff">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small>${esc(botActText(r))}</small><small style="color:#8a8a9a">Computer-controlled player</small>`;
  if(r.cond&&!r.cond())return null;if(r.kind==='int')return `<b style="color:${npcs[r.id]?'#ffd166':'#f3ead9'}">${esc(r.name)}</b><small>${esc(r.label)}</small>`;
  return null}
@@ -1736,11 +1818,13 @@ function updateMonsters(dt){
   if(m.dead){if(m.rt>0){m.rt-=dt;if(m.rt<=0&&m.qid&&!qmonNeeded(m.qid))m.rt=2;else if(m.rt<=0){m.dead=false;m.hp=m.max;m.x=m.sx;m.z=m.sz;m.state='idle';m.g.visible=true;m.stun=m.root=0;m.enr=false}}continue}
   tickDots(m,dt);if(m.dead)continue;m.stun=Math.max(0,m.stun-dt);m.root=Math.max(0,m.root-dt);m.atkT-=dt;m.ph+=dt;
   const dp=Math.hypot(P.x-m.x,P.z-m.z),sameArea=inDungeon(P.x)===inDungeon(m.x),alive=state==='play'&&!P.dead&&sameArea;
-  let mv=0,tx=m.x,tz=m.z,sp=d.spd;
-  if(m.state==='idle'){
+  let mv=0,tx=m.x,tz=m.z,sp=d.spd;const rem=isSync(m)&&m.owner&&m.owner!==myId();
+  if(rem){if(m.rx==null){m.rx=m.x;m.rz=m.z;m.rf=m.face}const dx=m.rx-m.x,dz=m.rz-m.z,l=Math.hypot(dx,dz);if(l>15){m.x=m.rx;m.z=m.rz}else{const k=Math.min(1,dt*8);m.x+=dx*k;m.z+=dz*k}
+   m.rwalk=l>.2?1:0;let df=m.rf-m.face;df=Math.atan2(Math.sin(df),Math.cos(df));m.face+=df*Math.min(1,dt*10);if(m.rsw!==m.lsw){if(m.lsw!=null)m.swing=.4;m.lsw=m.rsw}}
+  else if(m.state==='idle'){
    m.wt-=dt;if(m.wt<=0){m.wt=rnd(3,7);if(!d.boss){m.wx=m.sx+rnd(-6,6);m.wz=m.sz+rnd(-6,6)}}
    if(Math.hypot(m.wx-m.x,m.wz-m.z)>.5){tx=m.wx;tz=m.wz;mv=1;sp=d.spd*.35}
-   if(alive&&!(P.stealth>0)&&dp<aggroRange(m))m.state='chase';
+   if(alive&&!(P.stealth>0)&&dp<aggroRange(m)){m.state='chase';if(isSync(m))mClaim(m)}
   }else if(m.state==='chase'&&m.tgt){const b=m.tgt;
    if(b.dead||Math.hypot(m.x-m.sx,m.z-m.sz)>42){m.tgt=null;m.state='return'}
    else{const db=Math.hypot(b.x-m.x,b.z-m.z),reach=m.rad+1.3;if(db>reach){tx=b.x;tz=b.z;mv=1}else{m.face=Math.atan2(b.x-m.x,b.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=2;m.swing=.4;botHurt(b,d.dmg,m)}}}
@@ -1750,9 +1834,10 @@ function updateMonsters(dt){
     if(d.boss&&!m.stun)bossMech(m,dt)}
   }else if(m.state==='return'){m.tgt=null;tx=m.sx;tz=m.sz;mv=1;sp=d.spd*1.6;m.hp=Math.min(m.max,m.hp+m.max*.5*dt);if(Math.hypot(m.x-m.sx,m.z-m.sz)<1){m.state='idle';m.hp=m.max}}
   if(mv&&!m.stun&&!(m.root&&m.state!=='return')){const dx=tx-m.x,dz=tz-m.z,l=Math.hypot(dx,dz);if(l>.05){const st=Math.min(l,sp*dt);tryMove(m,dx/l*st,dz/l*st,m.rad*.6);m.face=Math.atan2(dx,dz);m.walk=1}}else m.walk=0;
+  if(rem)m.walk=m.rwalk;else if(isSync(m)&&m.state==='return'&&m.owner===myId()){m.owner=null;mpSend({t:'mrel',id:m.sid})}
   // visuals
   const g=m.g,U=m.U,y=gy(m.x,m.z)+(d.fly?1.6+Math.sin(m.ph*3)*.25:0);g.position.set(m.x,y,m.z);g.rotation.y=m.face;
-  const w=m.walk?Math.sin(m.ph*10):0;m.swing=Math.max(0,(m.swing||0)-dt);
+  if((m.swing||0)>(m._ps||0)+.01)m.swc=(m.swc||0)+1;const w=m.walk?Math.sin(m.ph*10):0;m.swing=Math.max(0,(m.swing||0)-dt);m._ps=m.swing;
   if(U.bob){U.bob.scale.y=.75+Math.sin(m.ph*(m.walk?9:4))*.08}
   if(U.legs)U.legs.forEach((l,j)=>{l.rotation.x=(j%2?w:-w)*.6});
   if(U.wings)U.wings.forEach((wg,j)=>{wg.rotation.z=(j?-1:1)*Math.sin(m.ph*16)*.7});

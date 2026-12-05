@@ -3,5 +3,7 @@
   "main": "src/index.js",
   "compatibility_date": "2025-11-01",
   "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true }
 }

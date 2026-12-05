@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.4**
+**Current version: v0.5**
 
 ## Play
 
@@ -14,14 +14,26 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.5 | [versions/v0.5](versions/v0.5/) | Shared monsters and loot, parties, trading, whispers |
 | v0.4 | [versions/v0.4](versions/v0.4/) | Multiplayer: see other real players, chat |
 | v0.3 | [versions/v0.3](versions/v0.3/) | Accounts and online saves, skill guides, bot players, quest markers |
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`).
 
 ## Changelog
+
+### v0.5
+- **Shared monsters:** everyone online fights the same monsters. Health, kills and respawns are kept by the world server; a monster's movement and attacks are driven by the player it is fighting and shown to everyone else.
+- **Fair loot:** every player who hit a monster gets kill credit, quest credit and their own loot roll.
+- **Parties (up to 5):** click a player or type `/invite name`. Party frames show members' health; party members are purple on the map. Members within 60 m of a kill get quest credit, their own loot and half the kill's experience. `/p` party chat, `/leave`, `/kick name`.
+- **Trading:** click a player (or `/trade name`) when within 25 m. Both sides add items and gold, and the trade happens only when both press Accept; changing an offer resets both accepts.
+- **Whispers:** `/w name message`, `/r` to reply, `/who` lists who is online.
+- **Database keep-alive:** the world server pings Supabase once a day so the free project never pauses.
+- Bots no longer hunt monsters while you are online, so they don't steal shared kills.
+- Known limit: boss mechanics (ground circles) only target the player the boss is fighting; boss adds are not shared.
+
 
 ### v0.4
 - **Multiplayer:** signed-in players now see each other in the world in real time, with their name, class, level and equipped gear, and with walking, jumping, attacking and gathering animations. Real players have green names and green dots on the minimap.
@@ -68,7 +80,7 @@ Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`).
 
 ## Notes for testers
 
-- Signed-in players see each other (green names). Bots (blue names) keep the world lively. Monsters and loot are not shared yet.
+- Signed-in players share one world (green names, purple for your party). Bots (blue names) keep the world lively.
 - Sign in to save online. Offline progress is saved in your own browser (local storage), and clearing site data deletes it.
 - Usernames have no password reset. If a friend forgets their password, the game owner can reset it in the Supabase dashboard (Authentication → Users).
 - Please report bugs and balance feedback as GitHub issues, and mention which version you played.
