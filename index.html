@@ -54,7 +54,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #nps{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .np{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;font-size:11px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
 .np .b{width:64px;height:5px;margin:2px auto 0;background:#2a1a1a;border-radius:3px;overflow:hidden}.np .b i{display:block;height:100%;background:var(--hp)}
-.np.npc{color:var(--gold)}.np .qm{display:block;font:900 28px/1 Georgia,serif;margin-bottom:2px;text-shadow:0 0 6px rgba(0,0,0,.9),0 2px 2px #000,0 0 14px rgba(0,0,0,.6)}.np .qm.gold{color:#ffd23a}.np .qm.silver{color:#cfd4dc}.np .qm:empty{display:none}.np.bot{color:#8fd0ff}.ft.bot{color:#c8c8c8;font-size:12px}.np.boss{font-size:13px;color:#ffb36b}.np.tg{color:#fff}
+.np.npc{color:var(--gold)}.np.pc{color:#9fe0a0}.np.pc span{font-size:12px}
+#chatbox{position:fixed;left:12px;bottom:52px;width:min(380px,70vw);z-index:6;display:flex;gap:6px}#chatbox[hidden]{display:none}#chatin{flex:1;font:15px "Nunito Sans";padding:7px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(22,20,26,.92);color:var(--ink);min-height:38px}#chatin:focus-visible{outline:2px solid var(--gold)}
+#chatbtn{position:fixed;left:12px;bottom:52px;z-index:5;font-size:12px;min-height:30px;padding:4px 10px}#chatbtn[hidden]{display:none}
+.np .qm{display:block;font:900 28px/1 Georgia,serif;margin-bottom:2px;text-shadow:0 0 6px rgba(0,0,0,.9),0 2px 2px #000,0 0 14px rgba(0,0,0,.6)}.np .qm.gold{color:#ffd23a}.np .qm.silver{color:#cfd4dc}.np .qm:empty{display:none}.np.bot{color:#8fd0ff}.ft.bot{color:#c8c8c8;font-size:12px}.np.boss{font-size:13px;color:#ffb36b}.np.tg{color:#fff}
 .ft{position:absolute;left:0;top:0;font-weight:800;font-size:16px;text-shadow:0 1px 2px #000,0 0 3px #000;transform:translate(-50%,-50%);white-space:nowrap}
 .ft.crit{font-size:22px;color:#ffd166}.ft.dot{color:#9adf6a}.ft.shadow{color:#c49aff}.ft.hurt{color:#ff6b5b}.ft.heal{color:#7fd36a}.ft.xp{color:#c9a0ff;font-size:13px}.ft.loot{color:var(--gold);font-size:13px}
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-family:Marcellus,serif;font-size:clamp(22px,4vw,34px);color:var(--gold);text-shadow:0 2px 8px #000;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -82,6 +85,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
   <div id="sktab" title="Open skills"></div>
   <div id="tracker"></div>
   <div id="log"></div>
+  <button class="btn alt" id="chatbtn" hidden title="Chat (Enter)">Chat · Enter</button>
+  <form id="chatbox" hidden><input id="chatin" maxlength="160" autocomplete="off" placeholder="Say something to everyone online…" aria-label="Chat message"><button class="btn" type="submit">Send</button></form>
   <div id="cast" hidden><i></i><span></span></div>
   <div id="prompt" hidden></div>
   <div id="bar"></div>
@@ -630,7 +635,7 @@ const lbusy=b=>['#lin','#lup','#loff'].forEach(q=>$(q).disabled=b);
 function authErr(e){const m=String(e&&e.message||e);
  if(m==='confirm')return 'Account created, but the server is asking for email confirmation. The game owner needs to turn off "Confirm email" in Supabase, then sign in.';
  if(/already registered|already exists|duplicate/i.test(m))return 'That username is taken. Pick another one, or sign in.';
- if(/invalid login|invalid credentials/i.test(m))return 'Wrong username or password.';
+ if(/invalid login|invalid credentials/i.test(m))return 'Wrong username or password. New here? Type a username and password, then click Create account.';
  if(/not confirmed/i.test(m))return 'This account still needs email confirmation. The game owner needs to turn off "Confirm email" in Supabase.';
  if(/fetch|network|load failed|NetworkError/i.test(m))return "Can't reach the game server from this page. Accounts work on the game's GitHub link; you can still play offline here.";
  if(/rate limit/i.test(m))return 'Too many attempts. Wait a minute and try again.';
@@ -649,8 +654,58 @@ async function afterLogin(ses,fresh){TOKEN=ses.access_token;USER=ses.user;
  ONLINE=true;CLOUD=data&&data.data&&data.data.cx?data.data:null;if(fresh||!CLOUD)$('#nm').value=uname().slice(0,16)||'Wanderer';
  $('#login').hidden=true;$('#title').hidden=false;titleScreen()}
 function playOffline(){ONLINE=false;CLOUD=null;$('#login').hidden=true;$('#title').hidden=false;titleScreen()}
-async function logout(){try{if(S){save();await cloudPut(true)}if(sb)await sb.auth.signOut()}catch(e){}location.reload()}
+async function logout(){try{if(mpWS){mpWS.onclose=null;mpWS.close()}if(S){save();await cloudPut(true)}if(sb)await sb.auth.signOut()}catch(e){}location.reload()}
 async function deleteCloud(){if(!ONLINE||!TOKEN)return;try{await fetch(SB_URL+'/rest/v1/players?id=eq.'+USER.id,{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN}})}catch(e){}}
+/* ================= multiplayer (Cloudflare world server) ================= */
+const MP_URL='wss://jtr-server.mr-mohd-badow.workers.dev/ws';
+let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0;const MPL={};
+function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=mpOn?`${n+1} real player${n?'s':''} online · ${BOTS.length} bots`:`${BOTS.length+1} players online`}
+function mpConnect(){if(!ONLINE||!TOKEN||mpWS)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
+ ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:TOKEN}));
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
+ ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;for(const id in MPL)mpRemove(id);onlineCount();$('#chatbtn').hidden=true;closeChat();
+  if(e.code===4002){msg('You signed in somewhere else, so this window is no longer connected to the world.','#ff9a8a');return}
+  if(was)msg('Lost connection to the world server. Reconnecting…','#ff9a8a');mpLater()};
+ ws.onerror=()=>{}}
+function mpLater(){if(!ONLINE)return;mpRetry=Math.min(30,(mpRetry||1)*2);setTimeout(mpConnect,mpRetry*1000)}
+function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
+function mpMsg(m){
+ if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
+  const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat with everyone online.','#9fe0a0')}
+ else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
+ else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
+ else if(m.t==='s'){mpState(MPL[m.id]||mpAdd(m.id,'Player',null),m.s)}
+ else if(m.t==='c'){msg(`[${m.n}]: ${m.m}`,USER&&m.id===USER.id?'#ffe2b0':'#ffffff')}
+ else if(m.t==='e'){msg(`${m.n} ${m.e}`,'#9fe0a0')}}
+function mpAdd(id,n,s){let r=MPL[id];if(!r){r=MPL[id]={kind:'pc',id,name:n||'Player',cls:'warrior',lvl:1,x:0,z:6,tx:0,tz:6,face:0,tf:0,y:0,ty:0,moving:false,swing:0,k:0,ph:0,act:'',g:null,u:null,key:'',seen:false,dead:false,actT:0}}else if(n&&n!=='Player')r.name=n;if(s)mpState(r,s);return r}
+function mpRemove(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r)}delete MPL[id]}
+function mpModel(r,s){const key=[s.c,s.w,s.h,s.b,s.o].join('|');if(r.g&&r.key===key)return;r.key=key;if(r.g){scene.remove(r.g);unpick(r)}
+ const cls=CLASSES[s.c]?s.c:'warrior',f=figure(Object.assign(LOOK(CLASSES[cls].shirt,0x3a2a1a),{belt:0x3a2a1a})),u=f.userData;
+ if(ITEMS[s.w])u.hand.add(weaponModel(s.w));
+ if(ITEMS[s.o]){const sh=part(GCy,ITEMS[s.o].c,.42,.08,.42,0,0,.08);sh.rotation.x=Math.PI/2;u.offh.add(sh)}
+ if(ITEMS[s.h])u.helm.add(part(GS,ITEMS[s.h].c,.38,.24,.4,0,0,0,{metalness:.3}));
+ if(ITEMS[s.b])u.torso.material=M(new THREE.Color(ITEMS[s.b].c).getHex(),{metalness:.3});
+ f.position.set(r.x,gy(r.x,r.z),r.z);f.rotation.y=r.face;scene.add(f);pickable(f,r);r.g=f;r.u=u}
+function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;
+ if(!r.seen||Math.hypot(r.x-s.x,r.z-s.z)>25){r.seen=true;r.x=s.x;r.z=s.z;r.face=s.f}
+ if(s.k!==r.k){if(r.k)r.swing=.35;r.k=s.k}mpModel(r,s)}
+function mpTick(dt){
+ if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
+  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0},j=JSON.stringify(st);
+   if(j!==mpLast||mpBeat>4){mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}}
+ for(const id in MPL){const r=MPL[id],g=r.g;if(!g)continue;g.visible=!r.dead;if(r.dead)continue;
+  const k=Math.min(1,dt*9),dx=r.tx-r.x,dz=r.tz-r.z;r.x+=dx*k;r.z+=dz*k;r.y+=(r.ty-r.y)*Math.min(1,dt*12);const mv=r.moving||Math.hypot(dx,dz)>.15;
+  let df=r.tf-r.face;df=Math.atan2(Math.sin(df),Math.cos(df));r.face+=df*Math.min(1,dt*12);
+  r.ph+=dt;r.swing=Math.max(0,r.swing-dt);if(r.act==='gat'){r.actT+=dt;if(r.actT>.9){r.actT=0;r.swing=.3}}
+  g.position.set(r.x,gy(r.x,r.z)+r.y,r.z);g.rotation.y=r.face;const u=r.u,w=mv?Math.sin(r.ph*11):0;
+  u.legL.rotation.x=w*.75;u.legR.rotation.x=-w*.75;u.armL.rotation.x=-w*.55;u.armR.rotation.x=r.swing>0?-Math.sin(r.swing/.35*Math.PI)*1.7:w*.55;
+  if(r.y>.05){u.legL.rotation.x=-.7;u.legR.rotation.x=.35;u.armL.rotation.x=-1.1}}}
+function openChat(){if(!mpOn){msg('Chat needs a connection to the world server (sign in with an account).','#ff9a8a');return}$('#chatbox').hidden=false;$('#chatbtn').hidden=true;const i=$('#chatin');i.value='';i.focus()}
+function closeChat(){const b=$('#chatbox');if(!b)return;b.hidden=true;$('#chatin').blur();if(mpOn)$('#chatbtn').hidden=false;for(const k in K)K[k]=false}
+$('#chatbox').onsubmit=e=>{e.preventDefault();const t=$('#chatin').value.trim();if(t)mpSend({t:'c',m:t});closeChat()};
+$('#chatin').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeChat()}e.stopPropagation()});
+$('#chatbtn').onclick=openChat;
+addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='play'&&e.target.tagName!=='INPUT'&&$('#chatbox').hidden){e.preventDefault();openChat()}});
 async function boot(){$('#lf').onsubmit=e=>{e.preventDefault();auth('in')};$('#lup').onclick=()=>auth('up');$('#loff').onclick=playOffline;
  if(!sb){$('#login').hidden=false;lmsg("The login service didn't load. You can play offline.",1);return}
  try{const {data}=await sb.auth.getSession();if(data&&data.session){$('#login').hidden=false;lmsg('Signing you back in…');lbusy(true);await afterLogin(data.session);lbusy(false);return}}
@@ -1018,13 +1073,14 @@ function overlay(dt){
  const list=[];
  if(state==='play'){for(const m of mons)if(!m.dead){const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<(m.d.boss?45:32))list.push([d,m])}
   for(const k in npcs){const n=npcs[k];const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<30)list.push([d,n])}
-  for(const b of BOTS)if(!b.dead&&inDungeon(b.x)===inDungeon(P.x)){const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<30)list.push([d,b])}}
+  for(const b of BOTS)if(!b.dead&&inDungeon(b.x)===inDungeon(P.x)){const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<30)list.push([d,b])}
+  for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead&&inDungeon(r.x)===inDungeon(P.x)){const d=Math.hypot(r.x-P.x,r.z-P.z);if(d<45)list.push([d-100,r])}}}
  list.sort((a,b)=>a[0]-b[0]);
  NP.forEach((p,i)=>{const it=list[i];if(!it){p.e.style.display='none';return}const o=it[1];
-  const isB=o.kind==='bot',y=o.kind==='mon'?gy(o.x,o.z)+o.h+.5:gy(o.x,o.z)+2.9,s=proj(o.x,y,o.z);if(!s){p.e.style.display='none';return}
+  const isB=o.kind==='bot'||o.kind==='pc',isPC=o.kind==='pc',y=o.kind==='mon'?gy(o.x,o.z)+o.h+.5:gy(o.x,o.z)+2.9+(o.y||0),s=proj(o.x,y,o.z);if(!s){p.e.style.display='none';return}
   p.e.style.display='';p.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-100%)`;
-  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name:o.name+mk;
-  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
+  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl:o.name+mk;
+  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?' pc':isB?' bot':' npc');p.b.style.display=isM?'':'none'}
   if(isM)p.i.style.width=(o.hp/o.max*100)+'%'});
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const s=proj(f.x+f.dx*f.t,f.y+f.t*1.6,f.z);
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
@@ -1039,7 +1095,7 @@ function addXP(kind,key,amt,quiet){
  if(!(amt>0))return;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
  const name=kind==='c'?CLASSES[key].n:SKILLS[key];
  if(!quiet)floatText(P.x,P.y+2.6,P.z,`+${Math.round(amt)} ${name} xp`,'xp');
- if(after>before){botCongrats();toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
+ if(after>before){botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
  skDirty=true;if(!quiet)refreshPanel();
 }
 function invAdd(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id]}
@@ -1540,6 +1596,7 @@ function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';m
  else mc.drawImage(world,(-160-P.x)*s,(-160-P.z)*s,320*s,320*s);
  for(const m of mons)if(!m.dead){const x=(m.x-P.x)*s,y=(m.z-P.z)*s;if(Math.abs(x)<W/2&&Math.abs(y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc((b.x-P.x)*s,(b.z-P.z)*s,2.2,0,TAU);mc.fill()}
+ for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle='#9fe0a0';mc.beginPath();mc.arc((r.x-P.x)*s,(r.z-P.z)*s,3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
  for(const L of LOOT){mc.fillStyle=QB[L.q];mc.fillRect((L.x-P.x)*s-2,(L.z-P.z)*s-2,4,4)}
  for(const k in npcs){const n=npcs[k];mc.fillStyle='#ffd166';mc.beginPath();mc.arc((n.x-P.x)*s,(n.z-P.z)*s,2.6,0,TAU);mc.fill()}
  mc.rotate(-P.face+Math.PI);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(0,-6);mc.lineTo(4,5);mc.lineTo(-4,5);mc.fill();mc.restore()}
@@ -1624,6 +1681,7 @@ function hoverLabel(r){
  if(r.kind==='mon'){if(r.dead)return null;const ar=aggroRange(r);return `<b style="color:${diffCol(r.lvl)}">${esc(r.d.n)}</b><small>${r.d.boss?'Boss · ':''}Level ${r.lvl} · ${Math.ceil(r.hp)} / ${r.max} health</small><small style="color:${ar?'#ff9a8a':'#7fd36a'}">${ar?`Aggressive · notices you within ${Math.round(ar)} m`:'Passive · only fights back'}</small>`}
  if(r.kind==='node'){const d=r.def,ok=skLvl(d.sk)>=d.req,tk=TOOLFOR[d.sk];return `<b>${esc(d.n)}</b><small><span style="color:${ok?'#7fd36a':'#ff9a8a'}">${SKILLS[d.sk]} ${d.req}</span> · ${esc(ITEMS[d.item].n)}${tk?` · <span style="color:${S.tools[tk]?'#b9ab95':'#ff9a8a'}">${esc(TOOLN[tk])}${S.tools[tk]?'':' needed'}</span>`:''}${r.alive?'':' · depleted'}</small>`}
  if(r.kind==='loot')return `<b>Loot</b><small>${r.items.map(([id,n])=>`<span style="color:${QCOL[quality(id)]}">${n>1?n+' ':''}${esc(ITEMS[id].n)}</span>`).join('<br>')}${r.gold?`${r.items.length?'<br>':''}<span style="color:#ffd166">${r.gold} gold</span>`:''}</small>`;
+ if(r.kind==='pc')return r.dead?null:`<b style="color:#9fe0a0">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small style="color:#9fe0a0">Real player · press Enter to chat</small>`;
  if(r.kind==='bot')return r.dead?null:`<b style="color:#8fd0ff">${esc(r.name)}</b><small>${CLASSES[r.cls].n} · level ${r.lvl}</small><small>${esc(botActText(r))}</small><small style="color:#8a8a9a">Computer-controlled player</small>`;
  if(r.cond&&!r.cond())return null;if(r.kind==='int')return `<b style="color:${npcs[r.id]?'#ffd166':'#f3ead9'}">${esc(r.name)}</b><small>${esc(r.label)}</small>`;
  return null}
@@ -1730,7 +1788,7 @@ function frame(now){
   if(cam.pitch<.6&&inDungeon(P.x))cam.pitch+=(.6-cam.pitch)*Math.min(1,dt*4);if(inDungeon(P.x)&&cam.dist>18)cam.dist=18;
   MK.t+=dt;if(MK.t>1){MK.t=0;for(const k in MK.f)MK.f[k]+=(1-MK.f[k])*.01}if(T%90<dt)restock();
   saveT+=dt;if(saveT>15){saveT=0;save()}}
- updateMonsters(dt);updateBots(dt);updateFX(dt);updateLoot(dt);if(state==='play')updateMinion(dt);updateNodes(dt);anim.forEach(f=>f(T));animPlayer(dt);updateCamera(dt);
+ updateMonsters(dt);updateBots(dt);mpTick(dt);updateFX(dt);updateLoot(dt);if(state==='play')updateMinion(dt);updateNodes(dt);anim.forEach(f=>f(T));animPlayer(dt);updateCamera(dt);
  renderer.render(scene,camera);overlay(dt);
  if(state==='play'){hud();hovT+=dt;if(hovT>.08){hovT=0;hoverCheck()}acc+=dt;if(acc>.2){acc=0;drawMini()}}
  if(state==='play'){farmT+=dt;if(farmT>1){farmT=0;checkGoto();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));updateFarmLook();if(panelKind==='farm'||(panelKind==='hero'&&(P.might>0||P.stone>0)))refreshPanel()}if(skDirty){skT+=dt;if(skT>.5){skT=0;skDirty=false;skillTab();if(panelKind==='skills')refreshPanel()}}}
@@ -1752,7 +1810,7 @@ $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,16)||'Wanderer';star
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
- P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){cloudPut();cloudStat('Signed in as '+uname())}$('#online').textContent=`${BOTS.length+1} players online`;updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
+ P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){cloudPut();cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
  msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
 boot();$('#loading').remove();
 requestAnimationFrame(frame);

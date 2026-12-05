@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.3**
+**Current version: v0.4**
 
 ## Play
 
@@ -14,13 +14,22 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.4 | [versions/v0.4](versions/v0.4/) | Multiplayer: see other real players, chat |
 | v0.3 | [versions/v0.3](versions/v0.3/) | Accounts and online saves, skill guides, bot players, quest markers |
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`).
 
 ## Changelog
+
+### v0.4
+- **Multiplayer:** signed-in players now see each other in the world in real time, with their name, class, level and equipped gear, and with walking, jumping, attacking and gathering animations. Real players have green names and green dots on the minimap.
+- **Chat:** press Enter (or the Chat button) to talk to everyone online. Join, leave and level-up messages appear in the chat.
+- **World server:** a small Cloudflare Worker with a Durable Object (`server/` folder) relays positions and chat. It checks each player's login with Supabase. Cloudflare redeploys it automatically when the `server` folder changes on GitHub.
+- Monsters and loot are still separate for each player; shared monsters come later.
+- The sign-in error now tells new players to click Create account.
+
 
 ### v0.3
 - **Accounts and online saves:** a login screen with username and password. Each player's character is stored in an online database (Supabase): levels and XP, bag, equipment, toolbelt, gold, quest progress, house, farm and the spot where they logged out. It saves every few seconds and when the game is closed, so players can continue on any computer or phone.
@@ -59,7 +68,7 @@ Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`).
 
 ## Notes for testers
 
-- Players don't see each other yet; the other players in the world are bots.
+- Signed-in players see each other (green names). Bots (blue names) keep the world lively. Monsters and loot are not shared yet.
 - Sign in to save online. Offline progress is saved in your own browser (local storage), and clearing site data deletes it.
 - Usernames have no password reset. If a friend forgets their password, the game owner can reset it in the Supabase dashboard (Authentication → Users).
 - Please report bugs and balance feedback as GitHub issues, and mention which version you played.
