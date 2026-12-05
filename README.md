@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.2**
+**Current version: v0.3**
 
 ## Play
 
@@ -14,12 +14,22 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.3 | [versions/v0.3](versions/v0.3/) | Accounts and online saves, skill guides, bot players, quest markers |
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`).
 
 ## Changelog
+
+### v0.3
+- **Accounts and online saves:** a login screen with username and password. Each player's character is stored in an online database (Supabase): levels and XP, bag, equipment, toolbelt, gold, quest progress, house, farm and the spot where they logged out. It saves every few seconds and when the game is closed, so players can continue on any computer or phone.
+- **Offline play** is still available from the login screen; offline progress stays in that browser.
+- **Skill guides:** clicking a skill opens a page showing how to train it and what each level unlocks.
+- **Bot players:** 12 computer-controlled players who gather, hunt, chat, congratulate level-ups and sell items at the market.
+- **Quest markers:** golden ! = new quest, silver ? = quest in progress, golden ? = ready to hand in.
+- Database setup for the game owner: `supabase_setup.sql`.
+
 
 ### v0.2
 - **Storyline quests:** all 20 quests rewritten as a connected story ("The Ember Shrine is dying"). Quests have several steps: talking to villagers, travelling, investigating clues, crafting or delivering items, and fighting named enemies.
@@ -49,6 +59,7 @@ Each release is also tagged in the Git history (`v0.1`, `v0.2`).
 
 ## Notes for testers
 
-- Single-player only for now; there is no multiplayer server yet.
-- Progress is saved in your own browser (local storage). Clearing site data deletes your character. All versions share the same save.
+- Players don't see each other yet; the other players in the world are bots.
+- Sign in to save online. Offline progress is saved in your own browser (local storage), and clearing site data deletes it.
+- Usernames have no password reset. If a friend forgets their password, the game owner can reset it in the Supabase dashboard (Authentication → Users).
 - Please report bugs and balance feedback as GitHub issues, and mention which version you played.
