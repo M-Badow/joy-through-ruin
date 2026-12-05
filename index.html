@@ -717,7 +717,7 @@ function mpLater(){if(!ONLINE)return;mpRetry=Math.min(30,(mpRetry||1)*2);setTime
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
  if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
-  if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null}else{q.hp=Math.min(q.max,hp);q.owner=o}}
+  if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null;if(q.type in gateOpen&&!gateOpen[q.type]){gateOpen[q.type]=true;gateMesh[q.type].visible=false}}else{q.hp=Math.min(q.max,hp);q.owner=o}}
   const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat. Click a player to invite them to a party or trade. Type /help for chat commands.','#9fe0a0')}
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
  else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
@@ -731,6 +731,8 @@ function mpMsg(m){
  else if(m.t==='duel'){DUEL={id:m.id,n:m.n,start:performance.now()+m.in*1000};msg(`Duel with ${m.n}! It starts in ${m.in} seconds. The first to fall to 1 health loses; nobody dies.`,'#ffb36b');[3,2,1].forEach((c,i)=>setTimeout(()=>{if(DUEL)toast(String(c))},i*1000));setTimeout(()=>{if(DUEL){toast('Fight!');const r=MPL[DUEL.id];if(r)setTarget(r)}},3000)}
  else if(m.t==='duelend'){DUEL=null;if(P.target&&P.target.kind==='pc'){P.target=null;P.attacking=false}}
  else if(m.t==='phit')pvpHurt(m);
+ else if(m.t==='bm'){if(Math.hypot(P.x-m.x,P.z-m.z)<80&&inDungeon(P.x)===inDungeon(m.x)){if(m.k==='safe')safeZone(m.x,m.z,m.r,m.delay,m.dmg,m.col);else tele(m.x,m.z,m.r,m.delay,m.dmg,m.col)}}
+ else if(m.t==='healed'){if(!P.dead){const h=Math.round(m.h);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');msg(`${m.n} heals you for ${h}.`,'#9aff9a')}}
  else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
  else if(m.t==='mown'){const q=MSID[m.id];if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
  else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=MSID[sid];if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
@@ -1044,6 +1046,7 @@ const DR=[ // walkable rects (local x, z)
  {x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-46,z1:-10},{x0:-17,x1:17,z0:-78,z1:-44},
  {x0:-4,x1:4,z0:-112,z1:-76,gate:'gravelmaw'},{x0:-17,x1:17,z0:-144,z1:-110},{x0:-4,x1:4,z0:-172,z1:-142,gate:'widow'},{x0:-20,x1:20,z0:-210,z1:-170}];
 const gateOpen={gravelmaw:false,widow:false};const gateMesh={};
+const DUNS=[{dx:600,R:DR,n:'The Cinder Hollow'}];const dunAt=x=>x>900?DUNS[2]:x>700?DUNS[1]:DUNS[0];
 {
  const floorM=0x3a2e2c,wallC=0x5a4a44;
  const rooms=[[-12,12,-12,12,0,1],[-17,17,-78,-44,1,1],[-17,17,-144,-110,1,1],[-20,20,-210,-170,1,0]];
@@ -1061,7 +1064,7 @@ const gateOpen={gravelmaw:false,widow:false};const gateMesh={};
  pg.position.set(DX,0,9);scene.add(pg);const e={kind:'int',id:'gate_out',name:'Exit portal',x:DX,z:9,r:3.5,act:()=>travel(0,-121,'You climb back into daylight.'),label:'Leave the Cinder Hollow',g:pg};inter.push(e);pickable(pg,e);
 }
 function walkable(x,z,r){
- if(inDungeon(x)){const lx=x-DX;return DR.some(q=>!(q.gate&&!gateOpen[q.gate])&&lx>q.x0+r&&lx<q.x1-r&&z>q.z0+r&&z<q.z1-r)}
+ if(inDungeon(x)){const D=dunAt(x),lx=x-D.dx;return D.R.some(q=>!(q.gate&&!gateOpen[q.gate])&&lx>q.x0+r&&lx<q.x1-r&&z>q.z0+r&&z<q.z1-r)}
  if(x<-400)return Math.abs(x+1000)<=136&&Math.abs(z)<=136;
  if(Math.abs(x)>146||Math.abs(z)>146)return false;
  if(nearLake(x,z)&&H(x,z)<-1.5)return false;
@@ -1274,6 +1277,51 @@ QUESTS.push(
 );
 GREET.kaela='The Outlands chew up the careless. Stay sharp.';
 
+/* ===================== v0.8: group dungeon + raid ===================== */
+const DR2=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-46,z1:-10},{x0:-18,x1:18,z0:-82,z1:-44},{x0:-4,x1:4,z0:-114,z1:-80,gate:'brann'},{x0:-22,x1:22,z0:-158,z1:-112}];
+const DR3=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-42,z1:-10},{x0:-30,x1:30,z0:-104,z1:-40}];
+gateOpen.brann=false;
+DUNS.push({dx:800,R:DR2,n:'Frostforge Halls',exit:[OXC+100,-38]},{dx:1000,R:DR3,n:'The Void Throne',exit:[OXC-100,118]});
+function buildDun(dx,rooms,cors,floorC,wallC,light,exitTo,exitLabel){
+ const wall=(cx,cz,w,d)=>{scene.add(part(GB,wallC,w,6,d,dx+cx,3,cz))};
+ const floor=(x0,x1,z0,z1)=>{const m=part(GB,floorC,x1-x0,.4,z1-z0,dx+(x0+x1)/2,-.2,(z0+z1)/2);m.castShadow=false;scene.add(m);ground.push(m)};
+ rooms.forEach(([x0,x1,z0,z1,n,s])=>{floor(x0,x1,z0,z1);wall(x0-.5,(z0+z1)/2,1,z1-z0+2);wall(x1+.5,(z0+z1)/2,1,z1-z0+2);
+  [[z0,n],[z1,s]].forEach(([zz,gap])=>{if(gap){const half=(x1-x0)/2;wall(x0+(half-4)/2,zz+(zz===z0?-.5:.5),half-4,1);wall(x1-(half-4)/2,zz+(zz===z0?-.5:.5),half-4,1)}else wall((x0+x1)/2,zz+(zz===z0?-.5:.5),x1-x0+2,1)});
+  const l=new THREE.PointLight(light,1.4,46,2);l.position.set(dx+(x0+x1)/2,6,(z0+z1)/2);scene.add(l)});
+ cors.forEach(([x0,x1,z0,z1])=>{floor(x0,x1,z0,z1);wall(x0-.5,(z0+z1)/2,1,z1-z0);wall(x1+.5,(z0+z1)/2,1,z1-z0);const l=new THREE.PointLight(light,1,26,2);l.position.set(dx,5,(z0+z1)/2);scene.add(l)});
+ const pg=new THREE.Group();pg.add(part(GCy,wallC,1.8,.4,1.8,0,.2,0));const pm=part(GS1,light,1,1.3,1,0,1.8,0,{emissive:light,emissiveIntensity:.8,transparent:true,opacity:.75});pm.castShadow=false;pg.add(pm);anim.push(t=>{pm.rotation.y=t});
+ pg.position.set(dx,0,9);scene.add(pg);const e={kind:'int',id:'exit_'+dx,name:'Exit portal',x:dx,z:9,r:3.5,act:()=>travel(exitTo[0],exitTo[1],'You return to the Outlands.'),label:exitLabel,g:pg};inter.push(e);pickable(pg,e)}
+buildDun(800,[[-12,12,-12,12,0,1],[-18,18,-82,-44,1,1],[-22,22,-158,-112,1,0]],[[-4,4,-44,-12],[-4,4,-112,-82]],0x3a4450,0x5a6a7a,0x7ac8ff,[OXC+100,-38],'Leave Frostforge Halls');
+buildDun(1000,[[-12,12,-12,12,0,1],[-30,30,-104,-40,1,0]],[[-4,4,-40,-12]],0x241a30,0x3a2a50,0xa06aff,[OXC-100,118],'Leave the Void Throne');
+{const g=new THREE.Group();for(let i=0;i<7;i++)g.add(part(GB,0x2a3440,.18,5.6,.18,-3.6+i*1.2,2.8,0));g.add(part(GB,0x2a3440,8,.25,.25,0,4.5,0),part(GB,0x2a3440,8,.25,.25,0,1.5,0));g.position.set(800,0,-82);scene.add(g);gateMesh.brann=g}
+{const th=new THREE.Group();th.add(part(GB,0x1a1424,6,1,4,0,.5,0),part(GB,0x2a1a3a,3,6,1,0,3.5,-1.6),part(GO,0xb07aff,.8,1.4,.8,0,7.4,-1.6,{emissive:0x7a3aff,emissiveIntensity:1}));th.position.set(1000,0,-98);scene.add(th)}
+Object.assign(MON,{
+ forge_sentinel:{n:'Frostforge sentinel',lvl:62,hp:900,dmg:66,spd:4.2,shape:'humanoid',c:0x5a6a7a,sc:1.15,look:{skin:0x8aa8c0,shirt:0x5a6a7a,pants:0x3a4450,hair:0xbfe8ff},wpn:0xbfe8ff,drop:['mithril_bar',.4],ag:13},
+ ember_construct:{n:'Ember construct',lvl:66,hp:1100,dmg:72,spd:3.8,shape:'golem',c:0x6a4a3a,sc:1.4,drop:['molten_core',.5],ag:12},
+ frost_elemental:{n:'Frost elemental',lvl:68,hp:1000,dmg:74,spd:4.6,shape:'ghost',c:0xbfe8ff,sc:1.3,fly:1,drop:['frost_essence',.6],ag:14},
+ brann:{n:'Forgemaster Brann',lvl:65,hp:16000,dmg:78,spd:3.8,shape:'golem',c:0x8a5a3a,sc:2.6,boss:1,group:1,drop:['molten_core',1],ag:16,xp:6000,
+  loot:['brann_blade','brann_staff','brann_bow','brann_mace','brann_fang'],lootCls:1},
+ ysolde:{n:'Queen Ysolde the Frostbound',lvl:72,hp:26000,dmg:92,spd:4.4,shape:'humanoid',c:0xbfe8ff,sc:2.3,boss:1,group:1,look:{skin:0xd8f0ff,shirt:0x7ac8ff,pants:0x3a5a7a,hair:0xffffff},wpn:0xbfe8ff,drop:['frost_heart',.5],ag:18,xp:11000,
+  loot:['ysolde_crown','ysolde_plate','glacier_signet']},
+ void_guardian:{n:'Void guardian',lvl:96,hp:2600,dmg:110,spd:4.2,shape:'humanoid',c:0x2a1a3a,sc:1.4,look:{skin:0x120c18,shirt:0x2a1a3a,pants:0x120c18,hair:0xb07aff},wpn:0xb07aff,drop:['void_heart',.4],ag:14},
+ nyx:{n:'Nyx, the Unmaker',lvl:99,hp:60000,dmg:132,spd:4.6,shape:'ghost',c:0x8a3aff,sc:4.2,fly:1,boss:1,group:1,drop:['hollow_crown',.6],ag:22,xp:30000,
+  loot:['unmaker_blade','unmaker_staff','unmaker_bow','unmaker_mace','unmaker_fang','void_heartstone'],lootCls:1},
+});
+Object.assign(ITEMS,{
+ brann_blade:U('Frostforged Greatblade','weapon',3000,'#7ac8ff',{cls:'warrior',pow:60,req:62,w:'sword'}),brann_staff:U('Frostforged Staff','weapon',3000,'#7ac8ff',{cls:['mage','necromancer'],pow:60,req:62,w:'staff'}),
+ brann_bow:U('Frostforged Longbow','weapon',3000,'#7ac8ff',{cls:'ranger',pow:60,req:62,w:'bow'}),brann_mace:U('Frostforged Hammer','weapon',3000,'#7ac8ff',{cls:'priest',pow:60,req:62,w:'mace'}),brann_fang:U('Frostforged Fang','weapon',3000,'#7ac8ff',{cls:'assassin',pow:60,req:62,w:'dagger'}),
+ ysolde_crown:U('Frostbound Crown','head',3500,'#bfe8ff',{def:26,hp:180,req:68}),ysolde_plate:U('Frostbound Plate','body',4200,'#bfe8ff',{def:38,hp:200,req:70}),glacier_signet:U('Glacier Signet','ring',3200,'#bfe8ff',{hp:140,pow:14,req:68}),
+ unmaker_blade:I('The Unmaker’s Edge','weapon',12000,'#d0a0ff',{cls:'warrior',pow:86,req:95,w:'sword',leg:1}),unmaker_staff:I('Staff of Unmaking','weapon',12000,'#d0a0ff',{cls:['mage','necromancer'],pow:86,req:95,w:'staff',leg:1}),
+ unmaker_bow:I('Bow of the Last Night','weapon',12000,'#d0a0ff',{cls:'ranger',pow:86,req:95,w:'bow',leg:1}),unmaker_mace:I('Nyxfall Maul','weapon',12000,'#d0a0ff',{cls:'priest',pow:86,req:95,w:'mace',leg:1}),
+ unmaker_fang:I('Whisper of Nyx','weapon',12000,'#d0a0ff',{cls:'assassin',pow:86,req:95,w:'dagger',leg:1}),void_heartstone:I('Heart of the Void','neck',10000,'#d0a0ff',{hp:260,pow:22,req:95,leg:1}),
+});
+{const sp=(t,x,z)=>spawnMonster(t,800+x,z);[[-2,-22],[2,-34]].forEach(([x,z])=>sp('forge_sentinel',x,z));[[-10,-54],[10,-56],[-8,-72],[9,-72]].forEach(([x,z])=>sp(x<0?'forge_sentinel':'ember_construct',x,z));
+ sp('brann',0,-64);[[0,-92],[0,-104]].forEach(([x,z])=>sp('frost_elemental',x,z));[[-16,-122],[16,-122],[-16,-150],[16,-150]].forEach(([x,z],i)=>sp(i%2?'frost_elemental':'ember_construct',x,z));sp('ysolde',0,-138);
+ [[-2,-20],[2,-32]].forEach(([x,z])=>spawnMonster('void_guardian',1000+x,z));[[-24,-50],[24,-50]].forEach(([x,z])=>spawnMonster('void_guardian',1000+x,z));spawnMonster('nyx',1000,-78);
+ const gate=(c)=>{const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x3a3448,1,5.6,1,a,2.8,0)));g.add(part(GB,0x3a3448,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);return g};
+ station('dun2','Frostforge Halls',OXC+100,-44,4,gate(0x7ac8ff),()=>clsLvl()>=55?travel(800,6,'You enter Frostforge Halls. Bring a group of 3 to 5: one tank to hold the bosses, healers, and damage.'):msg(`Frostforge Halls is a group dungeon for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Frostforge Halls (group dungeon, 55+)',1.4);
+ station('raid','The Void Throne',OXC-100,124,4,gate(0xb07aff),()=>clsLvl()>=85?travel(1000,6,'You step into the Void Throne. Nyx, the Unmaker, waits beyond. This raid is built for 3 to 5 players.'):msg(`The Void Throne is a raid for level 85 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Void Throne (raid, 85+)',1.4)}
+
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
@@ -1403,9 +1451,10 @@ function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper in the Hollow.')}}
+function bossDown(m){if(!m.d.boss)return;toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 function rewardKill(m,full){const base=m.d.xp||Math.round(m.d.hp*.4),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
- const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);dropLoot(m.x,m.z,drops,gold);
+ const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);
+ if(m.d.loot){let pool=m.d.loot;if(m.d.lootCls){const mine=pool.filter(id=>{const c=ITEMS[id].cls;return !c||c===S.cls||(Array.isArray(c)&&c.includes(S.cls))});pool=m.type==='nyx'&&Math.random()<.4?['void_heartstone']:mine.filter(id=>ITEMS[id].t==='weapon').length?mine.filter(id=>ITEMS[id].t==='weapon'):mine}drops.push([pool[Math.floor(Math.random()*pool.length)],1])}dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)}
 function hurtPlayer(dmg){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
@@ -1436,8 +1485,10 @@ const ABIL={
   {n:'Disengage',cd:10,cost:0,self:1,fn(){P.dash={back:true,k:0,dx:-Math.sin(P.face),dz:-Math.cos(P.face)};P.res=Math.min(100,P.res+20)}}],
  priest:[
   {n:'Smite',cd:0,cost:12,fn(){const t=needT(18);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.5),.25)}},
-  {n:'Heal',cd:6,cost:25,self:1,fn(){if(P.hp>=maxHP()){msg('You are already at full health.');return 0}healPlayer(maxHP()*.25+skLvl('faith')*4,1);fxRing(P.x,P.z,2.5,0x9aff9a,.6)}},
-  {n:'Holy Nova',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);healPlayer(maxHP()*.1+skLvl('faith')*2,1)}},
+  {n:'Heal',cd:6,cost:25,self:1,fn(){const amt=maxHP()*.25+skLvl('faith')*4;let best=null,bf=P.hp/maxHP();for(const p of PARTY.m){const r=MPL[p.id];if(r&&!r.dead&&r.mh>1&&Math.hypot(r.x-P.x,r.z-P.z)<30&&r.hp/r.mh<bf){best=r;bf=r.hp/r.mh}}
+   if(best){mpSend({t:'heal',id:best.id,h:Math.round(amt)});fxRing(best.x,best.z,2.5,0x9aff9a,.6);floatText(best.x,gy(best.x,best.z)+2.4,best.z,'+'+Math.round(amt),'heal');addXP('s','faith',amt*.5,1);return}
+   if(P.hp>=maxHP()){msg('Everyone nearby is at full health.');return 0}healPlayer(amt,1);fxRing(P.x,P.z,2.5,0x9aff9a,.6)}},
+  {n:'Holy Nova',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);const h=maxHP()*.1+skLvl('faith')*2;healPlayer(h,1);for(const p of PARTY.m){const r=MPL[p.id];if(r&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<8)mpSend({t:'heal',id:r.id,h:Math.round(h)})}}},
   {n:'Divine Shield',cd:30,cost:20,self:1,fn(){P.absorb=Math.round(maxHP()*.3+skLvl('faith')*5);P.absorbT=10;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`Divine Shield absorbs the next ${P.absorb} damage.`)}}],
  assassin:[
   {n:'Backstab',cd:0,cost:30,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;const st=P.stealth>0;hitMon(t,st||t.stun>0?2.8:1.8,{crit:st})}},
@@ -1781,7 +1832,7 @@ const render={
   <h3>Playing together</h3><p>Sign in with an account to join the shared world. Real players have green names; your party members are purple. Monsters are shared: everyone fights the same monster, kills count for everyone who hit it, and each of you gets your own loot roll. Party members within 60 m also get quest credit, their own loot and half the kill's experience.</p>
   <p><kbd>Enter</kbd> chat · click a player to invite, trade or whisper · <code>/p</code> party chat · <code>/w name</code> whisper · <code>/r</code> reply · <code>/invite name</code> · <code>/leave</code> · <code>/trade name</code> · <code>/who</code></p>
   <h3>Bank, mounts, companions, guilds and PvP</h3><p>Your bag holds 28 different items; store the rest in the bank chest east of the market stall. Pell sells horses from class level 10: press <kbd>R</kbd> to ride (you dismount when you fight or are hit). Rangers can call an animal companion with <kbd>P</kbd>. Press <kbd>G</kbd> for your guild (founding one costs 1,000 gold). Click a player to challenge them to a duel, or step into the Ember Arena west of the slimes, where everyone inside can fight. PvP never costs anything.</p>
-  <p class="m">Blue names are computer-controlled bots. Not included yet: raids. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
+  <p class="m">Blue names are computer-controlled bots. Group content: Frostforge Halls (group dungeon, level 55+, entrance on the tundra–badlands border in the Outlands) and the Void Throne raid (level 85+, southwest Voidmarch). Bosses there aim their attacks at everyone nearby; priests' Heal goes to the most hurt party member. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
 };
 function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NODES[t].req>l)o.push([NODES[t].req,NODES[t].n]);for(const r of RECIPES)if(r.sk===k&&r.lvl>l)o.push([r.lvl,ITEMS[r.id].n]);
@@ -1906,7 +1957,7 @@ const world2=document.createElement('canvas');world2.width=world2.height=300;
 {const c=world2.getContext('2d'),im=c.createImageData(300,300);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=OXC+px-150,z=py-150,col=groundColor(x,z,H(x,z));const i=(py*300+px)*4;im.data[i]=col.r*255;im.data[i+1]=col.g*255;im.data[i+2]=col.b*255;im.data[i+3]=255}c.putImageData(im,0,0)}
 const mini=$('#mini'),mc=mini.getContext('2d');
 function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';mc.fillRect(0,0,W,W);mc.translate(W/2,W/2);
- if(inDungeon(P.x)){mc.fillStyle='#4a3a36';DR.forEach(q=>{if(q.gate&&!gateOpen[q.gate])return;mc.fillRect((q.x0+DX-P.x)*s,(q.z0-P.z)*s,(q.x1-q.x0)*s,(q.z1-q.z0)*s)})}
+ if(inDungeon(P.x)){const D=dunAt(P.x);mc.fillStyle='#4a3a36';D.R.forEach(q=>{if(q.gate&&!gateOpen[q.gate])return;mc.fillRect((q.x0+D.dx-P.x)*s,(q.z0-P.z)*s,(q.x1-q.x0)*s,(q.z1-q.z0)*s)})}
  else if(P.x<-400)mc.drawImage(world2,(OXC-150-P.x)*s,(-150-P.z)*s,300*s,300*s);else mc.drawImage(world,(-160-P.x)*s,(-160-P.z)*s,320*s,320*s);
  for(const m of mons)if(!m.dead){const x=(m.x-P.x)*s,y=(m.z-P.z)*s;if(Math.abs(x)<W/2&&Math.abs(y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc((b.x-P.x)*s,(b.z-P.z)*s,2.2,0,TAU);mc.fill()}
@@ -1925,7 +1976,7 @@ const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$(
 function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}" title="${a.n}${a.cost?` · ${a.cost} ${CLASSES[S.cls].res}`:''}${a.cd?` · ${a.cd}s cooldown`:''}">${abilSVG(a.n)}<span class="cd"></span><kbd>${i+1}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}" title="${t}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
-function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';if(x<-400){if(Math.hypot(x+1000,z+118)<16)return 'Waygate Camp';return z<-45?'Frostfell Tundra':z<45?'Scorched Badlands':'The Voidmarch'}if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
+function zoneOf(x,z){if(inDungeon(x))return dunAt(x).n;if(x<-400){if(Math.hypot(x+1000,z+118)<16)return 'Waygate Camp';return z<-45?'Frostfell Tundra':z<45?'Scorched Badlands':'The Voidmarch'}if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
  if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
 let near=null;
 function hud(){
@@ -2084,8 +2135,22 @@ function updateMonsters(dt){
 }
 /* aggression: the higher a monster is above you, the further away it notices you; far weaker monsters ignore you unless attacked */
 function aggroRange(m){if(m.add)return 40;if(m.d.elite)return m.d.ag;const diff=m.lvl-clsLvl(),base=m.d.ag;if(m.d.boss)return base;if(diff<=-8)return 0;return clamp(base*(1+diff*.12),3,base*2.2)}
+function bossTargets(m){const t=[{x:P.x,z:P.z}];for(const id in MPL){const r=MPL[id];if(!r.dead&&inDungeon(r.x)===inDungeon(m.x)&&Math.hypot(r.x-m.x,r.z-m.z)<45)t.push({x:r.x,z:r.z})}return t}
+function safeZone(x,z,r,delay,dmg,color=0x7fd36a){const g=new THREE.Group();g.position.set(x,gy(x,z)+.14,z);
+ const ring=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.scale.setScalar(r);
+ const disc=new THREE.Mesh(GDisc,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.scale.setScalar(r);g.add(ring,disc);scene.add(g);
+ FX.push({m:g,t:0,dur:delay,up:k=>{ring.material.opacity=.6+Math.sin(k*30)*.35},end:()=>{fxRing(P.x,P.z,3,0xb07aff,.4);if(!P.dead&&Math.hypot(P.x-x,P.z-z)>r)hurtPlayer(dmg)}})}
+function bmCast(m,k,x,z,r,delay,dmg,col){if(k==='safe')safeZone(x,z,r,delay,dmg,col);else tele(x,z,r,delay,dmg,col);if(mpOn)mpSend({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col})}
+function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,R),cz+rnd(-R,R)];m.cast=(m.cast||0)+1;
+ if(m.type==='brann'){m.mech=7;T.forEach(t=>bmCast(m,'c',t.x,t.z,3.6,1.6,260,0xff7a1a));if(m.cast%3===0){bmCast(m,'c',m.x,m.z,9,2.2,420,0xff4a1a);msg('Forgemaster Brann heats the forge floor around him. Get away from him!','#ff9a8a')}}
+ else if(m.type==='ysolde'){m.mech=m.enr?4.8:6.5;T.forEach(t=>bmCast(m,'c',t.x,t.z,4,1.5,320,0x7ac8ff));for(let i=0;i<4;i++){const[x,z]=rp(16);bmCast(m,'c',x,z,3.4,1.8,280,0x7ac8ff)}
+  if(m.cast%4===0){const[x,z]=rp(14);bmCast(m,'safe',x,z,5,4.2,620,0x9aff9a);msg('Glacial Nova! Everyone get inside the green circle!','#ff9a8a')}}
+ else if(m.type==='nyx'){const f=m.hp/m.max;m.mech=f<.3?5:6;T.forEach(t=>bmCast(m,'c',t.x,t.z,4,1.5,420,0xb07aff));
+  if(f<.65&&m.cast%2===0){bmCast(m,'c',cx,cz,10,2.4,700,0x8a3aff);msg('A void rift opens in the middle of the hall. Spread out!','#ff9a8a')}
+  if(f<.3&&m.cast%3===0){const[x,z]=rp(22);bmCast(m,'safe',x,z,5,4.5,900,0x9aff9a);msg('Nyx begins the Unmaking. Get inside the green circle!','#ff9a8a')}}}
 function bossMech(m,dt){
  m.mech-=dt;
+ if(m.d.group){if(m.type==='ysolde'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Queen Ysolde enrages!','#ff9a8a')}if(m.type==='nyx'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Nyx, the Unmaker, enrages!','#ff9a8a')}if(m.mech<=0)groupMech(m);return}
  if(m.type==='warden'&&!m.enr&&m.hp<m.max*.3){m.enr=true;toast('The Ashen Warden erupts in fury!');msg('The Ashen Warden enrages: faster, harder attacks.','#ff9a8a')}
  if(m.mech>0)return;
  if(m.type==='gravelmaw'){m.mech=6.5;if(Math.random()<.5){tele(m.x,m.z,8,1.7,58);msg('Gravelmaw raises its fists. Get out of the circle!','#ff9a8a')}else for(let i=0;i<3;i++)setTimeout(()=>{if(!m.dead&&!P.dead)tele(P.x,P.z,3.6,1.4,46)},i*700)}

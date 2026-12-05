@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.7**
+**Current version: v0.8**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.8 | [versions/v0.8](versions/v0.8/) | Frostforge Halls group dungeon and the Void Throne raid |
 | v0.7 | [versions/v0.7](versions/v0.7/) | The Outlands: levels 35–99, three zones, world bosses, new gear tiers |
 | v0.6 | [versions/v0.6](versions/v0.6/) | Mounts, ranger companions, bank and 28-slot bag, guilds, duels and the Ember Arena |
 | v0.5 | [versions/v0.5](versions/v0.5/) | Shared monsters and loot, parties, trading, whispers |
@@ -22,9 +23,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`).
 
 ## Changelog
+
+### v0.8
+- **Frostforge Halls (group dungeon, level 55+, for 3–5 players):** entrance on the tundra–badlands border in the Outlands. Sentinels, ember constructs and frost elementals guard Forgemaster Brann (level 65) and Queen Ysolde the Frostbound (level 72). Brann's death opens the gate to Ysolde for everyone inside.
+- **The Void Throne (raid, level 85+, for 3–5 players):** in the southwest Voidmarch. Void guardians protect Nyx, the Unmaker (level 99, 60,000 health), who fights in three phases: circles under every player, then void rifts in the middle of the hall, then the Unmaking, when everyone must reach the green safe circle.
+- **Group mechanics:** boss attacks now target everyone nearby, not just the player holding the boss. The player the boss is attacking acts as the tank. If everyone dies or leaves, the boss resets.
+- **Healing others:** a priest's Heal goes to the most injured party member within 30 m, and Holy Nova also heals nearby party members.
+- **Boss loot:** Brann drops a Frostforged weapon for your class (power 60), Ysolde drops Frostbound armour or the Glacier Signet, and Nyx drops a legendary Unmaker weapon for your class (power 86) or the Heart of the Void.
+
 
 ### v0.7
 - **The Outlands (levels 35–99):** a purple waygate beside the north road (class level 35) leads to a new region with three zones that get harder as you head south: the Frostfell Tundra (35–55), the Scorched Badlands (55–75) and the Voidmarch (75–99).

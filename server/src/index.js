@@ -229,6 +229,18 @@ export class World extends DurableObject {
         return;
       }
       case "e": this.all({ t: "e", id: me, n: a.n, e: txt(m.e, 80) }, ws); return;
+      case "bm": {
+        const k = m.k === "safe" ? "safe" : "c";
+        this.all({ t: "bm", k, x: num(m.x), z: num(m.z), r: Math.min(30, Math.max(1, num(m.r))), delay: Math.min(8, Math.max(.5, num(m.delay))), dmg: int(m.dmg, 0, 3000), col: int(m.col, 0, 0xffffff) }, ws);
+        return;
+      }
+      case "heal": {
+        const tid = str(m.id, 64), p = this.partyOf(me);
+        if (!p || !p.m.includes(tid) || tid === me) return;
+        if (this.dist(this.pos(me), this.pos(tid)) > 35) return;
+        this.to(tid, { t: "healed", from: me, n: a.n, h: int(m.h, 0, 5000) });
+        return;
+      }
 
       // ----- monsters -----
       case "mhit": {
