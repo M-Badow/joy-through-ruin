@@ -169,7 +169,7 @@ const R=mulberry(20261204), rr=(a,b)=>a+R()*(b-a);
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 
 /* XP: RuneScape-style curve to 99, accelerated 4x for the prototype */
-const XPT=[0,0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*Math.pow(2,l/7));XPT[l+1]=Math.floor(p/16)}}
+const XPT=[0,0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*Math.pow(2,l/7));XPT[l+1]=Math.floor(p/4)}}
 const lvlOf=xp=>{for(let l=99;l>1;l--)if(xp>=XPT[l])return l;return 1};
 
 /* ================= data ================= */
@@ -300,36 +300,123 @@ const HOUSE=[{n:'Foundation',lvl:1,inp:{pine_plank:4,nails:10},xp:60,b:'A place 
 const SHOP=['copper_pickaxe','copper_hatchet','pine_rod','copper_sickle','hunting_snare','trowel','hammer','knife','needle','chisel','mortar','saw','wrench','stylus','potato_seed','flax_seed','pepper_seed'];
 const STARTER_TOOLS=['copper_pickaxe','copper_hatchet','pine_rod','hammer','knife'];
 const STN={forge:'Forge',fire:'Cooking fire',bench:'Workbench',lab:'Alchemy table',loom:'Loom',jewel:'Jeweller’s bench',altar:'Rune altar',eng:'Tinker’s bench',house:'House plot'};
-const Q=(id,ch,n,txt,obj,rw)=>({id,ch,n,txt,obj,rw});
+/* ===== storyline: unique rewards, quest items, unlocks ===== */
+const U=(n,t,v,c,x)=>I(n,t,v,c,Object.assign({u:1},x));
+Object.assign(ITEMS,{
+ ashford_signet:U('Ashford signet','ring',60,'#ffd166',{hp:25,pow:1,req:1}),
+ skrag_cleaver:U('Skrag’s Cleaver','weapon',120,'#ff7a3a',{cls:'warrior',pow:9,req:6,w:'sword'}),firestarter_wand:U('Firestarter’s Wand','weapon',120,'#ff7a3a',{cls:['mage','necromancer'],pow:9,req:6,w:'staff'}),
+ ilsa_bow:U('Ilsa’s Hunting Bow','weapon',120,'#c8a060',{cls:'ranger',pow:9,req:6,w:'bow'}),emberblessed_mace:U('Ember-blessed Mace','weapon',120,'#ffb36b',{cls:'priest',pow:9,req:6,w:'mace'}),skrag_shiv:U('Skrag’s Shiv','weapon',120,'#ff7a3a',{cls:'assassin',pow:9,req:6,w:'dagger'}),
+ grove_mantle:U('Grove-warden’s Mantle','body',200,'#5ac04a',{def:7,hp:50,req:8}),sela_charm:U('Sela’s Charm','neck',220,'#9adf6a',{hp:45,pow:3,req:10}),
+ varro_sabre:U('Varro’s Sabre','weapon',300,'#e05a50',{cls:'warrior',pow:15,req:14,w:'sword'}),hollowbane_staff:U('Hollowbane Staff','weapon',300,'#c07cff',{cls:['mage','necromancer'],pow:15,req:14,w:'staff'}),
+ varro_bow:U('Redcap Longbow','weapon',300,'#e05a50',{cls:'ranger',pow:15,req:14,w:'bow'}),lightbringer:U('Lightbringer','weapon',300,'#fff0a0',{cls:'priest',pow:15,req:14,w:'mace'}),varro_knives:U('Varro’s Knives','weapon',300,'#e05a50',{cls:'assassin',pow:15,req:14,w:'dagger'}),
+ gravelheart_plate:U('Gravelheart Plate','body',450,'#c07040',{def:16,hp:60,req:18}),broodshroud:U('Broodmother’s Shroud','head',500,'#9a5ad0',{def:9,hp:70,req:22}),
+ heart_of_ashford:I('Heart of Ashford','neck',1500,'#ffb030',{hp:150,pow:12,req:25,leg:1}),
+ torvalds_hammer:U('Torvald’s Hammer','tool',150,'#ffd166',{tool:'hammer',tier:2,xpb:'smithing'}),guard_helm:U('Ashford Guard’s Helm','head',260,'#c9c4c2',{def:7,hp:40,req:10}),
+ master_pickaxe:U('Torvald’s Masterwork Pickaxe','tool',600,'#ffd166',{tool:'pickaxe',tier:4}),wren_rod:U('Wren’s Lucky Rod','tool',300,'#5ab0ff',{tool:'rod',tier:3}),
+ sea_charm:U('Wren’s Sea-charm','ring',400,'#5ab0ff',{hp:40,pow:4,req:15}),sela_sickle:U('Sela’s Moon Sickle','tool',400,'#b8d0ff',{tool:'sickle',tier:4}),
+ rotbloom_robe:U('Rotbloom Robe','body',420,'#7ad04a',{def:10,hp:100,req:20}),rotbloom_cowl:U('Rotbloom Cowl','head',380,'#7ad04a',{def:7,hp:80,req:20}),
+ rune_grove:U('Rune of the Grove','rune',500,'#5ac04a',{ench:'weapon',val:7}),merchant_ring:U('Pell’s Merchant Ring','ring',300,'#ffd166',{hp:20,pow:2,req:1}),
+ wrens_lure:I('Wren’s lucky lure','quest',0,'#ffd166'),varro_orders:I('Varro’s orders','quest',0,'#e8d8b8'),
+ raw_starlight:I('Raw starlight eel','mat',40,'#9ad8ff'),starlight_eel:I('Cooked starlight eel','food',80,'#c8e8ff',{heal:280}),
+});
+NODES.starlight={n:'Starlight eel shoal',sk:'fishing',req:30,item:'raw_starlight',xp:120,dep:0};
+RECIPES.push({id:'starlight_eel',st:'fire',sk:'cooking',lvl:32,xp:140,inp:{raw_starlight:1},out:1});
+RECIPES.forEach(r=>{if(/^iron_/.test(r.id)&&r.id!=='iron_bar')r.unlock='iron';if(/^emberite_/.test(r.id)&&r.id!=='emberite_bar')r.unlock='emberite';if(/^emberfall_/.test(r.id))r.unlock='legend'});
+const UNLOCKS={iron:['m2','Iron weapons, armour and tools at the forge'],emberite:['m7','Emberite weapons, armour and tools at the forge'],legend:['m9','The legendary Emberfall recipes'],grove:['m4','Access to the Ashwood Grove'],hollow:['m6','Access to the Cinder Hollow dungeon'],island:['w2','Wren’s boat to Glimmer Isle'],pellbonus:['p1','Pell pays 10% more for everything you sell']};
+const QMON={grimfang:{base:'wolf',n:'Grimfang the Alpha',lvl:8,hp:260,dmg:9,sc:1.6,x:-80,z:-62},skrag:{base:'goblin',n:'Skrag the Firestarter',lvl:10,hp:340,dmg:11,sc:1.05,x:84,z:35},
+ matriarch:{base:'spider',n:'Venomfang Matriarch',lvl:14,hp:480,dmg:14,sc:1.7,x:-88,z:112},varro:{base:'bandit',n:'Captain Varro',lvl:18,hp:680,dmg:18,sc:1.25,x:92,z:91,drop:['varro_orders',1]},
+ mirrormaw:{base:'slime',n:'Mirrormaw',lvl:12,hp:420,dmg:12,sc:2.4,c:0x4aa8ff},rotbloom:{base:'wraith',n:'The Rotbloom',lvl:20,hp:720,dmg:20,sc:1.5,c:0x7ad04a,x:-102,z:116}};
+for(const k in QMON){const q=QMON[k];MON[k]=Object.assign({},MON[q.base],{n:q.n,lvl:q.lvl,hp:q.hp,dmg:q.dmg,sc:q.sc,elite:1,ag:14,xp:Math.round(q.hp*.6),drop:q.drop||[null,0]},q.c?{c:q.c}:{})}
+const QOBJ={shrine1:{n:'Ember Shrine',x:1.8,z:1.8,txt:'The flame is pale and cold to the touch. Grey ash, not glowing embers, lines the bowl. Something far away is starving it.'},
+ cart:{n:'Scorched cart',x:80,z:30,txt:'A farm cart burned to its frame. The burn marks still glow faintly orange. Goblins do not make fire like this; someone gave them cinder-stones.'},
+ wardstone:{n:'Broken ward stone',x:-78,z:-57,txt:'An old ward stone, split clean through. Deep claw marks circle it, and the moss around it has turned to ash.'},
+ strongbox:{n:'Bandit strongbox',x:95,z:98,txt:'Orders sealed with a burning crown: “Payment for cinder-stones, delivered to the Hollow. Keep Ashford weak.”'},
+ journal:{n:'Warden’s journal',x:612,z:-70,txt:'“The flame must be fed, and the village forgets. I will make them remember.” The handwriting grows wilder with every page. The last pages describe how to work emberite.'},
+ bubbles:{n:'Strange bubbles',x:0,z:0,txt:'Fat bubbles rise from the shallows and the water smells of rot. Something huge shifts beneath the surface.'},
+ blight1:{n:'Blighted bloom',x:-70,z:110,txt:'A marsh flower, swollen and grey, oozing black sap.'},blight2:{n:'Blighted bloom',x:-95,z:90,txt:'More blighted flowers. The rot spreads outward from somewhere deeper in the marsh.'},
+ blight3:{n:'Blighted bloom',x:-112,z:126,txt:'The source: a ring of dead blooms around a pulsing, rotten heart. It is waking.'},
+ altar:{n:'Ancient ember altar',x:-124,z:-124,txt:'A moss-covered altar carved with flames. Old offerings lie at its foot. The Warden prayed here, long before he fell.'},
+ shrine2:{n:'Ember Shrine',x:1.8,z:1.8,txt:'You set the Ashen crown into the bowl. It melts into living fire, and the flame roars up gold and warm for the first time in a generation.'}};
+const S_=(t,o,txt)=>Object.assign({t,txt},o);
 const QUESTS=[
- Q('a1','a','Slime Trouble','Slimes are eating the turnips around Ashford. Thin them out in the meadows.',['kill','slime',5],{g:30,xp:120}),
- Q('a2','a','Wolves at the Treeline','Timber wolves prowl the edge of Whisperpine Forest, northwest of the village.',['kill','wolf',5],{g:45,xp:220}),
- Q('a3','a','Tusks and Trouble','Bristleback boars have trampled the fields of Tuskfield to the west.',['kill','boar',6],{g:60,xp:340,it:['iron_ore',4]}),
- Q('a4','a','Goblin Raiders','Goblins from the eastern hollows keep stealing tools. Drive them back.',['kill','goblin',8],{g:80,xp:520}),
- Q('a5','a','Webs in the Marsh','Spiders are spinning across Silkfen Marsh, west of the lake.',['kill','spider',6],{g:100,xp:700}),
- Q('a6','a','Redcap Badges','Bring me five badges from the Redcap bandits on the southeastern road.',['get','bandit_badge',5],{g:140,xp:900}),
- Q('a7','a','Stone That Walks','Golems have woken on the ridge beyond the mines. Put four of them back to sleep.',['kill','golem',4],{g:200,xp:1400}),
- Q('a8','a','Champion of Ashford','Grow strong enough to defend Ashford alone: reach level 20 in any combat class.',['level','any',20],{g:400,xp:0,it:['emberite_bar',3]}),
- Q('c1','c','First Ore','Every smith starts with a pickaxe. Mine copper in the Copperback Mines to the northeast.',['get','copper_ore',5],{g:20,xp:80,sk:'mining'}),
- Q('c2','c','Kindling','The forge eats wood. Chop pine logs in Whisperpine Forest.',['get','pine_log',6],{g:20,xp:80,sk:'woodcutting'}),
- Q('c3','c',"Apprentice's Blade",'Smelt copper into bars at my forge, then hammer out a copper sword.',['craft','copper_sword',1],{g:40,xp:150,sk:'smithing',it:['copper_helm',1]}),
- Q('c4','c','A Good Catch','Fish minnows at Mirrorglass Lake, south of the village, and cook five at the village fire.',['craft','minnow',5],{g:40,xp:150,sk:'cooking'}),
- Q('c5','c','Iron Will','Iron rocks lie deeper in the mines. Smelt six iron bars.',['craft','iron_bar',6],{g:90,xp:400,sk:'smithing'}),
- Q('c6','c','Oak and String','Fletch an oak bow at the workbench. You need oak logs, and spider silk for the string.',['craft','oak_bow',1],{g:110,xp:500,sk:'fletching'}),
- Q('c7','c','Glowfin Feast','Glowfin swim along the far southern shore of the lake. Cook three for the harvest table.',['craft','glowfin',3],{g:160,xp:900,sk:'cooking'}),
- Q('c8','c','Emberite Master','Only a true smith can work emberite. Forge an emberite chestplate.',['craft','emberite_chest',1],{g:300,xp:1500,sk:'smithing'}),
- Q('d1','d','Into the Hollow','The Cinder Hollow lies at the end of the north road. Clear the cinder bats from its first passage.',['kill','bat',6],{g:150,xp:1000}),
- Q('d2','d','Gravelmaw','A living mountain guards the first chamber. When the ground glows red, move.',['kill','gravelmaw',1],{g:300,xp:1800}),
- Q('d3','d','The Mother Widow','Beyond the first gate nests the Mother Widow. She calls her brood and spits venom where you stand.',['kill','widow',1],{g:450,xp:2600}),
- Q('d4','d','The Ashen Warden','The last chamber holds the Warden who keeps the Hollow burning. End it.',['kill','warden',1],{g:800,xp:4000}),
+ {id:'m1',n:'A Dying Flame',arc:'Main story',npc:'maren',req:[],intro:'The Ember Shrine has burned at the heart of Ashford for three hundred years. Last night it nearly went out. I need someone with fresh eyes to find out why.',
+  steps:[S_('inspect',{obj:'shrine1'},'Examine the Ember Shrine in the village square'),S_('talk',{npc:'torvald',say:'My grandfather spoke of a Warden who fed the flame from deep beneath the north road. If the flame is dying, the Warden has failed us. But first we need steel.'},'Ask Torvald the Smith what he knows')],
+  done:'The trail leads to the forgotten Warden. Ashford will need to arm itself.',rw:{g:40,xp:{combat:150},it:[['ashford_signet',1]]}},
+ {id:'m2',n:'Steel for the Watch',arc:'Main story',npc:'torvald',req:['m1'],intro:'The watch on the north road has rusted spears and little else. Forge them a proper blade and I will know you are worth teaching.',
+  steps:[S_('craft',{item:'copper_sword',n:1},'Smelt copper bars and forge a copper sword at the forge'),S_('bring',{item:'copper_sword',n:1,npc:'ilsa',say:'Good steel. The north road needs every blade it can get.'},'Deliver the sword to Warden Ilsa on the north road'),S_('talk',{npc:'torvald',say:'Ilsa sent word. You have a smith’s hands. Come, I will show you how to work iron.'},'Return to Torvald')],
+  done:'Torvald now teaches you iron smithing.',rw:{g:60,xp:{smithing:400},unlock:['iron']}},
+ {id:'m3',n:'Ashes on the Wind',arc:'Main story',npc:'ilsa',req:['m2'],intro:'Smoke rose over the Goblin Hollows last night. A farmstead burned, and goblins do not usually burn what they mean to steal. Find out what happened.',
+  steps:[S_('goto',{x:80,z:30,r:14},'Find the burned farmstead in the Goblin Hollows, east of Ashford'),S_('inspect',{obj:'cart'},'Search the scorched cart'),S_('kill',{mon:'skrag'},'Defeat Skrag the Firestarter'),S_('talk',{npc:'ilsa',say:'Skrag carried a cinder-stone. Someone is arming the wilds against us.'},'Report to Warden Ilsa')],
+  done:'Someone is supplying cinder-stones to Ashford’s enemies.',rw:{g:120,xp:{combat:800},choice:['skrag_cleaver','firestarter_wand','ilsa_bow','emberblessed_mace','skrag_shiv']}},
+ {id:'m4',n:'The Hermit of the Grove',arc:'Main story',npc:'maren',req:['m3'],intro:'Before the village had walls it had wards: old stones that kept the wild things back. Brother Aldous still tends them, out at the edge of Whisperpine Forest. Ask him if they hold.',
+  steps:[S_('talk',{npc:'aldous',say:'Ashford sent you? Then the ward stones must be failing. I need sunleaf for the warding rite.'},'Find Brother Aldous at the edge of Whisperpine Forest, northwest of the village'),
+   S_('bring',{item:'sunleaf',n:4,npc:'aldous',say:'Good. Now find the broken stone deeper in the forest. Whatever broke it will be close by.'},'Pick 4 sunleaf (Herbalism) and bring them to Aldous'),
+   S_('inspect',{obj:'wardstone'},'Find the broken ward stone deeper in Whisperpine Forest'),S_('kill',{mon:'grimfang'},'Defeat Grimfang, the alpha wolf who broke the stone'),
+   S_('talk',{npc:'aldous',say:'The ward holds again. The thorns that sealed the Ashwood Grove will part for you now. Wear this; the grove will know you.'},'Return to Brother Aldous')],
+  done:'The thorns around the Ashwood Grove have withered away.',rw:{g:150,xp:{combat:1200,herbalism:300},it:[['grove_mantle',1]],unlock:['grove']}},
+ {id:'m5',n:'Venom in the Marsh',arc:'Main story',npc:'aldous',req:['m4'],intro:'The ward stones tell me the marsh is sick too. Sela the herbalist lives out there. She will need help, and she will want proof that you can heal as well as harm.',
+  steps:[S_('talk',{npc:'sela',say:'The spiders have grown bold, and their matriarch fouls the water with venom. Show me you can brew a remedy before you go near her.'},'Visit Sela the herbalist at her cabin in Silkfen Marsh, southwest of Ashford'),
+   S_('bring',{item:'healing_draught',n:1,npc:'sela',say:'Clean work. Keep some for yourself; you will need them.'},'Brew a healing draught at the alchemy table (Alchemy) and bring it to Sela'),
+   S_('kill',{mon:'matriarch'},'Slay the Venomfang Matriarch deep in Silkfen Marsh'),S_('talk',{npc:'sela',say:'The marsh breathes easier already. Take this charm; it kept my mother alive through worse.'},'Return to Sela')],
+  done:'The marsh is cleansed, but the bandits on Redcap Road have been seen trading with the goblins.',rw:{g:200,xp:{combat:1800,alchemy:300},it:[['sela_charm',1]]}},
+ {id:'m6',n:'Red Caps, Black Deeds',arc:'Main story',npc:'ilsa',req:['m5'],intro:'The Redcap bandits have been carrying crates north at night. If anyone is moving cinder-stones, it is them. Scout their camp.',
+  steps:[S_('goto',{x:92,z:96,r:14},'Scout the Redcap camp on the southeastern road'),S_('inspect',{obj:'strongbox'},'Search the bandit strongbox'),S_('kill',{mon:'varro'},'Defeat Captain Varro'),
+   S_('bring',{item:'varro_orders',n:1,npc:'maren',say:'A burning crown... that is the Warden’s seal. So it is him. Ilsa, give them the key to the Hollow.'},'Bring Varro’s orders to Elder Maren')],
+  done:'The Cinder Hollow is open to you. The Warden waits below.',rw:{g:300,xp:{combat:3000},choice:['varro_sabre','hollowbane_staff','varro_bow','lightbringer','varro_knives'],unlock:['hollow']}},
+ {id:'m7',n:'Into the Hollow',arc:'Main story',npc:'ilsa',req:['m6'],intro:'The seal is broken. Go down into the Cinder Hollow and find out what the Warden has become. Watch the ground: the old guardians strike where you stand.',
+  steps:[S_('goto',{dungeon:1},'Enter the Cinder Hollow through the burning gate at the end of the north road'),S_('kill',{mon:'gravelmaw'},'Defeat Gravelmaw in the first chamber'),
+   S_('inspect',{obj:'journal'},'Read the journal left in Gravelmaw’s chamber'),S_('talk',{npc:'torvald',say:'Emberite... these pages show how to work it. Give me a day with them and I will teach you.'},'Show the journal to Torvald')],
+  done:'Torvald now teaches you emberite smithing.',rw:{g:400,xp:{combat:4500,smithing:800},it:[['gravelheart_plate',1]],unlock:['emberite']}},
+ {id:'m8',n:'The Mother of Webs',arc:'Main story',npc:'sela',req:['m7'],intro:'The spiders of the marsh were only children. Their mother nests in the Hollow, past the first gate. Bring me her fang and I can turn her venom into medicine.',
+  steps:[S_('kill',{mon:'widow'},'Slay the Mother Widow beyond the first gate of the Cinder Hollow'),S_('bring',{item:'widow_fang',n:1,npc:'sela',say:'Venom makes medicine as easily as poison. This shroud is woven from her own silk.'},'Bring the Widow’s fang to Sela')],
+  done:'Only the Warden remains.',rw:{g:500,xp:{combat:6000,alchemy:600},it:[['broodshroud',1]]}},
+ {id:'m9',n:'Rekindling',arc:'Main story',npc:'maren',req:['m8'],intro:'The Warden sits in the last chamber of the Hollow, wearing the crown that once fed our flame. End his madness, bring the crown home, and give it back to the shrine.',
+  steps:[S_('kill',{mon:'warden'},'Defeat the Ashen Warden in the Hollow’s last chamber'),S_('inspect',{obj:'shrine2',need:'ashen_crown'},'Place the Ashen crown in the Ember Shrine'),
+   S_('talk',{npc:'maren',say:'The flame burns gold again. Ashford owes you everything. Wear this, and know you are one of us.'},'Speak with Elder Maren')],
+  done:'The Ember Shrine is rekindled. Torvald and Aldous can now teach you the legendary Emberfall recipes.',rw:{g:1000,xp:{combat:10000},it:[['heart_of_ashford',1]],unlock:['legend']}},
+ {id:'t1',n:'Tools of the Trade',arc:'Torvald’s workshop',npc:'torvald',req:['m1'],intro:'A smith who cannot build is half a smith. Forge me some nails, then build something with them on that empty plot west of the square.',
+  steps:[S_('craft',{item:'nails',n:10},'Forge 10 nails at the forge'),S_('craft',{item:'wooden_chair',n:1},'Build a wooden chair at the house plot west of the village (Construction)'),S_('talk',{npc:'torvald',say:'Sturdy. Take my old hammer; it has a way of teaching the hand.'},'Show Torvald your work')],
+  done:'Torvald’s Hammer gives +10% Smithing experience while it is on your toolbelt.',rw:{g:60,xp:{construction:300},it:[['torvalds_hammer',1]]}},
+ {id:'t2',n:'A Helm for the Watch',arc:'Torvald’s workshop',npc:'torvald',req:['m2','t1'],intro:'Now that you can work iron, the watch needs helms. Forge one for Ilsa and I will make you something better.',
+  steps:[S_('craft',{item:'iron_helm',n:1},'Forge an iron helm'),S_('bring',{item:'iron_helm',n:1,npc:'ilsa',say:'A perfect fit. Tell Torvald the watch thanks him, and you.'},'Bring the iron helm to Warden Ilsa'),S_('talk',{npc:'torvald',say:'Here, the helm I made for the captain of the guard. He would want it worn.'},'Return to Torvald')],
+  done:'',rw:{g:150,xp:{smithing:1200},it:[['guard_helm',1]]}},
+ {id:'t3',n:'The Masterwork',arc:'Torvald’s workshop',npc:'torvald',req:['m7','t2'],intro:'With the Warden’s secrets I can make a pick that sings through stone. Bring me emberite and the heart of a golem to temper it.',
+  steps:[S_('bring',{item:'emberite_bar',n:5,npc:'torvald',say:'Good metal. Now the core.'},'Bring Torvald 5 emberite bars'),S_('bring',{item:'golem_core',n:1,npc:'torvald',say:'There. The finest pick I will ever make. Find me something beautiful with it.'},'Bring Torvald a golem core from Golem Ridge')],
+  done:'The Masterwork Pickaxe mines 45% faster and finds gems twice as often.',rw:{g:300,xp:{smithing:3000,mining:1500},it:[['master_pickaxe',1]]}},
+ {id:'w1',n:'The One That Got Away',arc:'Wren’s dock',npc:'wren',req:[],intro:'Lost my lucky lure to a fish the size of a cart. It’s still out there, hooked in some trout’s lip. Catch enough fish and you’ll hook it back.',
+  steps:[S_('get',{item:'wrens_lure',n:1,from:'fishing'},'Fish on Mirrorglass Lake until you hook Wren’s lost lure'),S_('talk',{npc:'wren',say:'My lure! Here, take my old rod. It never let a fish go in forty years.'},'Return the lure to Old Wren')],
+  done:'Wren’s Lucky Rod fishes as fast as an ashwood rod.',rw:{g:40,xp:{fishing:400},it:[['wren_rod',1]]}},
+ {id:'w2',n:'Something in the Water',arc:'Wren’s dock',npc:'wren',req:['w1'],intro:'There’s a beast in my lake. Bubbles on the south shore, nets torn to ribbons. Nobody will sail to Glimmer Isle while it lives.',
+  steps:[S_('inspect',{obj:'bubbles'},'Investigate the strange bubbles on the south shore of the lake'),S_('kill',{mon:'mirrormaw'},'Defeat Mirrormaw'),S_('talk',{npc:'wren',say:'You did it! My boat is yours. Glimmer Isle has the finest eels in the world.'},'Tell Old Wren the lake is safe')],
+  done:'You can now take Wren’s boat to Glimmer Isle.',rw:{g:250,xp:{combat:1200,fishing:600},unlock:['island']}},
+ {id:'w3',n:'Starlight Supper',arc:'Wren’s dock',npc:'wren',req:['w2'],intro:'Haven’t tasted a starlight eel since I was a boy. Catch one off Glimmer Isle, cook it right, and bring it to an old man.',
+  steps:[S_('craft',{item:'starlight_eel',n:1},'Catch a starlight eel off Glimmer Isle (Fishing 30) and cook it (Cooking 32)'),S_('bring',{item:'starlight_eel',n:1,npc:'wren',say:'Just like I remember. Take my sea-charm; the lake has always looked after whoever wears it.'},'Bring the cooked eel to Old Wren')],
+  done:'',rw:{g:400,xp:{fishing:3000,cooking:2000},it:[['sea_charm',1]]}},
+ {id:'s1',n:'Roots of Healing',arc:'Sela’s cabin',npc:'sela',req:['m5'],intro:'Teach a healer to gather and she’ll never run short. Bring me moonpetal from the forest and a restoring tonic you brewed yourself.',
+  steps:[S_('bring',{item:'moonpetal',n:3,npc:'sela',say:'Fresh, and cut cleanly. Now the tonic.'},'Bring Sela 3 moonpetal from Whisperpine Forest (Herbalism 12)'),S_('bring',{item:'mana_tonic',n:1,npc:'sela',say:'You have the gift. This sickle was blessed under a full moon; it finds seeds where others find weeds.'},'Brew a restoring tonic (Alchemy 8) and bring it to Sela')],
+  done:'Sela’s Moon Sickle gathers 45% faster and finds seeds twice as often.',rw:{g:150,xp:{herbalism:1500,alchemy:800},it:[['sela_sickle',1]]}},
+ {id:'s2',n:'Blight in the Marsh',arc:'Sela’s cabin',npc:'sela',req:['s1'],intro:'Something is rotting the marsh from the inside. Follow the blighted flowers to their source and destroy whatever you find.',
+  steps:[S_('inspect',{obj:'blight1'},'Examine the first blighted bloom in Silkfen Marsh'),S_('inspect',{obj:'blight2'},'Follow the blight to the second bloom'),S_('inspect',{obj:'blight3'},'Find the source of the blight'),
+   S_('kill',{mon:'rotbloom'},'Destroy the Rotbloom'),S_('talk',{npc:'sela',say:'The rot is gone. I wove these from its fibres; nothing in the marsh will bite through them.'},'Return to Sela')],
+  done:'',rw:{g:350,xp:{herbalism:2500,combat:2500},choice:['rotbloom_robe','rotbloom_cowl']}},
+ {id:'a1',n:'Echoes in the Grove',arc:'Aldous’s wards',npc:'aldous',req:['m4','m7'],intro:'You have read the Warden’s journal. He was a good man once. He prayed at an altar deep in the Ashwood Grove. Go there; perhaps something of him remains.',
+  steps:[S_('inspect',{obj:'altar'},'Find the ancient ember altar deep in the Ashwood Grove'),S_('talk',{npc:'aldous',say:'Then he remembered who he was, once. Take this rune; it carries the grove’s strength into your blade.'},'Tell Brother Aldous what you found')],
+  done:'',rw:{g:250,xp:{enchanting:2000,woodcutting:1000},it:[['rune_grove',1]]}},
+ {id:'p1',n:'Open for Business',arc:'Pell’s trade',npc:'pell',req:[],intro:'A market lives on trade! Sell me ten things, anything at all, and I will see you are well paid from now on.',
+  steps:[S_('sell',{n:10},'Sell 10 items at the Ember Exchange'),S_('talk',{npc:'pell',say:'A pleasure doing business. From now on I pay you a better rate than anyone.'},'Talk to Pell')],
+  done:'Pell now pays 10% more for everything you sell.',rw:{g:50,unlock:['pellbonus']}},
+ {id:'p2',n:'Rare Goods',arc:'Pell’s trade',npc:'pell',req:['p1','m3'],intro:'A collector in the capital pays a fortune for rubies. Bring me one and I will share my luck.',
+  steps:[S_('bring',{item:'ruby',n:1,npc:'pell',say:'Flawless! Wear this ring; coin seems to find whoever wears it.'},'Bring Pell a ruby, found now and then while mining iron or emberite')],
+  done:'Pell’s Merchant Ring adds 15% gold from loot while worn.',rw:{g:200,it:[['merchant_ring',1]]}},
 ];
-const GIVER={a:'maren',c:'torvald',d:'ilsa'};
+const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it again.',torvald:'Iron remembers every blow. So do I.',ilsa:'Eyes on the north road. Always.',pell:'Coin for goods, goods for coin, and a smile for free.',aldous:'The trees remember what the village forgets.',wren:'The lake gives, if you are patient.',sela:'Every poison is a medicine in the right hands.'};
+
 
 /* ================= icons: original SVG art ================= */
 let ICN=0;
 function shade(h,f){const c=new THREE.Color(h),t=f<0?0:1,k=Math.abs(f);c.r+=(t-c.r)*k;c.g+=(t-c.g)*k;c.b+=(t-c.b)*k;return '#'+c.getHexString()}
 const QCOL=['#9d9d9d','#ffffff','#1eff00','#3f9bff','#c37cff','#ff8000'],QB=['#5a5a5a','#a8a196','#1ec800','#0070dd','#a335ee','#ff8000'];
-function quality(id){const it=ITEMS[id];if(it.leg)return 5;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
+function quality(id){const it=ITEMS[id];if(it.leg)return 5;if(it.u)return 4;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
  if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
  if(/iron|oak|trout|spider|bandit|bat_|bone|moonpetal|fox|flax|leather|sapphire|ruby|ward|stoneskin|mana|bomb/.test(id))return 2;return 1}
 const qn=id=>`<b data-item="${id}" style="color:${QCOL[quality(id)]}">${esc(ITEMS[id].n)}</b>`;
@@ -494,7 +581,7 @@ const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASS
 function migrate(s){s.got=s.got||{};for(const c in CLASSES)s.cx[c]=s.cx[c]||0;for(const k in SKILLS)s.sx[k]=s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
  if(!s.tools){s.tools={};STARTER_TOOLS.forEach(id=>s.tools[ITEMS[id].tool]=id)}
- s.farm=s.farm||[null,null,null,null];s.house=s.house||0;s.ench=s.ench||{};return s}
+ s.farm=s.farm||[null,null,null,null];s.house=s.house||0;s.ench=s.ench||{};if(s.qv!==2){s.q={};s.flags={};s.qv=2}s.flags=s.flags||{};return s}
 function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.cx?s:null}catch(e){return null}}
 const clsLvl=(c=S.cls)=>lvlOf(S.cx[c]), skLvl=k=>lvlOf(S.sx[k]);
@@ -533,6 +620,7 @@ function H(x,z){
  let h=Math.sin(x*.05)*Math.cos(z*.045)*2.2+Math.sin(x*.13+z*.07)*.8;
  h+=7*Math.exp(-((x-95)**2+(z+85)**2)/1600);
  h-=6.5*Math.exp(-((x-LAKE.x)**2+(z-LAKE.z)**2)/700);
+ h+=11*Math.exp(-((x-LAKE.x)**2+(z-LAKE.z)**2)/80);
  h*=smooth(18,32,d);
  const e=Math.max(Math.abs(x),Math.abs(z));h+=Math.max(0,e-132)*.9;
  if(z<-118&&Math.abs(x)>9)h+=(-118-z)*.6*smooth(9,16,Math.abs(x));
@@ -678,12 +766,12 @@ for(let i=0;i<8;i++){const a=i/8*TAU+.2,x=Math.cos(a)*15,z=Math.sin(a)*15;if(roa
 {const g=new THREE.Group();[-3.2,3.2].forEach(a=>g.add(part(GB,0x6a645c,1.4,7,1.4,a,3.5,0)));g.add(part(GB,0x6a645c,8,1.4,1.6,0,7.3,0));
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(5,6.4),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.75,side:THREE.DoubleSide}));pm.position.set(0,3.3,0);g.add(pm);
  anim.push(t=>{pm.material.opacity=.55+Math.sin(t*2)*.15});
- station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>travel(DX,8,'You descend into the Cinder Hollow.'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
+ station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>flag('hollow')?travel(DX,8,'You descend into the Cinder Hollow.'):msg('The gate is sealed with a burning crown. Warden Ilsa may know more.','#ff9a8a'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
 const LOOK=(shirt,hair,skin=0xf0c49a,pants=0x4a3a2c)=>({shirt,hair,skin,pants});
 npc('maren','Elder Maren',LOOK(0x6a4a8a,0xe8e8e8,0xe8b890,0x4a3a5a),-3,11,Math.PI,()=>openPanel('npc','maren'),'Talk to Elder Maren');
 npc('torvald','Torvald the Smith',LOOK(0x6b4a2e,0x8a4a1e,0xd9a07a),-7,-3.2,.6,()=>openPanel('npc','torvald'),'Talk to Torvald');
 npc('ilsa','Warden Ilsa',LOOK(0x8a9aa8,0x2a1a10,0xc89070,0x3a3f48),3,-13,0,()=>openPanel('npc','ilsa'),'Talk to Warden Ilsa');
-npc('pell','Pell the Trader',LOOK(0xb58a2a,0x3a2a1a),10,-4.6,0,()=>openPanel('market'),'Trade with Pell');
+npc('pell','Pell the Trader',LOOK(0xb58a2a,0x3a2a1a),10,-4.6,0,()=>openPanel('npc','pell'),'Talk to Pell');
 const legs4=(g,c,h=1)=>[[-1,-.45],[1,-.45],[-1,.45],[1,.45]].forEach(([a,b])=>g.add(part(GB,c,.14,h,.14,a,h/2,b)));
 {const g=new THREE.Group();g.add(part(GB,0x7a5a3a,2.4,.15,1.2,0,1,0));legs4(g,0x5a4026);
  [[-.7,0x9a5aff],[0,0xe04a4a],[.7,0x4a8aff]].forEach(([a,c])=>g.add(part(GCy,c,.13,.42,.13,a,1.3,0,{emissive:c,emissiveIntensity:.5})));g.add(part(GCy,0x3a3a40,.45,.55,.45,1.6,.27,.6));
@@ -746,11 +834,45 @@ function walkable(x,z,r){
  if(Math.abs(x)>146||Math.abs(z)>146)return false;
  if(nearLake(x,z)&&H(x,z)<-1.5)return false;
  if(z<-126&&Math.abs(x)>2.5||z<-131)return false;
+ if(x<-100&&z<-100&&!flag('grove'))return false;
  return true;
 }
 function tryMove(e,dx,dz,r){const nx=e.x+dx,nz=e.z+dz;if(walkable(nx,nz,r)){e.x=nx;e.z=nz}else if(walkable(e.x+dx,e.z,r))e.x+=dx;else if(walkable(e.x,e.z+dz,r))e.z+=dz}
 function pushOut(e,r){if(inDungeon(e.x))return;for(const o of OB){const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>1e-4){const nx=o.x+dx/d*m,nz=o.z+dz/d*m;if(walkable(nx,nz,r)){e.x=nx;e.z=nz}}}}
 
+/* ===== storyline world ===== */
+const shoreAt=ang=>{let r=10;while(r<46&&H(LAKE.x+Math.cos(ang)*r,LAKE.z+Math.sin(ang)*r)<-1.3)r+=.5;return r};
+npc('aldous','Brother Aldous',LOOK(0x6b5a3a,0xb8b8b8,0xd9b08a,0x4a3a2c),-42,-30,2.2,()=>openPanel('npc','aldous'),'Talk to Brother Aldous');
+npc('sela','Sela the Herbalist',LOOK(0x4a7a3a,0x3a2a1a,0xe0b890,0x3a4a2a),-56,72,-.6,()=>openPanel('npc','sela'),'Talk to Sela');hut(-63,80);
+function boat(x,z,rot){const g=new THREE.Group();g.position.set(x,-1.15,z);g.rotation.y=rot;g.add(part(GB,0x7a4a26,1.4,.4,3.2,0,0,0),part(GB,0x9a6a3e,.15,.5,3.2,-.7,.2,0),part(GB,0x9a6a3e,.15,.5,3.2,.7,.2,0),part(GB,0x5a3a1a,1.2,.12,.4,0,.25,.4));scene.add(g);anim.push(t=>{g.position.y=-1.15+Math.sin(t*1.5+x)*.06;g.rotation.z=Math.sin(t*1.1+z)*.04});return g}
+const ISLE={x:LAKE.x,z:LAKE.z};
+{const r=shoreAt(-Math.PI/2),zs=LAKE.z-r;
+ npc('wren','Old Wren',LOOK(0x2f5a8a,0xd8d8d8,0xd9a07a,0x3a3a48),LAKE.x-2.6,zs-2.5,0,()=>openPanel('npc','wren'),'Talk to Old Wren');
+ const dk=part(GB,0x8a5a32,2,.25,6,LAKE.x,-.95,zs+2);dk.castShadow=false;scene.add(dk);[[-1,0],[1,0],[-1,4],[1,4]].forEach(([a,b])=>scene.add(part(GCy,0x5a3a1a,.1,1.6,.1,LAKE.x+a,-1.4,zs+b)));
+ const g1=boat(LAKE.x,zs+6,0),e1={kind:'int',id:'boat_out',name:'Wren’s boat',x:LAKE.x,z:zs+4,r:4.8,act:()=>flag('island')?travel(ISLE.x,ISLE.z-7,'Wren’s boat carries you across to Glimmer Isle.'):msg('Old Wren will not lend his boat while something lurks in the lake.','#ff9a8a'),label:'Sail to Glimmer Isle',g:g1};inter.push(e1);pickable(g1,e1);
+ const g2=boat(ISLE.x,ISLE.z-10.5,Math.PI),e2={kind:'int',id:'boat_back',name:'Wren’s boat',x:ISLE.x,z:ISLE.z-10.5,r:4.8,act:()=>travel(LAKE.x,zs-1.5,'You sail back to Wren’s dock.'),label:'Sail back to the dock',g:g2};inter.push(e2);pickable(g2,e2)}
+{const t=new THREE.Group();t.position.set(ISLE.x+3.5,H(ISLE.x+3.5,ISLE.z+2.5),ISLE.z+2.5);t.add(part(GCy,0x6a7a9a,.3,2.6,.3,0,1.3,0));for(let i=0;i<5;i++)t.add(part(GS,0x8ad8ff,.6,.6,.6,Math.cos(i*1.3)*.9,2.6+(i%2)*.6,Math.sin(i*1.3)*.9,{emissive:0x3a8aff,emissiveIntensity:.7}));scene.add(t);OB.push({x:ISLE.x+3.5,z:ISLE.z+2.5,r:.8})}
+[.4,2.3,4.2].forEach(a=>{const x=ISLE.x+Math.cos(a)*11,z=ISLE.z+Math.sin(a)*11,g=new THREE.Group();g.position.set(x,-1.15,z);const rings=[];
+ for(let i=0;i<3;i++){const m=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color:0x9ad8ff,transparent:true,opacity:.7,depthWrite:false}));m.rotation.x=-Math.PI/2;g.add(m);rings.push(m)}
+ g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.6,8),new THREE.MeshBasicMaterial({visible:false})));scene.add(g);addNode('starlight',x,z,g,{});anim.push(t=>rings.forEach((m,i)=>{const k=(t*.5+i/3)%1;m.scale.setScalar(.3+k*1.4);m.material.opacity=.7*(1-k)}))});
+/* quest props and markers */
+{const cart=new THREE.Group();cart.add(part(GB,0x2a2420,1.6,.5,2.6,0,.7,0));[[-.9,-.8],[.9,-.8],[-.9,.8],[.9,.8]].forEach(([a,b])=>{const w=part(GCy,0x1a1410,.45,.12,.45,a,.45,b);w.rotation.z=Math.PI/2;cart.add(w)});cart.position.set(QOBJ.cart.x+1.5,H(QOBJ.cart.x+1.5,QOBJ.cart.z),QOBJ.cart.z);scene.add(cart);
+ scene.add(part(GB,0x5a3a20,.9,.6,.6,QOBJ.strongbox.x,H(QOBJ.strongbox.x,QOBJ.strongbox.z)+.3,QOBJ.strongbox.z));
+ const ws=part(GB,0x7a746c,.8,1.6,.5,QOBJ.wardstone.x,H(QOBJ.wardstone.x,QOBJ.wardstone.z)+.6,QOBJ.wardstone.z);ws.rotation.z=.3;scene.add(ws);
+ scene.add(part(GB,0x5a4a44,1,1,1,QOBJ.journal.x,.5,QOBJ.journal.z),part(GB,0xc8a878,.6,.1,.45,QOBJ.journal.x,1.05,QOBJ.journal.z));
+ scene.add(part(GB,0x6a645c,1.8,1,1.2,QOBJ.altar.x,H(QOBJ.altar.x,QOBJ.altar.z)+.5,QOBJ.altar.z),part(GC,0xff8a3d,.3,.6,.3,QOBJ.altar.x,H(QOBJ.altar.x,QOBJ.altar.z)+1.3,QOBJ.altar.z,{emissive:0xff5a10,emissiveIntensity:1}));
+ ['blight1','blight2','blight3'].forEach(k=>{const o=QOBJ[k];for(let i=0;i<4;i++)scene.add(part(GS,0x6a6a5a,.3,.4,.3,o.x+Math.cos(i*1.6)*.8,H(o.x,o.z)+.35,o.z+Math.sin(i*1.6)*.8))})}
+const qmarks=[],GQB=new THREE.CylinderGeometry(.05,.3,6,8,1,true);
+for(const id in QOBJ){const o=QOBJ[id];o.id=id;
+ if(id==='bubbles'){const a=1.75,r=shoreAt(a);o.x=LAKE.x+Math.cos(a)*(r+1.5);o.z=LAKE.z+Math.sin(a)*(r+1.5);QMON.mirrormaw.x=LAKE.x+Math.cos(a)*(r+6);QMON.mirrormaw.z=LAKE.z+Math.sin(a)*(r+6)}
+ const g=new THREE.Group();g.position.set(o.x,gy(o.x,o.z),o.z);const d=part(GO,0xffd166,.35,.55,.35,0,3,0,{emissive:0xffb000,emissiveIntensity:1});d.castShadow=false;
+ const b=new THREE.Mesh(GQB,new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));b.position.y=3;
+ const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,3,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.5;g.add(d,b,hit);g.visible=false;scene.add(g);
+ anim.push(t=>{if(g.visible){d.rotation.y=t*2;d.position.y=3+Math.sin(t*3)*.2}});
+ const e={kind:'int',id:'q_'+id,name:o.n,x:o.x,z:o.z,r:3.2,act:()=>inspectObj(o),label:'Investigate: '+o.n,g,cond:()=>qobjNeeded(id)};inter.push(e);pickable(g,e);qmarks.push({id,g})}
+const thorns=new THREE.Group();scene.add(thorns);
+for(let v=-146;v<=-100;v+=1.8){[[-100,v],[v,-100]].forEach(([x,z])=>{const c=part(GC,(v|0)%2?0x2a3a1a:0x3a2a1a,.6,2.6+Math.abs(Math.sin(v))*1.2,.6,x,H(x,z)+1.2,z);c.rotation.z=Math.sin(v*3)*.3;thorns.add(c)})}
+function updateFlagsWorld(){thorns.visible=!flag('grove')}
 /* ================= monsters ================= */
 const mons=[];
 function buildMonster(d){
@@ -784,6 +906,7 @@ placeGroup('spider',-82,98,6,13);placeGroup('bandit',88,92,6,14);placeGroup('gol
 [[-12,-50],[12,-72],[0,-92],[2,-102]].forEach(([x,z])=>spawnMonster('skeleton',DX+x,z));
 [[-12,-115],[12,-140],[0,-152],[1,-164]].forEach(([x,z])=>spawnMonster('wraith',DX+x,z));
 spawnMonster('gravelmaw',DX,-61);spawnMonster('widow',DX,-128);spawnMonster('warden',DX,-192);
+for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
 /* ================= player ================= */
 const P={x:0,z:5,y:0,face:Math.PI,hp:100,res:0,target:null,attacking:false,gcd:0,cds:[0,0,0,0],autoT:0,combatT:99,gather:null,goto:null,dead:false,jy:0,vy:0,wall:0,stealth:0,absorb:0,absorbT:0,might:0,stone:0,dash:null,swing:0,moving:false,ph:0,zone:''};
@@ -826,8 +949,8 @@ function overlay(dt){
  NP.forEach((p,i)=>{const it=list[i];if(!it){p.e.style.display='none';return}const o=it[1];
   const y=o.kind==='mon'?gy(o.x,o.z)+o.h+.5:H(o.x,o.z)+2.9,s=proj(o.x,y,o.z);if(!s){p.e.style.display='none';return}
   p.e.style.display='';p.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-100%)`;
-  const isM=o.kind==='mon',key=isM?o.d.n+o.lvl+(P.target===o):o.name;
-  if(p.k!==key){p.k=key;p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss?' boss':'')+(P.target===o?' tg':''):' npc');p.b.style.display=isM?'':'none'}
+  const isM=o.kind==='mon',mk=isM?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):o.name+mk;
+  if(p.k!==key){p.k=key;p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:(mk?mk+'  ':'')+o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):' npc');p.b.style.display=isM?'':'none'}
   if(isM)p.i.style.width=(o.hp/o.max*100)+'%'});
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const s=proj(f.x+f.dx*f.t,f.y+f.t*1.6,f.z);
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
@@ -839,7 +962,7 @@ let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.style.opaci
 /* ================= progression ================= */
 let skDirty=false;
 function addXP(kind,key,amt,quiet){
- if(!(amt>0))return;if(kind==='s'&&S.house>=3)amt*=1.05;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
+ if(!(amt>0))return;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
  const name=kind==='c'?CLASSES[key].n:SKILLS[key];
  if(!quiet)floatText(P.x,P.y+2.6,P.z,`+${Math.round(amt)} ${name} xp`,'xp');
  if(after>before){toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
@@ -849,32 +972,47 @@ function invAdd(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id
 function addItem(id,n=1){invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
 const have=id=>S.inv[id]||0;
 
-/* quests */
+/* ===== quest engine ===== */
 const qById=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
-function chainCurrent(ch){return QUESTS.find(q=>q.ch===ch&&!(S.q[q.id]&&S.q[q.id].st==='done'))}
-function qProg(q){const s=S.q[q.id];if(!s)return 0;if(q.obj[0]==='get')return have(q.obj[1]);if(q.obj[0]==='level')return Math.max(...Object.keys(CLASSES).map(c=>clsLvl(c)));return s.p}
-const qDone=q=>qProg(q)>=q.obj[2];
-function qEvent(k,id,n=1){for(const q of QUESTS){const s=S.q[q.id];if(s&&s.st==='active'&&q.obj[0]===k&&q.obj[1]===id){const was=qDone(q);s.p=Math.min(q.obj[2],s.p+n);if(!was&&qDone(q)){msg(`Objective complete: ${q.n}. Return to ${npcs[GIVER[q.ch]].name}.`,'#7fd36a');toast('Quest objective complete')}}}tracker()}
-function acceptQuest(id){S.q[id]={st:'active',p:0};const q=qById[id];msg(`Quest accepted: ${q.n}`,'#ffd166');tracker();save();refreshPanel()}
-function completeQuest(id){const q=qById[id];if(!qDone(q))return;S.q[id].st='done';S.gold+=q.rw.g;
- if(q.obj[0]==='get')invAdd(q.obj[1],-q.obj[2]);
- if(q.rw.it)addItem(q.rw.it[0],q.rw.it[1]);
- if(q.rw.xp)addXP(q.rw.sk?'s':'c',q.rw.sk||S.cls,q.rw.xp);
- toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n} (+${q.rw.g} gold)`,'#ffd166');tracker();save();refreshPanel()}
+function flag(f){return!!(S&&S.flags&&S.flags[f])}
+const qDoneId=id=>!!(S&&S.q[id]&&S.q[id].st==='done');
+const reqsMet=q=>q.req.every(qDoneId);
+function qStep(q){const s=S&&S.q[q.id];return s&&s.st==='active'?q.steps[s.step]:null}
+function activeSteps(){const o=[];if(!S)return o;for(const q of QUESTS){const st=qStep(q);if(st)o.push([q,st])}return o}
+const qmonNeeded=id=>activeSteps().some(([q,st])=>st.t==='kill'&&st.mon===id);
+const qobjNeeded=id=>activeSteps().some(([q,st])=>st.t==='inspect'&&st.obj===id);
+function npcMark(id){if(!S||!id)return'';for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring')&&st.npc===id)return'?';
+ for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='choose')return'?';for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&reqsMet(q))return'!';return''}
+function stepText(q,st){const s=S.q[q.id],n=st.n||1;let t=st.txt;if(st.t==='bring')t+=` (${Math.min(have(st.item),n)}/${n})`;else if(n>1)t+=` (${Math.min(s.p,n)}/${n})`;return t}
+function rewardText(q){const r=q.rw,p=[];if(r.g)p.push(`${r.g} gold`);for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat':SKILLS[k]} xp`);(r.it||[]).forEach(([i])=>p.push(qn(i)));
+ if(r.choice)p.push(`your choice of ${r.choice.length} unique ${r.choice.every(i=>ITEMS[i].t==='weapon')?'weapons':'items'}`);(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p.join(' · ')}
+function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.q[id]={st:'active',step:0,p:0};msg(`Quest accepted: ${q.n}`,'#ffd166');msg(q.steps[0].txt);checkGoto();tracker();save();refreshPanel()}
+function advance(q){const s=S.q[q.id],st=q.steps[s.step];if(st.say&&npcs[st.npc])msg(`${npcs[st.npc].name}: “${st.say}”`,'#ffe2b0');s.step++;s.p=0;
+ if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
+ else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto()}tracker();save();refreshPanel()}
+function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';S.gold+=rw.g||0;
+ for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n));if(pick)addItem(pick,1);
+ (rw.unlock||[]).forEach(f=>{S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')});updateFlagsWorld();
+ toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n}${rw.g?` (+${rw.g} gold)`:''}`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');
+ tracker();save();if(panelKind==='reward')openPanel('quests');else refreshPanel()}
+function qEvent(kind,id,n=1){if(!S)return;for(const[q,st]of activeSteps()){if(st.t!==kind)continue;if(kind!=='sell'&&(st.mon||st.item)!==id)continue;const s=S.q[q.id];s.p+=n;if(s.p>=(st.n||1))advance(q)}tracker()}
+function checkGoto(){if(!S||state!=='play')return;for(const[q,st]of activeSteps())if(st.t==='goto'&&(st.dungeon?inDungeon(P.x):!inDungeon(P.x)&&Math.hypot(P.x-st.x,P.z-st.z)<st.r))advance(q)}
+function npcStep(qid){const q=qById[qid],st=qStep(q);if(!st)return;if(st.t==='bring'){const n=st.n||1;if(have(st.item)<n){msg(`You need ${n} ${ITEMS[st.item].n}.`,'#ff9a8a');return}invAdd(st.item,-n)}advance(q)}
+function inspectObj(o){const hit=activeSteps().find(([q,st])=>st.t==='inspect'&&st.obj===o.id);if(!hit)return;const[q,st]=hit;
+ if(st.need&&!have(st.need)){msg(`You need the ${ITEMS[st.need].n} for this.`,'#ff9a8a');return}if(st.need)invAdd(st.need,-1);openPanel('lore',{t:o.n,txt:o.txt});advance(q)}
 function skillTab(){if(!S)return;let tot=0;
  const tiles=Object.keys(SKILLS).map(k=>{const xp=Math.floor(S.sx[k]),l=lvlOf(xp);tot+=l;
   return `<div class="st" title="${SKILLS[k]}: ${xp.toLocaleString()} xp${l<99?` · ${(XPT[l+1]-xp).toLocaleString()} xp to level ${l+1}`:''}">${skillSVG(k)}<span class="lv"><i>${l}</i><u>${l}</u></span></div>`}).join('');
  $('#sktab').innerHTML=tiles+`<div class="st tot">Total level: ${tot}</div>`}
 $('#sktab').onclick=()=>panelKind==='skills'?closePanel():openPanel('skills');
-function tracker(){if(!S)return;const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st==='active');
- $('#tracker').innerHTML=act.length?act.map(q=>`<div><b>${esc(q.n)}</b><span class="${qDone(q)?'ok':''}">${qDone(q)?'Return to '+esc(npcs[GIVER[q.ch]].name):objText(q)}</span></div>`).join(''):'<div class="m">No active quests. Talk to the villagers in Ashford.</div>'}
-function objText(q){const [k,id,n]=q.obj,p=qProg(q);if(k==='kill')return `Defeat ${MON[id].n}: ${p}/${n}`;if(k==='get')return `Collect ${ITEMS[id].n}: ${Math.min(p,n)}/${n}`;if(k==='craft')return `Make ${ITEMS[id].n}: ${p}/${n}`;return `Combat level: ${p}/${n}`}
+function tracker(){if(!S)return;const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st!=='done');
+ $('#tracker').innerHTML=act.length?act.slice(0,4).map(q=>{const s=S.q[q.id];return `<div><b>${esc(q.n)}</b><span class="${s.st==='choose'?'ok':''}">${s.st==='choose'?'Choose your reward in the quest log (L)':esc(stepText(q,q.steps[s.step]))}</span></div>`}).join('')+(act.length>4?`<div class="m">and ${act.length-4} more (L)</div>`:''):'<div class="m">No active quests. Villagers with a ! above their heads have work for you.</div>'}
 
 /* ================= combat ================= */
 const CL=()=>CLASSES[S.cls],isMelee=()=>!!CL().melee,mr=()=>CL().range+.4;
 function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.01:0);return{d:Math.round(d*(c?cm:1)),c}}
-function combatXP(d,split){const b=d*.5;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
+function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
 function dealDmg(m,d,c,split,col){if(m.dead)return;m.hp-=d;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));if(m.state!=='return')m.state='chase';P.combatT=0;combatXP(d,split||CL().split);if(m.hp<=0)killMon(m)}
 function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
 function addDot(m,total,dur,split,col){(m.dots=m.dots||[]).push({dps:total/dur,t:dur,acc:0,split,col});if(m.state!=='return')m.state='chase';P.combatT=0}
@@ -884,8 +1022,8 @@ const STEALTH_M=new THREE.MeshStandardMaterial({color:0x6a5a8a,transparent:true,
 function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om)o.userData.om=o.material;o.material=STEALTH_M}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}})}
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
- const xp=m.d.xp||(10+m.lvl*9);addXP('c',S.cls,xp);const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:1)*(S.house>=5?1.1:1));
- const drops=[];if(!m.add&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);dropLoot(m.x,m.z,drops,gold);
+ const xp=m.d.xp||Math.round(m.d.hp*.4);addXP('c',S.cls,xp);const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
+ const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m));
  qEvent('kill',m.type,1);
  if(m.d.boss){toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper in the Hollow.')}}
@@ -893,7 +1031,7 @@ function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)}
 function hurtPlayer(dmg){if(P.dead||state!=='play')return;const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
- P.hp-=d;P.combatT=0;addXP('s','defence',d*.6,1);addXP('s','vitality',d*.2,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
+ P.hp-=d;P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
 function die(){P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
  setTimeout(()=>{P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()},3000)}
@@ -993,19 +1131,20 @@ function startGather(n){
  const d=n.def;if(skLvl(d.sk)<d.req){msg(`You need ${SKILLS[d.sk]} level ${d.req} for this ${d.n.toLowerCase()}.`,'#ff9a8a');return}
  if(!needTool(d.sk))return;
  if(!n.alive){msg('There is nothing left here. It will grow back soon.','#ff9a8a');return}
- const tier=ITEMS[S.tools[TOOLFOR[d.sk]]].tier,tb=[0,0,.2,.35][tier]||0;
+ const tier=ITEMS[S.tools[TOOLFOR[d.sk]]].tier,tb=[0,0,.2,.35,.45][tier]||0;
  P.goto=null;P.gather={n,t:0,dur:2.4*(1-Math.min(.5,(skLvl(d.sk)-d.req)*.02))*(1-tb)};P.face=Math.atan2(n.x-P.x,n.z-P.z);
 }
 function stopGather(){P.gather=null;$('#cast').hidden=true}
 function updateGather(dt){
  const g=P.gather;if(!g){return}const n=g.n,d=n.def;g.t+=dt;P.swing=P.swing>0?P.swing:(g.t%.8<.05?.3:0);
  $('#cast').hidden=false;$('#cast i').style.width=(g.t/g.dur*100)+'%';if(g.lab!==d.n){g.lab=d.n;$('#cast span').innerHTML=`${skillSVG(d.sk)}${ING[d.sk]} · ${d.n}`}
- if(g.t>=g.dur){addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
-  if(d.gems)for(const[gid,ch]of d.gems)if(Math.random()<ch){addItem(gid,1);msg(`You find a ${ITEMS[gid].n.toLowerCase()}!`,'#7fd0ff')}
+ if(g.t>=g.dur){addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
+  for(const[q,st]of activeSteps())if(st.t==='get'&&st.from===d.sk&&!have(st.item)&&Math.random()<.25){msg(`You hook something shiny: ${ITEMS[st.item].n}!`,'#ffd166');addItem(st.item,1)}
+  if(d.gems)for(const[gid,ch]of d.gems)if(Math.random()<ch*(S.tools.pickaxe==='master_pickaxe'?2:1)){addItem(gid,1);msg(`You find a ${ITEMS[gid].n.toLowerCase()}!`,'#7fd0ff')}
   addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
 }
-function maxCraft(r){return skLvl(r.sk)<r.lvl||!toolOK(r.sk)?0:Math.min(...Object.entries(r.inp).map(([k,v])=>Math.floor(have(k)/v)))}
-function craft(id,n){const r=RECIPES.find(x=>x.id===id);if(!toolOK(r.sk)){needTool(r.sk);return}n=Math.min(n,maxCraft(r));if(n<=0)return;let made=0,burnt=0;const out=r.out||1;
+function maxCraft(r){return skLvl(r.sk)<r.lvl||!toolOK(r.sk)||(r.unlock&&!flag(r.unlock))?0:Math.min(...Object.entries(r.inp).map(([k,v])=>Math.floor(have(k)/v)))}
+function craft(id,n){const r=RECIPES.find(x=>x.id===id);if(!toolOK(r.sk)){needTool(r.sk);return}if(r.unlock&&!flag(r.unlock)){msg(`You have not learned this yet. It is taught in the quest ${qById[UNLOCKS[r.unlock][0]].n}.`,'#ff9a8a');return}n=Math.min(n,maxCraft(r));if(n<=0)return;let made=0,burnt=0;const out=r.out||1;
  for(let i=0;i<n;i++){for(const[k,v]of Object.entries(r.inp))invAdd(k,-v);
   if(r.sk==='cooking'&&Math.random()<Math.max(0,.45-(skLvl('cooking')-r.lvl)*.04)){invAdd('burnt_fish',1);burnt++;addXP('s',r.sk,Math.round(r.xp*.3),1);continue}
   invAdd(r.id,out);made+=out;addXP('s',r.sk,r.xp,1)}
@@ -1065,11 +1204,11 @@ function harvest(i){const p=S.farm[i];if(!p)return;const sd=ITEMS[p.s];if(Date.n
 
 /* simulated market */
 const MK={f:{},stock:[],t:0};
-const price=id=>Math.max(1,Math.round(ITEMS[id].v*(MK.f[id]||1)));
-function restock(){const pool=Object.keys(ITEMS).filter(k=>!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&ITEMS[k].v<200);
+const price=id=>Math.max(1,Math.round(ITEMS[id].v*(MK.f[id]||1)*(flag('pellbonus')?1.1:1)));
+function restock(){const pool=Object.keys(ITEMS).filter(k=>!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&!ITEMS[k].u&&ITEMS[k].t!=='quest'&&ITEMS[k].v<200);
  MK.stock=[];for(let i=0;i<8;i++){const id=pool[Math.floor(Math.random()*pool.length)];if(MK.stock.some(s=>s.id===id))continue;MK.stock.push({id,n:1+Math.floor(Math.random()*(ITEMS[id].t==='mat'||ITEMS[id].t==='food'?8:1)),p:Math.round(ITEMS[id].v*rnd(1.15,1.6))})}}
 restock();
-function sell(id,n){n=Math.min(n,have(id));let g=0;for(let i=0;i<n;i++){g+=price(id);MK.f[id]=Math.max(.4,(MK.f[id]||1)*.97)}invAdd(id,-n);S.gold+=g;msg(`Sold ${n} ${ITEMS[id].n} for ${g} gold.`);save();refreshPanel()}
+function sell(id,n){n=Math.min(n,have(id));let g=0;for(let i=0;i<n;i++){g+=price(id);MK.f[id]=Math.max(.4,(MK.f[id]||1)*.97)}invAdd(id,-n);S.gold+=g;msg(`Sold ${n} ${ITEMS[id].n} for ${g} gold.`);qEvent('sell','any',n);save();refreshPanel()}
 function buy(i){const s=MK.stock[i];if(!s)return;if(S.gold<s.p){msg('Not enough gold.','#ff9a8a');return}S.gold-=s.p;s.n--;addItem(s.id,1);if(s.n<=0)MK.stock.splice(i,1);save();refreshPanel()}
 function buySupply(id){const p=ITEMS[id].v;if(S.gold<p){msg('Not enough gold.','#ff9a8a');return}S.gold-=p;addItem(id,1);msg(`Bought ${ITEMS[id].n} for ${p} gold.`);save();refreshPanel()}
 
@@ -1090,15 +1229,15 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='potion')s.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
  if(it.t==='rune')s.push(`Permanently adds +${it.val} ${it.ench==='weapon'?'power to your equipped weapon':'armour to your equipped body armour'}`);
  if(it.t==='bomb')s.push(`Throw at your target (key 7): ${it.dmg} damage to everything nearby`);
- if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster'][it.tier]}`:''}`);
+ if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster'][it.tier]}`:''}`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
- if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
+ if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
 function openPanel(k,a){panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
 function closePanel(){panelKind=null;$('#panel').hidden=true}
 function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;if(panelKind==='map')drawMap()}
 const inputsHTML=(inp)=>Object.entries(inp).map(([k,v])=>`<span style="color:${have(k)>=v?'#7fd36a':'#ff9a8a'}">${v} ${esc(ITEMS[k].n)} (${have(k)})</span>`).join(' · ');
 function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=maxCraft(r),lok=skLvl(r.sk)>=r.lvl,tk=TOOLFOR[r.sk],tok=toolOK(r.sk);
- return `<div class="row">${icon(r.id)}<div class="grow">${qn(r.id)}${r.out>1?` × ${r.out}`:''}<small style="color:${lok?'#b9ab95':'#ff9a8a'}">${SKILLS[r.sk]} ${r.lvl} · ${r.xp} xp${tok?'':` · <span style="color:#ff9a8a">needs ${esc(TOOLN[tk].toLowerCase())}</span>`}</small><small>${inputsHTML(r.inp)}</small></div><button class="btn" data-act="craft" data-id="${r.id}" data-n="1" ${mx<1?'disabled':''}>Make 1</button><button class="btn alt" data-act="craft" data-id="${r.id}" data-n="999" ${mx<2?'disabled':''}>All (${mx})</button></div>`}).join('')}
+ return `<div class="row">${icon(r.id)}<div class="grow">${qn(r.id)}${r.out>1?` × ${r.out}`:''}<small style="color:${lok?'#b9ab95':'#ff9a8a'}">${SKILLS[r.sk]} ${r.lvl} · ${r.xp} xp${tok?'':` · <span style="color:#ff9a8a">needs ${esc(TOOLN[tk].toLowerCase())}</span>`}${r.unlock&&!flag(r.unlock)?` · <span style="color:#ff9a8a">taught in the quest ${esc(qById[UNLOCKS[r.unlock][0]].n)}</span>`:''}</small><small>${inputsHTML(r.inp)}</small></div><button class="btn" data-act="craft" data-id="${r.id}" data-n="1" ${mx<1?'disabled':''}>Make 1</button><button class="btn alt" data-act="craft" data-id="${r.id}" data-n="999" ${mx<2?'disabled':''}>All (${mx})</button></div>`}).join('')}
 const xbar=(x,l)=>`<div class="bar"><i style="width:${l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100}%"></i></div>`;
 const totalSkill=()=>Object.keys(SKILLS).reduce((a,k)=>a+skLvl(k),0);
 const render={
@@ -1119,18 +1258,21 @@ const render={
   const grp=SKG.map(([g,ks])=>`<h3>${g} skills</h3>`+ks.map(k=>{const x=Math.floor(S.sx[k]),l=lvlOf(x),nx=nextUnlock(k,l),tk=TOOLFOR[k];
    return `<div class="sk">${skillSVG(k)}<b>${SKILLS[k]}</b><span>${l} / 99</span>${xbar(x,l)}<small>${esc(SKDESC[k])}</small><small>${x.toLocaleString()} xp${l<99?` · ${(XPT[l+1]-x).toLocaleString()} to level ${l+1}`:''}${nx?` · Next: ${esc(nx)}`:''}${tk?` · Tool: <span style="color:${S.tools[tk]?'#7fd36a':'#ff9a8a'}">${S.tools[tk]?esc(ITEMS[S.tools[tk]].n):'missing'}</span>`:''}</small></div>`}).join('')).join('');
   return['Skills',`<p class="m">Six classes and 24 skills, each levelled to 99 on this one character. Total skill level <b>${totalSkill()}</b> of 2,376. Switch class at the Ember Shrine.</p><h3>Combat classes</h3>${cl}${grp}`]},
- quests(){const done=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st==='done').length;const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st==='active');
-  const ch=[['a','Elder Maren · adventure'],['c','Torvald · craft'],['d','Warden Ilsa · dungeon']];
-  return['Quests',`<p class="m">${done} of ${QUESTS.length} quests complete.</p><h3>Active</h3>${act.length?act.map(q=>`<div class="row"><div class="grow"><b>${esc(q.n)}</b><small>${esc(q.txt)}</small><small style="color:${qDone(q)?'#7fd36a':'#ffd166'}">${qDone(q)?'Complete: return to '+esc(npcs[GIVER[q.ch]].name):esc(objText(q))}</small></div></div>`).join(''):'<p class="m">None. Visit Elder Maren, Torvald or Warden Ilsa in Ashford.</p>'}
-  <h3>Quest lines</h3>${ch.map(([c,n])=>{const qs=QUESTS.filter(q=>q.ch===c);return `<div class="row"><div class="grow"><b>${n}</b><small>${qs.map(q=>(S.q[q.id]&&S.q[q.id].st==='done'?'✓ ':'')+esc(q.n)).join(' · ')}</small></div></div>`}).join('')}`]},
- npc(id){const n=npcs[id],ch=Object.keys(GIVER).find(c=>GIVER[c]===id),q=chainCurrent(ch);
-  const greet={maren:'Welcome to Ashford, traveller. The wilds grow restless, and we could use a capable hand.',torvald:'Need a blade? Make one yourself. I will teach you, if you bring the ore.',ilsa:'I keep watch on the north road. Something burns down in the Hollow.'}[id];
-  let body='';
-  if(!q)body='<p>You have done everything I asked. Ashford is in your debt.</p>';
-  else if(ch==='d'&&!(S.q.a5&&S.q.a5.st==='done'))body=`<p>The Hollow is no place for a novice. Prove yourself to Elder Maren first: finish <b>Webs in the Marsh</b>.</p>`;
-  else{const st=S.q[q.id];body=`<h3>${esc(q.n)}</h3><p>${esc(q.txt)}</p><p class="m">${esc(objText(q))} · Reward: ${q.rw.g} gold${q.rw.xp?`, ${q.rw.xp} ${q.rw.sk?SKILLS[q.rw.sk]:'combat'} xp`:''}${q.rw.it?`, ${q.rw.it[1]} ${esc(ITEMS[q.rw.it[0]].n)}`:''}</p>`+
-   (!st?`<button class="btn" data-act="accept" data-id="${q.id}">Accept quest</button>`:qDone(q)?`<button class="btn" data-act="complete" data-id="${q.id}">Complete quest</button>`:'<p class="m">Come back when it is done.</p>')}
-  return[n.name,`<p><i>“${greet}”</i></p>${body}`]},
+ quests(){const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st!=='done'),done=QUESTS.filter(q=>qDoneId(q.id)),avail=QUESTS.filter(q=>!S.q[q.id]&&reqsMet(q));
+  const card=q=>{const s=S.q[q.id];return `<div class="row"><div class="grow"><b>${esc(q.n)}</b><small>${esc(q.arc)} · from ${esc(npcs[q.npc].name)}</small>${q.steps.map((st,i)=>i<s.step?`<small style="color:#7fd36a">✓ ${esc(st.txt)}</small>`:(i===s.step&&s.st==='active')?`<small style="color:#ffd166">➜ ${esc(stepText(q,st))}</small>`:'').join('')}<small>Reward: ${rewardText(q)}</small></div>${s.st==='choose'?`<button class="btn" data-act="open" data-id="reward" data-s="${q.id}">Choose reward</button>`:''}</div>`};
+  return['Quests',`<p class="m">${done.length} of ${QUESTS.length} quests complete. Villagers with a <b style="color:#ffd166">!</b> have work for you; a <b style="color:#ffd166">?</b> means they are waiting for you.</p><h3>In progress</h3>${act.length?act.map(card).join(''):'<p class="m">None right now.</p>'}
+  <h3>Available</h3>${avail.length?avail.map(q=>`<div class="row"><div class="grow"><b>${esc(q.n)}</b><small>${esc(q.arc)} · talk to ${esc(npcs[q.npc].name)}</small></div></div>`).join(''):'<p class="m">Finish your current quests to unlock more.</p>'}
+  <h3>Completed</h3>${done.length?`<p class="m">${done.map(q=>esc(q.n)).join(' · ')}</p>`:'<p class="m">None yet.</p>'}`]},
+ reward(id){const q=qById[id];if(!q||!S.q[id]||S.q[id].st!=='choose')return['Reward','<p class="m">Nothing to choose.</p>'];return[`Reward: ${q.n}`,`${q.done?`<p>${esc(q.done)}</p>`:''}<p class="m">Choose one:</p>${q.rw.choice.map(i=>`<div class="row">${icon(i)}<div class="grow">${qn(i)}<small>${esc(itemDesc(i).split(' · ').slice(0,2).join(' · '))}</small></div><button class="btn" data-act="pick" data-id="${id}" data-s="${i}">Take</button></div>`).join('')}`]},
+ lore(a){return[a.t,`<p style="font-size:17px;line-height:1.6"><i>${esc(a.txt)}</i></p>`]},
+ npc(id){const n=npcs[id];let h=`<p><i>“${esc(GREET[id]||'')}”</i></p>`,any=false;
+  for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring')&&st.npc===id){any=true;const ok=st.t==='talk'||have(st.item)>=(st.n||1);
+   h+=`<h3>${esc(q.n)}</h3><p>${esc(stepText(q,st))}</p>${ok?`<button class="btn" data-act="qstep" data-id="${q.id}">${st.t==='bring'?`Hand over ${st.n||1} ${esc(ITEMS[st.item].n)}`:'Continue'}</button>`:'<p class="m">Come back when you have it.</p>'}`}
+  for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='choose'){any=true;h+=`<h3>${esc(q.n)}</h3><button class="btn" data-act="open" data-id="reward" data-s="${q.id}">Choose your reward</button>`}
+  for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&reqsMet(q)){any=true;h+=`<h3><span style="color:#ffd166">!</span> ${esc(q.n)}</h3><p>${esc(q.intro)}</p><p class="m">${esc(q.arc)} · Reward: ${rewardText(q)}</p><button class="btn" data-act="accept" data-id="${q.id}">Accept quest</button>`}
+  if(id==='pell')h+=`<p style="margin-top:14px"><button class="btn alt" data-act="open" data-id="market">Trade at the Ember Exchange</button></p>`;
+  if(!any)h+=`<p class="m">${QUESTS.some(q=>q.npc===id&&!S.q[q.id])?'I may have work for you once you have helped others in Ashford.':'You have done all I could ask. Thank you.'}</p>`;
+  return[n.name,h]},
  craft(st){return[STN[st],`<p class="m">${st==='fire'?'Low cooking levels burn more food. Cooking needs no tool.':'Recipes unlock as your skill grows. Some need materials from monsters, bosses or other skills.'}</p>${recipeRows(st)}`]},
  house(){const n=S.house||0;return['Your house',`<p class="m">Build a home on the Ashford plot one stage at a time. Each stage needs Construction, a carpenter’s saw and materials, and finished stages give lasting bonuses. Cut planks here; nails come from the forge.</p>
   <h3>Stages</h3>${HOUSE.map((h,i)=>`<div class="row"><div class="grow"><b style="color:${i<n?'#7fd36a':'inherit'}">${i<n?'✓ ':''}${h.n}</b><small>Construction ${h.lvl} · ${h.xp} xp · ${esc(h.b)}</small>${i===n?`<small>${inputsHTML(h.inp)}</small>`:''}</div>${i===n?`<button class="btn" data-act="build" ${canBuild()?'':'disabled'}>Build</button>`:''}</div>`).join('')}
@@ -1139,7 +1281,7 @@ const render={
   ${S.farm.map((p,i)=>{let body;if(!p)body=`<small>Empty</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${seeds.map(sd=>`<button class="btn alt" data-act="plant" data-id="${i}" data-s="${sd}" ${have(sd)&&skLvl('farming')>=ITEMS[sd].req&&S.tools.trowel?'':'disabled'}>${esc(ITEMS[sd].n)} (${have(sd)}) · Farming ${ITEMS[sd].req}</button>`).join('')}</div>`;
    else{const sd=ITEMS[p.s],pr=Math.min(1,(Date.now()-p.t)/(sd.grow*1000));body=pr>=1?`<small style="color:#7fd36a">${esc(ITEMS[sd.crop].n)} is ready</small><div><button class="btn" data-act="harvest" data-id="${i}" style="margin-top:6px">Harvest</button></div>`:`<small>${esc(ITEMS[sd.crop].n)} growing · ${Math.round(pr*100)}% · ${Math.ceil(sd.grow*(1-pr))} s left</small><div class="bar" style="height:8px"><i style="width:${pr*100}%;background:#7fd36a"></i></div>`}
    return `<div class="row"><div class="grow"><b>Patch ${i+1}</b>${body}</div></div>`}).join('')}`]},
- market(){const inv=Object.keys(S.inv).filter(k=>S.inv[k]>0);
+ market(){const inv=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k].t!=='quest');
   const sellH=inv.length?inv.map(k=>`<div class="row">${icon(k)}<div class="grow">${qn(k)} × ${S.inv[k]}<small>${price(k)} gold each${(MK.f[k]||1)<.95?' · price falling from oversupply':''}</small></div><button class="btn" data-act="sell" data-id="${k}" data-n="1">Sell 1</button><button class="btn alt" data-act="sell" data-id="${k}" data-n="9999">Sell all</button></div>`).join(''):'<p class="m">Nothing to sell.</p>';
   const buyH=MK.stock.length?MK.stock.map((x,i)=>`<div class="row">${icon(x.id)}<div class="grow">${qn(x.id)}<small>${x.n} listed · ${esc(itemDesc(x.id).split(' · ')[0])}</small></div><button class="btn" data-act="buy" data-id="${i}" ${S.gold<x.p?'disabled':''}>Buy · ${x.p}g</button></div>`).join(''):'<p class="m">Sold out. New listings arrive soon.</p>';
   const supH=SHOP.map(id=>{const it=ITEMS[id],onBelt=it.tool&&S.tools[it.tool];return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${esc(itemDesc(id).split(' · ').slice(0,2).join(' · '))}</small></div>${onBelt?'<span class="m">On your belt</span>':`<button class="btn" data-act="buysup" data-id="${id}" ${S.gold<it.v?'disabled':''}>Buy · ${it.v}g</button>`}</div>`}).join('');
@@ -1161,18 +1303,18 @@ function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NOD
 /* item tooltips: stats, use and source */
 let ISRC=null;
 function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[id]=ISRC[id]||[]).push(t)};
- for(const k in MON){const d=MON[k];if(d.drop)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
+ for(const k in MON){const d=MON[k];if(d.drop&&d.drop[0]&&!d.elite)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
  for(const k in NODES){const d=NODES[k];add(d.item,`Gathered from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.extra)add(d.extra[0],`Sometimes from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.seed)add(d.seed[0],`Sometimes found at ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.gems)d.gems.forEach(([g,c])=>add(g,`Rare find while mining a ${d.n.toLowerCase()} (${Math.round(c*100)}%)`))}
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
  for(const k in ITEMS){const it=ITEMS[k];if(it.t==='seed')add(it.crop,`Harvested from ${it.n.toLowerCase()} · Farming ${it.req}`)}
  SHOP.forEach(id=>add(id,`Sold by Pell the Trader for ${ITEMS[id].v} gold`));
- QUESTS.forEach(q=>{if(q.rw.it)add(q.rw.it[0],`Reward from the quest ${q.n}`)});
+ QUESTS.forEach(q=>{(q.rw.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}`));(q.rw.choice||[]).forEach(i=>add(i,`Reward choice from the quest ${q.n}`))});for(const k in QMON){const q=QMON[k];if(q.drop)add(q.drop[0],`Carried by ${q.n}`)}add('wrens_lure','Hooked while fishing during Wren’s quest');
  for(const c in CLASSES)add(CLASSES[c].starter,`Starting weapon for the ${CLASSES[c].n}`);
  STARTER_TOOLS.forEach(id=>add(id,'Every new character starts with one'));
  add('burnt_fish','Burning food at the cooking fire');}
 const QNAME=['Poor','Common','Uncommon','Rare','Epic','Legendary'];
 function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=[];
- const T={weapon:'Weapon',head:'Head armour',body:'Body armour',off:'Shield',ring:'Ring',neck:'Amulet',mat:'Material',food:'Food',potion:'Potion',rune:'Rune',bomb:'Bomb',tool:'Tool',seed:'Seed',junk:'Trade goods'}[it.t];
+ const T={quest:'Quest item',weapon:'Weapon',head:'Head armour',body:'Body armour',off:'Shield',ring:'Ring',neck:'Amulet',mat:'Material',food:'Food',potion:'Potion',rune:'Rune',bomb:'Bomb',tool:'Tool',seed:'Seed',junk:'Trade goods'}[it.t];
  L.push(`<div class="nm" style="color:${QCOL[q]}">${esc(it.n)}</div><div class="ty">${QNAME[q]} ${T.toLowerCase()}${it.t==='weapon'?` · ${clsNames(it)}`:''}${it.t==='off'?' · Warrior':''}${it.tool?` · ${esc(TOOLN[it.tool])}`:''}</div>`);
  const st=[];
  if(it.pow)st.push(`+${it.pow} power${S.ench[id]&&it.t==='weapon'?` <span class="use">(+${S.ench[id]} enchanted)</span>`:''}`);
@@ -1182,14 +1324,15 @@ function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=
  if(it.t==='potion')st.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
  if(it.t==='bomb')st.push(`${it.dmg} damage to every monster within 4 m of the target`);
  if(it.t==='rune')st.push(`+${it.val} ${it.ench==='weapon'?'power':'armour'}, permanently`);
- if(it.tool&&it.tier&&['pickaxe','hatchet','rod','sickle'].includes(it.tool))st.push(['','Normal gathering speed','20% faster gathering','35% faster gathering'][it.tier]);
+ if(it.tool&&it.tier&&['pickaxe','hatchet','rod','sickle'].includes(it.tool))st.push(['','Normal gathering speed','20% faster gathering','35% faster gathering','45% faster gathering'][it.tier]);
  if(it.t==='seed')st.push(`Grows in ${it.grow} seconds · yields ${esc(ITEMS[it.crop].n)}`);
  if(it.req!=null&&(SLOT[it.t])){const ok=clsLvl()>=it.req&&usableBy(it);st.push(`<span class="${ok?'':'bad'}">Requires ${it.cls?clsNames(it)+' ':''}level ${it.req}</span>`)}
+ if(it.xpb)st.push(`+10% ${SKILLS[it.xpb]} experience while on your toolbelt`);if(id==='master_pickaxe')st.push('Finds gems twice as often');if(id==='sela_sickle')st.push('Finds seeds twice as often');if(id==='merchant_ring')st.push('+15% gold from loot');
  if(it.t==='seed')st.push(`<span class="${skLvl('farming')>=it.req?'':'bad'}">Requires Farming ${it.req}</span>`);
  if(st.length)L.push(`<div class="sl">${st.join('<br>')}</div>`);
  const use={weapon:'Equip in your weapon slot',head:'Equip on your head',body:'Equip on your body',off:'Equip in your off-hand',ring:'Equip in your ring slot',neck:'Equip in your neck slot',food:'Eat to heal (key 5 eats your best food)',potion:it.heal?'Drink to heal (key 6)':'Drink from your bag',rune:`Apply to your equipped ${it.ench==='weapon'?'weapon':'body armour'}`,bomb:'Throw at your target (key 7)',tool:`Goes on your toolbelt; needed for ${skillsForTool(it.tool)}`,seed:'Plant at the farm patches east of the village',junk:'Sell at the Ember Exchange'}[it.t];
  const mk=RECIPES.filter(r=>r.inp[id]).map(r=>ITEMS[r.id].n);HOUSE.forEach(h=>{if(h.inp[id])mk.push('House: '+h.n)});
- const qn2=QUESTS.filter(qq=>qq.obj[0]==='get'&&qq.obj[1]===id).map(qq=>qq.n);
+ const qn2=QUESTS.filter(qq=>qq.steps.some(st=>st.item===id&&st.t==='bring'||st.need===id)).map(qq=>qq.n);
  const uses=[use?`<span class="use">Use: ${esc(use)}</span>`:'',mk.length?`Used to make: ${esc(mk.slice(0,6).join(', '))}${mk.length>6?` and ${mk.length-6} more`:''}`:'',qn2.length?`Needed for the quest ${esc(qn2.join(', '))}`:''].filter(Boolean);
  if(uses.length)L.push(`<span class="h">Uses</span>${uses.join('<br>')}`);
  const src=ISRC[id]||[];if(src.length)L.push(`<span class="h">Where to get it</span><span class="src">${src.slice(0,5).map(esc).join('<br>')}</span>`);
@@ -1205,15 +1348,15 @@ function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
  if(a==='sel'){invSel=id;refreshPanel()}else if(a==='equip')equip(id);else if(a==='use')useItem(id);else if(a==='uneq')unequip(id);
- else if(a==='accept')acceptQuest(id);else if(a==='complete')completeQuest(id);else if(a==='craft')craft(id,n);else if(a==='sell')sell(id,n);else if(a==='buy')buy(+id);else if(a==='buysup')buySupply(id);
- else if(a==='tab'){mkTab=id;refreshPanel()}else if(a==='cls')switchClass(id);else if(a==='unbelt')unbelt(id);else if(a==='open')openPanel(id);
+ else if(a==='accept')acceptQuest(id);else if(a==='qstep')npcStep(id);else if(a==='pick')claim(id,b.dataset.s);else if(a==='craft')craft(id,n);else if(a==='sell')sell(id,n);else if(a==='buy')buy(+id);else if(a==='buysup')buySupply(id);
+ else if(a==='tab'){mkTab=id;refreshPanel()}else if(a==='cls')switchClass(id);else if(a==='unbelt')unbelt(id);else if(a==='open')openPanel(id,b.dataset.s);
  else if(a==='build')build();else if(a==='plant')plant(+id,b.dataset.s);else if(a==='harvest')harvest(+id);
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Click again to permanently delete';return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}});
 $('#pclose').onclick=closePanel;
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>panelKind===b.dataset.open?closePanel():openPanel(b.dataset.open));
 
 /* ================= maps ================= */
-const MAPLAB=[['Ashford',0,-4],['Whisperpine Forest',-80,-70],['Ashwood Grove',-122,-128],['Copperback Mines',55,-50],['Golem Ridge',112,-98],['Mirrorglass Lake',10,95],['Tuskfield',-90,30],['Silkfen Marsh',-82,108],['Goblin Hollows',90,10],['Redcap Road',90,108],['Cinder Hollow',0,-138],['Farm',29,-15],['House plot',-31,-14]];
+const MAPLAB=[['Ashford',0,-4],['Whisperpine Forest',-80,-70],['Ashwood Grove',-122,-128],['Copperback Mines',55,-50],['Golem Ridge',112,-98],['Mirrorglass Lake',10,95],['Tuskfield',-90,30],['Silkfen Marsh',-82,108],['Goblin Hollows',90,10],['Redcap Road',90,108],['Cinder Hollow',0,-138],['Farm',29,-15],['House plot',-31,-14],['Glimmer Isle',10,84],['Sela',-56,66],['Aldous',-42,-36]];
 const world=document.createElement('canvas');world.width=world.height=320;
 {const c=world.getContext('2d'),im=c.createImageData(320,320);for(let py=0;py<320;py++)for(let px=0;px<320;px++){const x=px-160,z=py-160,h=H(x,z);let col;
  if(nearLake(x,z)&&h<-1.2)col=_c.set(0x3a8ad0);else col=groundColor(x,z,h);
@@ -1235,7 +1378,7 @@ const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$(
 function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}" title="${a.n}${a.cost?` · ${a.cost} ${CLASSES[S.cls].res}`:''}${a.cd?` · ${a.cd}s cooldown`:''}">${abilSVG(a.n)}<span class="cd"></span><kbd>${i+1}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}" title="${t}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
-function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
+function zoneOf(x,z){if(inDungeon(x))return 'The Cinder Hollow';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
  if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
 let near=null;
 function hud(){
@@ -1245,15 +1388,35 @@ function hud(){
  const z=zoneOf(P.x,P.z);if(z!==P.zone){P.zone=z;E.zone.textContent=z;toast(z)}E.gold.textContent=S.gold+' gold';
  const l=clsLvl(),x=S.cx[S.cls];E.xpb.style.width=(l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100)+'%';
  document.querySelectorAll('.ab[data-ab]').forEach(b=>{const i=b.dataset.ab;if(isNaN(i))return;const a=ABIL[S.cls][i],cd=Math.max(P.cds[i],a.cd===0||!a.self?P.gcd:0),tot=P.cds[i]>0?a.cd:1;b.querySelector('.cd').style.height=(cd>0?clamp(cd/tot,0,1)*100:0)+'%';b.classList.toggle('na',P.res<a.cost)});
- near=null;let best=1e9;for(const e of inter){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<e.r&&d<best){best=d;near=e}}
+ near=null;let best=1e9;for(const e of inter){if(e.cond&&!e.cond())continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<e.r&&d<best){best=d;near=e}}
  for(const n of nodes){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<(n.def.sk==='fishing'?6:3)&&d<best){best=d;near=n}}
  for(const L of LOOT){const d=Math.hypot(L.x-P.x,L.z-P.z);if(d<L.r&&d<best+1.5){best=d;near=L}}
  if(near&&!P.gather){E.prompt.hidden=false;const lab=near.kind==='node'?`${VERB[near.def.sk]} ${near.def.n.toLowerCase()}${skLvl(near.def.sk)<near.def.req?` (needs ${SKILLS[near.def.sk]} ${near.def.req})`:''}`:near.label;E.prompt.innerHTML=`<kbd>E</kbd> ${esc(lab)}`}else E.prompt.hidden=true;
 }
 E.prompt.onclick=()=>interact();
 function interact(){if(!near||P.dead)return;if(near.kind==='node')startGather(near);else near.act()}
+/* click-to-move pathfinding (A* on a 1 m grid, then string-pulled) */
+let OBH=null;
+function obHash(){OBH=new Map();for(const o of OB){const r=o.r+.7;for(let i=Math.floor((o.x-r)/8);i<=Math.floor((o.x+r)/8);i++)for(let j=Math.floor((o.z-r)/8);j<=Math.floor((o.z+r)/8);j++){const k=i*1000+j;if(!OBH.has(k))OBH.set(k,[]);OBH.get(k).push(o)}}}
+function freeAt(x,z){if(!walkable(x,z,.6))return false;if(inDungeon(x))return true;if(!OBH)obHash();const l=OBH.get(Math.floor(x/8)*1000+Math.floor(z/8));if(l)for(const o of l)if((o.x-x)**2+(o.z-z)**2<(o.r+.6)**2)return false;return true}
+function los(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.35);for(let i=1;i<=n;i++){const t=i/n;if(!freeAt(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+function findPath(sx,sz,tx,tz){
+ if(freeAt(tx,tz)&&los(sx,sz,tx,tz))return[[tx,tz]];
+ const si=Math.round(sx),sj=Math.round(sz),ti=Math.round(tx),tj=Math.round(tz),x0=Math.min(si,ti)-45,z0=Math.min(sj,tj)-45,W=Math.max(si,ti)+45-x0+1,Hh=Math.max(sj,tj)+45-z0+1;
+ const K=(i,j)=>(i-x0)+(j-z0)*W,fc=new Map(),free=(i,j)=>{if(i<x0||j<z0||i-x0>=W||j-z0>=Hh)return false;const k=K(i,j);let v=fc.get(k);if(v===undefined){v=freeAt(i,j);fc.set(k,v)}return v};
+ const hf=(i,j)=>{const a=Math.abs(i-ti),b=Math.abs(j-tj);return Math.max(a,b)+.414*Math.min(a,b)};
+ const g=new Map(),came=new Map(),closed=new Set(),heap=[];const push=(f,k)=>{heap.push([f,k]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+ const sk=K(si,sj);g.set(sk,0);push(hf(si,sj),sk);let best=sk,bestH=hf(si,sj),found=false,n=0;
+ const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+ while(heap.length&&n++<26000){const[,k]=pop();if(closed.has(k))continue;closed.add(k);const i=k%W+x0,j=Math.floor(k/W)+z0;if(i===ti&&j===tj){best=k;found=true;break}
+  const h=hf(i,j);if(h<bestH){bestH=h;best=k}const gk=g.get(k);
+  for(const[di,dj,c]of D){const ni=i+di,nj=j+dj;if(!free(ni,nj))continue;if(di&&dj&&(!free(i+di,j)||!free(i,j+dj)))continue;const nk=K(ni,nj),ng=gk+c;if(ng<(g.has(nk)?g.get(nk):1e9)){g.set(nk,ng);came.set(nk,k);push(ng+hf(ni,nj),nk)}}}
+ const pts=[];let k=best;while(k!==sk&&k!==undefined){pts.push([k%W+x0,Math.floor(k/W)+z0]);k=came.get(k)}pts.reverse();if(found&&freeAt(tx,tz))pts[pts.length-1]=[tx,tz];
+ if(!pts.length)return null;const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);[cx,cz]=pts[j];i=j+1}return out}
+function makeGoto(x,z,r,then){return{x,z,r,then,path:findPath(P.x,P.z,x,z)||[],pi:0,st:0,lx:P.x,lz:P.z,re:0}}
 function goInteract(ref){const r=ref.kind==='node'?(ref.def.sk==='fishing'?5.5:2.6):ref.r*.85;const d=Math.hypot(ref.x-P.x,ref.z-P.z);const act=()=>ref.kind==='node'?startGather(ref):ref.act();
- if(d<=r)act();else P.goto={x:ref.x,z:ref.z,r,then:act}}
+ if(d<=r)act();else P.goto=makeGoto(ref.x,ref.z,r,act)}
 
 /* ================= input ================= */
 const K={};let state='menu';
@@ -1277,8 +1440,8 @@ const ray=new THREE.Raycaster(),_m=new THREE.Vector2();
 function click(cx,cy){if(P.dead)return;_m.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(_m,camera);
  for(const h of ray.intersectObjects(pickables,false)){const r=h.object.userData.ref;if(!r)continue;
   if(r.kind==='mon'){if(r.dead)continue;if(P.target===r){P.attacking=true;if(isMelee()&&!inRange(r,mr()))P.goto={x:r.x,z:r.z,r:r.rad+2.2,follow:r}}else setTarget(r);return}
-  if(r.kind==='node'||r.kind==='int'||r.kind==='loot'){goInteract(r);return}}
- const g=ray.intersectObjects(ground,false)[0];if(g){P.goto={x:g.point.x,z:g.point.z,r:.4};fxRing(g.point.x,g.point.z,.8,0xffd166,.4)}}
+  if(r.cond&&!r.cond())continue;if(r.kind==='node'||r.kind==='int'||r.kind==='loot'){goInteract(r);return}}
+ const g=ray.intersectObjects(ground,false)[0];if(g){P.goto=makeGoto(g.point.x,g.point.z,.4);fxRing(g.point.x,g.point.z,.8,0xffd166,.4)}}
 // hover names for world objects
 const hov=$('#hov');let hovXY=null,hovT=0;
 cv.addEventListener('pointermove',e=>{hovXY=e.pointerType==='mouse'?[e.clientX,e.clientY]:null});
@@ -1288,7 +1451,7 @@ function hoverLabel(r){
  if(r.kind==='mon'){if(r.dead)return null;const ar=aggroRange(r);return `<b style="color:${diffCol(r.lvl)}">${esc(r.d.n)}</b><small>${r.d.boss?'Boss · ':''}Level ${r.lvl} · ${Math.ceil(r.hp)} / ${r.max} health</small><small style="color:${ar?'#ff9a8a':'#7fd36a'}">${ar?`Aggressive · notices you within ${Math.round(ar)} m`:'Passive · only fights back'}</small>`}
  if(r.kind==='node'){const d=r.def,ok=skLvl(d.sk)>=d.req,tk=TOOLFOR[d.sk];return `<b>${esc(d.n)}</b><small><span style="color:${ok?'#7fd36a':'#ff9a8a'}">${SKILLS[d.sk]} ${d.req}</span> · ${esc(ITEMS[d.item].n)}${tk?` · <span style="color:${S.tools[tk]?'#b9ab95':'#ff9a8a'}">${esc(TOOLN[tk])}${S.tools[tk]?'':' needed'}</span>`:''}${r.alive?'':' · depleted'}</small>`}
  if(r.kind==='loot')return `<b>Loot</b><small>${r.items.map(([id,n])=>`<span style="color:${QCOL[quality(id)]}">${n>1?n+' ':''}${esc(ITEMS[id].n)}</span>`).join('<br>')}${r.gold?`${r.items.length?'<br>':''}<span style="color:#ffd166">${r.gold} gold</span>`:''}</small>`;
- if(r.kind==='int')return `<b style="color:${npcs[r.id]?'#ffd166':'#f3ead9'}">${esc(r.name)}</b><small>${esc(r.label)}</small>`;
+ if(r.cond&&!r.cond())return null;if(r.kind==='int')return `<b style="color:${npcs[r.id]?'#ffd166':'#f3ead9'}">${esc(r.name)}</b><small>${esc(r.label)}</small>`;
  return null}
 function hoverCheck(){
  if(!hovXY||state!=='play'||(drag&&drag.moved)){hov.hidden=true;cv.style.cursor='';return}
@@ -1317,7 +1480,11 @@ function updatePlayer(dt){
  let mx=0,mz=0;const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  if(Math.abs(ix)>.1||Math.abs(iz)>.1){mx=-sy*iz+cy*ix;mz=-cy*iz-sy*ix;P.goto=null}
  else if(P.goto){const g=P.goto;if(g.follow){if(g.follow.dead){P.goto=null}else{g.x=g.follow.x;g.z=g.follow.z}}
-  if(P.goto){const dx=g.x-P.x,dz=g.z-P.z,d=Math.hypot(dx,dz);if(d<=g.r){P.goto=null;g.then&&g.then()}else{mx=dx/d;mz=dz/d}}}
+  if(P.goto){const dd=Math.hypot(g.x-P.x,g.z-P.z);if(dd<=g.r){P.goto=null;g.then&&g.then()}
+   else if(g.follow){mx=(g.x-P.x)/dd;mz=(g.z-P.z)/dd}
+   else{g.st+=dt;if(g.st>1){if(Math.hypot(P.x-g.lx,P.z-g.lz)<.4){if(g.re++<1){g.path=findPath(P.x,P.z,g.x,g.z)||[];g.pi=0}else{g.path=[]}}g.st=0;g.lx=P.x;g.lz=P.z}
+    const wp=g.path[g.pi];if(!wp){P.goto=null;if(g.then)msg('You can\u2019t get any closer to that.','#ff9a8a')}
+    else{const dx=wp[0]-P.x,dz=wp[1]-P.z,d=Math.hypot(dx,dz);if(d<.35&&g.pi<g.path.length-1)g.pi++;else if(d<.35){P.goto=null;if(g.then)msg('You can\u2019t get any closer to that.','#ff9a8a')}else{mx=dx/d;mz=dz/d}}}}}
  const l=Math.hypot(mx,mz);
  if(l>.05){const sp=(P.combatT>5?7.5:6)*(K.shift?1.3:1)*Math.min(1,l);mx/=l;mz/=l;const ox=P.x,oz=P.z;tryMove(P,mx*sp*dt,mz*sp*dt,.6);pushOut(P,.6);
   P.moving=Math.hypot(P.x-ox,P.z-oz)>.001;P.face=Math.atan2(mx,mz);if(P.gather)stopGather()}else P.moving=false;
@@ -1334,7 +1501,7 @@ function updateStats(dt){
 }
 function updateMonsters(dt){
  for(let i=mons.length-1;i>=0;i--){const m=mons[i],d=m.d;
-  if(m.dead){if(m.rt>0){m.rt-=dt;if(m.rt<=0){m.dead=false;m.hp=m.max;m.x=m.sx;m.z=m.sz;m.state='idle';m.g.visible=true;m.stun=m.root=0;m.enr=false}}continue}
+  if(m.dead){if(m.rt>0){m.rt-=dt;if(m.rt<=0&&m.qid&&!qmonNeeded(m.qid))m.rt=2;else if(m.rt<=0){m.dead=false;m.hp=m.max;m.x=m.sx;m.z=m.sz;m.state='idle';m.g.visible=true;m.stun=m.root=0;m.enr=false}}continue}
   tickDots(m,dt);if(m.dead)continue;m.stun=Math.max(0,m.stun-dt);m.root=Math.max(0,m.root-dt);m.atkT-=dt;m.ph+=dt;
   const dp=Math.hypot(P.x-m.x,P.z-m.z),sameArea=inDungeon(P.x)===inDungeon(m.x),alive=state==='play'&&!P.dead&&sameArea;
   let mv=0,tx=m.x,tz=m.z,sp=d.spd;
@@ -1359,7 +1526,7 @@ function updateMonsters(dt){
  }
 }
 /* aggression: the higher a monster is above you, the further away it notices you; far weaker monsters ignore you unless attacked */
-function aggroRange(m){if(m.add)return 40;const diff=m.lvl-clsLvl(),base=m.d.ag;if(m.d.boss)return base;if(diff<=-8)return 0;return clamp(base*(1+diff*.12),3,base*2.2)}
+function aggroRange(m){if(m.add)return 40;if(m.d.elite)return m.d.ag;const diff=m.lvl-clsLvl(),base=m.d.ag;if(m.d.boss)return base;if(diff<=-8)return 0;return clamp(base*(1+diff*.12),3,base*2.2)}
 function bossMech(m,dt){
  m.mech-=dt;
  if(m.type==='warden'&&!m.enr&&m.hp<m.max*.3){m.enr=true;toast('The Ashen Warden erupts in fury!');msg('The Ashen Warden enrages: faster, harder attacks.','#ff9a8a')}
@@ -1389,7 +1556,7 @@ function frame(now){
  updateMonsters(dt);updateFX(dt);updateLoot(dt);if(state==='play')updateMinion(dt);updateNodes(dt);anim.forEach(f=>f(T));animPlayer(dt);updateCamera(dt);
  renderer.render(scene,camera);overlay(dt);
  if(state==='play'){hud();hovT+=dt;if(hovT>.08){hovT=0;hoverCheck()}acc+=dt;if(acc>.2){acc=0;drawMini()}}
- if(state==='play'){farmT+=dt;if(farmT>1){farmT=0;updateFarmLook();if(panelKind==='farm'||(panelKind==='hero'&&(P.might>0||P.stone>0)))refreshPanel()}if(skDirty){skT+=dt;if(skT>.5){skT=0;skDirty=false;skillTab();if(panelKind==='skills')refreshPanel()}}}
+ if(state==='play'){farmT+=dt;if(farmT>1){farmT=0;checkGoto();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));updateFarmLook();if(panelKind==='farm'||(panelKind==='hero'&&(P.might>0||P.stone>0)))refreshPanel()}if(skDirty){skT+=dt;if(skT>.5){skT=0;skDirty=false;skillTab();if(panelKind==='skills')refreshPanel()}}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').style.opacity=0}
  requestAnimationFrame(frame);
 }
@@ -1405,7 +1572,7 @@ function titleScreen(){const s=loadSave();
 $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,16)||'Wanderer';start(newState(n,pick))};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
- P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(false);updateHouse();updateFarmLook();
+ P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(false);updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
  msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
 titleScreen();$('#loading').remove();
 requestAnimationFrame(frame);
