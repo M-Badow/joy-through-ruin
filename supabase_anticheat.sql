@@ -1,0 +1,36 @@
+-- Joy Through Ruin: save anti-cheat
+-- Run once in Supabase: SQL Editor -> New query -> paste -> Run
+-- Rejects saves where experience or gold rise faster than the game allows,
+-- and stamps every save with the server's own clock.
+
+create or replace function public.jtr_check_save() returns trigger
+language plpgsql as $$
+declare
+  oxp numeric := 0; nxp numeric := 0; og numeric := 0; ng numeric := 0; secs numeric;
+begin
+  new.updated_at := now();
+  select coalesce(sum(value::numeric), 0) into nxp from jsonb_each_text(coalesce(new.data->'cx', '{}'::jsonb));
+  nxp := nxp + (select coalesce(sum(value::numeric), 0) from jsonb_each_text(coalesce(new.data->'sx', '{}'::jsonb)));
+  ng := coalesce((new.data->>'gold')::numeric, 0);
+  if tg_op = 'INSERT' then
+    if nxp > 700000 or ng > 100000 then
+      raise exception 'jtr_rejected: a new character cannot start with that much progress';
+    end if;
+    return new;
+  end if;
+  select coalesce(sum(value::numeric), 0) into oxp from jsonb_each_text(coalesce(old.data->'cx', '{}'::jsonb));
+  oxp := oxp + (select coalesce(sum(value::numeric), 0) from jsonb_each_text(coalesce(old.data->'sx', '{}'::jsonb)));
+  og := coalesce((old.data->>'gold')::numeric, 0);
+  secs := greatest(1, extract(epoch from (now() - old.updated_at)));
+  if nxp - oxp > 650000 + 600 * secs then
+    raise exception 'jtr_rejected: experience rose faster than the game allows';
+  end if;
+  if ng - og > 150000 + 600 * secs then
+    raise exception 'jtr_rejected: gold rose faster than the game allows';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists jtr_check on public.players;
+create trigger jtr_check before insert or update on public.players
+  for each row execute function public.jtr_check_save();

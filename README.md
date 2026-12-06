@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.8**
+**Current version: v0.9**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9 | [versions/v0.9](versions/v0.9/) | Sound and music, anti-cheat |
 | v0.8 | [versions/v0.8](versions/v0.8/) | Frostforge Halls group dungeon and the Void Throne raid |
 | v0.7 | [versions/v0.7](versions/v0.7/) | The Outlands: levels 35–99, three zones, world bosses, new gear tiers |
 | v0.6 | [versions/v0.6](versions/v0.6/) | Mounts, ranger companions, bank and 28-slot bag, guilds, duels and the Ember Arena |
@@ -23,9 +24,16 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`).
 
 ## Changelog
+
+### v0.9
+- **Sound effects:** hits and critical hits, spells, arrows and shadow bolts, getting hurt, mining, chopping, fishing, herb picking, hunting, forging and crafting, loot, level-ups, quest completion, boss warnings, healing, jumping, mounting and death. Other players' attacks are audible nearby.
+- **Music:** generated live in the browser (no audio files), with its own mood for Ashford, the meadows, the dungeons, each Outlands zone and the arena; it crossfades as you travel. Press N to mute; volume sliders are in Help.
+- **Anti-cheat on the world server:** impossible movement (teleporting anywhere other than real travel points) is pushed back and repeated attempts disconnect the player; sudden level jumps are ignored; damage per hit is capped by level; hit spam is limited to 14 hits per second.
+- **Anti-cheat in the database:** `supabase_anticheat.sql` adds a rule that refuses saves where experience or gold rise faster than the game allows (for example an instant level 99) and stamps saves with the server's clock. The game tells the player when a save is refused.
+
 
 ### v0.8
 - **Frostforge Halls (group dungeon, level 55+, for 3–5 players):** entrance on the tundra–badlands border in the Outlands. Sentinels, ember constructs and frost elementals guard Forgemaster Brann (level 65) and Queen Ysolde the Frostbound (level 72). Brann's death opens the gate to Ysolde for everyone inside.

@@ -643,7 +643,7 @@ function cloudPut(force){if(!ONLINE||!TOKEN||!USER||!S)return Promise.resolve();
  cloudDirty=false;const snap=JSON.stringify(S);if(snap===lastUp&&!force)return Promise.resolve();cloudBusy=true;
  const body=JSON.stringify({id:USER.id,username:USER.user_metadata.username,data:S,updated_at:new Date().toISOString()});
  return fetch(SB_URL+'/rest/v1/players?on_conflict=id',{method:'POST',keepalive:!!force&&body.length<60000,headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body})
-  .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);lastUp=snap;const d=new Date();cloudStat(`Saved to your account ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)})
+  .then(async r=>{if(!r.ok){const tx=await r.text().catch(()=>'');const mm=tx.match(/jtr_rejected: ([^"]+)/);if(mm){lastUp=snap;if(saveRej!==mm[1]){saveRej=mm[1];msg(`The server refused to save this progress (${mm[1]}). Your last good save is kept.`,'#ff9a8a')}cloudStat('Save refused by the server',1);return}throw new Error('HTTP '+r.status)}lastUp=snap;const d=new Date();cloudStat(`Saved to your account ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)})
   .catch(()=>{cloudDirty=true;cloudStat('Cloud save failed, retrying…',1)}).finally(()=>{cloudBusy=false})}
 setInterval(()=>{if(ONLINE&&S&&state==='play')save();if(cloudDirty)cloudPut()},8000);
 addEventListener('pagehide',()=>{if(S&&ONLINE){save();cloudPut(true)}});
@@ -674,10 +674,75 @@ async function afterLogin(ses,fresh){TOKEN=ses.access_token;USER=ses.user;
 function playOffline(){ONLINE=false;CLOUD=null;$('#login').hidden=true;$('#title').hidden=false;titleScreen()}
 async function logout(){try{if(mpWS){mpWS.onclose=null;mpWS.close()}if(S){save();await cloudPut(true)}if(sb)await sb.auth.signOut()}catch(e){}location.reload()}
 async function deleteCloud(){if(!ONLINE||!TOKEN)return;try{await fetch(SB_URL+'/rest/v1/players?id=eq.'+USER.id,{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN}})}catch(e){}}
+/* ===================== sound & music (procedural Web Audio, no files) ===================== */
+const AU={ctx:null,master:null,music:null,sfx:null,vol:{m:.5,s:.7,on:true},track:null,want:null,next:0,step:0,chord:0,lead:0,fade:0};
+try{Object.assign(AU.vol,JSON.parse(localStorage.getItem('jtr-audio')||'{}'))}catch(e){}
+function auInit(){if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c;try{c=AU.ctx=new C()}catch(e){return}
+ AU.master=c.createGain();AU.master.connect(c.destination);AU.music=c.createGain();AU.sfx=c.createGain();AU.mbus=c.createGain();AU.mbus.connect(AU.music);AU.music.connect(AU.master);AU.sfx.connect(AU.master);
+ const d=c.createDelay(1);d.delayTime.value=.37;const fb=c.createGain();fb.gain.value=.32;const wet=c.createGain();wet.gain.value=.3;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+ AU.mbus.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(AU.music);auApply();setInterval(musicTick,100)}
+function auApply(){try{localStorage.setItem('jtr-audio',JSON.stringify(AU.vol))}catch(e){}if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.master.gain.setTargetAtTime(AU.vol.on?1:0,t,.05);AU.music.gain.setTargetAtTime(AU.vol.m*.32,t,.1);AU.sfx.gain.setTargetAtTime(AU.vol.s*.55,t,.05)}
+const auWake=()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{})};
+addEventListener('pointerdown',auWake,true);addEventListener('keydown',auWake,true);
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function tone(t0,f,dur,type,vol,slide,dest,att){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t0+dur);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.2,t0+(att||.005));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||AU.sfx);o.start(t0);o.stop(t0+dur+.05)}
+let NB=null;function noise(t0,dur,vol,freq,q,type,dest){const c=AU.ctx;if(!NB){NB=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=c.createBufferSource();s.buffer=NB;const f=c.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq||1000;f.Q.value=q||1;const g=c.createGain();g.gain.setValueAtTime(vol||.3,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ s.connect(f);f.connect(g);g.connect(dest||AU.sfx);s.start(t0,Math.random()*.5);s.stop(t0+dur+.05)}
+const SFX={
+ hit:t=>{noise(t,.12,.55,900,1.2);tone(t,120,.14,'triangle',.4,.5)},
+ crit:t=>{noise(t,.18,.65,1300,1);tone(t,170,.2,'square',.22,.4);tone(t,880,.16,'triangle',.14,1.2)},
+ cast:t=>{tone(t,420,.32,'sine',.16,2.2);noise(t,.3,.18,2600,5)},
+ arrow:t=>{tone(t,950,.09,'triangle',.18,.55);noise(t,.14,.16,3200,2)},
+ shadow:t=>{tone(t,220,.35,'sawtooth',.08,.5);noise(t,.3,.14,600,3)},
+ hurt:t=>{tone(t,190,.2,'sawtooth',.22,.5);noise(t,.1,.32,500,1)},
+ mining:t=>{tone(t,1900,.13,'square',.1,.9);tone(t,2700,.09,'triangle',.09);noise(t,.06,.32,4200,3)},
+ woodcutting:t=>{noise(t,.09,.65,340,2);tone(t,150,.11,'triangle',.3,.7)},
+ fishing:t=>{noise(t,.45,.24,650,.8,'lowpass');tone(t+.05,320,.26,'sine',.07,1.7)},
+ herbalism:t=>{noise(t,.26,.24,5200,1,'highpass')},
+ hunting:t=>{noise(t,.15,.3,1200,2);tone(t,520,.1,'triangle',.1,.5)},
+ forge:t=>{tone(t,1250,.45,'triangle',.18,.98);tone(t,2500,.3,'sine',.08);noise(t,.05,.4,3000,2)},
+ craft:t=>{tone(t,660,.12,'triangle',.14);tone(t+.08,880,.14,'triangle',.12)},
+ loot:t=>{[880,1175,1568].forEach((f,i)=>tone(t+i*.06,f,.2,'triangle',.14))},
+ coin:t=>{tone(t,1568,.08,'square',.07);tone(t+.06,2093,.16,'square',.07)},
+ level:t=>{[523,659,784,1047].forEach((f,i)=>tone(t+i*.11,f,.45,'triangle',.2));tone(t+.44,1047,.9,'sine',.14)},
+ quest:t=>{[392,523,659,784].forEach((f,i)=>tone(t+i*.09,f,.38,'triangle',.17))},
+ death:t=>{[392,330,262,196].forEach((f,i)=>tone(t+i*.22,f,.55,'sine',.2))},
+ warn:t=>{tone(t,230,.35,'sawtooth',.1,1.6)},
+ click:t=>{tone(t,1250,.04,'sine',.05)},
+ heal:t=>{[660,880,1320].forEach((f,i)=>tone(t+i*.07,f,.42,'sine',.11))},
+ jump:t=>{tone(t,300,.12,'sine',.07,2)},
+ horse:t=>{for(let i=0;i<4;i++)noise(t+i*.12,.07,.3,500+i*80,3);tone(t,500,.3,'triangle',.06,1.4)},
+ boss:t=>{tone(t,55,1.2,'sawtooth',.18,.8);noise(t,.9,.25,180,1,'lowpass')},
+};
+let sfxLast={};
+function sfx(k,x,z){if(!AU.ctx||!AU.vol.on||!SFX[k])return;if(x!=null&&(Math.hypot(x-P.x,z-P.z)>45||inDungeon(x)!==inDungeon(P.x)))return;const t=AU.ctx.currentTime;if(sfxLast[k]&&t-sfxLast[k]<.05)return;sfxLast[k]=t;try{SFX[k](t)}catch(e){}}
+const TRACKS={
+ village:{root:57,sc:[0,2,4,7,9],bpm:84,lead:'triangle',dens:.5,prog:[0,5,3,4],bass:1},
+ meadow:{root:60,sc:[0,2,4,7,9],bpm:76,lead:'triangle',dens:.38,prog:[0,3,4,0]},
+ dungeon:{root:45,sc:[0,3,5,7,8],bpm:58,lead:'sine',dens:.28,prog:[0,5,3,4],drone:1},
+ tundra:{root:62,sc:[0,2,5,7,9],bpm:66,lead:'sine',dens:.32,prog:[0,4,5,3]},
+ badlands:{root:50,sc:[0,1,4,5,7,8,10],bpm:88,lead:'sawtooth',dens:.4,prog:[0,1,0,5],drone:1,bass:1},
+ void:{root:48,sc:[0,1,3,6,7,10],bpm:54,lead:'sine',dens:.26,prog:[0,1,5,6],drone:1},
+ arena:{root:55,sc:[0,2,3,7,8,10],bpm:112,lead:'square',dens:.45,prog:[0,5,3,4],bass:1},
+};
+function wantTrack(){if(state!=='play'||!S)return 'meadow';if(inDungeon(P.x))return 'dungeon';if(P.x<-400)return P.z<-45?'tundra':P.z<45?'badlands':'void';if(inArena(P.x,P.z))return 'arena';return Math.hypot(P.x,P.z)<32?'village':'meadow'}
+function musicTick(){if(!AU.ctx||AU.ctx.state!=='running')return;const c=AU.ctx,now=c.currentTime,w=wantTrack();
+ if(w!==AU.track){if(!AU.fade){AU.fade=now+1.6;AU.mbus.gain.setTargetAtTime(0,now,.45)}if(now>=AU.fade){AU.track=w;AU.fade=0;AU.step=0;AU.next=now+.1;AU.mbus.gain.setTargetAtTime(1,now,.8)}else return}
+ const T=TRACKS[AU.track];if(!T)return;const st=60/T.bpm/2;
+ while(AU.next<now+.6){const t=AU.next,s=AU.step,bar=Math.floor(s/8)%T.prog.length,deg=T.prog[bar],chordRoot=T.root+T.sc[deg%T.sc.length]+(deg>=T.sc.length?12:0);
+  if(s%16===0){[0,7,T.sc[2]].forEach((iv,k)=>{tone(t,mf(chordRoot-12+iv),st*16,'sine',.05,0,AU.mbus,.9);tone(t,mf(chordRoot-12+iv)*1.004,st*16,'triangle',.025,0,AU.mbus,1.2)})}
+  if(T.drone&&s%32===0)tone(t,mf(T.root-24),st*32,'sawtooth',.03,0,AU.mbus,2);
+  if(T.bass&&s%4===0)tone(t,mf(chordRoot-24),st*3,'triangle',.12,0,AU.mbus,.01);
+  if(Math.random()<T.dens){AU.lead=Math.max(-3,Math.min(9,AU.lead+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));const i=((AU.lead%T.sc.length)+T.sc.length)%T.sc.length,oct=Math.floor(AU.lead/T.sc.length);
+   tone(t,mf(T.root+12+T.sc[i]+oct*12),st*(Math.random()<.3?3:1.6),T.lead,T.lead==='sawtooth'||T.lead==='square'?.03:.07,0,AU.mbus,.01)}
+  AU.next+=st;AU.step++}}
+
 /* ================= multiplayer (Cloudflare world server) ================= */
 const MP_URL='wss://jtr-server.mr-mohd-badow.workers.dev/ws';
 let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0,mpPosT=0,mpPartyT=0,lastWh='';const MPL={};
-let PARTY={id:null,leader:null,m:[]},TR=null,GUILD=null,DUEL=null;
+let PARTY={id:null,leader:null,m:[]},TR=null,GUILD=null,DUEL=null,rbWarn=0,saveRej='';
 const pvpOK=r=>r&&r.kind==='pc'&&!r.dead&&((DUEL&&DUEL.id===r.id&&performance.now()>=DUEL.start)||(!DUEL&&inArena(P.x,P.z)&&inArena(r.x,r.z)));
 function pvpHurt(m){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=Math.max(1,Math.round(m.d*.5*(1-def/(def+40))));if(P.wall>0)d=Math.round(d*.5);
  P.hp-=d;P.combatT=0;floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
@@ -731,6 +796,7 @@ function mpMsg(m){
  else if(m.t==='duel'){DUEL={id:m.id,n:m.n,start:performance.now()+m.in*1000};msg(`Duel with ${m.n}! It starts in ${m.in} seconds. The first to fall to 1 health loses; nobody dies.`,'#ffb36b');[3,2,1].forEach((c,i)=>setTimeout(()=>{if(DUEL)toast(String(c))},i*1000));setTimeout(()=>{if(DUEL){toast('Fight!');const r=MPL[DUEL.id];if(r)setTarget(r)}},3000)}
  else if(m.t==='duelend'){DUEL=null;if(P.target&&P.target.kind==='pc'){P.target=null;P.attacking=false}}
  else if(m.t==='phit')pvpHurt(m);
+ else if(m.t==='rb'){if(m.why==='move'&&isFinite(m.x)){P.x=m.x;P.z=m.z;P.path=null;P.goal=null;mpLast='';if(!rbWarn||performance.now()-rbWarn>8000){rbWarn=performance.now();msg('The server moved you back: that movement was not possible.','#ff9a8a')}}}
  else if(m.t==='bm'){if(Math.hypot(P.x-m.x,P.z-m.z)<80&&inDungeon(P.x)===inDungeon(m.x)){if(m.k==='safe')safeZone(m.x,m.z,m.r,m.delay,m.dmg,m.col);else tele(m.x,m.z,m.r,m.delay,m.dmg,m.col)}}
  else if(m.t==='healed'){if(!P.dead){const h=Math.round(m.h);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');msg(`${m.n} heals you for ${h}.`,'#9aff9a')}}
  else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
@@ -760,7 +826,7 @@ function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1
  if((r.mountId||'')!==(s.r||'')){if(r.horse){scene.remove(r.horse);r.horse=null}r.mountId=s.r||'';if(ITEMS[r.mountId]&&ITEMS[r.mountId].t==='mount'){r.horse=horseModel(r.mountId);scene.add(r.horse)}}
  if((r.petId||'')!==(s.p||'')){if(r.petG){scene.remove(r.petG.g);r.petG=null}r.petId=s.p||'';const pd=PETS[r.petId];if(pd){const b=buildMonster(Object.assign({},MON[pd.base],{c:pd.c,sc:pd.sc}));scene.add(b.g);r.petG={g:b.g,U:b.U,x:s.x-1.5,z:s.z-1.5,ph:0}}}
  if(!r.seen||Math.hypot(r.x-s.x,r.z-s.z)>25){r.seen=true;r.x=s.x;r.z=s.z;r.face=s.f}
- if(s.k!==r.k){if(r.k)r.swing=.35;r.k=s.k}mpModel(r,s)}
+ if(s.k!==r.k){if(r.k){r.swing=.35;sfx('hit',r.x,r.z)}r.k=s.k}mpModel(r,s)}
 function mpTick(dt){
  if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
   if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),r:P.mount||'',p:pet?pet.type:''},j=JSON.stringify(st);
@@ -1338,13 +1404,13 @@ function updateLook(){if(!PF)return;if(P.stealth>0)breakStealth();const u=PF.use
 const FX=[],PROJ=[];
 function fxRing(x,z,r,color,dur=.45){const m=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,gy(x,z)+.2,z);scene.add(m);
  FX.push({m,t:0,dur,up:k=>{m.scale.setScalar(.2+k*r);m.material.opacity=.85*(1-k)}})}
-function tele(x,z,r,delay,dmg,color=0xff3b2f){
+function tele(x,z,r,delay,dmg,color=0xff3b2f){if(Math.hypot(P.x-x,P.z-z)<r+6)sfx('warn');
  const g=new THREE.Group();g.position.set(x,gy(x,z)+.12,z);
  const ring=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.scale.setScalar(r);
  const disc=new THREE.Mesh(GDisc,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;g.add(ring,disc);scene.add(g);
  FX.push({m:g,t:0,dur:delay,up:k=>disc.scale.setScalar(Math.max(.01,r*k)),end:()=>{fxRing(x,z,r*1.1,0xffa040,.35);if(!P.dead&&Math.hypot(P.x-x,P.z-z)<r)hurtPlayer(dmg)}});
 }
-function shoot(from,tgt,color,onHit,size=.22){const m=part(GS,color,size,size,size,from.x,gy(from.x,from.z)+1.6,from.z,{emissive:color,emissiveIntensity:1});m.castShadow=false;scene.add(m);PROJ.push({m,tgt,onHit})}
+function shoot(from,tgt,color,onHit,size=.22){if(from===P)sfx(S.cls==='ranger'?'arrow':S.cls==='necromancer'?'shadow':'cast');const m=part(GS,color,size,size,size,from.x,gy(from.x,from.z)+1.6,from.z,{emissive:color,emissiveIntensity:1});m.castShadow=false;scene.add(m);PROJ.push({m,tgt,onHit})}
 function updateFX(dt){
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;f.up(Math.min(1,f.t/f.dur));if(f.t>=f.dur){f.end&&f.end();scene.remove(f.m);f.m.traverse(o=>{if(o.material&&o.material.dispose&&!Object.values(MC).includes(o.material))o.material.dispose()});FX.splice(i,1)}}
  for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i],t=p.tgt;if(t.dead){scene.remove(p.m);PROJ.splice(i,1);continue}
@@ -1384,7 +1450,7 @@ function addXP(kind,key,amt,quiet){
  if(!(amt>0))return;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
  const name=kind==='c'?CLASSES[key].n:SKILLS[key];
  if(!quiet)floatText(P.x,P.y+2.6,P.z,`+${Math.round(amt)} ${name} xp`,'xp');
- if(after>before){if(kind==='c'&&key==='ranger'&&[5,15,25].includes(after))msg('A new animal companion is ready to join you. Press P to choose it.','#9fe0a0');if(kind==='c'&&key===S.cls&&after===10&&!Object.keys(S.mounts).length)msg('You are now level 10: Pell the Trader can sell you a riding horse.','#ffd166');botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
+ if(after>before){sfx('level');if(kind==='c'&&key==='ranger'&&[5,15,25].includes(after))msg('A new animal companion is ready to join you. Press P to choose it.','#9fe0a0');if(kind==='c'&&key===S.cls&&after===10&&!Object.keys(S.mounts).length)msg('You are now level 10: Pell the Trader can sell you a riding horse.','#ffd166');botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
  skDirty=true;if(!quiet)refreshPanel();
 }
 function invAdd(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id]}
@@ -1416,7 +1482,7 @@ function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.
 function advance(q){const s=S.q[q.id],st=q.steps[s.step];if(st.say&&npcs[st.npc])msg(`${npcs[st.npc].name}: “${st.say}”`,'#ffe2b0');s.step++;s.p=0;
  if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
  else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto()}tracker();save();refreshPanel()}
-function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';S.gold+=rw.g||0;
+function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
  for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n));if(pick)addItem(pick,1);
  (rw.unlock||[]).forEach(f=>{S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')});updateFlagsWorld();
  toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n}${rw.g?` (+${rw.g} gold)`:''}`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');
@@ -1442,26 +1508,26 @@ function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split
 function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(d,split||CL().split);
  if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:m.sid,d,max:m.max,rt:m.d.boss?150:25});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
-function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
+function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);sfx(r.c?'crit':'hit');if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
 function addDot(m,total,dur,split,col){(m.dots=m.dots||[]).push({dps:total/dur,t:dur,acc:0,split,col});if(m.state!=='return')m.state='chase';P.combatT=0}
 function tickDots(m,dt){if(!m.dots||!m.dots.length)return;for(const d of m.dots){d.t-=dt;d.acc+=dt;if(d.acc>=1){d.acc-=1;dealDmg(m,Math.max(1,Math.round(d.dps)),false,d.split,d.col);if(m.dead)return}}m.dots=m.dots.filter(d=>d.t>0)}
-function healPlayer(h,faith){h=Math.round(h);const real=Math.min(h,maxHP()-P.hp);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');if(faith&&real>0)addXP('s','faith',real*.5,1)}
+function healPlayer(h,faith){h=Math.round(h);if(h>=10)sfx('heal');const real=Math.min(h,maxHP()-P.hp);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');if(faith&&real>0)addXP('s','faith',real*.5,1)}
 const STEALTH_M=new THREE.MeshStandardMaterial({color:0x6a5a8a,transparent:true,opacity:.35,flatShading:true});
 function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om)o.userData.om=o.material;o.material=STEALTH_M}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}})}
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
+function bossDown(m){if(!m.d.boss)return;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 function rewardKill(m,full){const base=m.d.xp||Math.round(m.d.hp*.4),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&m.d.drop[0]&&Math.random()<m.d.drop[1])drops.push([m.d.drop[0],1]);
  if(m.d.loot){let pool=m.d.loot;if(m.d.lootCls){const mine=pool.filter(id=>{const c=ITEMS[id].cls;return !c||c===S.cls||(Array.isArray(c)&&c.includes(S.cls))});pool=m.type==='nyx'&&Math.random()<.4?['void_heartstone']:mine.filter(id=>ITEMS[id].t==='weapon').length?mine.filter(id=>ITEMS[id].t==='weapon'):mine}drops.push([pool[Math.floor(Math.random()*pool.length)],1])}dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)}
-function hurtPlayer(dmg){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
+function hurtPlayer(dmg){if(P.dead||state!=='play')return;sfx('hurt');if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
  if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard);d-=g}P.hp-=d;P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
-function die(){if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
+function die(){sfx('death');if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
  setTimeout(()=>{P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()},3000)}
 function inRange(t,r){return Math.hypot(t.x-P.x,t.z-P.z)-t.rad<=r}
 function faceTarget(){if(P.target)P.face=Math.atan2(P.target.x-P.x,P.target.z-P.z)}
@@ -1613,7 +1679,7 @@ function dropLoot(x,z,items,gold){
  g.position.set(x,gy(x,z),z);g.rotation.y=rnd(0,TAU);scene.add(g);
  const L={kind:'loot',x,z,r:2.6,items,gold,g,beam,t:120,q};L.label=`Loot ${lootList(L)}`;L.act=()=>lootPile(L);LOOT.push(L);pickable(g,L);
 }
-function lootPile(L){if(!LOOT.includes(L)||P.dead)return;const left=[];for(const[id,n]of L.items){if(bagFree(id))addItem(id,n);else left.push([id,n])}
+function lootPile(L){if(!LOOT.includes(L)||P.dead)return;sfx('loot');const left=[];for(const[id,n]of L.items){if(bagFree(id))addItem(id,n);else left.push([id,n])}
  if(left.length){if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot');L.gold=0}L.items=left;msg(`Your bag is full (${BAG} slots). Visit the bank chest in Ashford, or drop something, to pick up the rest.`,'#ff9a8a');save();refreshPanel();return}
  if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot')}
  msg(`Looted ${lootList(L)}.`,'#ffd166');fxRing(L.x,L.z,1.2,0xffd166,.35);removeLoot(L);save();refreshPanel()}
@@ -1633,7 +1699,7 @@ function startGather(n){if(P.mount)dismount();
 }
 function stopGather(){P.gather=null;$('#cast').hidden=true}
 function updateGather(dt){
- const g=P.gather;if(!g){return}const n=g.n,d=n.def;g.t+=dt;P.swing=P.swing>0?P.swing:(g.t%.8<.05?.3:0);
+ const g=P.gather;if(!g){return}const n=g.n,d=n.def;g.t+=dt;{const sn=Math.floor(g.t/.8);if(sn!==g.sn){g.sn=sn;sfx(d.sk)}}P.swing=P.swing>0?P.swing:(g.t%.8<.05?.3:0);
  $('#cast').hidden=false;$('#cast i').style.width=(g.t/g.dur*100)+'%';if(g.lab!==d.n){g.lab=d.n;$('#cast span').innerHTML=`${skillSVG(d.sk)}${ING[d.sk]} · ${d.n}`}
  if(g.t>=g.dur){if(!bagFree(d.item)){msg(`Your bag is full (${BAG} slots). Bank items at the chest in Ashford.`,'#ff9a8a');stopGather();return}addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
   for(const[q,st]of activeSteps())if(st.t==='get'&&st.from===d.sk&&!have(st.item)&&Math.random()<.25){msg(`You hook something shiny: ${ITEMS[st.item].n}!`,'#ffd166');addItem(st.item,1)}
@@ -1641,7 +1707,7 @@ function updateGather(dt){
   addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
 }
 function maxCraft(r){return skLvl(r.sk)<r.lvl||!toolOK(r.sk)||(r.unlock&&!flag(r.unlock))?0:Math.min(...Object.entries(r.inp).map(([k,v])=>Math.floor(have(k)/v)))}
-function craft(id,n){const r=RECIPES.find(x=>x.id===id);if(!toolOK(r.sk)){needTool(r.sk);return}if(r.unlock&&!flag(r.unlock)){msg(`You have not learned this yet. It is taught in the quest ${qById[UNLOCKS[r.unlock][0]].n}.`,'#ff9a8a');return}n=Math.min(n,maxCraft(r));if(n<=0)return;let made=0,burnt=0;const out=r.out||1;
+function craft(id,n){const r=RECIPES.find(x=>x.id===id);sfx(r&&r.st==='forge'?'forge':'craft');if(!toolOK(r.sk)){needTool(r.sk);return}if(r.unlock&&!flag(r.unlock)){msg(`You have not learned this yet. It is taught in the quest ${qById[UNLOCKS[r.unlock][0]].n}.`,'#ff9a8a');return}n=Math.min(n,maxCraft(r));if(n<=0)return;let made=0,burnt=0;const out=r.out||1;
  for(let i=0;i<n;i++){for(const[k,v]of Object.entries(r.inp))invAdd(k,-v);
   if(r.sk==='cooking'&&Math.random()<Math.max(0,.45-(skLvl('cooking')-r.lvl)*.04)){invAdd('burnt_fish',1);burnt++;addXP('s',r.sk,Math.round(r.xp*.3),1);continue}
   invAdd(r.id,out);made+=out;addXP('s',r.sk,r.xp,1)}
@@ -1730,9 +1796,10 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='mount')s.push(`Mount · ${Math.round((it.spd-1)*100)}% faster travel · needs level ${it.req} · press R to ride · kept in your stable, not your bag`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
  if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
-function openPanel(k,a){panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
+function openPanel(k,a){sfx('click');panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
 function closePanel(){if(panelKind==='trade'&&TR)mpSend({t:'tcancel'});panelKind=null;$('#panel').hidden=true}
-function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;if(panelKind==='map')drawMap()}
+function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;if(panelKind==='map')drawMap();
+ const ao=$('#auon');if(ao){ao.onchange=()=>{AU.vol.on=ao.checked;auWake();auApply()};$('#aum').oninput=e=>{AU.vol.m=+e.target.value;auWake();auApply()};$('#aus').oninput=e=>{AU.vol.s=+e.target.value;auWake();auApply();sfx('click')}}}
 const inputsHTML=(inp)=>Object.entries(inp).map(([k,v])=>`<span style="color:${have(k)>=v?'#7fd36a':'#ff9a8a'}">${v} ${esc(ITEMS[k].n)} (${have(k)})</span>`).join(' · ');
 function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=maxCraft(r),lok=skLvl(r.sk)>=r.lvl,tk=TOOLFOR[r.sk],tok=toolOK(r.sk);
  return `<div class="row">${icon(r.id)}<div class="grow">${qn(r.id)}${r.out>1?` × ${r.out}`:''}<small style="color:${lok?'#b9ab95':'#ff9a8a'}">${SKILLS[r.sk]} ${r.lvl} · ${r.xp} xp${tok?'':` · <span style="color:#ff9a8a">needs ${esc(TOOLN[tk].toLowerCase())}</span>`}${r.unlock&&!flag(r.unlock)?` · <span style="color:#ff9a8a">taught in the quest ${esc(qById[UNLOCKS[r.unlock][0]].n)}</span>`:''}</small><small>${inputsHTML(r.inp)}</small></div><button class="btn" data-act="craft" data-id="${r.id}" data-n="1" ${mx<1?'disabled':''}>Make 1</button><button class="btn alt" data-act="craft" data-id="${r.id}" data-n="999" ${mx<2?'disabled':''}>All (${mx})</button></div>`}).join('')}
@@ -1831,6 +1898,9 @@ const render={
   <h3>The loop</h3><p>Explore and take quests, fight for loot or gather, craft gear, potions and bombs, build your house, trade at the Ember Exchange, and grow stronger. Boss materials from the Cinder Hollow feed the legendary Emberfall weapons.</p>
   <h3>Playing together</h3><p>Sign in with an account to join the shared world. Real players have green names; your party members are purple. Monsters are shared: everyone fights the same monster, kills count for everyone who hit it, and each of you gets your own loot roll. Party members within 60 m also get quest credit, their own loot and half the kill's experience.</p>
   <p><kbd>Enter</kbd> chat · click a player to invite, trade or whisper · <code>/p</code> party chat · <code>/w name</code> whisper · <code>/r</code> reply · <code>/invite name</code> · <code>/leave</code> · <code>/trade name</code> · <code>/who</code></p>
+  <h3>Sound</h3><div class="trow" style="flex-wrap:wrap;gap:10px"><label><input type="checkbox" id="auon" ${AU.vol.on?'checked':''}> Sound on <span class="m">(N)</span></label>
+  <label>Music <input type="range" id="aum" min="0" max="1" step="0.05" value="${AU.vol.m}" style="vertical-align:middle"></label><label>Effects <input type="range" id="aus" min="0" max="1" step="0.05" value="${AU.vol.s}" style="vertical-align:middle"></label></div>
+  <p class="m">Music changes with where you are: Ashford, the meadows, the dungeons, each Outlands zone and the arena.</p>
   <h3>Bank, mounts, companions, guilds and PvP</h3><p>Your bag holds 28 different items; store the rest in the bank chest east of the market stall. Pell sells horses from class level 10: press <kbd>R</kbd> to ride (you dismount when you fight or are hit). Rangers can call an animal companion with <kbd>P</kbd>. Press <kbd>G</kbd> for your guild (founding one costs 1,000 gold). Click a player to challenge them to a duel, or step into the Ember Arena west of the slimes, where everyone inside can fight. PvP never costs anything.</p>
   <p class="m">Blue names are computer-controlled bots. Group content: Frostforge Halls (group dungeon, level 55+, entrance on the tundra–badlands border in the Outlands) and the Void Throne raid (level 85+, southwest Voidmarch). Bosses there aim their attacks at everyone nearby; priests' Heal goes to the most hurt party member. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
@@ -2020,11 +2090,11 @@ function goInteract(ref){const r=ref.kind==='node'?(ref.def.sk==='fishing'?5.5:2
 const K={};let state='menu';
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;if(state!=='play')return;
  if(k===' '){e.preventDefault();jump()}else if(k==='tab'){e.preventDefault();tabTarget()}else if(k>='1'&&k<='4')useAbility(+k-1);else if(k==='5')eatBest();else if(k==='6')drinkBest();else if(k==='7')throwBomb();else if(k==='e')interact();
- else if(k==='r')toggleMount();else if(k==='g')panelKind==='guild'?closePanel():openPanel('guild');else if(k==='p')panelKind==='pet'?closePanel():openPanel('pet');
+ else if(k==='r')toggleMount();else if(k==='n'){AU.vol.on=!AU.vol.on;auApply();toast(AU.vol.on?'Sound on':'Sound off')}else if(k==='g')panelKind==='guild'?closePanel():openPanel('guild');else if(k==='p')panelKind==='pet'?closePanel():openPanel('pet');
  else if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}}
  else{const m={i:'hero',c:'hero',t:'tools',k:'skills',l:'quests',m:'map',h:'help'}[k];if(m)panelKind===m?closePanel():openPanel(m)}});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
-function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;P.vy=8;P.jy=.001;if(P.gather)stopGather()}
+function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;sfx('jump');P.vy=8;P.jy=.001;if(P.gather)stopGather()}
 $('#jumpb').onclick=()=>jump();$('#mountb').onclick=()=>toggleMount();
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 const cam={yaw:0,pitch:.55,dist:15};
@@ -2166,7 +2236,7 @@ function toggleMount(){if(state!=='play'||P.dead)return;if(P.mount){dismount();r
  const ids=Object.keys(S.mounts||{}).filter(id=>clsLvl()>=ITEMS[id].req).sort((a,b)=>ITEMS[b].spd-ITEMS[a].spd);
  if(!ids.length){msg(Object.keys(S.mounts||{}).length?`You need a higher class level to ride your horse.`:'You have no mount. Pell the Trader sells a riding horse (class level 10).','#ff9a8a');return}
  if(inDungeon(P.x)){msg('You cannot ride inside the Cinder Hollow.','#ff9a8a');return}if(P.combatT<4){msg('You cannot mount while in combat.','#ff9a8a');return}
- if(P.gather)stopGather();P.mount=ids[0];P.mountG=horseModel(P.mount);scene.add(P.mountG);fxRing(P.x,P.z,1.6,0xffd166,.4)}
+ if(P.gather)stopGather();sfx('horse');P.mount=ids[0];P.mountG=horseModel(P.mount);scene.add(P.mountG);fxRing(P.x,P.z,1.6,0xffd166,.4)}
 function dismount(){if(!P.mount)return;P.mount=null;if(P.mountG){scene.remove(P.mountG);P.mountG=null}}
 function animPlayer(dt){if(!PF)return;PF.visible=state==='play';PF.position.set(P.x,P.y+(P.mount?1.25:0),P.z);let df=P.face-PF.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));PF.rotation.y+=df*Math.min(1,dt*14);
  const u=PF.userData;if(P.moving)P.ph+=dt*11;const w=P.moving?Math.sin(P.ph):0;u.legL.rotation.x=w*.75;u.legR.rotation.x=-w*.75;u.armL.rotation.x=-w*.55;

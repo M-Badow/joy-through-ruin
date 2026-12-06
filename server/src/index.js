@@ -7,6 +7,10 @@ const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
 const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" };
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
+// Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [-900, -38], [-1100, 118], [-30, 25]];
+const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
+const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
 
 export default {
@@ -213,8 +217,20 @@ export class World extends DurableObject {
     switch (m.t) {
       case "s": {
         if (!m.s || typeof m.s !== "object") return;
-        const s = clean(m.s);
+        const s = clean(m.s), now = Date.now();
         s.g = this.tagOf(me);
+        const prev = a.s;
+        if (prev && a.pt) {
+          const dt = Math.max(0.05, (now - a.pt) / 1000), d = Math.hypot(s.x - prev.x, s.z - prev.z);
+          if (d > MAX_SPEED * dt + BURST && !TP.some(p => Math.hypot(s.x - p[0], s.z - p[1]) < 10)) {
+            a.strikes = (a.strikes || 0) + 1; ws.serializeAttachment(a);
+            ws.send(JSON.stringify({ t: "rb", x: prev.x, z: prev.z, why: "move" }));
+            if (a.strikes >= 12) ws.close(4003, "Disconnected for impossible movement");
+            return;
+          }
+          if (s.l > prev.l + 10) { s.l = prev.l; a.strikes = (a.strikes || 0) + 1; ws.send(JSON.stringify({ t: "rb", why: "level" })); }
+        }
+        a.pt = now;
         a.s = s; ws.serializeAttachment(a);
         const d = this.duels.get(me);
         if (d && (this.dist(s, this.pos(d.o)) > DUEL_RANGE || Date.now() - d.start > DUEL_TIME)) this.duelEnd(me, `The duel between ${a.n} and ${this.name(d.o)} ended in a draw.`);
@@ -244,7 +260,12 @@ export class World extends DurableObject {
 
       // ----- monsters -----
       case "mhit": {
-        const sid = int(m.id, 0, 99999), max = int(m.max, 1, 1e6), d = int(m.d, 0, 100000);
+        const sid = int(m.id, 0, 99999), max = int(m.max, 1, 1e6), lvl = (a.s && a.s.l) || 1, now = Date.now();
+        let d = int(m.d, 0, 100000);
+        if (now - (a.hw || 0) > 1000) { a.hw = now; a.hc = 0; }
+        a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
+        if (a.hc > MAX_HITS_PER_SEC) return;
+        if (d > hitCap(lvl)) d = hitCap(lvl);
         const e = this.mon(sid, max);
         if (e.dead || !d) return;
         e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d;
@@ -428,7 +449,7 @@ export class World extends DurableObject {
       }
       case "ddec": { const from = this.dreq.get(me); this.dreq.delete(me); if (from) this.sys(from, `${a.n} declined your duel.`); return; }
       case "pvp": {
-        const tid = str(m.id, 64), d = int(m.d, 0, 3000), w = this.sock(tid);
+        const tid = str(m.id, 64), d = Math.min(int(m.d, 0, 3000), hitCap((a.s && a.s.l) || 1)), w = this.sock(tid);
         if (!w || !d || tid === me) return;
         const duel = this.duels.get(me), now = Date.now();
         const okDuel = duel && duel.o === tid && now >= duel.start;
