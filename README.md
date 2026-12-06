@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.5**
+**Current version: v0.9.6**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.6 | [versions/v0.9.6](versions/v0.9.6/) | Reliability, new first hour, 13 quests, player market, endgame at level 60 |
 | v0.9.5 | [versions/v0.9.5](versions/v0.9.5/) | RuneScape-style quests, conversations and cut-scenes |
 | v0.9.4 | [versions/v0.9.4](versions/v0.9.4/) | Temporary level 60 cap |
 | v0.9.3 | [versions/v0.9.3](versions/v0.9.3/) | Fantasy HUD redesign |
@@ -29,9 +30,18 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`).
 
 ## Changelog
+
+### v0.9.6
+- **Your character is safe on the title screen:** with a saved character, Continue is the only big button. Making a new character is behind a "Create a new character instead" link that warns it replaces the saved one, asks for a second click (the question expires after 8 seconds), never happens from the Enter key, and keeps a backup in Settings.
+- **Reliability:** versioned save upgrades with automatic local backups and restore, damaged-save recovery, a save and connection status chip, two-step trades whose deliveries survive disconnects, friends and presence, blocking, player and problem reports, moderator tools, and a settings panel (password change, sign out everywhere, backups, save download).
+- **First hour and interface:** character creator (name, skin, hair, beard, clothing, class preview), a skippable 10-step tutorial, remappable keys, UI scale, graphics presets, a phone layout, journal filters with requirement links, a zoomable map with layers, bag sorting, locking and compare, bank search and dialogue camera framing.
+- **Gameplay:** measured class balance, two specialisations per class and four talent tiers at the Ember Shrine, professions useful up to level 60, gear enhancement (+1 to +5) and gem sockets, a daily commission board, and a player market at the Ember Exchange (listings, buy orders, cancellation, 3-day expiry, 5% tax, history; sellers are paid even while offline).
+- **Story and endgame:** 8 new quests (13 in total, 26 quest points) through the Cinder Hollow, the restored shrine (+5% XP), the Outlands, Frostfell and Hrimnir to the violet barrier; heroic Cinder Hollow; the Rimeheart Caves (level 55-60 dungeon); Kaela's daily Hrimnir bounty; 23 achievements with titles and collections.
+- Levels stop at 60 for now, but all XP beyond it is kept and shown as banked.
+- Needs the v0.9.6 world server (deployed). Automated tests are in `tests/`.
 
 ### v0.9.5
 - **Quests reworked, RuneScape style:** 5 brand-new quests (9 quest points): Cold Hearths, Iron and Oath, The Drowned Lantern, Thornbound and The Burning Seal. Each is a chain of 8–12 tasks with requirements (skill levels, class level, earlier quests) you must meet before the quest giver will offer it.
