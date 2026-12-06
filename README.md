@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9**
+**Current version: v0.9.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.1 | [versions/v0.9.1](versions/v0.9.1/) | One place at a time: signing in elsewhere logs out the older window |
 | v0.9 | [versions/v0.9](versions/v0.9/) | Sound and music, anti-cheat |
 | v0.8 | [versions/v0.8](versions/v0.8/) | Frostforge Halls group dungeon and the Void Throne raid |
 | v0.7 | [versions/v0.7](versions/v0.7/) | The Outlands: levels 35–99, three zones, world bosses, new gear tiers |
@@ -24,9 +25,15 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`).
 
 ## Changelog
+
+### v0.9.1
+- **One place at a time:** an account can only be played in one window or device. Signing in somewhere new logs out the older window with a "Signed in elsewhere" screen; it can no longer save or stay in the world. The newest sign-in always wins, so a crashed tab never locks anyone out.
+- Enforced twice: the world server disconnects the older connection, and the database (`supabase_anticheat.sql`, updated) refuses saves from any session except the newest.
+- "Continue" now loads the freshest save from the server, so progress made on another device is never overwritten.
+
 
 ### v0.9
 - **Sound effects:** hits and critical hits, spells, arrows and shadow bolts, getting hurt, mining, chopping, fishing, herb picking, hunting, forging and crafting, loot, level-ups, quest completion, boss warnings, healing, jumping, mounting and death. Other players' attacks are audible nearby.

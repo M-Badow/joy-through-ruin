@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 <body>
 <style>
 #game{position:fixed;inset:0}#game canvas{display:block;width:100%;height:100%}
-#hud[hidden],#panel[hidden],#tf[hidden],#cast[hidden],#prompt[hidden],#dead[hidden],#title[hidden],#login[hidden]{display:none!important}
+#hud[hidden],#panel[hidden],#tf[hidden],#cast[hidden],#prompt[hidden],#dead[hidden],#title[hidden],#login[hidden],#kick[hidden]{display:none!important}
 .frame{position:fixed;background:var(--plate);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;width:250px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 #pf{left:12px;top:12px}#tf{left:274px;top:12px}
 .fn{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;margin-bottom:5px}.fn span{color:var(--mute);font-weight:600}
@@ -174,6 +174,11 @@ kbd{font:800 12px "Nunito Sans";color:var(--gold)}
 @media (max-width:600px){.classes{grid-template-columns:1fr}}
 </style>
 <div id="dead" hidden>You have fallen<br><small style="font-size:.45em">Returning to Ashford…</small></div>
+<div id="kick" hidden role="alertdialog" style="position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,14,.92);padding:16px">
+  <div class="tcard" style="max-width:420px"><h1 style="font-size:34px">Signed in elsewhere</h1>
+  <p class="sub" id="kickT">This account was just signed in on another device or window, so this one has been logged out. An account can only play in one place at a time. Your progress up to now is saved.</p>
+  <button class="btn" onclick="location.reload()" style="min-height:44px">Sign in here again</button>
+  <p class="note">Signing in here will log out the other place instead.</p></div></div>
 <div id="login" hidden>
   <div class="tcard">
     <h1>Joy Through Ruin</h1><div class="tag">JTR</div>
@@ -634,16 +639,18 @@ function save(){if(!S)return;if(state==='play')S.pos=P.dead?null:{x:Math.round(P
 
 /* ================= accounts & cloud saves (Supabase) ================= */
 const SB_URL='https://vnnegkglkcsstjsugrdn.supabase.co',SB_KEY='sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6',MAIL='@players.joythroughruin.game';
+let SESS=Math.random().toString(36).slice(2)+Date.now().toString(36),KICKED=false,CLAIM=false;
 let sb=null,USER=null,TOKEN=null,ONLINE=false,CLOUD=null,cloudDirty=false,cloudBusy=false,lastUp='';
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'jtr-auth'}})}catch(e){sb=null}
 if(sb)sb.auth.onAuthStateChange((ev,ses)=>{TOKEN=ses?ses.access_token:null;USER=ses?ses.user:USER});
 const uname=()=>USER&&USER.user_metadata&&(USER.user_metadata.display||USER.user_metadata.username)||'';
 function cloudStat(t,bad){const e=document.getElementById('cloud');if(e){e.textContent=t;e.style.color=bad?'#ff9a8a':'#9a9'}}
-function cloudPut(force){if(!ONLINE||!TOKEN||!USER||!S)return Promise.resolve();if(cloudBusy&&!force)return Promise.resolve();
+function kicked(){if(KICKED)return;KICKED=true;cloudDirty=false;try{if(mpWS){mpWS.onclose=null;mpWS.close()}}catch(e){}mpOn=false;if(P.gather)stopGather();state='kicked';$('#kick').hidden=false;try{if(sb)sb.auth.stopAutoRefresh&&sb.auth.stopAutoRefresh()}catch(e){}}
+function cloudPut(force){if(KICKED||!ONLINE||!TOKEN||!USER||!S)return Promise.resolve();if(cloudBusy&&!force)return Promise.resolve();
  cloudDirty=false;const snap=JSON.stringify(S);if(snap===lastUp&&!force)return Promise.resolve();cloudBusy=true;
- const body=JSON.stringify({id:USER.id,username:USER.user_metadata.username,data:S,updated_at:new Date().toISOString()});
+ const claimed=CLAIM,body=JSON.stringify({id:USER.id,username:USER.user_metadata.username,data:claimed?Object.assign({},S,{claim:'1'}):S,updated_at:new Date().toISOString()});
  return fetch(SB_URL+'/rest/v1/players?on_conflict=id',{method:'POST',keepalive:!!force&&body.length<60000,headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body})
-  .then(async r=>{if(!r.ok){const tx=await r.text().catch(()=>'');const mm=tx.match(/jtr_rejected: ([^"]+)/);if(mm){lastUp=snap;if(saveRej!==mm[1]){saveRej=mm[1];msg(`The server refused to save this progress (${mm[1]}). Your last good save is kept.`,'#ff9a8a')}cloudStat('Save refused by the server',1);return}throw new Error('HTTP '+r.status)}lastUp=snap;const d=new Date();cloudStat(`Saved to your account ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)})
+  .then(async r=>{if(!r.ok){const tx=await r.text().catch(()=>'');const mm=tx.match(/jtr_rejected: ([^"]+)/);if(mm&&/signed in elsewhere/.test(mm[1])){kicked();return}if(mm){lastUp=snap;if(saveRej!==mm[1]){saveRej=mm[1];msg(`The server refused to save this progress (${mm[1]}). Your last good save is kept.`,'#ff9a8a')}cloudStat('Save refused by the server',1);return}throw new Error('HTTP '+r.status)}lastUp=snap;if(claimed)CLAIM=false;const d=new Date();cloudStat(`Saved to your account ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)})
   .catch(()=>{cloudDirty=true;cloudStat('Cloud save failed, retrying…',1)}).finally(()=>{cloudBusy=false})}
 setInterval(()=>{if(ONLINE&&S&&state==='play')save();if(cloudDirty)cloudPut()},8000);
 addEventListener('pagehide',()=>{if(S&&ONLINE){save();cloudPut(true)}});
@@ -771,14 +778,14 @@ function tradeDone(m){const g=m.give||{items:{},gold:0},r=m.get||{items:{},gold:
  const got=[...Object.keys(r.items).filter(id=>ITEMS[id]).map(id=>`${r.items[id]>1?r.items[id]+' ':''}${ITEMS[id].n}`),r.gold?r.gold+' gold':''].filter(Boolean).join(', ');
  msg(`Trade with ${m.n} complete.${got?' You received '+got+'.':''}`,'#ffd166');TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}save();cloudPut(true);refreshPanel()}
 function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=mpOn?`${n+1} real player${n?'s':''} online · ${BOTS.length} bots`:`${BOTS.length+1} players online`}
-function mpConnect(){if(!ONLINE||!TOKEN||mpWS)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
+function mpConnect(){if(!ONLINE||!TOKEN||mpWS||KICKED)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
  ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:TOKEN}));
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
  ws.onclose=e=>{const was=mpOn;mpWS=null;mpOn=false;GUILD=null;DUEL=null;for(const id in MPL)mpRemove(id);mpMonReset();PARTY={id:null,leader:null,m:[]};partyUI();if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}onlineCount();$('#chatbtn').hidden=true;closeChat();
-  if(e.code===4002){msg('You signed in somewhere else, so this window is no longer connected to the world.','#ff9a8a');return}
+  if(e.code===4002){kicked();return}
   if(was)msg('Lost connection to the world server. Reconnecting…','#ff9a8a');mpLater()};
  ws.onerror=()=>{}}
-function mpLater(){if(!ONLINE)return;mpRetry=Math.min(30,(mpRetry||1)*2);setTimeout(mpConnect,mpRetry*1000)}
+function mpLater(){if(!ONLINE||KICKED)return;mpRetry=Math.min(30,(mpRetry||1)*2);setTimeout(mpConnect,mpRetry*1000)}
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
  if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
@@ -2273,13 +2280,13 @@ function titleScreen(){const s=ONLINE?CLOUD:loadSave();
  $('#classes').innerHTML=Object.keys(CLASSES).map(c=>`<button class="cc${c===pick?' on':''}" data-c="${c}"><h3>${skillSVG(c)}${CLASSES[c].n}</h3><div class="role">${CLASSES[c].role}</div><p>${CLASSES[c].desc}</p></button>`).join('');
  $('#classes').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick=b.dataset.c;titleScreen()});
  $('#cont').innerHTML=s?`<button class="btn" id="cbtn" style="margin-bottom:10px">Continue as ${esc(s.name)} · ${CLASSES[s.cls].n} ${lvlOf(s.cx[s.cls])}</button><p class="m" style="color:#b9ab95;text-shadow:0 1px 3px #000;margin:0 0 6px">or create a new character (this replaces the saved one)</p>`:'';
- if(s)$('#cbtn').onclick=()=>start(s);
+ if(s)$('#cbtn').onclick=async()=>{if(ONLINE&&sb&&USER){$('#cbtn').disabled=true;try{const{data}=await sb.from('players').select('data').eq('id',USER.id).maybeSingle();if(data&&data.data&&data.data.cx){CLOUD=data.data;start(CLOUD);return}}catch(e){}$('#cbtn').disabled=false}start(s)};
 }
 $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,16)||'Wanderer';start(newState(n,pick))};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
- P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){cloudPut();cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
+ P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
  if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
 boot();$('#loading').remove();
 requestAnimationFrame(frame);

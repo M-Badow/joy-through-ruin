@@ -1,7 +1,8 @@
 -- Joy Through Ruin: save anti-cheat
 -- Run once in Supabase: SQL Editor -> New query -> paste -> Run
 -- Rejects saves where experience or gold rise faster than the game allows,
--- and stamps every save with the server's own clock.
+-- stamps every save with the server's own clock, and lets an account play in
+-- only one place at a time (the newest sign-in wins; older windows can no longer save).
 
 create or replace function public.jtr_check_save() returns trigger
 language plpgsql as $$
@@ -17,6 +18,12 @@ begin
       raise exception 'jtr_rejected: a new character cannot start with that much progress';
     end if;
     return new;
+  end if;
+  -- one place at a time: a save must come from the session that signed in last
+  if coalesce(new.data->>'claim', '') <> '1'
+     and coalesce(old.data->>'sess', '') <> ''
+     and coalesce(new.data->>'sess', '') <> coalesce(old.data->>'sess', '') then
+    raise exception 'jtr_rejected: signed in elsewhere';
   end if;
   select coalesce(sum(value::numeric), 0) into oxp from jsonb_each_text(coalesce(old.data->'cx', '{}'::jsonb));
   oxp := oxp + (select coalesce(sum(value::numeric), 0) from jsonb_each_text(coalesce(old.data->'sx', '{}'::jsonb)));
