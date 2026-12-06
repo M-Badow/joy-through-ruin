@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.4**
+**Current version: v0.9.5**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.5 | [versions/v0.9.5](versions/v0.9.5/) | RuneScape-style quests, conversations and cut-scenes |
 | v0.9.4 | [versions/v0.9.4](versions/v0.9.4/) | Temporary level 60 cap |
 | v0.9.3 | [versions/v0.9.3](versions/v0.9.3/) | Fantasy HUD redesign |
 | v0.9.2 | [versions/v0.9.2](versions/v0.9.2/) | New screen layout |
@@ -28,9 +29,16 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`).
 
 ## Changelog
+
+### v0.9.5
+- **Quests reworked, RuneScape style:** 5 brand-new quests (9 quest points): Cold Hearths, Iron and Oath, The Drowned Lantern, Thornbound and The Burning Seal. Each is a chain of 8–12 tasks with requirements (skill levels, class level, earlier quests) you must meet before the quest giver will offer it.
+- **Quest journal (L):** every quest in the game with its colour status and quest points; click one for difficulty, length, start point (Show on map), requirements with ticks and crosses, rewards and a journal of finished tasks. A quest-complete scroll lists what you earned.
+- **Conversations:** villagers talk in a dialogue box with a live portrait, typewriter text and answer choices (Space continues, 1–4 choose).
+- **Cut-scenes:** letterboxed camera sequences with subtitles at key quest moments (Space skips a shot, Esc skips the scene).
+- Iron smithing, the boat to Glimmer Isle, the Ashwood Grove and the Cinder Hollow now come from the new quests; emberite, Emberfall and Voidfall recipes are open to everyone. Old quest progress was reset; items, levels and unlocks you already earned were kept.
 
 ### v0.9.4
 - **Temporary level 60 cap:** everything that needs a skill or class level above 60 is hidden for now. Hidden: monsters above level 60 (obsidian golems, fire drakes, void stalkers, shade knights, void horrors, the Cinderwyrm and the Hollow King), the Voidmarch (a purple barrier blocks it), Frostforge Halls and the Void Throne (sealed), gathering spots and recipes above level 60, and every item that can only come from them. Outlands quests 3 and 4 are hidden. The Frostfell Tundra, Hrimnir and the northern Badlands stay open.
