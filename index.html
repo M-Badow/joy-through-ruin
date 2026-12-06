@@ -276,6 +276,7 @@ body.cine #lbt,body.cine #lbb{height:14vh}
 .sk{display:grid;grid-template-columns:38px 1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);align-items:center}.sk .si{grid-row:1/4;width:36px;height:36px}
 .sk .bar{grid-column:2/-1;height:8px}.sk .bar i{background:linear-gradient(90deg,#b05cff,#ff8a3d)}.sk small{grid-column:2/-1;color:var(--mute)}
 .mkform select{flex:1;min-width:0}.mkform{gap:6px}
+.bigc{font-size:18px;padding:12px 28px}.newwarn{color:#ffb3a8;text-shadow:0 1px 3px #000;margin:8px 0}.btn.danger{background:#a33!important;border-color:#e66!important}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{flex:1}
 #det{background:#221d22;border-radius:10px;padding:10px;margin-top:10px;min-height:60px}
 .mapwrap{position:relative}.mapwrap canvas{width:100%;border-radius:10px;display:block;touch-action:none;cursor:grab}.mtool{display:flex;gap:5px;margin:6px 0}.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}
@@ -2988,12 +2989,16 @@ function frame(now){
 
 /* ================= title & start ================= */
 let pick='warrior';
+let NEWOPEN=false;
 function titleScreen(){const s=ONLINE?CLOUD:loadSave();
+ // v0.9.6: with a saved character, Continue is the only big choice; making a new one is behind a warning link (a friend kept replacing his character by accident)
+ const hideNew=!!s&&!NEWOPEN;$('#classes').style.display=hideNew?'none':'';$('#creator').style.display=hideNew?'none':'';$('#go').dataset.sure='';$('#go').textContent='Begin adventure';$('#go').classList.remove('danger');
  $('#tnote').innerHTML=ONLINE?`Signed in as <b style="color:#ffd166">${esc(uname())}</b> · progress saves to your account · <button class="linkb" id="tlo" type="button">Log out</button>`:'Offline · progress is kept in this browser only · <button class="linkb" id="tlo" type="button">Back to sign in</button>';
  $('#tlo').onclick=ONLINE?logout:()=>location.reload();
  $('#classes').innerHTML=Object.keys(CLASSES).map(c=>`<button class="cc${c===pick?' on':''}" data-c="${c}"><h3>${skillSVG(c)}${CLASSES[c].n}</h3><div class="role">${CLASSES[c].role}</div><p>${CLASSES[c].desc}</p></button>`).join('');
  $('#classes').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick=b.dataset.c;titleScreen()});creatorUI();
- $('#cont').innerHTML=s?`<button class="btn" id="cbtn" style="margin-bottom:10px">Continue as ${esc(s.name)} · ${CLASSES[s.cls].n} ${lvlOf(s.cx[s.cls])}</button><p class="m" style="color:#b9ab95;text-shadow:0 1px 3px #000;margin:0 0 6px">or create a new character (this replaces the saved one)</p>`:'';
+ $('#cont').innerHTML=s?`<button class="btn bigc" id="cbtn">Continue as ${esc(s.name)} · ${CLASSES[s.cls].n} ${lvlOf(s.cx[s.cls])}</button>${NEWOPEN?`<p class="newwarn">Creating a new character <b>replaces ${esc(s.name)}</b>. A backup is kept in Settings. <button class="linkb" id="newback" type="button">Keep ${esc(s.name)}</button></p>`:`<p class="m" style="margin:6px 0 0"><button class="linkb" id="newopen" type="button">Create a new character instead</button> <span style="color:#b9ab95">(replaces ${esc(s.name)})</span></p>`}`:'';
+ if(s&&!NEWOPEN)$('#newopen').onclick=()=>{NEWOPEN=true;titleScreen()};if(s&&NEWOPEN)$('#newback').onclick=()=>{NEWOPEN=false;titleScreen()};
  if(s)$('#cbtn').onclick=async()=>{if(ONLINE&&sb&&USER){$('#cbtn').disabled=true;try{const{data}=await sb.from('players').select('data').eq('id',USER.id).maybeSingle();if(data&&data.data&&data.data.cx){CLOUD=data.data;start(CLOUD);return}}catch(e){}$('#cbtn').disabled=false}start(s)};
 }
 let LK={s:1,h:1,p:0,y:0,b:false},cRot=0,cpvT=null;
@@ -3014,10 +3019,15 @@ function drawPreview(){const cv=$('#cpv');if(!cv||$('#title').hidden)return;cons
   const fog=scene.fog,bg=scene.background;scene.fog=null;scene.background=null;renderer.setClearColor(0x000000,0);renderer.setRenderTarget(cpRT);renderer.clear();renderer.render(scene,cpCam);renderer.readRenderTargetPixels(cpRT,0,0,W,H,cpBuf);renderer.setRenderTarget(null);scene.fog=fog;scene.background=bg;
   for(let y=0;y<H;y++)cpImg.data.set(cpBuf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);ctx.clearRect(0,0,W,H);ctx.putImageData(cpImg,0,0)}catch(e){}}
 setInterval(()=>{if(state==='menu'&&!$('#title').hidden){cRot+=.02;drawPreview()}},50);
-$('#go').onclick=()=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');const er=nameErr(n);$('#nmerr').textContent=er;if(er)return;
- const s0=ONLINE?CLOUD:loadSave();if(s0&&!$('#go').dataset.sure){$('#go').dataset.sure='1';$('#go').textContent=`Replace ${s0.name}? Click again`;$('#nmerr').textContent=`Starting a new character replaces ${s0.name} (${CLASSES[s0.cls].n} ${lvlOf(s0.cx[s0.cls])}). A backup is kept in Settings.`;return}
+let goArmT=null;
+$('#go').onclick=async e=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');const er=nameErr(n);$('#nmerr').textContent=er;if(er)return;
+ let s0=ONLINE?CLOUD:loadSave();
+ if(ONLINE&&sb&&USER){try{const{data}=await sb.from('players').select('data').eq('id',USER.id).maybeSingle();if(data&&data.data&&data.data.cx)s0=CLOUD=data.data}catch(x){}}
+ const b=$('#go');if(s0&&(b.dataset.sure!=='1'||(e&&e.viaEnter))){b.dataset.sure='1';b.classList.add('danger');b.textContent=`Replace ${s0.name}? Click again`;$('#nmerr').textContent=`Starting a new character replaces ${s0.name} (${CLASSES[s0.cls].n} ${lvlOf(s0.cx[s0.cls])}). A backup is kept in Settings.`;
+  clearTimeout(goArmT);goArmT=setTimeout(()=>{b.dataset.sure='';b.classList.remove('danger');b.textContent='Begin adventure'},8000);return}
+ clearTimeout(goArmT);
  if(s0)backupSave(s0,'replaced by a new character');const st=newState(n,pick);st.look=Object.assign({},LK);start(st)};
-$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').onclick({viaEnter:true})});
 function start(s){S=migrate(s);backupSave(S,'session start');$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)&&!sealed(S.pos.x,S.pos.z)&&!(LVCAP<72&&S.pos.x>=700)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
  P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));

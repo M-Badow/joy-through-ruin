@@ -31,6 +31,8 @@ async def main():
     check(R,'skip tutorial',await ev(pg,"S.tut")=='done' and not await pg.is_visible('#tut'))
     # existing character asked before replacing
     await ev(pg,"save()");await pg.reload();await pg.wait_for_timeout(1200);await pg.click('#loff');await pg.wait_for_timeout(500)
+    check(R,'with a save, the new-character form is hidden behind a link',not await pg.is_visible('#go'))
+    await pg.click('#newopen');await pg.wait_for_timeout(300)
     await pg.fill('#nm','Second One');await pg.click('#go');await pg.wait_for_timeout(300)
     check(R,'creating a new character over a save asks first',await ev(pg,"state")=='menu' and 'Replace' in await pg.text_content('#go'))
     check(R,'no page errors',not pg.errs,pg.errs[:3])
