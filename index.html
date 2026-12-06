@@ -92,22 +92,100 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 </style>
 <div id="game"></div>
 <div id="nps"></div>
+<style id="hud2">
+:root{--plate:rgba(15,20,32,.9);--plate2:rgba(18,24,38,.97);--edge:#8a7040;--gold:#e3c27a;--navy:#141b2a}
+.orn{background:linear-gradient(180deg,rgba(28,36,54,.94),rgba(12,16,26,.94));border:1px solid #c9a45a;box-shadow:0 0 0 1px #05070c,inset 0 0 0 1px rgba(227,194,122,.18),0 6px 22px rgba(0,0,0,.55);position:fixed}
+.orn::before,.orn::after{content:"";position:absolute;width:7px;height:7px;background:#e3c27a;transform:rotate(45deg);box-shadow:0 0 0 1px #2a1f0c;pointer-events:none}
+.orn::before{left:-4px;top:-4px}.orn::after{right:-4px;bottom:-4px}
+.frame{border-radius:6px;padding:8px 12px 9px}
+#pf{left:14px;top:14px;width:300px;display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px}
+.por{position:relative;width:72px;height:72px;flex:none;border-radius:50%;background:radial-gradient(#2a3550,#0b0f18);box-shadow:0 0 0 2px #c9a45a,0 0 0 4px #1a1408,0 0 0 5px #8a7040,0 3px 10px rgba(0,0,0,.6)}
+#pcv{width:72px;height:72px;border-radius:50%;display:block}
+#plv{position:absolute;left:-6px;bottom:-4px;min-width:26px;height:26px;padding:0 4px;border-radius:13px;background:radial-gradient(#3a2a12,#120c04);border:2px solid #e3c27a;color:#ffe9b0;font:800 13px/22px "Nunito Sans";text-align:center;box-shadow:0 2px 6px #000}
+.pinfo{flex:1;min-width:0}
+.fn{font-weight:400;font-family:Marcellus,serif;font-size:18px;align-items:baseline;margin-bottom:4px;color:#f6ead0;text-shadow:0 1px 3px #000}.fn b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn span{font-family:"Nunito Sans";font-size:12px;color:#c8b48a}
+.bar{height:15px;border-radius:2px;background:#0a0d14;box-shadow:0 0 0 1px #6b5530,inset 0 1px 3px #000;margin-top:5px}
+.bar i{background:linear-gradient(#e8574a,#a32a20 60%,#7a1c15)}.bar.res i{background:linear-gradient(#5aa0ff,#2a5fd0 60%,#1c3f96)}
+.bar span{font-size:10.5px;line-height:15px}
+#tf{left:50%;top:62px;transform:translateX(-50%);width:260px;text-align:left}#tf .fn{font-size:16px}
+#zban{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
+#zban .dm{width:12px;height:12px;background:#e3c27a;transform:rotate(45deg);box-shadow:0 0 0 1px #2a1f0c,0 0 8px rgba(227,194,122,.5)}
+#zban .ln{width:46px;height:1px;background:linear-gradient(90deg,transparent,#e3c27a,transparent)}
+#zone{font-family:Marcellus,serif;font-size:26px;color:#f6ead0;letter-spacing:.5px;text-shadow:0 2px 6px #000,0 0 2px #000;margin:0}
+#mm{right:14px;top:14px;width:184px;background:none;border:0;padding:0;border-radius:0}
+#mm .ring{position:relative;width:184px;height:184px;border-radius:50%;background:#0b0f18;box-shadow:0 0 0 2px #c9a45a,0 0 0 5px #141b2a,0 0 0 6px #8a7040,0 6px 18px rgba(0,0,0,.6)}
+#mini{position:absolute;left:7px;top:7px;width:170px;height:170px;border-radius:50%}
+#mm .ring::after{content:"";position:absolute;inset:6px;border-radius:50%;box-shadow:inset 0 0 14px rgba(0,0,0,.8),inset 0 0 0 1px rgba(227,194,122,.4);pointer-events:none}
+.nmk{position:absolute;left:50%;top:-11px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:radial-gradient(#2a3550,#0b0f18);border:2px solid #e3c27a;font:400 12px/18px Marcellus,serif;color:#ffe9b0;text-align:center;z-index:1}
+.mmi{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;text-shadow:0 1px 2px #000}
+#gold{font-size:12px}#online{color:#8fd0ff}#cloud{color:#9a9}
+#panel .qloc{margin:0 0 8px;padding:6px 10px;border:1px solid rgba(227,194,122,.4);border-radius:6px;background:rgba(227,194,122,.08)}#panel .qloc b{color:var(--gold)}
+#tracker{position:fixed;right:14px;top:262px;width:230px;font-size:13px;text-shadow:0 1px 3px #000,0 0 2px #000;z-index:3}
+#tracker b{display:block;color:var(--gold);font-weight:800}#tracker div{margin-bottom:7px}#tracker .ok{color:var(--good)}#tracker .m{color:var(--mute)}
+#tracker [data-q]{cursor:pointer;border-radius:4px;padding:2px 4px;margin-left:-4px}#tracker [data-q]:hover{background:rgba(0,0,0,.35)}#tracker [data-q]:hover b{text-decoration:underline}#tracker .trk b::before{content:"◆ ";font-size:10px;vertical-align:1px}
+#leftcol{top:116px;left:14px}
+#chatp{left:14px;bottom:14px;width:min(380px,40vw);border-radius:6px;padding:8px 10px;pointer-events:none;z-index:4}
+#log{position:static;width:auto;min-height:72px;max-height:150px;overflow:hidden;font-size:13px;line-height:1.38;display:flex;flex-direction:column;justify-content:flex-end}
+#log div{opacity:1!important}
+#chatbtn{position:static;display:block;width:100%;margin-top:6px;pointer-events:auto;text-align:left;font:13px "Nunito Sans";color:#8f8670;background:rgba(5,8,14,.7);border:1px solid rgba(227,194,122,.35);border-radius:4px;min-height:30px;padding:4px 10px}
+#chatbox{position:static;width:auto;margin-top:6px;pointer-events:auto}
+#chatin{background:rgba(5,8,14,.85);border-color:rgba(227,194,122,.5);font-size:14px;min-height:32px;border-radius:4px}#chatbox .btn{min-height:32px;padding:4px 12px}
+#bar{bottom:32px}
+#xpb{left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:min(460px,70vw);height:14px;background:#0a0d14;border:1px solid #8a6d3b;border-radius:2px;box-shadow:0 0 0 1px #000}
+#xpb i{background:linear-gradient(#ffd77a,#c9952a 60%,#8a6418)}
+#xpb span{position:absolute;inset:0;text-align:center;font:800 10px/12px "Nunito Sans";color:#f6ead0;text-shadow:0 1px 2px #000;letter-spacing:.6px}
+#cast{bottom:128px}#prompt{bottom:150px}
+#menu{right:14px;bottom:22px;top:auto;width:auto;display:flex;gap:8px;grid-template-columns:none}
+#menu .ib{overflow:visible;position:relative;width:48px;height:48px;min-height:0;padding:7px;border-radius:5px;background:linear-gradient(180deg,#222c42,#0c111c);border:1px solid #c9a45a;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(227,194,122,.15),0 4px 12px rgba(0,0,0,.5)}
+#menu .ib svg{width:100%;height:100%;display:block}
+#menu .ib kbd{position:absolute;left:50%;transform:translateX(-50%);bottom:-10px;margin:0;min-width:16px;height:16px;padding:0 3px;border-radius:3px;background:#0b0f18;border:1px solid #8a6d3b;font:800 10px/14px "Nunito Sans";color:#ffe9b0}
+#menu .ib:hover,#menu .ib.on{border-color:#ffe9b0;box-shadow:0 0 0 1px #000,0 0 10px rgba(227,194,122,.45)}
+#more{right:0;bottom:60px;position:absolute;display:grid;gap:5px;padding:8px;border-radius:6px;width:150px}#more[hidden]{display:none}
+#more button{background:rgba(5,8,14,.6);border:1px solid rgba(227,194,122,.35);border-radius:4px;min-height:34px;font:600 13px "Nunito Sans";text-align:left;padding:4px 10px;display:flex;justify-content:space-between}
+#more button:hover{border-color:#e3c27a}#more kbd{color:var(--gold);font:inherit}
+#sktab{bottom:74px;right:14px;width:200px;z-index:4}#sktab[hidden]{display:none}
+#wp{position:fixed;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 3px #000,0 0 2px #000;will-change:transform}#wp[hidden]{display:none}
+#wp svg{width:34px;height:34px;filter:drop-shadow(0 0 6px rgba(227,194,122,.7))}
+#wp b{font:400 15px Marcellus,serif;color:#f6ead0;margin-top:2px;white-space:nowrap}#wp small{font:800 12px "Nunito Sans";color:#e3c27a}
+#wp.edge b{display:none}
+.np{font-family:Marcellus,serif;font-weight:400;font-size:13px;color:#f3ead9;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 2px #000,-1px 0 2px #000}
+.np .b{box-shadow:0 0 0 1px #000}
+#toast{top:16%}
+@media (pointer:coarse){#jumpb{left:156px;bottom:112px}#chatp{bottom:236px;width:min(300px,55vw)}#log{min-height:0;max-height:96px}}
+@media (max-width:900px){#tracker{width:200px;top:250px;font-size:12px}#zone{font-size:20px}#zban .ln{width:20px}}
+@media (max-width:700px){
+ #pf{width:200px;gap:8px;padding:6px 8px}.por,#pcv{width:46px;height:46px}#plv{min-width:20px;height:20px;font-size:11px;line-height:16px}.fn{font-size:14px}.fn span{font-size:10px}.bar{height:12px;margin-top:3px}.bar span{font-size:9px;line-height:12px}
+ #zban{top:auto;bottom:auto;top:84px;left:14px;transform:none}#zone{font-size:15px}#zban .ln,#zban .dm{display:none}
+ #tf{top:108px;left:14px;transform:none;width:200px}
+ #mm{width:118px}#mm .ring{width:118px;height:118px}#mini{left:5px;top:5px;width:108px;height:108px}.mmi{font-size:10px}
+ #tracker{display:block;top:190px;width:150px;font-size:11px}#tracker div{margin-bottom:4px}
+ #leftcol{top:112px}
+ #bar{bottom:24px}
+ #xpb{width:72vw;bottom:8px;height:12px}#xpb span{font-size:9px;line-height:10px}
+ #menu{right:8px;bottom:auto;top:auto;flex-direction:column;bottom:110px;gap:6px}#menu .ib{width:38px;height:38px;padding:5px}
+ #more{right:46px;bottom:0}#sktab{right:54px;bottom:110px;width:140px}
+ #pf{width:190px}#chatp{width:55vw;padding:5px 7px}#log{font-size:11px;max-height:70px;min-height:0}
+ #cast{bottom:106px}#prompt{bottom:128px}
+}
+</style>
 <div id="hud" hidden>
-  <div id="pf" class="frame"><div class="fn"><b id="pName"></b><span id="pLvl"></span></div><div class="bar"><i id="pHp"></i><span id="pHpT"></span></div><div class="bar res"><i id="pRes"></i><span id="pResT"></span></div></div>
-  <div id="tf" class="frame" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div></div>
-  <div id="mm"><canvas id="mini" width="170" height="170"></canvas><div id="zone"></div><div id="gold"></div><div id="online" style="font-size:11px;color:#8fd0ff"></div><div id="cloud" style="font-size:11px;color:#9a9"></div></div>
-  <div id="sktab" title="Open skills"></div>
-  <div id="leftcol"><div id="party" hidden></div><div id="tracker"></div></div>
+  <div id="pf" class="frame orn"><div class="por"><canvas id="pcv" width="96" height="96"></canvas><span id="plv"></span></div><div class="pinfo"><div class="fn"><b id="pName"></b><span id="pLvl"></span></div><div class="bar"><i id="pHp"></i><span id="pHpT"></span></div><div class="bar res"><i id="pRes"></i><span id="pResT"></span></div></div></div>
+  <div id="tf" class="frame orn" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div></div>
+  <div id="zban"><i class="dm"></i><span class="ln"></span><span id="zone"></span><span class="ln"></span><i class="dm"></i></div>
+  <div id="mm"><div class="ring"><canvas id="mini" width="170" height="170"></canvas><b class="nmk">N</b></div><div class="mmi"><span id="gold"></span><span id="online"></span><span id="cloud"></span></div></div>
+  <div id="tracker"></div>
+  <div id="leftcol"><div id="party" hidden></div></div>
   <div id="ask" hidden role="dialog"><p id="askT"></p><div class="row"><button class="btn" id="askY">Accept</button><button class="btn alt" id="askN">Decline</button></div></div>
   <div id="pmenu" hidden></div>
-  <div id="log"></div>
-  <button class="btn alt" id="chatbtn" hidden title="Chat (Enter)">Chat · Enter</button>
-  <form id="chatbox" hidden><input id="chatin" maxlength="160" autocomplete="off" placeholder="Say something to everyone online…" aria-label="Chat message"><button class="btn" type="submit">Send</button></form>
+  <div id="chatp" class="orn"><div id="log"></div><button id="chatbtn" hidden title="Chat (Enter)">Enter to chat</button><form id="chatbox" hidden><input id="chatin" maxlength="160" autocomplete="off" placeholder="Say something to everyone online…" aria-label="Chat message"><button class="btn" type="submit">Send</button></form></div>
+  <div id="wp" hidden><svg viewBox="0 0 24 24"><path d="M12 1l9 11-9 11-9-11z" fill="#e3c27a" stroke="#3a2a10" stroke-width="1.2"/><path d="M12 6l5 6-5 6-5-6z" fill="#fff3c8"/></svg><b></b><small></small></div>
   <div id="cast" hidden><i></i><span></span></div>
   <div id="prompt" hidden></div>
   <div id="bar"></div>
-  <div id="menu"><button data-open="hero">Hero<kbd>I</kbd></button><button data-open="tools">Tools<kbd>T</kbd></button><button data-open="skills">Skills<kbd>K</kbd></button><button data-open="quests">Quests<kbd>L</kbd></button><button data-open="map">Map<kbd>M</kbd></button><button data-open="help">Help<kbd>H</kbd></button><button id="mountb">Ride<kbd>R</kbd></button><button data-open="guild">Guild<kbd>G</kbd></button></div>
-  <div id="xpb"><i></i></div>
+  <div id="xpb"><i></i><span></span></div>
+  <div id="menu"><button class="ib" data-open="hero" title="Bag and hero (I)" aria-label="Bag"><svg viewBox="0 0 32 32"><path d="M11 9c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#e3c27a" stroke-width="2"/><path d="M7 11h18l2 15c0 2-1 3-3 3H8c-2 0-3-1-3-3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6"/><path d="M11 15h10" stroke="#e3c27a" stroke-width="1.6"/></svg><kbd>I</kbd></button><button class="ib" id="skb" title="Skills (K)" aria-label="Skills"><svg viewBox="0 0 32 32"><path d="M16 3l3.6 8.2 8.9.8-6.8 5.9 2 8.7L16 22l-7.7 4.6 2-8.7-6.8-5.9 8.9-.8z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/></svg><kbd>K</kbd></button><button class="ib" data-open="quests" title="Quest log (L)" aria-label="Quest log"><svg viewBox="0 0 32 32"><path d="M6 6h9c1 0 1 1 1 1v20s0-1-1-1H6z M26 6h-9c-1 0-1 1-1 1v20s0-1 1-1h9z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 11h4M9 15h4M19 11h4M19 15h4" stroke="#e3c27a" stroke-width="1.3"/></svg><kbd>L</kbd></button><button class="ib" data-open="map" title="World map (M)" aria-label="Map"><svg viewBox="0 0 32 32"><path d="M4 8l7-3 10 3 7-3v19l-7 3-10-3-7 3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 5v19M21 8v19" stroke="#e3c27a" stroke-width="1.3"/><path d="M13 15l3 3m0-3l-3 3" stroke="#ff8a3d" stroke-width="1.6"/></svg><kbd>M</kbd></button><button class="ib" id="moreb" title="More" aria-label="More"><svg viewBox="0 0 32 32"><circle cx="8" cy="16" r="2.6" fill="#e3c27a"/><circle cx="16" cy="16" r="2.6" fill="#e3c27a"/><circle cx="24" cy="16" r="2.6" fill="#e3c27a"/></svg><kbd>···</kbd></button>
+    <div id="more" class="orn" hidden><button data-open="tools">Tools<kbd>T</kbd></button><button id="mountb">Ride<kbd>R</kbd></button><button data-open="guild">Guild<kbd>G</kbd></button><button data-open="help">Help<kbd>H</kbd></button><button data-open="skills">Skill guide</button></div></div>
+  <div id="sktab" hidden title="Open skills"></div>
   <div id="joy"><i></i></div>
   <button id="jumpb" aria-label="Jump">Jump</button>
 </div>
@@ -1432,7 +1510,7 @@ for(let i=0;i<26;i++){const e=document.createElement('div');e.className='np';e.i
 const _v=new THREE.Vector3();
 function proj(x,y,z){_v.set(x,y,z).project(camera);if(_v.z>1||_v.z<-1)return null;return[(_v.x+1)/2*innerWidth,(1-_v.y)/2*innerHeight]}
 function floatText(x,y,z,txt,cls){const e=document.createElement('div');e.className='ft '+(cls||'');e.textContent=txt;npsEl.appendChild(e);FT.push({e,x,y,z,t:0,dx:rnd(-.6,.6)})}
-function overlay(dt){
+function overlay(dt){waypoint();portrait(dt);
  const list=[];
  if(state==='play'){for(const m of mons)if(!m.dead){const d=Math.hypot(m.x-P.x,m.z-P.z);if(d<(m.d.boss?45:32))list.push([d,m])}
   for(const k in npcs){const n=npcs[k];const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<30)list.push([d,n])}
@@ -1449,7 +1527,7 @@ function overlay(dt){
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
 }
 const logEl=$('#log');
-function msg(t,c){const e=document.createElement('div');e.textContent=t;if(c)e.style.color=c;logEl.appendChild(e);while(logEl.children.length>7)logEl.firstChild.remove();setTimeout(()=>{e.style.opacity=0},9000);setTimeout(()=>e.remove(),10500)}
+function msg(t,c){const e=document.createElement('div');e.textContent=t;if(c)e.style.color=c;logEl.appendChild(e);while(logEl.children.length>8)logEl.firstChild.remove()}
 let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;toastT=2.6}
 
 /* ================= progression ================= */
@@ -1505,8 +1583,41 @@ function skillTab(){if(!S)return;let tot=0;
   return `<div class="st" data-k="${k}" title="${SKILLS[k]}: ${xp.toLocaleString()} xp${l<99?` · ${(XPT[l+1]-xp).toLocaleString()} xp to level ${l+1}`:''}">${skillSVG(k)}<span class="lv"><i>${l}</i><u>${l}</u></span></div>`}).join('');
  $('#sktab').innerHTML=tiles+`<div class="st tot">Total level: ${tot}</div>`}
 $('#sktab').onclick=e=>{const t=e.target.closest('.st[data-k]');if(t){panelKind==='skill'&&panelArg===t.dataset.k?closePanel():openPanel('skill',t.dataset.k)}else openPanel('skills')};
-function tracker(){if(!S)return;const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st!=='done');
- $('#tracker').innerHTML=act.length?act.slice(0,4).map(q=>{const s=S.q[q.id];return `<div><b>${esc(q.n)}</b><span class="${s.st==='choose'?'ok':''}">${s.st==='choose'?'Choose your reward in the quest log (L)':esc(stepText(q,q.steps[s.step]))}</span></div>`}).join('')+(act.length>4?`<div class="m">and ${act.length-4} more (L)</div>`:''):'<div class="m">No active quests. Villagers with a ! above their heads have work for you.</div>'}
+function trackedQ(){if(!S)return null;const act=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].st!=='done');return {act,q:act.find(q=>q.id===S.trk)||act.find(q=>q.arc==='Main story')||act[0]||null}}
+function tracker(){if(!S)return;const {act,q:tq}=trackedQ();
+ $('#tracker').innerHTML=act.length?act.slice(0,4).map(q=>{const s=S.q[q.id];return `<div data-q="${q.id}" class="${q===tq?'trk':''}" title="Show on the map"><b>${esc(q.n)}</b><span class="${s.st==='choose'?'ok':''}">${s.st==='choose'?'Choose your reward in the quest log (L)':esc(stepText(q,q.steps[s.step]))}</span></div>`}).join('')+(act.length>4?`<div class="m">and ${act.length-4} more (L)</div>`:''):'<div class="m">No active quests. Villagers with a ! above their heads have work for you.</div>'}
+$('#tracker').onclick=e=>{const d=e.target.closest('[data-q]');if(!d)return;S.trk=d.dataset.q;tracker();MAPQ=1;panelKind==='map'?refreshPanel():openPanel('map')};
+let MAPQ=0;
+/* quest waypoint: a diamond over the tracked step's target */
+function realm(x){return inDungeon(x)?'d'+Math.round(x/200):x<-400?'o':'w'}
+function wpTarget(){const t=qLoc();if(!t||realm(t.x)!==realm(P.x))return null;return t}
+function qLoc(){const t=trackedQ();if(!t||!t.q)return null;const q=t.q,s=S.q[q.id];if(s.st==='choose')return null;const st=q.steps[s.step];let o=null,n='';
+ const near=(arr)=>{let b=null,bd=1e9;for(const e of arr){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e}}return b};
+ if(st.t==='bring'&&have(st.item)<(st.n||1)){o=near(nodes.filter(e=>e.def.item===st.item));if(o)n=o.def.n;else{o=near(mons.filter(m=>!m.dead&&m.d.drop&&m.d.drop[0]===st.item));if(o)n=o.d.n;else{const r=RECIPES.find(r=>r[0]===st.item);o=r&&inter.find(e=>e.id===r[1]);n=o&&o.name}}}
+ if(!o&&(st.t==='talk'||st.t==='bring')){o=npcs[st.npc];n=o&&o.name}
+ else if(st.t==='inspect'){o=QOBJ[st.obj];n=o&&o.n}
+ else if(st.t==='goto'){o={x:st.x,z:st.z};n='Destination'}
+ else if(st.t==='kill'){o=near(mons.filter(m=>m.type===st.mon&&!m.dead));n=o&&o.d.n;if(!o){const d=mons.find(m=>m.type===st.mon);if(d){o={x:d.sx,z:d.sz};n=d.d.n}}}
+ else if(st.t==='craft'){const r=RECIPES.find(r=>r[0]===st.item);o=r&&inter.find(e=>e.id===r[1]);n=o&&o.name}
+ else if(st.t==='sell'){o=inter.find(e=>e.id==='stall');n=o&&o.name}
+ else if(st.t==='get'){o=near(nodes.filter(e=>e.def.sk===st.from));n=st.from==='fishing'?'Fishing spot':o&&o.def.n}
+ if(!o)return null;return{x:o.x,z:o.z,n:n||'Objective',q,st}}
+const wpEl=$('#wp'),wpN=wpEl.querySelector('b'),wpD=wpEl.querySelector('small');let wpK='';
+function waypoint(){const t=state==='play'&&!P.dead?wpTarget():null;if(!t){wpEl.hidden=true;return}
+ const d=Math.hypot(t.x-P.x,t.z-P.z);if(d<3.5){wpEl.hidden=true;return}wpEl.hidden=false;
+ _v.set(t.x,gy(t.x,t.z)+2.8,t.z).project(camera);let x=_v.x,y=_v.y;const behind=_v.z>1;if(behind){x=-x;y=-y}
+ const W=innerWidth,Hh=innerHeight,m=40;let sx=(x+1)/2*W,sy=(1-y)/2*Hh;let edge=behind||sx<m||sx>W-m||sy<m+40||sy>Hh-m-80;
+ if(edge){const cx=W/2,cy=Hh/2;let dx=sx-cx,dy=sy-cy;if(behind&&Math.abs(dy)<1)dy=1;const k=Math.min((W/2-m)/Math.abs(dx||1e-6),(Hh/2-m-60)/Math.abs(dy||1e-6));if(k<1||behind){sx=cx+dx*Math.min(k,1e4);sy=cy+dy*Math.min(k,1e4)}sx=clamp(sx,m,W-m);sy=clamp(sy,m+40,Hh-m-80)}
+ wpEl.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`;wpEl.classList.toggle('edge',edge);
+ const k=t.n+'|'+Math.round(d);if(k!==wpK){wpK=k;wpN.textContent=t.n;wpD.textContent=Math.round(d)+' m'}}
+/* portrait: the player's own face, rendered small every half second */
+let pRT=null,pCam=null,pBuf=null,pImg=null,pT=0;const pcv=$('#pcv'),pcx=pcv.getContext('2d');
+function portrait(dt){if(!PF||state!=='play')return;pT-=dt;if(pT>0)return;pT=.5;
+ try{if(!pRT){pRT=new THREE.WebGLRenderTarget(96,96);pCam=new THREE.PerspectiveCamera(28,1,.2,8);pBuf=new Uint8Array(96*96*4);pImg=pcx.createImageData(96,96)}
+  const f=PF.rotation.y,hx=PF.position.x,hy=PF.position.y+2.15,hz=PF.position.z;pCam.position.set(hx+Math.sin(f)*2.1,hy+.25,hz+Math.cos(f)*2.1);pCam.lookAt(hx,hy-.02,hz);
+  const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(pRT);renderer.render(scene,pCam);renderer.readRenderTargetPixels(pRT,0,0,96,96,pBuf);renderer.setRenderTarget(null);scene.fog=fog;
+  for(let y=0;y<96;y++)pImg.data.set(pBuf.subarray((95-y)*384,(96-y)*384),y*384);pcx.putImageData(pImg,0,0)}catch(e){pT=1e9;pcx.fillStyle='#e3c27a';pcx.font='40px Marcellus';pcx.textAlign='center';pcx.fillText(CLASSES[S.cls].n[0],48,62)}}
+
 
 /* ================= combat ================= */
 const CL=()=>CLASSES[S.cls],isMelee=()=>!!CL().melee,mr=()=>CL().range+.4;
@@ -1622,7 +1733,7 @@ function updateMinion(dt){const m=minion;if(!m)return;m.t-=dt;if(m.t<=0||P.dead|
  m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*10):0,u=m.U.fig;u.legL.rotation.x=w*.7;u.legR.rotation.x=-w*.7;u.armR.rotation.x=m.swing>0?-Math.sin(m.swing/.4*Math.PI)*1.8:w*.5}
 
 /* ===== bot players: computer-controlled characters that share the world ===== */
-const BOT_NAMES=['Kaelith','Bramblewick','Tovrin','MossyFen','Ashveil','Quillon','Rennet','Sablethorn','Pipwick','Lunara','Grimsby','OrrinOak'];
+const BOT_NAMES=['Kaelith (bot)','Bramblewick (bot)','Tovrin (bot)','MossyFen (bot)','Ashveil (bot)'];
 const BOTS=[];
 const WTIER={warrior:['copper_sword','iron_sword','emberite_sword'],mage:['pine_staff','oak_staff','ash_staff'],ranger:['pine_bow','oak_bow','ash_bow'],priest:['copper_mace','iron_mace','emberite_mace'],assassin:['copper_dagger','iron_dagger','emberite_dagger'],necromancer:['pine_staff','oak_staff','ash_staff']};
 const tierOf=l=>l>=20?2:l>=10?1:0;
@@ -1804,7 +1915,7 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='mount')s.push(`Mount · ${Math.round((it.spd-1)*100)}% faster travel · needs level ${it.req} · press R to ride · kept in your stable, not your bag`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
  if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
-function openPanel(k,a){sfx('click');panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
+function openPanel(k,a){sfx('click');{const m=$('#more');if(m&&!m.hidden){m.hidden=true;$('#moreb').classList.remove('on')}}panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
 function closePanel(){if(panelKind==='trade'&&TR)mpSend({t:'tcancel'});panelKind=null;$('#panel').hidden=true}
 function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;if(panelKind==='map')drawMap();
  const ao=$('#auon');if(ao){ao.onchange=()=>{AU.vol.on=ao.checked;auWake();auApply()};$('#aum').oninput=e=>{AU.vol.m=+e.target.value;auWake();auApply()};$('#aus').oninput=e=>{AU.vol.s=+e.target.value;auWake();auApply();sfx('click')}}}
@@ -1898,8 +2009,8 @@ const render={
   const qx=QUESTS.filter(q=>q.rw.xp&&q.rw.xp[k]).map(q=>`<div class="gl${qDoneId(q.id)?' lock':''}"><span class="lv">${qDoneId(q.id)?'✓':'!'}</span><div><b>${esc(q.n)}</b> <small>· ${q.rw.xp[k].toLocaleString()} xp · from ${esc(npcs[q.npc].name)}</small></div></div>`).join('');
   return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}`]},
  shrine(){return['Ember Shrine',`<p>The shrine lets you take up any combat style. Each class keeps its own level, so nothing is lost when you switch.</p>${Object.keys(CLASSES).map(c=>`<div class="row">${skillSVG(c)}<div class="grow"><b>${CLASSES[c].n} · level ${clsLvl(c)}</b><small>${CLASSES[c].role}. ${CLASSES[c].desc}</small><small>Abilities: ${ABIL[c].map(a=>a.n).join(', ')}</small></div>${c===S.cls?'<span class="m">Active</span>':`<button class="btn" data-act="cls" data-id="${c}">Attune</button>`}</div>`).join('')}`]},
- map(){if(P.x<-400)return['The Outlands',`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas></div><p class="m">Three zones get harder as you go south: the Frostfell Tundra (levels 35-55), the Scorched Badlands (55-75) and the Voidmarch (75-99). Each holds a world boss best fought in a group. The waygate at the camp leads back to Ashford.</p>`];return['World map',`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road. The purple waygate beside the north road leads to the Outlands (class level 35).</p>`]},
- help(){return['How to play',`<h3>Controls</h3><p><kbd>W A S D</kbd> move · <kbd>Space</kbd> jump · drag to turn the camera · scroll to zoom · <kbd>Shift</kbd> run<br>Click a monster to target it, click it again to attack · <kbd>Tab</kbd> next target<br><kbd>1</kbd>–<kbd>4</kbd> abilities · <kbd>5</kbd> eat · <kbd>6</kbd> healing draught · <kbd>7</kbd> throw bomb · <kbd>E</kbd> interact · click the ground to walk<br><kbd>I</kbd> hero · <kbd>T</kbd> toolbelt · <kbd>K</kbd> skills · <kbd>L</kbd> quests · <kbd>M</kbd> map · <kbd>Esc</kbd> close</p>
+ map(){const ql=qLoc(),qp=ql?`<p class="qloc"><b>${esc(ql.q.n)}</b> · ${esc(stepText(ql.q,ql.st))}${realm(ql.x)!==realm(P.x)?` <span class="m">(${realm(ql.x)==='o'?'in the Outlands, through the purple waygate':realm(ql.x)==='w'?(P.x<-400?'back in the Ashford lands':'outside, in the Ashford lands'):'inside '+dunAt(ql.x).n})</span>`:''}</p>`:'';if(P.x<-400)return['The Outlands',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas></div><p class="m">Three zones get harder as you go south: the Frostfell Tundra (levels 35-55), the Scorched Badlands (55-75) and the Voidmarch (75-99). Each holds a world boss best fought in a group. The waygate at the camp leads back to Ashford.</p>`];return['World map',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road. The purple waygate beside the north road leads to the Outlands (class level 35).</p>`]},
+ help(){return['How to play',`<h3>Controls</h3><p><kbd>W A S D</kbd> move · <kbd>Space</kbd> jump · drag to turn the camera · scroll to zoom · <kbd>Shift</kbd> run<br>Click a monster to target it, click it again to attack · <kbd>Tab</kbd> next target<br><kbd>1</kbd>–<kbd>4</kbd> abilities · <kbd>5</kbd> eat · <kbd>6</kbd> healing draught · <kbd>7</kbd> throw bomb · <kbd>E</kbd> interact · click something nearby to use it<br><kbd>I</kbd> hero · <kbd>T</kbd> toolbelt · <kbd>K</kbd> skills · <kbd>L</kbd> quests · <kbd>M</kbd> map · <kbd>Esc</kbd> close</p>
   <h3>Classes</h3><p>Warrior, Mage, Ranger, Priest, Assassin and Necromancer. Attune to any of them at the Ember Shrine; each keeps its own level.</p>
   <h3>Skills</h3><p>All 24 skills from the design: nine combat skills trained by fighting (Attack, Strength, Defence, Ranged, Magic, Vitality, Faith, Summoning, Assassination), six gathering skills (Mining, Woodcutting, Fishing, Herbalism, Hunting, Farming) and nine production skills (Smithing, Cooking, Alchemy, Tailoring, Jewelcrafting, Enchanting, Construction, Fletching, Engineering).</p>
   <h3>Toolbelt</h3><p>Each gathering and crafting skill except Cooking needs its tool on your belt. You start with a pickaxe, hatchet, fishing rod, hammer and knife; Pell sells the rest.</p>
@@ -2043,14 +2154,19 @@ function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';m
  for(const L of LOOT){mc.fillStyle=QB[L.q];mc.fillRect((L.x-P.x)*s-2,(L.z-P.z)*s-2,4,4)}
  for(const k in npcs){const n=npcs[k];mc.fillStyle='#ffd166';mc.beginPath();mc.arc((n.x-P.x)*s,(n.z-P.z)*s,2.6,0,TAU);mc.fill()}
  mc.rotate(-P.face+Math.PI);mc.fillStyle='#fff';mc.beginPath();mc.moveTo(0,-6);mc.lineTo(4,5);mc.lineTo(-4,5);mc.fill();mc.restore()}
+function mapMark(x,cx,cy,n){x.save();x.fillStyle='rgba(227,194,122,.25)';x.beginPath();x.arc(cx,cy,22,0,TAU);x.fill();x.strokeStyle='#e3c27a';x.lineWidth=2;x.beginPath();x.arc(cx,cy,22,0,TAU);x.stroke();
+ x.translate(cx,cy);x.rotate(Math.PI/4);x.fillStyle='#e3c27a';x.strokeStyle='#2a1f0c';x.lineWidth=2;x.fillRect(-8,-8,16,16);x.strokeRect(-8,-8,16,16);x.fillStyle='#fff3c8';x.fillRect(-3.5,-3.5,7,7);x.restore();
+ x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffe9b0';x.strokeText(n,cx,cy-30);x.fillText(n,cx,cy-30)}
 function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
  if(P.x<-400){x.drawImage(world2,0,0,640,640);const k=640/300;x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';[['Waygate Camp',0,-108],['Frostfell Tundra · 35-55',-40,-80],['Scorched Badlands · 55-75',0,0],['The Voidmarch · 75-99',0,85],['Hrimnir',60,-100],['Cinderwyrm',-60,14],['Hollow King',0,128]].forEach(([t,lx,lz])=>{x.fillStyle='#fff';x.strokeText(t,(lx+150)*k,(lz+150)*k);x.fillText(t,(lx+150)*k,(lz+150)*k)});
+  {const t=qLoc();if(t&&realm(t.x)==='o')mapMark(x,(t.x-OXC+150)*k,(t.z+150)*k,t.n)}
   x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc((P.x-OXC+150)*k,(P.z+150)*k,7,0,TAU);x.fill();x.stroke();return}
  x.drawImage(world,0,0,640,640);
+ {const t=qLoc();if(t&&realm(t.x)==='w')mapMark(x,(t.x+160)*2,(t.z+160)*2,t.n)}
  const px=inDungeon(P.x)?320:(P.x+160)*2,pz=inDungeon(P.x)?2*(160-128):(P.z+160)*2;x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(px,pz,7,0,TAU);x.fill();x.stroke()}
 
 /* ================= HUD ================= */
-const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$('#pRes'),pResT:$('#pResT'),tf:$('#tf'),tName:$('#tName'),tLvl:$('#tLvl'),tHp:$('#tHp'),tHpT:$('#tHpT'),zone:$('#zone'),gold:$('#gold'),xpb:$('#xpb i'),prompt:$('#prompt')};
+const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$('#pRes'),pResT:$('#pResT'),tf:$('#tf'),tName:$('#tName'),tLvl:$('#tLvl'),tHp:$('#tHp'),tHpT:$('#tHpT'),zone:$('#zone'),gold:$('#gold'),xpb:$('#xpb i'),xpt:$('#xpb span'),plv:$('#plv'),prompt:$('#prompt')};
 function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}" title="${a.n}${a.cost?` · ${a.cost} ${CLASSES[S.cls].res}`:''}${a.cd?` · ${a.cd}s cooldown`:''}">${abilSVG(a.n)}<span class="cd"></span><kbd>${i+1}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}" title="${t}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
@@ -2058,11 +2174,11 @@ function zoneOf(x,z){if(inDungeon(x))return dunAt(x).n;if(x<-400){if(Math.hypot(
  if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
 let near=null;
 function hud(){
- const mh=maxHP(),c=CLASSES[S.cls];E.pName.textContent=S.name;E.pLvl.textContent=`${c.n} ${clsLvl()}`;
+ const mh=maxHP(),c=CLASSES[S.cls];E.pName.textContent=S.name;E.pLvl.textContent=c.n;E.plv.textContent=clsLvl();
  E.pHp.style.width=(P.hp/mh*100)+'%';E.pHpT.textContent=`${Math.ceil(P.hp)} / ${mh}`;E.pRes.style.width=P.res+'%';E.pRes.style.background=c.resC;E.pResT.textContent=`${c.res} ${Math.floor(P.res)}`;
  const t=P.target;E.tf.hidden=!t;if(t){E.tName.textContent=t.d.n;E.tLvl.textContent='Level '+t.lvl;E.tHp.style.width=(t.hp/t.max*100)+'%';E.tHpT.textContent=`${Math.ceil(t.hp)} / ${t.max}`}
- const z=zoneOf(P.x,P.z);if(z!==P.zone){P.zone=z;E.zone.textContent=z;toast(z)}E.gold.textContent=S.gold+' gold';
- const l=clsLvl(),x=S.cx[S.cls];E.xpb.style.width=(l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100)+'%';
+ const z=zoneOf(P.x,P.z);if(z!==P.zone){P.zone=z;E.zone.textContent=z}E.gold.textContent=S.gold+' gold';
+ const l=clsLvl(),x=S.cx[S.cls];E.xpb.style.width=(l>=99?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100)+'%';E.xpt.textContent=l>=99?'EXP  MAX':`EXP  ${Math.floor(x-XPT[l]).toLocaleString()} / ${(XPT[l+1]-XPT[l]).toLocaleString()}`;
  document.querySelectorAll('.ab[data-ab]').forEach(b=>{const i=b.dataset.ab;if(isNaN(i))return;const a=ABIL[S.cls][i],cd=Math.max(P.cds[i],a.cd===0||!a.self?P.gcd:0),tot=P.cds[i]>0?a.cd:1;b.querySelector('.cd').style.height=(cd>0?clamp(cd/tot,0,1)*100:0)+'%';b.classList.toggle('na',P.res<a.cost)});
  near=null;let best=1e9;for(const e of inter){if(e.cond&&!e.cond())continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<e.r&&d<best){best=d;near=e}}
  for(const n of nodes){const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<(n.def.sk==='fishing'?6:3)&&d<best){best=d;near=n}}
@@ -2092,7 +2208,7 @@ function findPath(sx,sz,tx,tz){
  if(!pts.length)return null;const out=[];let cx=sx,cz=sz,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);[cx,cz]=pts[j];i=j+1}return out}
 function makeGoto(x,z,r,then){return{x,z,r,then,path:findPath(P.x,P.z,x,z)||[],pi:0,st:0,lx:P.x,lz:P.z,re:0}}
 function goInteract(ref){const r=ref.kind==='node'?(ref.def.sk==='fishing'?5.5:2.6):ref.r*.85;const d=Math.hypot(ref.x-P.x,ref.z-P.z);const act=()=>ref.kind==='node'?startGather(ref):ref.act();
- if(d<=r)act();else P.goto=makeGoto(ref.x,ref.z,r,act)}
+ if(d<=r)act();else toast('Walk closer (W A S D)')}
 
 /* ================= input ================= */
 const K={};let state='menu';
@@ -2100,10 +2216,12 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.ke
  if(k===' '){e.preventDefault();jump()}else if(k==='tab'){e.preventDefault();tabTarget()}else if(k>='1'&&k<='4')useAbility(+k-1);else if(k==='5')eatBest();else if(k==='6')drinkBest();else if(k==='7')throwBomb();else if(k==='e')interact();
  else if(k==='r')toggleMount();else if(k==='n'){AU.vol.on=!AU.vol.on;auApply();toast(AU.vol.on?'Sound on':'Sound off')}else if(k==='g')panelKind==='guild'?closePanel():openPanel('guild');else if(k==='p')panelKind==='pet'?closePanel():openPanel('pet');
  else if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}}
- else{const m={i:'hero',c:'hero',t:'tools',k:'skills',l:'quests',m:'map',h:'help'}[k];if(m)panelKind===m?closePanel():openPanel(m)}});
+ else if(k==='k')toggleSk();else{const m={i:'hero',c:'hero',t:'tools',l:'quests',m:'map',h:'help'}[k];if(m)panelKind===m?closePanel():openPanel(m)}});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
 function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;sfx('jump');P.vy=8;P.jy=.001;if(P.gather)stopGather()}
 $('#jumpb').onclick=()=>jump();$('#mountb').onclick=()=>toggleMount();
+function toggleSk(){const t=$('#sktab');t.hidden=!t.hidden;$('#more').hidden=true;$('#moreb').classList.remove('on');$('#skb').classList.toggle('on',!t.hidden);if(!t.hidden){skillTab();sfx('click')}}
+$('#skb').onclick=toggleSk;$('#moreb').onclick=()=>{const m=$('#more');m.hidden=!m.hidden;$('#sktab').hidden=true;$('#skb').classList.remove('on');$('#moreb').classList.toggle('on',!m.hidden)};$('#more').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{$('#more').hidden=true;$('#moreb').classList.remove('on')},0)});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 const cam={yaw:0,pitch:.55,dist:15};
 const cv=renderer.domElement;let drag=null;
@@ -2117,9 +2235,9 @@ const ray=new THREE.Raycaster(),_m=new THREE.Vector2();
 function click(cx,cy){if(P.dead)return;_m.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(_m,camera);
  for(const h of ray.intersectObjects(pickables,false)){const r=h.object.userData.ref;if(!r)continue;
   if(r.kind==='pc'){if(pvpOK(r)){if(P.target===r)P.attacking=true;else setTarget(r)}else openPMenu(r,cx,cy);return}
-  if(r.kind==='mon'){if(r.dead)continue;if(P.target===r){P.attacking=true;if(isMelee()&&!inRange(r,mr()))P.goto={x:r.x,z:r.z,r:r.rad+2.2,follow:r}}else setTarget(r);return}
+  if(r.kind==='mon'){if(r.dead)continue;if(P.target===r){P.attacking=true}else setTarget(r);return}
   if(r.cond&&!r.cond())continue;if(r.kind==='node'||r.kind==='int'||r.kind==='loot'){goInteract(r);return}}
- const g=ray.intersectObjects(ground,false)[0];if(g){P.goto=makeGoto(g.point.x,g.point.z,.4);fxRing(g.point.x,g.point.z,.8,0xffd166,.4)}}
+ }
 // hover names for world objects
 const hov=$('#hov');let hovXY=null,hovT=0;
 cv.addEventListener('pointermove',e=>{hovXY=e.pointerType==='mouse'?[e.clientX,e.clientY]:null});
@@ -2156,7 +2274,7 @@ function updatePlayer(dt){
   if(d.t){const t=d.t;if(t.dead){P.dash=null}else{const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz);if(l<t.rad+1.6||d.k>.6){P.dash=null;t.stun=2;hitMon(t,.8);fxRing(t.x,t.z,2.5,0xffd166)}else tryMove(P,dx/l*32*dt,dz/l*32*dt,.6)}}
   else{tryMove(P,d.dx*36*dt,d.dz*36*dt,.6);if(d.k>.25)P.dash=null}
   P.y=gy(P.x,P.z)+P.jy;return}
- let ix=0,iz=0;if(K.w||K.arrowup)iz+=1;if(K.s||K.arrowdown)iz-=1;if(K.a||K.arrowleft)ix-=1;if(K.d||K.arrowright)ix+=1;if(JS.id!==null){ix+=JS.x;iz-=JS.y}
+ let ix=0,iz=0;if(K.w)iz+=1;if(K.s)iz-=1;if(K.a)ix-=1;if(K.d)ix+=1;if(JS.id!==null){ix+=JS.x;iz-=JS.y}
  let mx=0,mz=0;const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  if(Math.abs(ix)>.1||Math.abs(iz)>.1){mx=-sy*iz+cy*ix;mz=-cy*iz-sy*ix;P.goto=null}
  else if(P.goto){const g=P.goto;if(g.follow){if(g.follow.dead){P.goto=null}else{g.x=g.follow.x;g.z=g.follow.z}}
@@ -2288,7 +2406,7 @@ $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
  P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
- if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, WASD or click the ground to move.')}
+ if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, W A S D to move.')}
 boot();$('#loading').remove();
 requestAnimationFrame(frame);
 }

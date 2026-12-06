@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.2**
+**Current version: v0.9.3**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.3 | [versions/v0.9.3](versions/v0.9.3/) | Fantasy HUD redesign |
 | v0.9.2 | [versions/v0.9.2](versions/v0.9.2/) | New screen layout |
 | v0.9.1 | [versions/v0.9.1](versions/v0.9.1/) | One place at a time: signing in elsewhere logs out the older window |
 | v0.9 | [versions/v0.9](versions/v0.9/) | Sound and music, anti-cheat |
@@ -26,9 +27,15 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`).
 
 ## Changelog
+
+### v0.9.3
+- Interface redesigned in a dark navy and gold fantasy style: player frame with a live portrait of your character, level badge, and health and resource bars; zone banner at the top centre; round minimap with a north marker; chat panel bottom-left with an "Enter to chat" box; bag (I), skills (K), quest log (L), map (M) and a "···" menu (Tools, Ride, Guild, Help) bottom-right. The action bar keeps its familiar look, with an EXP bar under it.
+- Quest tracker now sits under the minimap. Click a quest to track it and open the map at its current task, WoW style. A gold diamond in the world points to the tracked task with its distance. For "bring" steps it points to where you can get the items first.
+- Movement is W A S D only (the joystick on phones). Clicking the ground no longer walks you, and arrow keys no longer move you. Click things nearby to use them.
+- Five bots instead of twelve, each marked "(bot)" after its name.
 
 ### v0.9.2
 - **New screen layout:** the menu buttons now sit under the minimap in a compact grid, the skill tab moved to the bottom-right corner, and the quest tracker moved to the top-left under your health frame (party frames appear above it). Phones get the same arrangement, sized to fit.
