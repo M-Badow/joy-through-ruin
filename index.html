@@ -34,7 +34,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #mm{position:fixed;right:12px;top:12px;width:178px;background:var(--plate);border:1px solid var(--edge);border-radius:12px;padding:4px;text-align:center}
 #mini{width:170px;height:170px;border-radius:9px;display:block}
 #zone{font-family:Marcellus,serif;font-size:14px;margin-top:3px}#gold{color:var(--gold);font-weight:800;font-size:13px}
-#tracker{position:fixed;right:12px;top:576px;width:220px;font-size:13px;text-shadow:0 1px 3px #000}
+#leftcol{position:fixed;left:12px;top:90px;width:230px;display:flex;flex-direction:column;gap:10px;z-index:4;pointer-events:none}#leftcol>*{pointer-events:auto}
+#tracker{position:static;width:230px;font-size:13px;text-shadow:0 1px 3px #000}
 #tracker b{display:block;color:var(--gold);font-weight:800}#tracker div{margin-bottom:7px}#tracker .ok{color:var(--good)}
 #log{position:fixed;left:12px;bottom:84px;width:min(380px,60vw);font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
 #log div{transition:opacity 1s}
@@ -43,7 +44,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 .ab kbd{position:absolute;left:4px;top:2px;font:800 12px "Nunito Sans";color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;z-index:1}
 .ab .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);pointer-events:none}
 .ab.na svg{filter:saturate(.15) brightness(.55)}
-#menu{position:fixed;right:12px;bottom:16px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+#menu{position:fixed;right:12px;top:256px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:178px}#menu button{padding:5px 1px;font-size:11px;letter-spacing:-.2px;min-height:30px;white-space:nowrap;overflow:hidden}#menu button kbd{margin-left:2px}
+@media (max-height:640px){#sktab .st{height:22px}}
 #menu button{background:var(--plate);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:800;min-height:40px}
 #menu kbd{color:var(--gold);font:inherit;margin-left:3px}
 #xpb{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.5)}#xpb i{display:block;height:100%;background:linear-gradient(90deg,#b05cff,#ff8a3d);width:0}
@@ -55,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 .np{position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;font-size:11px;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 4px #000}
 .np .b{width:64px;height:5px;margin:2px auto 0;background:#2a1a1a;border-radius:3px;overflow:hidden}.np .b i{display:block;height:100%;background:var(--hp)}
 .np.npc{color:var(--gold)}.np.pc{color:#9fe0a0}.np.pc span{font-size:12px}.np.pt{color:#d0a8ff}
-#party{position:fixed;left:12px;top:84px;width:200px;display:grid;gap:5px;z-index:4}#party[hidden]{display:none}
+#party{position:static;width:200px;display:grid;gap:5px;z-index:4}#party[hidden]{display:none}
 #party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
 #party .ph button{font-size:11px;min-height:24px;padding:2px 8px}
 .pm{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 7px}.pm .fn{font-size:12px;display:flex;justify-content:space-between;gap:6px}.pm .fn b{color:#e6d4ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm .fn span{color:var(--mute);font-size:11px;white-space:nowrap}
@@ -66,14 +68,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #pmenu b{padding:2px 6px 4px;color:#9fe0a0}#pmenu .btn{text-align:left;min-height:36px}
 .tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tbox{border:1px solid var(--edge);border-radius:10px;padding:8px;min-height:90px}.tbox h3{margin:0 0 6px;font-size:14px}.tbox.ok{border-color:#7fd36a;box-shadow:0 0 0 1px #7fd36a inset}
 .trow{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 0}.trow .ic svg{width:22px;height:22px}.trow span.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .btn{min-height:28px;padding:2px 8px;font-size:12px}
-@media (max-width:700px){#party{top:150px;width:170px}}
+@media (max-width:700px){#leftcol{top:150px;width:170px}#party{width:170px}}
 #chatbox{position:fixed;left:12px;bottom:52px;width:min(380px,70vw);z-index:6;display:flex;gap:6px}#chatbox[hidden]{display:none}#chatin{flex:1;font:15px "Nunito Sans";padding:7px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(22,20,26,.92);color:var(--ink);min-height:38px}#chatin:focus-visible{outline:2px solid var(--gold)}
 #chatbtn{position:fixed;left:12px;bottom:52px;z-index:5;font-size:12px;min-height:30px;padding:4px 10px}#chatbtn[hidden]{display:none}
 .np .qm{display:block;font:900 28px/1 Georgia,serif;margin-bottom:2px;text-shadow:0 0 6px rgba(0,0,0,.9),0 2px 2px #000,0 0 14px rgba(0,0,0,.6)}.np .qm.gold{color:#ffd23a}.np .qm.silver{color:#cfd4dc}.np .qm:empty{display:none}.np.bot{color:#8fd0ff}.ft.bot{color:#c8c8c8;font-size:12px}.np.boss{font-size:13px;color:#ffb36b}.np.tg{color:#fff}
 .ft{position:absolute;left:0;top:0;font-weight:800;font-size:16px;text-shadow:0 1px 2px #000,0 0 3px #000;transform:translate(-50%,-50%);white-space:nowrap}
 .ft.crit{font-size:22px;color:#ffd166}.ft.dot{color:#9adf6a}.ft.shadow{color:#c49aff}.ft.hurt{color:#ff6b5b}.ft.heal{color:#7fd36a}.ft.xp{color:#c9a0ff;font-size:13px}.ft.loot{color:var(--gold);font-size:13px}
 #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-family:Marcellus,serif;font-size:clamp(22px,4vw,34px);color:var(--gold);text-shadow:0 2px 8px #000;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
-#sktab{position:fixed;right:12px;top:252px;width:178px;background:linear-gradient(#4f4332,#3a3126);border:2px solid #17130d;box-shadow:0 0 0 1px #6b5a40,0 4px 14px rgba(0,0,0,.45);border-radius:6px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;cursor:pointer}
+#sktab{position:fixed;right:12px;bottom:16px;width:178px;background:linear-gradient(#4f4332,#3a3126);border:2px solid #17130d;box-shadow:0 0 0 1px #6b5a40,0 4px 14px rgba(0,0,0,.45);border-radius:6px;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;cursor:pointer}
 .st{position:relative;height:32px;background:linear-gradient(#3b3329,#2a241c);border:1px solid #120f0a;box-shadow:inset 1px 1px 0 #5e5140,inset -1px -1px 0 #19150f;border-radius:3px;display:flex;align-items:center;padding:0 2px 0 3px}
 .st:hover{background:linear-gradient(#4a4034,#342c22)}.st.on{box-shadow:inset 0 0 0 1px #ff8a3d,inset 1px 1px 0 #5e5140}
 .st .si{width:22px;height:22px}
@@ -86,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #joy{position:fixed;left:22px;bottom:96px;width:120px;height:120px;border-radius:50%;background:rgba(20,18,24,.45);border:1px solid rgba(255,255,255,.18);display:none;touch-action:none}
 #joy i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,138,61,.6)}
 @media (pointer:coarse){#joy{display:block}#log{bottom:304px}}
-@media (max-width:700px){.frame{width:180px;padding:6px 8px}#tf{left:12px;top:84px}#sktab{width:118px;top:186px;padding:3px;gap:2px}.st{height:24px;padding:0 1px}.st .si{width:15px;height:15px}.st .lv{width:15px;height:25px;font-size:11px}.st .lv u,.st .lv::after{display:none}.st .lv i{top:7px;left:auto;right:0}.st.tot{height:20px;font-size:10px}#mm{width:118px}#mini{width:110px;height:110px}#tracker{display:none}.ab{width:44px;height:44px;font-size:10px}.ab .lb{font-size:8px}#menu{bottom:84px;max-width:200px}#menu button{padding:6px 8px}#log{width:55vw}}
+@media (max-width:700px){.frame{width:180px;padding:6px 8px}#tf{left:12px;top:84px}#sktab{width:118px;bottom:84px;padding:3px;gap:2px}.st{height:24px;padding:0 1px}.st .si{width:15px;height:15px}.st .lv{width:15px;height:25px;font-size:11px}.st .lv u,.st .lv::after{display:none}.st .lv i{top:7px;left:auto;right:0}.st.tot{height:20px;font-size:10px}#mm{width:118px}#mini{width:110px;height:110px}#tracker{display:none}.ab{width:44px;height:44px;font-size:10px}.ab .lb{font-size:8px}#menu{top:186px;width:124px;grid-template-columns:repeat(2,minmax(0,1fr))}#menu button{padding:6px 4px}#log{width:55vw}}
 </style>
 <div id="game"></div>
 <div id="nps"></div>
@@ -95,8 +97,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
   <div id="tf" class="frame" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div></div>
   <div id="mm"><canvas id="mini" width="170" height="170"></canvas><div id="zone"></div><div id="gold"></div><div id="online" style="font-size:11px;color:#8fd0ff"></div><div id="cloud" style="font-size:11px;color:#9a9"></div></div>
   <div id="sktab" title="Open skills"></div>
-  <div id="tracker"></div>
-  <div id="party" hidden></div>
+  <div id="leftcol"><div id="party" hidden></div><div id="tracker"></div></div>
   <div id="ask" hidden role="dialog"><p id="askT"></p><div class="row"><button class="btn" id="askY">Accept</button><button class="btn alt" id="askN">Decline</button></div></div>
   <div id="pmenu" hidden></div>
   <div id="log"></div>
