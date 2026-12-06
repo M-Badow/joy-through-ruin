@@ -356,6 +356,8 @@ const MON={
  widow:{n:'The Mother Widow',lvl:24,hp:2000,dmg:26,spd:4.2,shape:'spider',c:0x6a2a8a,sc:2.6,boss:1,drop:['widow_fang',1],ag:15,xp:750},
  warden:{n:'The Ashen Warden',lvl:30,hp:3000,dmg:32,spd:4.2,shape:'humanoid',c:0x3a3434,sc:2.2,boss:1,look:{skin:0x2a2424,shirt:0x3a3434,pants:0x262222,hair:0xff6a1a,eye:0xff6a1a},wpn:'emberfall_blade',drop:['ashen_crown',1],ag:16,xp:1300},
 };
+/* Temporary level cap: content needing any skill or class level above this is hidden. Raise it (e.g. to 99) to bring everything back. */
+const LVCAP=60,sealed=(x,z)=>LVCAP<75&&x<-400&&z>44;
 const RECIPES=[
  ['copper_bar','forge','smithing',1,8,{copper_ore:1}],['iron_bar','forge','smithing',10,18,{iron_ore:1}],['emberite_bar','forge','smithing',25,34,{emberite_ore:1}],
  ['copper_sword','forge','smithing',2,22,{copper_bar:2}],['copper_helm','forge','smithing',4,22,{copper_bar:2}],['copper_shield','forge','smithing',5,24,{copper_bar:2}],['copper_chest','forge','smithing',7,34,{copper_bar:3}],
@@ -868,7 +870,7 @@ function mpLater(){if(!ONLINE||KICKED)return;mpRetry=Math.min(30,(mpRetry||1)*2)
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
  if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
-  if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null;if(q.type in gateOpen&&!gateOpen[q.type]){gateOpen[q.type]=true;gateMesh[q.type].visible=false}}else{q.hp=Math.min(q.max,hp);q.owner=o}}
+  if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q||q.off)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null;if(q.type in gateOpen&&!gateOpen[q.type]){gateOpen[q.type]=true;gateMesh[q.type].visible=false}}else{q.hp=Math.min(q.max,hp);q.owner=o}}
   const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat. Click a player to invite them to a party or trade. Type /help for chat commands.','#9fe0a0')}
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
  else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
@@ -885,10 +887,10 @@ function mpMsg(m){
  else if(m.t==='rb'){if(m.why==='move'&&isFinite(m.x)){P.x=m.x;P.z=m.z;P.path=null;P.goal=null;mpLast='';if(!rbWarn||performance.now()-rbWarn>8000){rbWarn=performance.now();msg('The server moved you back: that movement was not possible.','#ff9a8a')}}}
  else if(m.t==='bm'){if(Math.hypot(P.x-m.x,P.z-m.z)<80&&inDungeon(P.x)===inDungeon(m.x)){if(m.k==='safe')safeZone(m.x,m.z,m.r,m.delay,m.dmg,m.col);else tele(m.x,m.z,m.r,m.delay,m.dmg,m.col)}}
  else if(m.t==='healed'){if(!P.dead){const h=Math.round(m.h);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');msg(`${m.n} heals you for ${h}.`,'#9aff9a')}}
- else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
+ else if(m.t==='mhp'){const q=MSID[m.id];if(!q||q.dead||q.off)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
  else if(m.t==='mown'){const q=MSID[m.id];if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
  else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=MSID[sid];if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
- else if(m.t==='mdie'){const q=MSID[m.id];if(!q)return;const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
+ else if(m.t==='mdie'){const q=MSID[m.id];if(!q||q.off)return;const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
   if(cred){const mine=(m.dmg||{})[me]>0;rewardKill(q,mine);const others=Object.keys(m.dmg||{}).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(mine&&others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0')}
   bossDown(q)}
  else if(m.t==='party'){PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m}:{id:null,leader:null,m:[]};partyUI()}
@@ -1053,7 +1055,7 @@ function addRock(type,x,z){
  for(let i=0;i<4;i++)ores.add(part(GO,oc,.3,.3,.3,Math.cos(i*1.7)*.9,.8+(i%2)*.4,Math.sin(i*1.7)*.8,type==='emberite'?{emissive:0xff4a00,emissiveIntensity:.8}:type==='voidstone'?{emissive:0x6a2aff,emissiveIntensity:.8}:type==='mithril'?{emissive:0x2a6a8a,emissiveIntensity:.4}:{}));
  g.add(ores);scene.add(g);addNode(type,x,z,g,{ores});OB.push({x,z,r:1.4});
 }
-function addNode(type,x,z,g,parts){const n={kind:'node',type,def:NODES[type],x,z,g,parts,alive:true,t:0};nodes.push(n);pickable(g,n);return n}
+function addNode(type,x,z,g,parts){const n={kind:'node',type,def:NODES[type],x,z,g,parts,alive:true,t:0};if(NODES[type].req>LVCAP){g.visible=false;n.off=true;return n}nodes.push(n);pickable(g,n);return n}
 function depleteNode(n){n.alive=false;n.t=n.def.rs;const p=n.parts;if(p.crown){p.crown.visible=false;p.trunk.visible=false;p.stump.visible=true}if(p.ores)p.ores.visible=false}
 function restoreNode(n){n.alive=true;const p=n.parts;if(p.crown){p.crown.visible=true;p.trunk.visible=true;p.stump.visible=false}if(p.ores)p.ores.visible=true}
 function clearSpot(x,z,min=4.5){return !OB.some(o=>Math.hypot(o.x-x,o.z-z)<min)&&!road(x,z)&&!(nearLake(x,z)&&H(x,z)<-.4)&&Math.hypot(x,z)>34}
@@ -1224,7 +1226,7 @@ function walkable(x,z,r){
  if(x<-100&&z<-100&&!flag('grove'))return false;
  return true;
 }
-function tryMove(e,dx,dz,r){const nx=e.x+dx,nz=e.z+dz;if(walkable(nx,nz,r)){e.x=nx;e.z=nz}else if(walkable(e.x+dx,e.z,r))e.x+=dx;else if(walkable(e.x,e.z+dz,r))e.z+=dz}
+let sealMsgT=0;function tryMove(e,dx,dz,r){const nx=e.x+dx,nz=e.z+dz;if(sealed(nx,nz)&&!sealed(e.x,e.z)){if(e===P&&performance.now()>sealMsgT){sealMsgT=performance.now()+4000;toast('The Voidmarch is sealed for now')}return}if(walkable(nx,nz,r)){e.x=nx;e.z=nz}else if(walkable(e.x+dx,e.z,r))e.x+=dx;else if(walkable(e.x,e.z+dz,r))e.z+=dz}
 function pushOut(e,r){if(inDungeon(e.x))return;for(const o of OB){const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),m=o.r+r;if(d<m&&d>1e-4){const nx=o.x+dx/d*m,nz=o.z+dz/d*m;if(walkable(nx,nz,r)){e.x=nx;e.z=nz}}}}
 
 /* ===== storyline world ===== */
@@ -1283,6 +1285,7 @@ const HGT={blob:1.6,quad:1.7,spider:1.5,humanoid:2.6,bat:.8,golem:3.1,ghost:2.4}
 function spawnMonster(type,x,z,extra){
  const d=MON[type],{g,U}=buildMonster(d);scene.add(g);
  const m=Object.assign({kind:'mon',type,d,lvl:d.lvl,max:d.hp,hp:d.hp,x,z,sx:x,sz:z,face:rnd(0,TAU),state:'idle',atkT:1,wt:rnd(1,4),wx:x,wz:z,g,U,dead:false,rt:0,stun:0,root:0,ph:rnd(0,9),mech:4,rad:(d.shape==='golem'||d.shape==='spider'?1:.6)*d.sc,h:HGT[d.shape]*d.sc+(d.fly?1.6:0)},extra||{});
+ if(d.lvl>LVCAP){m.off=true;m.dead=true;m.rt=0;g.visible=false}
  pickable(g,m);mons.push(m);return m;
 }
 function placeGroup(type,cx,cz,n,sp){for(let i=0;i<n;i++){let x,z,k=0;do{x=cx+rr(-sp,sp);z=cz+rr(-sp,sp)}while(k++<30&&!(walkable(x,z,.8)&&!OB.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1)));spawnMonster(type,x,z)}}
@@ -1405,6 +1408,7 @@ UNLOCKS.voidfall=['o4','The legendary Voidfall recipes'];
  grp('lava_hound',OXC-80,-25,6,13);grp('lava_hound',OXC+70,-30,5,12);grp('obsidian_golem',OXC+20,10,5,13);grp('obsidian_golem',OXC+100,25,4,10);grp('fire_drake',OXC-30,30,5,13);grp('fire_drake',OXC+80,5,4,10);
  grp('void_stalker',OXC-70,70,6,13);grp('void_stalker',OXC+60,65,5,12);grp('shade_knight',OXC+20,95,5,13);grp('shade_knight',OXC-100,110,4,10);grp('void_horror',OXC-40,125,4,11);grp('void_horror',OXC+90,118,4,10);
  spawnMonster('hrimnir',OXC+60,-112);spawnMonster('cinderwyrm',OXC-60,2);spawnMonster('hollow_king',OXC,118);
+ if(sealed(OXC,60)){const w=new THREE.Mesh(new THREE.PlaneGeometry(300,14),new THREE.MeshBasicMaterial({color:0x9a5aff,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));w.position.set(OXC,6,44.6);scene.add(w);anim.push(t=>{w.material.opacity=.22+Math.sin(t*1.5)*.08})}
  // waygates
  const gate=(c)=>{const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x5a5468,1,5.6,1,a,2.8,0)));g.add(part(GB,0x5a5468,6,1,1.1,0,5.8,0));
   const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);anim.push(t=>{pm.material.opacity=.55+Math.sin(t*2)*.15});return g};
@@ -1471,10 +1475,18 @@ Object.assign(ITEMS,{
  sp('brann',0,-64);[[0,-92],[0,-104]].forEach(([x,z])=>sp('frost_elemental',x,z));[[-16,-122],[16,-122],[-16,-150],[16,-150]].forEach(([x,z],i)=>sp(i%2?'frost_elemental':'ember_construct',x,z));sp('ysolde',0,-138);
  [[-2,-20],[2,-32]].forEach(([x,z])=>spawnMonster('void_guardian',1000+x,z));[[-24,-50],[24,-50]].forEach(([x,z])=>spawnMonster('void_guardian',1000+x,z));spawnMonster('nyx',1000,-78);
  const gate=(c)=>{const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x3a3448,1,5.6,1,a,2.8,0)));g.add(part(GB,0x3a3448,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);return g};
- station('dun2','Frostforge Halls',OXC+100,-44,4,gate(0x7ac8ff),()=>clsLvl()>=55?travel(800,6,'You enter Frostforge Halls. Bring a group of 3 to 5: one tank to hold the bosses, healers, and damage.'):msg(`Frostforge Halls is a group dungeon for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Frostforge Halls (group dungeon, 55+)',1.4);
- station('raid','The Void Throne',OXC-100,124,4,gate(0xb07aff),()=>clsLvl()>=85?travel(1000,6,'You step into the Void Throne. Nyx, the Unmaker, waits beyond. This raid is built for 3 to 5 players.'):msg(`The Void Throne is a raid for level 85 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Void Throne (raid, 85+)',1.4)}
+ station('dun2','Frostforge Halls',OXC+100,-44,4,gate(0x7ac8ff),()=>LVCAP<72?msg('Frostforge Halls is sealed for now.','#ff9a8a'):clsLvl()>=55?travel(800,6,'You enter Frostforge Halls. Bring a group of 3 to 5: one tank to hold the bosses, healers, and damage.'):msg(`Frostforge Halls is a group dungeon for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Frostforge Halls (group dungeon, 55+)',1.4);
+ station('raid','The Void Throne',OXC-100,124,4,gate(0xb07aff),()=>LVCAP<99?msg('The Void Throne is sealed for now.','#ff9a8a'):clsLvl()>=85?travel(1000,6,'You step into the Void Throne. Nyx, the Unmaker, waits beyond. This raid is built for 3 to 5 players.'):msg(`The Void Throne is a raid for level 85 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Void Throne (raid, 85+)',1.4)}
 
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
+/* level cap: prune hidden gathering, recipes, quests and items */
+const HIDE=new Set();{
+ const live=new Set(RECIPES.filter(r=>r.lvl<=LVCAP).map(r=>r.id));for(const n of nodes){const d=n.def;live.add(d.item);if(d.extra)live.add(d.extra[0])}for(const m of mons)if(!m.off&&m.d.drop)live.add(m.d.drop[0]);
+ for(const k in NODES){const d=NODES[k];if(d.req>LVCAP){[d.item,d.extra&&d.extra[0],d.seed&&d.seed[0]].forEach(i=>i&&!live.has(i)&&HIDE.add(i));delete NODES[k]}else if(d.seed&&ITEMS[d.seed[0]]&&ITEMS[d.seed[0]].req>LVCAP){HIDE.add(d.seed[0]);delete d.seed}}
+ for(const k in MON){const d=MON[k];if(d.lvl>LVCAP&&d.drop&&!live.has(d.drop[0]))HIDE.add(d.drop[0])}
+ for(const k in ITEMS){const it=ITEMS[k];if(it.req>LVCAP){HIDE.add(k);if(it.crop&&!live.has(it.crop))HIDE.add(it.crop)}}
+ let ch=true;while(ch){ch=false;for(let i=RECIPES.length-1;i>=0;i--){const r=RECIPES[i];if(r.lvl>LVCAP||Object.keys(r.inp).some(k=>HIDE.has(k))){HIDE.add(r.id);RECIPES.splice(i,1);ch=true}}}
+ for(let i=QUESTS.length-1;i>=0;i--){const q=QUESTS[i];if(q.steps.some(st=>st.t==='kill'&&MON[st.mon]&&MON[st.mon].lvl>LVCAP))QUESTS.splice(i,1)}}
 for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
 /* ================= player ================= */
@@ -1593,12 +1605,12 @@ function realm(x){return inDungeon(x)?'d'+Math.round(x/200):x<-400?'o':'w'}
 function wpTarget(){const t=qLoc();if(!t||realm(t.x)!==realm(P.x))return null;return t}
 function qLoc(){const t=trackedQ();if(!t||!t.q)return null;const q=t.q,s=S.q[q.id];if(s.st==='choose')return null;const st=q.steps[s.step];let o=null,n='';
  const near=(arr)=>{let b=null,bd=1e9;for(const e of arr){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e}}return b};
- if(st.t==='bring'&&have(st.item)<(st.n||1)){o=near(nodes.filter(e=>e.def.item===st.item));if(o)n=o.def.n;else{o=near(mons.filter(m=>!m.dead&&m.d.drop&&m.d.drop[0]===st.item));if(o)n=o.d.n;else{const r=RECIPES.find(r=>r[0]===st.item);o=r&&inter.find(e=>e.id===r[1]);n=o&&o.name}}}
+ if(st.t==='bring'&&have(st.item)<(st.n||1)){o=near(nodes.filter(e=>e.def.item===st.item));if(o)n=o.def.n;else{o=near(mons.filter(m=>!m.dead&&m.d.drop&&m.d.drop[0]===st.item));if(o)n=o.d.n;else{const r=RECIPES.find(r=>r.id===st.item);o=r&&inter.find(e=>e.id===r.st);n=o&&o.name}}}
  if(!o&&(st.t==='talk'||st.t==='bring')){o=npcs[st.npc];n=o&&o.name}
  else if(st.t==='inspect'){o=QOBJ[st.obj];n=o&&o.n}
  else if(st.t==='goto'){o={x:st.x,z:st.z};n='Destination'}
  else if(st.t==='kill'){o=near(mons.filter(m=>m.type===st.mon&&!m.dead));n=o&&o.d.n;if(!o){const d=mons.find(m=>m.type===st.mon);if(d){o={x:d.sx,z:d.sz};n=d.d.n}}}
- else if(st.t==='craft'){const r=RECIPES.find(r=>r[0]===st.item);o=r&&inter.find(e=>e.id===r[1]);n=o&&o.name}
+ else if(st.t==='craft'){const r=RECIPES.find(r=>r.id===st.item);o=r&&inter.find(e=>e.id===r.st);n=o&&o.name}
  else if(st.t==='sell'){o=inter.find(e=>e.id==='stall');n=o&&o.name}
  else if(st.t==='get'){o=near(nodes.filter(e=>e.def.sk===st.from));n=st.from==='fishing'?'Fishing spot':o&&o.def.n}
  if(!o)return null;return{x:o.x,z:o.z,n:n||'Objective',q,st}}
@@ -1887,7 +1899,7 @@ function harvest(i){const p=S.farm[i];if(!p)return;const sd=ITEMS[p.s];if(Date.n
 /* simulated market */
 const MK={f:{},stock:[],t:0};
 const price=id=>Math.max(1,Math.round(ITEMS[id].v*(MK.f[id]||1)*(flag('pellbonus')?1.1:1)));
-function restock(){const pool=Object.keys(ITEMS).filter(k=>!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&!ITEMS[k].u&&ITEMS[k].t!=='quest'&&ITEMS[k].v<200);
+function restock(){const pool=Object.keys(ITEMS).filter(k=>!HIDE.has(k)&&!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&!ITEMS[k].u&&ITEMS[k].t!=='quest'&&ITEMS[k].v<200);
  MK.stock=[];for(let i=0;i<8;i++){const id=pool[Math.floor(Math.random()*pool.length)];if(MK.stock.some(s=>s.id===id))continue;MK.stock.push({by:BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)],id,n:1+Math.floor(Math.random()*(ITEMS[id].t==='mat'||ITEMS[id].t==='food'?8:1)),p:Math.round(ITEMS[id].v*rnd(1.15,1.6))})}}
 restock();
 function sell(id,n){n=Math.min(n,have(id));let g=0;for(let i=0;i<n;i++){g+=price(id);MK.f[id]=Math.max(.4,(MK.f[id]||1)*.97)}invAdd(id,-n);S.gold+=g;msg(`Sold ${n} ${ITEMS[id].n} for ${g} gold.`);qEvent('sell','any',n);save();refreshPanel()}
@@ -2009,7 +2021,7 @@ const render={
   const qx=QUESTS.filter(q=>q.rw.xp&&q.rw.xp[k]).map(q=>`<div class="gl${qDoneId(q.id)?' lock':''}"><span class="lv">${qDoneId(q.id)?'✓':'!'}</span><div><b>${esc(q.n)}</b> <small>· ${q.rw.xp[k].toLocaleString()} xp · from ${esc(npcs[q.npc].name)}</small></div></div>`).join('');
   return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}`]},
  shrine(){return['Ember Shrine',`<p>The shrine lets you take up any combat style. Each class keeps its own level, so nothing is lost when you switch.</p>${Object.keys(CLASSES).map(c=>`<div class="row">${skillSVG(c)}<div class="grow"><b>${CLASSES[c].n} · level ${clsLvl(c)}</b><small>${CLASSES[c].role}. ${CLASSES[c].desc}</small><small>Abilities: ${ABIL[c].map(a=>a.n).join(', ')}</small></div>${c===S.cls?'<span class="m">Active</span>':`<button class="btn" data-act="cls" data-id="${c}">Attune</button>`}</div>`).join('')}`]},
- map(){const ql=qLoc(),qp=ql?`<p class="qloc"><b>${esc(ql.q.n)}</b> · ${esc(stepText(ql.q,ql.st))}${realm(ql.x)!==realm(P.x)?` <span class="m">(${realm(ql.x)==='o'?'in the Outlands, through the purple waygate':realm(ql.x)==='w'?(P.x<-400?'back in the Ashford lands':'outside, in the Ashford lands'):'inside '+dunAt(ql.x).n})</span>`:''}</p>`:'';if(P.x<-400)return['The Outlands',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas></div><p class="m">Three zones get harder as you go south: the Frostfell Tundra (levels 35-55), the Scorched Badlands (55-75) and the Voidmarch (75-99). Each holds a world boss best fought in a group. The waygate at the camp leads back to Ashford.</p>`];return['World map',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road. The purple waygate beside the north road leads to the Outlands (class level 35).</p>`]},
+ map(){const ql=qLoc(),qp=ql?`<p class="qloc"><b>${esc(ql.q.n)}</b> · ${esc(stepText(ql.q,ql.st))}${realm(ql.x)!==realm(P.x)?` <span class="m">(${realm(ql.x)==='o'?'in the Outlands, through the purple waygate':realm(ql.x)==='w'?(P.x<-400?'back in the Ashford lands':'outside, in the Ashford lands'):'inside '+dunAt(ql.x).n})</span>`:''}</p>`:'';if(P.x<-400)return['The Outlands',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas></div><p class="m">Three zones get harder as you go south: the Frostfell Tundra (levels 35-55), the Scorched Badlands (55-75) and the Voidmarch (75-99). Each holds a world boss best fought in a group.${LVCAP<99?` For now, content above level ${LVCAP} is closed: the Voidmarch, the Cinderwyrm, Frostforge Halls and the Void Throne are sealed.`:''} The waygate at the camp leads back to Ashford.</p>`];return['World map',qp+`<div class="mapwrap"><canvas id="bigmap" width="640" height="640"></canvas>${MAPLAB.map(([n,x,z])=>`<span style="left:${(x+160)/320*100}%;top:${(z+160)/320*100}%">${n}</span>`).join('')}</div><p class="m">The Cinder Hollow dungeon is entered through the burning gate at the top of the north road. The purple waygate beside the north road leads to the Outlands (class level 35).</p>`]},
  help(){return['How to play',`<h3>Controls</h3><p><kbd>W A S D</kbd> move · <kbd>Space</kbd> jump · drag to turn the camera · scroll to zoom · <kbd>Shift</kbd> run<br>Click a monster to target it, click it again to attack · <kbd>Tab</kbd> next target<br><kbd>1</kbd>–<kbd>4</kbd> abilities · <kbd>5</kbd> eat · <kbd>6</kbd> healing draught · <kbd>7</kbd> throw bomb · <kbd>E</kbd> interact · click something nearby to use it<br><kbd>I</kbd> hero · <kbd>T</kbd> toolbelt · <kbd>K</kbd> skills · <kbd>L</kbd> quests · <kbd>M</kbd> map · <kbd>Esc</kbd> close</p>
   <h3>Classes</h3><p>Warrior, Mage, Ranger, Priest, Assassin and Necromancer. Attune to any of them at the Ember Shrine; each keeps its own level.</p>
   <h3>Skills</h3><p>All 24 skills from the design: nine combat skills trained by fighting (Attack, Strength, Defence, Ranged, Magic, Vitality, Faith, Summoning, Assassination), six gathering skills (Mining, Woodcutting, Fishing, Herbalism, Hunting, Farming) and nine production skills (Smithing, Cooking, Alchemy, Tailoring, Jewelcrafting, Enchanting, Construction, Fletching, Engineering).</p>
@@ -2030,7 +2042,7 @@ function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NOD
 /* item tooltips: stats, use and source */
 let ISRC=null;
 function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[id]=ISRC[id]||[]).push(t)};
- for(const k in MON){const d=MON[k];if(d.drop&&d.drop[0]&&!d.elite)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
+ for(const k in MON){const d=MON[k];if(d.lvl<=LVCAP&&d.drop&&d.drop[0]&&!d.elite)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
  for(const k in NODES){const d=NODES[k];add(d.item,`Gathered from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.extra)add(d.extra[0],`Sometimes from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.seed)add(d.seed[0],`Sometimes found at ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.gems)d.gems.forEach(([g,c])=>add(g,`Rare find while mining a ${d.n.toLowerCase()} (${Math.round(c*100)}%)`))}
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
  for(const k in ITEMS){const it=ITEMS[k];if(it.t==='seed')add(it.crop,`Harvested from ${it.n.toLowerCase()} · Farming ${it.req}`)}
@@ -2158,7 +2170,7 @@ function mapMark(x,cx,cy,n){x.save();x.fillStyle='rgba(227,194,122,.25)';x.begin
  x.translate(cx,cy);x.rotate(Math.PI/4);x.fillStyle='#e3c27a';x.strokeStyle='#2a1f0c';x.lineWidth=2;x.fillRect(-8,-8,16,16);x.strokeRect(-8,-8,16,16);x.fillStyle='#fff3c8';x.fillRect(-3.5,-3.5,7,7);x.restore();
  x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffe9b0';x.strokeText(n,cx,cy-30);x.fillText(n,cx,cy-30)}
 function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
- if(P.x<-400){x.drawImage(world2,0,0,640,640);const k=640/300;x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';[['Waygate Camp',0,-108],['Frostfell Tundra · 35-55',-40,-80],['Scorched Badlands · 55-75',0,0],['The Voidmarch · 75-99',0,85],['Hrimnir',60,-100],['Cinderwyrm',-60,14],['Hollow King',0,128]].forEach(([t,lx,lz])=>{x.fillStyle='#fff';x.strokeText(t,(lx+150)*k,(lz+150)*k);x.fillText(t,(lx+150)*k,(lz+150)*k)});
+ if(P.x<-400){x.drawImage(world2,0,0,640,640);const k=640/300;x.font='bold 16px Nunito Sans';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';[['Waygate Camp',0,-108],['Frostfell Tundra · 35-55',-40,-80],['Scorched Badlands · 55-75',0,0],['The Voidmarch · '+(sealed(-1000,85)?'sealed for now':'75-99'),0,85],['Hrimnir',60,-100],['Cinderwyrm',-60,14],['Hollow King',0,128]].filter(l=>!(LVCAP<78&&l[0]==='Cinderwyrm')&&!(LVCAP<99&&l[0]==='Hollow King')).forEach(([t,lx,lz])=>{x.fillStyle='#fff';x.strokeText(t,(lx+150)*k,(lz+150)*k);x.fillText(t,(lx+150)*k,(lz+150)*k)});
   {const t=qLoc();if(t&&realm(t.x)==='o')mapMark(x,(t.x-OXC+150)*k,(t.z+150)*k,t.n)}
   x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc((P.x-OXC+150)*k,(P.z+150)*k,7,0,TAU);x.fill();x.stroke();return}
  x.drawImage(world,0,0,640,640);
@@ -2404,7 +2416,7 @@ function titleScreen(){const s=ONLINE?CLOUD:loadSave();
 $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,16)||'Wanderer';start(newState(n,pick))};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 function start(s){S=migrate(s);$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
- if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
+ if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&freeAt(S.pos.x,S.pos.z)&&!sealed(S.pos.x,S.pos.z)&&!(LVCAP<72&&S.pos.x>=700)){P.x=S.pos.x;P.z=S.pos.z;P.face=S.pos.f||0;cam.yaw=0}
  P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
  if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg('Press H for controls. Drag to look around, W A S D to move.')}
 boot();$('#loading').remove();

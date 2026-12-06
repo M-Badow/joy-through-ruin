@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.3**
+**Current version: v0.9.4**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.4 | [versions/v0.9.4](versions/v0.9.4/) | Temporary level 60 cap |
 | v0.9.3 | [versions/v0.9.3](versions/v0.9.3/) | Fantasy HUD redesign |
 | v0.9.2 | [versions/v0.9.2](versions/v0.9.2/) | New screen layout |
 | v0.9.1 | [versions/v0.9.1](versions/v0.9.1/) | One place at a time: signing in elsewhere logs out the older window |
@@ -27,9 +28,14 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`).
 
 ## Changelog
+
+### v0.9.4
+- **Temporary level 60 cap:** everything that needs a skill or class level above 60 is hidden for now. Hidden: monsters above level 60 (obsidian golems, fire drakes, void stalkers, shade knights, void horrors, the Cinderwyrm and the Hollow King), the Voidmarch (a purple barrier blocks it), Frostforge Halls and the Void Throne (sealed), gathering spots and recipes above level 60, and every item that can only come from them. Outlands quests 3 and 4 are hidden. The Frostfell Tundra, Hrimnir and the northern Badlands stay open.
+- The cap is one setting (`LVCAP` in index.html); raising it to 99 brings everything back.
+- Fixed: the quest waypoint now points to the right crafting station for "craft" steps.
 
 ### v0.9.3
 - Interface redesigned in a dark navy and gold fantasy style: player frame with a live portrait of your character, level badge, and health and resource bars; zone banner at the top centre; round minimap with a north marker; chat panel bottom-left with an "Enter to chat" box; bag (I), skills (K), quest log (L), map (M) and a "···" menu (Tools, Ride, Guild, Help) bottom-right. The action bar keeps its familiar look, with an EXP bar under it.
