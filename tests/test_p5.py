@@ -1,0 +1,40 @@
+import asyncio,sys
+from playwright.async_api import async_playwright
+from harness import *
+R=[]
+async def main():
+  build();serve()
+  async with async_playwright() as p:
+    b,ctx,pg=await page(p,1366,768);await start(pg,'warrior');await ev(pg,"S.tut='done';tutShow()")
+    await ev(pg,"openPanel('shrine')");check(R,'specialisation locked before level 10',('Reach Warrior level 10' in await pg.text_content('#pc')))
+    await ev(pg,"S.cx.warrior=XPT[35];refreshPanel()");hp0=await ev(pg,"maxHP()")
+    await pg.click('[data-act="spec"][data-id="guardian"]');check(R,'Guardian chosen and gives +10% health',await ev(pg,"spec()==='guardian'") and await ev(pg,"maxHP()")>hp0)
+    check(R,'Guardian: Shield Wall cooldown 20 s',await ev(pg,"abilCd(ABIL.warrior[3])")==20)
+    await pg.click('[data-act="tal"][data-id="0"][data-s="tough"]');await pg.click('[data-act="tal"][data-id="1"][data-s="focus"]')
+    check(R,'talents chosen per tier',await ev(pg,"tal('tough')&&tal('focus')"))
+    check(R,'Battle focus shortens cooldowns',await ev(pg,"abilCd(ABIL.warrior[1])")==await ev(pg,"6*.9"))
+    check(R,'level-40 talent locked at level 35',await pg.is_disabled('[data-act="tal"][data-id="2"][data-s="iron"]'))
+    await pg.click('[data-act="spec"][data-id="berserker"]');check(R,'switching to Berserker makes Strike cheaper',await ev(pg,"abilCost(ABIL.warrior[0])")==15)
+    await ev(pg,"switchClass('mage')");check(R,'specialisations are per class',await ev(pg,"spec()")=='')
+    await ev(pg,"switchClass('warrior')");check(R,'class keeps its choices after switching back',await ev(pg,"spec()==='berserker'&&tal('tough')"))
+    await ev(pg,"save()");await pg.reload();await pg.wait_for_timeout(1200);await pg.click('#loff');await pg.wait_for_timeout(300);await pg.click('#cbtn');await pg.wait_for_timeout(1500)
+    check(R,'choices saved',await ev(pg,"spec()==='berserker'&&tal('focus')"))
+    await ev(pg,"openPanel('shrine')");await pg.wait_for_timeout(300);await pg.screenshot(path='p5_shrine.png')
+    # professions, enhancement, sockets, commissions
+    await ev(pg,"for(const k in S.sx)S.sx[k]=XPT[45]")
+    check(R,'every production skill has a recipe within 12 levels below 60',await ev(pg,"['alchemy','jewelcrafting','enchanting','engineering','cooking','construction','fletching','smithing','tailoring'].every(k=>{const l=RECIPES.filter(r=>r.sk===k).map(r=>r.lvl).sort((a,b)=>a-b);for(let i=1;i<l.length;i++)if(l[i]-l[i-1]>12&&l[i-1]<55)return false;return true})"))
+    bad=await ev(pg,"(()=>{const bad=[];for(const r of RECIPES){if(!ITEMS[r.id])bad.push('no item '+r.id);for(const k in r.inp){if(!ITEMS[k])bad.push(r.id+' needs missing '+k);else if(HIDE.has(k)&&!HIDE.has(r.id))bad.push(r.id+' needs sealed '+k)}}for(const g in GEMS)if(!ITEMS[g]||HIDE.has(g))bad.push('gem '+g);return bad})()")
+    check(R,'all recipe inputs exist and none need sealed (61+) items',not bad,bad[:6])
+    check(R,'Mithril sword clearly stronger than the Emberfall blade',await ev(pg,"ITEMS.mithril_sword.pow-ITEMS.emberfall_blade.pow")>=6)
+    await ev(pg,"S.eq.weapon='iron_sword';S.inv.iron_bar=20;S.gold=5000");p0=await ev(pg,"wPow()")
+    await ev(pg,"openPanel('enhance')");await pg.click('[data-act="enh"][data-id="iron_sword"]')
+    check(R,'enhancing raises weapon power',await ev(pg,"wPow()")>p0 and await ev(pg,"S.enh.iron_sword")==1)
+    await ev(pg,"S.inv.ruby=1;refreshPanel()");await pg.click('[data-act="sock"][data-s="ruby"]');check(R,'socketing a ruby adds power',await ev(pg,"gemOf('iron_sword').pow")==3)
+    await ev(pg,"S.comm=null;openPanel('board')");n=await ev(pg,"S.comm.o.length");check(R,'commission board posts orders',n>=1,n)
+    await ev(pg,"const o=S.comm.o[0];S.inv[o.item]=o.n;refreshPanel()");g0=await ev(pg,"S.gold")
+    await pg.click('[data-act="comm"][data-id="0"]');check(R,'delivering a commission pays gold and XP',await ev(pg,"S.gold")>g0 and await ev(pg,"S.comm.o[0].done"))
+    d=await ev(pg,"S.comm.day");await ev(pg,"commRoll()");check(R,'orders stay the same within a day',await ev(pg,"S.comm.day")==d and await ev(pg,"S.comm.o[0].done"))
+    await ev(pg,"openPanel('board')");await pg.wait_for_timeout(300);await pg.screenshot(path='p5_board.png')
+    check(R,'no page errors',not pg.errs,pg.errs[:3]);await b.close()
+  print(f"\n{sum(1 for r in R if r[1])}/{len(R)} passed");sys.exit(0 if all(r[1] for r in R) else 1)
+asyncio.run(main())

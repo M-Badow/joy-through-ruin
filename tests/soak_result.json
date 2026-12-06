@@ -1,0 +1,55 @@
+{
+ "clients": 20,
+ "seconds": 7200,
+ "dropRate": 0.02,
+ "sent": 1095674,
+ "recv": 15228785,
+ "msgPerSec": 2267,
+ "relayLatencyMs": {
+  "p50": 21,
+  "p95": 50,
+  "max": 312
+ },
+ "drops": 6973,
+ "reconnects": 6973,
+ "deliveriesApplied": 132783,
+ "duplicatesIgnored": 2548,
+ "openAfterSettle": {
+  "ls": 0,
+  "os": 0
+ },
+ "oreStart": 4000,
+ "oreNow": 4000,
+ "goldStart": 100000,
+ "goldNow": 46458,
+ "goldTaxed": 53542,
+ "closeCodes": {
+  "1000": 6837,
+  "1006": 136
+ },
+ "topServerNotes": [
+  [
+   "You can have at most 10 buy orders at on",
+   6050
+  ],
+  [
+   "That order is gone.",
+   2419
+  ],
+  [
+   "Someone else got there first.",
+   2025
+  ],
+  [
+   "You can have at most 10 listings at once",
+   1796
+  ],
+  [
+   "That listing is gone.",
+   782
+  ]
+ ],
+ "taxExpected": 53542,
+ "oreConserved": true,
+ "goldConserved": true
+}

@@ -37,12 +37,15 @@ export default {
 const num = v => (typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : 0);
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(typeof v === "number" && isFinite(v) ? v : 0)));
 const str = (v, l) => (typeof v === "string" ? v.slice(0, l) : "");
+const now0 = () => Date.now();
 const txt = (v, l) => str(v, 400).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, l);
 function clean(s) {
   return { x: num(s.x), z: num(s.z), y: num(s.y), f: num(s.f), m: s.m ? 1 : 0, a: str(s.a, 8), k: num(s.k) | 0,
     c: str(s.c, 12), l: num(s.l) | 0, w: str(s.w, 24), h: str(s.h, 24), b: str(s.b, 24), o: str(s.o, 24), d: s.d ? 1 : 0,
-    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), g: "" };
+    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), lk: /^\d{5}$/.test(s.lk) ? s.lk : "", g: "" };
 }
+const MK_TAX = 0.05, MK_LIFE = 3 * 864e5, MK_PER = 10, MK_MAX = 400, EMPTY = () => ({ items: {}, gold: 0 });
+const itemId = v => /^[a-z0-9_]{2,24}$/.test(String(v || "")) ? String(v) : "";
 function cleanOffer(o) {
   const items = {};
   let n = 0;
@@ -67,9 +70,19 @@ export class World extends DurableObject {
     this.seq = 1;
     this.duels = new Map();   // uid -> {o, start}
     this.dreq = new Map();    // target uid -> requester uid
+    this.mkt = null;          // player market {ls:[listings], os:[buy orders]}, loaded from storage when first used
+    this.mc = new Map();      // cid -> pending market commit {k, u, ...}
+    this.mcu = new Map();     // uid -> cid (one market action at a time)
+    this.mres = new Map();    // lid/oid -> quantity reserved by pending commits
     this.ginv = new Map();    // invitee uid -> {gid, from}
     this.guilds = {};         // gid -> {n, tag, leader, motd, m:{uid:{n,r}}}
-    ctx.blockConcurrencyWhile(async () => { this.guilds = (await ctx.storage.get("guilds")) || {}; });
+    this.soc = new Map();     // uid -> {fr:{uid:name}, bl:{uid:name}}  (friends and blocks, loaded on sign-in)
+    this.commits = new Map(); // tid -> timeout for the final trade check
+    ctx.blockConcurrencyWhile(async () => {
+      this.guilds = (await ctx.storage.get("guilds")) || {};
+      this.mutes = (await ctx.storage.get("mutes")) || {};
+      this.mods = (await ctx.storage.get("mods")) || {};
+    });
   }
 
   // ---------- guilds ----------
@@ -117,6 +130,44 @@ export class World extends DurableObject {
   to(uid, msg) { const w = this.sock(uid); if (w) try { w.send(JSON.stringify(msg)); } catch (e) {} }
   all(msg, except) { const d = JSON.stringify(msg); for (const w of this.users(except)) try { w.send(d); } catch (e) {} }
   sys(uid, m) { this.to(uid, { t: "sys", m }); }
+  // ----- social: friends, blocks, presence -----
+  so(uid) { let x = this.soc.get(uid); if (!x) { x = { fr: {}, bl: {} }; this.soc.set(uid, x); } return x; }
+  blocks(by, who) { const x = this.soc.get(by); return !!(x && x.bl[who]); }
+  async soSave(uid) { await this.ctx.storage.put("soc:" + uid, this.so(uid)); }
+  soSend(uid) { const x = this.so(uid), on = new Set(this.users().map(w => this.att(w).id));
+    this.to(uid, { t: "soc", fr: Object.entries(x.fr).map(([id, n]) => ({ id, n, on: on.has(id) })), bl: Object.entries(x.bl).map(([id, n]) => ({ id, n })) }); }
+  // memory can be cleared when the world server sleeps, so lists are reloaded from storage when missing
+  async soLoad(uid) { if (!this.soc.has(uid)) this.soc.set(uid, Object.assign({ fr: {}, bl: {} }, (await this.ctx.storage.get("soc:" + uid)) || {})); return this.soc.get(uid); }
+  async socAll() { for (const w of this.users()) { const id = this.att(w).id; if (id && !this.soc.has(id)) await this.soLoad(id); } }
+  async presence(uid, n, on) { await this.socAll(); for (const w of this.users()) { const o = this.att(w).id, x = this.soc.get(o); if (o !== uid && x && x.fr[uid]) this.to(o, { t: "fon", id: uid, n, on }); } }
+  muted(uid) { const u = this.mutes[uid]; return u && u > Date.now() ? Math.ceil((u - Date.now()) / 60000) : 0; }
+  isMod(uid) { return !!this.mods[uid] || String(this.env.ADMINS || "").split(",").map(x => x.trim()).includes(uid); }
+  async logPush(key, item, cap) { const l = (await this.ctx.storage.get(key)) || []; l.push(item); while (l.length > cap) l.shift(); await this.ctx.storage.put(key, l); return l.length; }
+  // ----- trades: deliveries are stored until each side confirms, so a disconnect can never lose or duplicate items -----
+  async deliver(uid, d) { const k = "pend:" + uid, l = (await this.ctx.storage.get(k)) || []; if (!l.some(x => x.tid === d.tid)) l.push(d); await this.ctx.storage.put(k, l); this.to(uid, Object.assign({ t: "tdone" }, d)); }
+
+  // ----- player market: every change of hands goes through deliver(), so it survives disconnects and reaches offline sellers -----
+  async mkLoad() { if (!this.mkt) this.mkt = Object.assign({ ls: [], os: [] }, (await this.ctx.storage.get("mkt")) || {}); return this.mkt; }
+  async mkSave() { await this.ctx.storage.put("mkt", this.mkt); this.all({ t: "mchg" }); }
+  async mkHist(uid, e) { await this.logPush("mh:" + uid, Object.assign({ t: now0() }, e), 40); }
+  avail(x) { return x.n - (this.mres.get(x.lid || x.oid) || 0); }
+  async mkSweep() { // listings and orders expire after 3 days and go back to their owner
+    const M = await this.mkLoad(), cut = now0() - MK_LIFE; let ch = false;
+    for (const L of M.ls.filter(L => L.t < cut && !this.mres.get(L.lid))) { M.ls = M.ls.filter(x => x !== L); ch = true;
+      await this.deliver(L.u, { tid: "mx:" + L.lid, give: EMPTY(), get: { items: { [L.id]: L.n }, gold: 0 }, n: "the Ember Exchange", mk: "expired", id: L.id, q: L.n }); await this.mkHist(L.u, { k: "expired", id: L.id, n: L.n, g: 0 }); }
+    for (const O of M.os.filter(O => O.t < cut && !this.mres.get(O.oid))) { M.os = M.os.filter(x => x !== O); ch = true;
+      await this.deliver(O.u, { tid: "mx:" + O.oid, give: EMPTY(), get: { items: {}, gold: O.n * O.p }, n: "the Ember Exchange", mk: "oexpired", id: O.id, q: O.n }); await this.mkHist(O.u, { k: "oexpired", id: O.id, n: O.n, g: O.n * O.p }); }
+    if (ch) await this.mkSave();
+  }
+  async mkState(uid) { const M = await this.mkLoad();
+    this.to(uid, { t: "mstate", ls: M.ls.map(L => ({ lid: L.lid, sn: L.sn, id: L.id, n: this.avail(L), p: L.p, t: L.t, mine: L.u === uid })).filter(L => L.n > 0 || L.mine),
+      os: M.os.map(O => ({ oid: O.oid, bn: O.bn, id: O.id, n: this.avail(O), p: O.p, t: O.t, mine: O.u === uid })).filter(O => O.n > 0 || O.mine), h: ((await this.ctx.storage.get("mh:" + uid)) || []).slice(-20).reverse(), tax: MK_TAX, life: MK_LIFE }); }
+  mcStart(uid, c, give, get) { const cid = "c" + (this.seq++) + "_" + now0().toString(36); c.u = uid; this.mc.set(cid, c); this.mcu.set(uid, cid);
+    if (c.ref) this.mres.set(c.ref, (this.mres.get(c.ref) || 0) + c.n);
+    c.timer = setTimeout(() => { if (this.mc.get(cid) === c) { this.mcEnd(cid); this.sys(uid, "The market did not hear back in time. Nothing changed hands."); } }, 10000);
+    this.to(uid, { t: "mcommit", cid, k: c.k, id: c.id, q: c.n, give, get }); }
+  mcEnd(cid) { const c = this.mc.get(cid); if (!c) return null; clearTimeout(c.timer); this.mc.delete(cid); if (this.mcu.get(c.u) === cid) this.mcu.delete(c.u);
+    if (c.ref) { const r = (this.mres.get(c.ref) || 0) - c.n; if (r > 0) this.mres.set(c.ref, r); else this.mres.delete(c.ref); } return c; }
 
   // ---------- monsters ----------
   mon(sid, max) {
@@ -176,6 +227,7 @@ export class World extends DurableObject {
     for (const u of [t.a, t.b]) this.to(u, { t: "tstate", mine: t.off[u], theirs: t.off[u === t.a ? t.b : t.a], acc: { me: !!t.acc[u], them: !!t.acc[u === t.a ? t.b : t.a] } });
   }
   tradeEnd(uid, why) {
+    { const tid = this.tof.get(uid); if (tid && this.commits.has(tid)) { clearTimeout(this.commits.get(tid)); this.commits.delete(tid); } }
     const tid = this.tof.get(uid);
     if (!tid) return;
     const t = this.trades.get(tid);
@@ -210,9 +262,14 @@ export class World extends DurableObject {
       const myg = this.gidOf(u.id);
       if (myg) { this.guilds[myg].m[u.id].n = name; this.gsend(myg); }
       this.all({ t: "j", id: u.id, n: name }, ws);
+      this.soc.delete(u.id); await this.soLoad(u.id);
+      this.soSend(u.id); await this.presence(u.id, name, true);
+      for (const d of (await this.ctx.storage.get("pend:" + u.id)) || []) ws.send(JSON.stringify(Object.assign({ t: "tdone" }, d)));
+      if (this.isMod(u.id)) ws.send(JSON.stringify({ t: "mod" }));
       return;
     }
     const me = a.id;
+    if (["c", "wh", "pc", "gc", "treq", "pinv", "dreq", "fadd", "badd", "frem", "brem"].includes(m.t)) await this.socAll();
 
     switch (m.t) {
       case "s": {
@@ -228,7 +285,9 @@ export class World extends DurableObject {
             if (a.strikes >= 12) ws.close(4003, "Disconnected for impossible movement");
             return;
           }
-          if (s.l > prev.l + 10) { s.l = prev.l; a.strikes = (a.strikes || 0) + 1; ws.send(JSON.stringify({ t: "rb", why: "level" })); }
+          // A level can rise by at most 10 per update, so a big quest reward (e.g. 6,000 class XP) settles over a couple of
+          // updates instead of freezing the shown level and piling up strikes. Saved XP is checked by the database rule.
+          if (s.l > prev.l + 10) s.l = prev.l + 10;
         }
         a.pt = now;
         a.s = s; ws.serializeAttachment(a);
@@ -241,7 +300,9 @@ export class World extends DurableObject {
         const text = txt(m.m, 160), now = Date.now();
         if (!text || now - (a.lc || 0) < 600) return;
         a.lc = now; ws.serializeAttachment(a);
-        this.all({ t: "c", id: me, n: a.n, m: text });
+        const mu = this.muted(me); if (mu) { this.sys(me, `You are muted for ${mu} more minute${mu > 1 ? "s" : ""}.`); return; }
+        const msg = JSON.stringify({ t: "c", id: me, n: a.n, m: text });
+        for (const w of this.users()) if (!this.blocks(this.att(w).id, me)) try { w.send(msg); } catch (e) {}
         return;
       }
       case "e": this.all({ t: "e", id: me, n: a.n, e: txt(m.e, 80) }, ws); return;
@@ -317,6 +378,8 @@ export class World extends DurableObject {
         const w = this.byName(m.to), text = txt(m.m, 160);
         if (!text) return;
         if (!w) { this.sys(me, `No player called "${str(m.to, 16)}" is online.`); return; }
+        if (this.muted(me)) { this.sys(me, "You are muted."); return; }
+        if (this.blocks(this.att(w).id, me)) { this.sys(me, `${this.att(w).n} is not accepting messages from you.`); return; }
         const tid = this.att(w).id, msg = { t: "c", ch: "w", id: me, n: a.n, to: this.att(w).n, m: text };
         this.to(tid, msg); if (tid !== me) ws.send(JSON.stringify(msg));
         return;
@@ -325,7 +388,8 @@ export class World extends DurableObject {
         const p = this.partyOf(me), text = txt(m.m, 160);
         if (!text) return;
         if (!p) { this.sys(me, "You are not in a party."); return; }
-        for (const u of p.m) this.to(u, { t: "c", ch: "p", id: me, n: a.n, m: text });
+        if (this.muted(me)) { this.sys(me, "You are muted."); return; }
+        for (const u of p.m) if (!this.blocks(u, me)) this.to(u, { t: "c", ch: "p", id: me, n: a.n, m: text });
         return;
       }
       case "pinv": {
@@ -333,6 +397,7 @@ export class World extends DurableObject {
         if (!w) { this.sys(me, "That player is not online."); return; }
         const tid = this.att(w).id;
         if (tid === me) return;
+        if (this.blocks(tid, me)) { this.sys(me, `${this.att(w).n} is not accepting invites from you.`); return; }
         if (this.pof.get(tid)) { this.sys(me, `${this.att(w).n} is already in a party.`); return; }
         const p = this.partyOf(me);
         if (p && p.leader !== me) { this.sys(me, "Only the party leader can invite."); return; }
@@ -377,6 +442,7 @@ export class World extends DurableObject {
         if (!w) { this.sys(me, "That player is not online."); return; }
         const tid = this.att(w).id;
         if (tid === me) return;
+        if (this.blocks(tid, me)) { this.sys(me, `${this.att(w).n} is not accepting trades from you.`); return; }
         if (this.tof.get(me) || this.tof.get(tid)) { this.sys(me, "One of you is already trading."); return; }
         if (this.dist(this.pos(me), this.pos(tid)) > TRADE_RANGE) { this.sys(me, `Move closer to ${this.att(w).n} to trade (within ${TRADE_RANGE} m).`); return; }
         this.treq.set(tid, me);
@@ -405,7 +471,7 @@ export class World extends DurableObject {
       }
       case "toffer": {
         const tid = this.tof.get(me), t = tid && this.trades.get(tid);
-        if (!t) return;
+        if (!t || t.phase) return;
         t.off[me] = cleanOffer(m.o); t.acc = {};
         this.tradeSend(tid);
         return;
@@ -413,21 +479,153 @@ export class World extends DurableObject {
       case "tok": {
         const tid = this.tof.get(me), t = tid && this.trades.get(tid);
         if (!t) return;
+        if (t.phase) return;
         t.acc[me] = true;
         if (t.acc[t.a] && t.acc[t.b]) {
-          this.trades.delete(tid); this.tof.delete(t.a); this.tof.delete(t.b);
-          for (const u of [t.a, t.b]) { const o = u === t.a ? t.b : t.a; this.to(u, { t: "tdone", give: t.off[u], get: t.off[o], n: this.name(o) }); }
+          // both accepted: ask each side to confirm it still holds what it offers and has room for what it gets
+          t.phase = "commit"; t.cok = {};
+          for (const u of [t.a, t.b]) { const o = u === t.a ? t.b : t.a; this.to(u, { t: "tcommit", tid, give: t.off[u], get: t.off[o] }); }
+          this.commits.set(tid, setTimeout(() => { if (this.trades.get(tid) === t) this.tradeEnd(t.a, "The trade timed out while finishing. Nothing changed hands."); }, 10000));
           return;
         }
         this.tradeSend(tid);
         return;
       }
       case "tcancel": this.tradeEnd(me, `${a.n} cancelled the trade.`); return;
+      case "tcok": {
+        const tid = this.tof.get(me), t = tid && this.trades.get(tid);
+        if (!t || t.phase !== "commit" || m.tid !== tid) return;
+        t.cok[me] = true;
+        if (!(t.cok[t.a] && t.cok[t.b])) return;
+        clearTimeout(this.commits.get(tid)); this.commits.delete(tid);
+        this.trades.delete(tid); this.tof.delete(t.a); this.tof.delete(t.b);
+        const na = this.name(t.a), nb = this.name(t.b), gid = tid + ":" + Date.now();
+        await this.deliver(t.a, { tid: gid, give: t.off[t.a], get: t.off[t.b], n: nb });
+        await this.deliver(t.b, { tid: gid, give: t.off[t.b], get: t.off[t.a], n: na });
+        return;
+      }
+      case "tcfail": { const tid = this.tof.get(me); if (tid) { clearTimeout(this.commits.get(tid)); this.commits.delete(tid); } this.tradeEnd(me, `The trade could not finish: ${txt(m.why, 120) || "something changed"}. Nothing changed hands.`); return; }
+      case "tack": {
+        const k = "pend:" + me, l = (await this.ctx.storage.get(k)) || [], left = l.filter(x => x.tid !== m.tid);
+        if (left.length !== l.length) { if (left.length) await this.ctx.storage.put(k, left); else await this.ctx.storage.delete(k); }
+        return;
+      }
+
+      // ----- player market -----
+      case "mopen": await this.mkSweep(); await this.mkState(me); return;
+      case "mlist": case "mord": {
+        if (this.mcu.has(me)) return this.sys(me, "Wait for your last market action to finish.");
+        const id = itemId(m.id), n = int(m.n, 1, 9999), p = int(m.p, 1, 1e6), M = await this.mkLoad(), ord = m.t === "mord", arr = ord ? M.os : M.ls;
+        if (!id || !n || !p) return this.sys(me, "That listing is not valid.");
+        if (arr.filter(x => x.u === me).length >= MK_PER) return this.sys(me, `You can have at most ${MK_PER} ${ord ? "buy orders" : "listings"} at once.`);
+        if (arr.length >= MK_MAX) return this.sys(me, "The market is full right now. Try again later.");
+        if (n * p > 1e9) return this.sys(me, "That is too much gold for one listing.");
+        this.mcStart(me, { k: ord ? "ord" : "list", id, n, p }, ord ? { items: {}, gold: n * p } : { items: { [id]: n }, gold: 0 }, EMPTY());
+        return;
+      }
+      case "mbuy": case "mfill": {
+        if (this.mcu.has(me)) return this.sys(me, "Wait for your last market action to finish.");
+        const M = await this.mkLoad(), fill = m.t === "mfill", x = fill ? M.os.find(O => O.oid === m.ref) : M.ls.find(L => L.lid === m.ref);
+        if (!x) { await this.mkState(me); return this.sys(me, fill ? "That order is gone." : "That listing is gone."); }
+        if (x.u === me) return this.sys(me, fill ? "You cannot fill your own order." : "You cannot buy your own listing. Cancel it instead.");
+        const n = Math.min(int(m.n, 1, 9999), this.avail(x));
+        if (n < 1) { await this.mkState(me); return this.sys(me, "Someone else got there first."); }
+        const g = n * x.p, net = g - Math.ceil(g * MK_TAX);
+        this.mcStart(me, { k: fill ? "fill" : "buy", ref: x.lid || x.oid, id: x.id, n, p: x.p },
+          fill ? { items: { [x.id]: n }, gold: 0 } : { items: {}, gold: g }, fill ? { items: {}, gold: net } : { items: { [x.id]: n }, gold: 0 });
+        return;
+      }
+      case "mcfail": { const c = this.mcu.get(me) === m.cid && this.mcEnd(m.cid); if (c) this.sys(me, `The market action could not finish: ${txt(m.why, 120) || "something changed"}. Nothing changed hands.`); return; }
+      case "mcok": {
+        if (this.mcu.get(me) !== m.cid) return;
+        const c = this.mcEnd(m.cid), M = await this.mkLoad(), id = c.id, n = c.n, tid = "m:" + m.cid;
+        if (c.k === "list") {
+          M.ls.push({ lid: "L" + m.cid, u: me, sn: a.n, id, n, p: c.p, t: now0() });
+          await this.deliver(me, { tid, give: { items: { [id]: n }, gold: 0 }, get: EMPTY(), n: "the Ember Exchange", mk: "list", id, q: n });
+          await this.mkHist(me, { k: "list", id, n, g: c.p });
+        } else if (c.k === "ord") {
+          M.os.push({ oid: "O" + m.cid, u: me, bn: a.n, id, n, p: c.p, t: now0() });
+          await this.deliver(me, { tid, give: { items: {}, gold: n * c.p }, get: EMPTY(), n: "the Ember Exchange", mk: "ord", id, q: n });
+          await this.mkHist(me, { k: "ord", id, n, g: c.p });
+        } else {
+          const fill = c.k === "fill", arr = fill ? M.os : M.ls, x = arr.find(y => (y.lid || y.oid) === c.ref);
+          if (!x || x.n < n) { this.sys(me, "That offer changed before it finished. Nothing changed hands."); await this.mkState(me); return; }
+          x.n -= n; if (x.n <= 0) arr.splice(arr.indexOf(x), 1);
+          const g = n * c.p, tax = Math.ceil(g * MK_TAX);
+          if (fill) { // the filler gets gold now; the order's gold was taken when it was placed
+            await this.deliver(me, { tid, give: { items: { [id]: n }, gold: 0 }, get: { items: {}, gold: g - tax }, n: x.bn, mk: "fill", id, q: n, tax });
+            await this.deliver(x.u, { tid: tid + ":o", give: EMPTY(), get: { items: { [id]: n }, gold: 0 }, n: a.n, mk: "ofilled", id, q: n });
+            await this.mkHist(me, { k: "fill", id, n, g: g - tax, w: x.bn }); await this.mkHist(x.u, { k: "ofilled", id, n, g, w: a.n });
+          } else {
+            await this.deliver(me, { tid, give: { items: {}, gold: g }, get: { items: { [id]: n }, gold: 0 }, n: x.sn, mk: "buy", id, q: n });
+            await this.deliver(x.u, { tid: tid + ":s", give: EMPTY(), get: { items: {}, gold: g - tax }, n: a.n, mk: "sold", id, q: n, tax });
+            await this.mkHist(me, { k: "buy", id, n, g, w: x.sn }); await this.mkHist(x.u, { k: "sold", id, n, g: g - tax, w: a.n });
+          }
+        }
+        await this.mkSave(); await this.mkState(me);
+        return;
+      }
+      case "mcancel": {
+        const M = await this.mkLoad(), L = M.ls.find(x => x.lid === m.ref && x.u === me), O = !L && M.os.find(x => x.oid === m.ref && x.u === me), x = L || O;
+        if (!x) return;
+        if (this.mres.get(m.ref)) return this.sys(me, "Someone is buying from that right now. Try again in a moment.");
+        if (L) M.ls.splice(M.ls.indexOf(L), 1); else M.os.splice(M.os.indexOf(O), 1);
+        await this.deliver(me, { tid: "mc:" + m.ref, give: EMPTY(), get: L ? { items: { [x.id]: x.n }, gold: 0 } : { items: {}, gold: x.n * x.p }, n: "the Ember Exchange", mk: L ? "cancel" : "ocancel", id: x.id, q: x.n });
+        await this.mkHist(me, { k: L ? "cancel" : "ocancel", id: x.id, n: x.n, g: L ? 0 : x.n * x.p });
+        await this.mkSave(); await this.mkState(me);
+        return;
+      }
+
+      // ----- friends, blocks, reports -----
+      case "fadd": case "badd": {
+        const w = m.id ? this.sock(str(m.id, 64)) : this.byName(m.to);
+        if (!w) { this.sys(me, "That player is not online. You can add friends and blocks while they are online."); return; }
+        const tid = this.att(w).id, x = this.so(me);
+        if (tid === me) return;
+        if (m.t === "fadd") { if (Object.keys(x.fr).length >= 100) { this.sys(me, "Your friends list is full (100)."); return; } x.fr[tid] = this.att(w).n; delete x.bl[tid]; this.sys(me, `${this.att(w).n} added to your friends.`); }
+        else { if (Object.keys(x.bl).length >= 200) { this.sys(me, "Your block list is full (200)."); return; } x.bl[tid] = this.att(w).n; delete x.fr[tid]; this.sys(me, `${this.att(w).n} is blocked. You will not see their chat, whispers, trades or invites.`); }
+        await this.soSave(me); this.soSend(me);
+        return;
+      }
+      case "frem": case "brem": {
+        const x = this.so(me), id = str(m.id, 64);
+        if (m.t === "frem") delete x.fr[id]; else delete x.bl[id];
+        await this.soSave(me); this.soSend(me);
+        return;
+      }
+      case "rep": {
+        const w = m.id ? this.sock(str(m.id, 64)) : this.byName(m.to), tid = w ? this.att(w).id : str(m.id, 64), whon = w ? this.att(w).n : str(m.to, 16);
+        if (!tid && !whon) return;
+        if (now0() - (a.rt || 0) < 20000) { this.sys(me, "Please wait a moment before sending another report."); return; }
+        a.rt = now0(); ws.serializeAttachment(a);
+        await this.logPush("reports", { t: now0(), by: me, byn: a.n, who: tid, whon, why: txt(m.why, 40), note: txt(m.note, 300), chat: (Array.isArray(m.chat) ? m.chat : []).slice(-12).map(c => txt(c, 200)), pos: a.s ? [a.s.x, a.s.z] : null }, 500);
+        this.sys(me, `Thank you. Your report about ${whon || "that player"} was sent to the moderators.`);
+        return;
+      }
+      case "bug": {
+        if (now0() - (a.bt || 0) < 15000) return;
+        a.bt = now0(); ws.serializeAttachment(a);
+        await this.logPush("bugs", { t: now0(), by: me, byn: a.n, v: str(m.v, 20), note: txt(m.note, 600), errs: (Array.isArray(m.errs) ? m.errs : []).slice(-10).map(e => txt(e, 300)), pos: a.s ? [a.s.x, a.s.z] : null }, 300);
+        this.sys(me, "Thank you. Your problem report was sent.");
+        return;
+      }
+      case "mod": {
+        if (!this.isMod(me)) return;
+        const cmd = str(m.cmd, 12), w = m.to ? this.byName(m.to) : null, tid = w ? this.att(w).id : null;
+        if (cmd === "mute" && tid) { const mins = int(m.mins, 1, 10080); this.mutes[tid] = Date.now() + mins * 60000; await this.ctx.storage.put("mutes", this.mutes); this.sys(tid, `A moderator muted you for ${mins} minutes.`); this.sys(me, `${this.att(w).n} muted for ${mins} minutes.`); }
+        else if (cmd === "unmute" && tid) { delete this.mutes[tid]; await this.ctx.storage.put("mutes", this.mutes); this.sys(me, `${this.att(w).n} unmuted.`); }
+        else if (cmd === "kick" && tid) { this.sys(me, `${this.att(w).n} was removed from the world.`); try { w.close(4004, "Removed by a moderator"); } catch (e) {} }
+        else if (cmd === "reports" || cmd === "bugs") { const l = (await this.ctx.storage.get(cmd)) || []; this.to(me, { t: "modlist", kind: cmd, l: l.slice(-25).reverse() }); }
+        else if (cmd === "addmod" && tid) { this.mods[tid] = this.att(w).n; await this.ctx.storage.put("mods", this.mods); this.to(tid, { t: "mod" }); this.sys(me, `${this.att(w).n} is now a moderator.`); }
+        else this.sys(me, "Moderator commands: /mute name minutes, /unmute name, /remove name, /reports, /bugs, /addmod name");
+        return;
+      }
 
       // ----- PvP: duels and the Ember Arena -----
       case "dreq": {
         const w = m.id ? this.sock(str(m.id, 64)) : this.byName(m.to);
         if (!w) { this.sys(me, "That player is not online."); return; }
+        if (this.blocks(this.att(w).id, me)) { this.sys(me, `${this.att(w).n} is not accepting duels from you.`); return; }
         const tid = this.att(w).id;
         if (tid === me) return;
         if (this.duels.get(me) || this.duels.get(tid)) { this.sys(me, "One of you is already in a duel."); return; }
@@ -546,7 +744,8 @@ export class World extends DurableObject {
         const gid = this.gidOf(me), text = txt(m.m, 160);
         if (!text) return;
         if (!gid) { this.sys(me, "You are not in a guild."); return; }
-        for (const u in this.guilds[gid].m) this.to(u, { t: "c", ch: "g", id: me, n: a.n, m: text });
+        if (this.muted(me)) { this.sys(me, "You are muted."); return; }
+        for (const u in this.guilds[gid].m) if (!this.blocks(u, me)) this.to(u, { t: "c", ch: "g", id: me, n: a.n, m: text });
         return;
       }
     }
@@ -558,11 +757,13 @@ export class World extends DurableObject {
       this.tradeEnd(a.id, `${a.n} left the game, so the trade was cancelled.`);
       this.leaveParty(a.id, "left the game", a.n);
       this.release(a.id);
+      { const cid = this.mcu.get(a.id); if (cid) this.mcEnd(cid); }
       this.inv.delete(a.id); this.treq.delete(a.id); this.dreq.delete(a.id); this.ginv.delete(a.id);
       this.duelEnd(a.id, `${a.n} left the game, so the duel was cancelled.`);
       const g = this.gidOf(a.id);
       if (g) setTimeout(() => this.gsend(g), 50);
       this.all({ t: "l", id: a.id }, ws);
+      await this.presence(a.id, a.n, false); this.soc.delete(a.id);
     }
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "bye"); } catch (e) {}
   }
