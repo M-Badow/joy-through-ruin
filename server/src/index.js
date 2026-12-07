@@ -8,7 +8,7 @@ const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" }
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;

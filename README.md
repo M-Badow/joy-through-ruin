@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.6.1**
+**Current version: v0.9.7**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.7 | [versions/v0.9.7](versions/v0.9.7/) | Ashford rebuilt: 35 enterable buildings, crafting and bank indoors, bigger region |
 | v0.9.6.1 | [versions/v0.9.6.1](versions/v0.9.6.1/) | Fix: workshop signs show their icons again |
 | v0.9.6 | [versions/v0.9.6](versions/v0.9.6/) | Reliability, new first hour, 13 quests, player market, endgame at level 60 |
 | v0.9.5 | [versions/v0.9.5](versions/v0.9.5/) | RuneScape-style quests, conversations and cut-scenes |
@@ -31,9 +32,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`).
 
 ## Changelog
+
+### v0.9.7
+- **Ashford rebuilt:** a 340 x 300 m region with the river, three bridges, Mirrorglass Lake, the ferry and Glimmer Isle, and a larger town of districts and lanes.
+- **35 buildings you can walk into**, all 13 homes included, each with a furnished interior, a 2.4 m doorway and solid walls. Near walls and the roof fade so you can see inside; the camera stays close indoors.
+- **Crafting and services are indoors:** the forge (with Torvald), engineering, jewellery, fletching, tailoring, alchemy, enchanting, cooking (the inn kitchen), the bank, the Ember Exchange (with Pell), the commission board and guild desk, and the stablemaster. They work only from inside their building; quest and tutorial guidance leads you to the door first.
+- **The region:** 202 gathering spots, 50 monster spawns (none in town) and 5 quest encounters at planned places; new world map and minimap.
+- Old saves keep working: a position that is now inside a wall or in water moves to the shrine; rejoining inside a building keeps you inside. Pets follow you indoors; you dismount at doors.
+- Fewer draw calls than v0.9.5 despite the new interiors.
 
 ### v0.9.6.1
 - Fixed: the floating signs over the forge, cooking fire, alchemy lab, enchanting altar, engineering bench and market showed as empty dark circles; their icons now show.
