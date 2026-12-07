@@ -845,7 +845,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=8,GAME_V='0.9.6';
+const SAVE_V=8,GAME_V='0.9.6.1';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1386,7 +1386,7 @@ for(let i=0;i<8;i++){const a=i/8*TAU+.2,x=Math.cos(a)*15,z=Math.sin(a)*15;if(roa
  const h=horseModel('riding_horse');h.position.set(.8,0,0);h.rotation.y=Math.PI/2;g.add(h);scene.add(g);OB.push({x,z,r:2.6});
  STABLE=h}
 {// floating signs so each workshop reads from a distance
- const sign=(x,z,y,ch,col)=>{const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(20,26,40,.92)';k.beginPath();k.arc(32,32,29,0,TAU);k.fill();k.lineWidth=4;k.strokeStyle=col;k.stroke();k.font='34px serif';k.textAlign='center';k.textBaseline='middle';k.fillText(ch,32,35);
+ const sign=(x,z,y,ch,col)=>{const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(20,26,40,.92)';k.beginPath();k.arc(32,32,29,0,TAU);k.fill();k.lineWidth=4;k.strokeStyle=col;k.stroke();k.font='bold 34px "Segoe UI Symbol","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","DejaVu Sans",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillStyle=col;k.shadowColor='rgba(0,0,0,.6)';k.shadowBlur=3;k.fillText(ch,32,35);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.setScalar(1.3);sp.position.set(x,H(x,z)+y,z);scene.add(sp);anim.push(t=>{sp.position.y=H(x,z)+y+Math.sin(t*1.5+x)*.08})};
  [[-10,-6,4.3,'⚒','#ff8a3d'],[8,6,2.6,'♨','#ff8a3d'],[-9,7,2.8,'🪚','#c8a060'],[-13,1,3,'⚗','#9a7aff'],[12,-.5,3.2,'🧵','#e0d0b0'],[-6,-12,2.8,'💎','#6ab0ff'],[4.5,13,3,'✦','#c07cff'],[12,12,2.8,'⚙','#a0a0a8'],[10,-7,3.6,'$','#ffd166'],[15,-12.6,3.9,'🏦','#ffd166'],[25,-6,3.5,'🐎','#c89a5e']].forEach(a=>sign(...a))}
 {const g=new THREE.Group();g.add(part(GB,0x6b6058,3,1.4,2.4,0,.7,0),part(GB,0x5a5048,1,3.6,1,-1,2.2,-.7),part(GB,0xff5a10,1.6,.15,1.2,.3,1.45,.1,{emissive:0xff4000,emissiveIntensity:1}),part(GB,0x3a3a40,.9,.5,.4,1.8,.9,.9));

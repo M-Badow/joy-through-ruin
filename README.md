@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.6**
+**Current version: v0.9.6.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.6.1 | [versions/v0.9.6.1](versions/v0.9.6.1/) | Fix: workshop signs show their icons again |
 | v0.9.6 | [versions/v0.9.6](versions/v0.9.6/) | Reliability, new first hour, 13 quests, player market, endgame at level 60 |
 | v0.9.5 | [versions/v0.9.5](versions/v0.9.5/) | RuneScape-style quests, conversations and cut-scenes |
 | v0.9.4 | [versions/v0.9.4](versions/v0.9.4/) | Temporary level 60 cap |
@@ -30,9 +31,12 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`).
 
 ## Changelog
+
+### v0.9.6.1
+- Fixed: the floating signs over the forge, cooking fire, alchemy lab, enchanting altar, engineering bench and market showed as empty dark circles; their icons now show.
 
 ### v0.9.6
 - **Your character is safe on the title screen:** with a saved character, Continue is the only big button. Making a new character is behind a "Create a new character instead" link that warns it replaces the saved one, asks for a second click (the question expires after 8 seconds), never happens from the Enter key, and keeps a backup in Settings.
