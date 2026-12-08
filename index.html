@@ -845,7 +845,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=8,GAME_V='0.9.7';
+const SAVE_V=8,GAME_V='0.9.8';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1309,7 +1309,7 @@ const OB=[]; // circle obstacles
 const nodes=[],inter=[],npcs={},anim=[];
 const DX=600; // dungeon offset
 const inDungeon=x=>x>400;
-const gy=(x,z)=>inDungeon(x)?0:H(x,z);
+const gy=(x,z)=>{if(inDungeon(x))return 0;const h=H(x,z),d=onDeck(x,z);return d?Math.max(h,d.y):h};
 function addTree(type,x,z){
  const g=new THREE.Group(),y=H(x,z),s=rr(.85,1.2);g.position.set(x,y,z);g.rotation.y=rr(0,TAU);
  const trunk=part(GCy,0x6b4526,.22*s,1.6*s,.22*s,0,.8*s,0);g.add(trunk);
@@ -1477,17 +1477,20 @@ function buildBuilding(b){
  // furnishings and the building's job
  const fg=new THREE.Group();fg.position.set(0,0,0);role(b,fg);
  scene.add(fg);const hf=b.homeFurn;if(hf)fg.remove(hf);mergeWorld(fg,inner);scene.remove(fg);inner.add(fg);if(hf){scene.add(hf);mergeWorld(hf,hf);scene.remove(hf);fg.add(hf)}scene.add(inner);
- if(ICONS[b.id]){const[ch,col]=ICONS[b.id],sp=signSprite(b,ch,col);sp.position.set(b.door.x+b.f[0]*.5,y0+WH+.75,b.door.z+b.f[1]*.5);scene.add(sp);b.sign=sp}
  b.WH=WH;const fx={b,sides,roof,inner,fade:0,roofOff:false};BFX.push(fx);if(b.id!=='H07')buildFar(fx);
 }
 // one merged mesh of a building's walls and roof, drawn while nothing about it is faded (1 draw call instead of about 5)
+function mergeList(list){const P_=[],N_=[],C_=[];for(const m of list){m.updateMatrixWorld(true);const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());g.applyMatrix4(m.matrixWorld);const pa=g.attributes.position.array,na=g.attributes.normal.array,ca=g.attributes.color&&m.material.vertexColors?g.attributes.color.array:null,c=m.material.color;
+  for(let i=0;i<pa.length;i++){P_.push(pa[i]);N_.push(na[i])}for(let i=0;i<pa.length/3;i++)ca?C_.push(ca[i*3],ca[i*3+1],ca[i*3+2]):C_.push(c.r,c.g,c.b);g.dispose()}
+ const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));bg.computeBoundingSphere();
+ const mm=new THREE.Mesh(bg,VCM);mm.castShadow=mm.receiveShadow=true;mm.visible=false;scene.add(mm);return mm}
 function buildFar(fx){const list=[];for(const k in fx.sides){const m=fx.sides[k].mm;if(m&&m.geometry.attributes.color)list.push(m)}const rm=[];fx.roof.updateMatrixWorld(true);
  fx.roof.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.material.transparent&&!(o.material.emissiveIntensity>0&&o.material.emissive&&o.material.emissive.getHex()))rm.push(o)});
- const P_=[],N_=[],C_=[];for(const m of list.concat(rm)){m.updateMatrixWorld(true);const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone());g.applyMatrix4(m.matrixWorld);const pa=g.attributes.position.array,na=g.attributes.normal.array,ca=g.attributes.color&&m.material.vertexColors?g.attributes.color.array:null,c=m.material.color;
-  for(let i=0;i<pa.length;i++){P_.push(pa[i]);N_.push(na[i])}for(let i=0;i<pa.length/3;i++)ca?C_.push(ca[i*3],ca[i*3+1],ca[i*3+2]):C_.push(c.r,c.g,c.b);g.dispose()}
- const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));
- const far=new THREE.Mesh(bg,VCM);far.castShadow=far.receiveShadow=true;far.visible=false;scene.add(far);fx.far=far;fx.farRoof=rm;fx.isFar=false;setFar(fx,true)}
-function setFar(fx,on){if(!fx.far||fx.isFar===on)return;fx.isFar=on;fx.far.visible=on;for(const k in fx.sides)fx.sides[k].g.visible=!on;for(const m of fx.farRoof)m.visible=!on}
+ fx.far=mergeList(list);fx.farR=rm.length?mergeList(rm):null;fx.farRoof=rm;fx.isFar=false;setFar(fx,true)}
+function setFar(fx,on){if(!fx.far||fx.isFar===on)return;fx.isFar=on;fx.far.visible=on;for(const k in fx.sides)fx.sides[k].g.visible=!on;for(const m of fx.farRoof)m.visible=!on;roofShow(fx)}
+// a roof shows when it is built, the player is not inside, and the "always hide roofs" setting is off
+function roofShow(fx){let off=false;try{off=OPT.roofs==='off'}catch(e){} // OPT is defined later in the file; buildings are built before it
+ const on=fx.roofBuilt!==false&&!fx.roofOff&&!off;fx.roof.visible=on;if(fx.farR)fx.farR.visible=on&&fx.isFar}
 const PROLE={}; // building id -> entries created inside it
 function inSt(b,id,name,u,v,r,g,act,label,ob){const p=bPos(b,u,v);g.rotation.y=p.ry;const e=station(id,name,p.x,p.z,r,g,act,label,ob);e.g.position.y=b.base;e.bld=b.id;(PROLE[b.id]=PROLE[b.id]||[]).push(e);return e}
 function inNpc(b,id,name,look,u,v,act,label){const p=bPos(b,u,v),e=npc(id,name,look,p.x,p.z,p.ry,act,label);e.g.position.y=b.base;e.bld=b.id;(PROLE[b.id]=PROLE[b.id]||[]).push(e);return e}
@@ -1645,7 +1648,7 @@ const ISLE={x:LAKE.x,z:LAKE.z};
  const g2=boat(13,82,Math.PI),e2={kind:'int',id:'boat_back',name:'Wren’s boat',x:12.5,z:83,r:4.2,act:()=>travel(10,47.5,'You sail back to Wren’s jetty.'),label:'Sail back to the jetty',g:g2};inter.push(e2);pickable(g2,e2)}
 {const t=new THREE.Group();t.position.set(10,H(10,95),95);t.add(part(GCy,0x6a7a9a,.35,3,.35,0,1.5,0));for(let i=0;i<6;i++)t.add(part(GS,0x8ad8ff,.7,.7,.7,Math.cos(i*1.3)*1,3+(i%2)*.7,Math.sin(i*1.3)*1,{emissive:0x3a8aff,emissiveIntensity:.7}));scene.add(t);OB.push({x:10,z:95,r:.9})}
 function updateHouse(){const st=S?(S.house||0):0,b=HOUSEB;if(!b)return;const fx=BFX.find(f=>f.b===b);if(!fx)return;
- fx.inner.children.forEach(c=>{if(c!==b.homeFurn&&c.isMesh)c.visible=st>=1});for(const k in fx.sides)fx.sides[k].g.visible=st>=2;fx.roofBuilt=st>=3;if(!fx.roofOff)fx.roof.visible=st>=3;if(b.homeFurn)b.homeFurn.visible=st>=4;if(b.sign)b.sign.visible=true}
+ fx.inner.children.forEach(c=>{if(c!==b.homeFurn&&c.isMesh)c.visible=st>=1});for(const k in fx.sides)fx.sides[k].g.visible=st>=2;fx.roofBuilt=st>=3;roofShow(fx);if(b.homeFurn)b.homeFurn.visible=st>=4}
 
 // merge the static scenery into one mesh per 40 m square (lights and glowing parts stay separate)
 (function chunkMerge(root,cell){root.updateMatrixWorld(true);const B=new Map(),keep=[];root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!m||m.transparent||!m.color||(m.emissiveIntensity>0&&m.emissive&&m.emissive.getHex())){keep.push(o);return}
@@ -2154,8 +2157,8 @@ const TUT=[
  {t:'Combat: follow the gold diamond to the meadow slimes outside town, click one to target it, then press <kbd>1</kbd> or click it again to attack. Defeat one.',m:'Combat: tap a meadow slime to target it, then tap ability 1. Defeat one.',go:b=>KILLS>b.k,wp:'slime'},
  {t:'Skills: follow the gold diamond to a pine tree and press <kbd>E</kbd> to chop it. Every skill levels up as you use it.',m:'Skills: walk to a pine tree and tap the Use button to chop it.',go:b=>S.sx.woodcutting>b.wc,wp:'pine'},
  {t:'Press <kbd>K</kbd> to see all 24 skills. Click any skill for a guide to training it.',m:'Tap the star button to see all 24 skills.',go:()=>!$('#sktab').hidden||panelKind==='skills'||panelKind==='skill'},
- {t:'Crafting: walk to the forge, cooking fire or workbench in Ashford and press <kbd>E</kbd> to see what you can make.',m:'Crafting: walk to the forge, cooking fire or workbench and tap Use to see what you can make.',go:()=>panelKind==='craft'},
- {t:'Banking: the bank chest east of the market stall keeps up to everything you don’t carry. Open it.',m:'Banking: the bank chest east of the market stall keeps what you don’t carry. Open it.',go:()=>panelKind==='bank'},
+ {t:'Crafting: every workshop is a building you walk into. Follow the gold diamond to Torvald’s forge, go in through the door and press <kbd>E</kbd> at the forge to see what you can make. Workshops show as icons on the minimap.',m:'Crafting: follow the gold diamond to Torvald’s forge, go inside and tap Use at the forge. Workshops show as icons on the minimap.',go:()=>panelKind==='craft',wp:'forge'},
+ {t:'Banking: the bank chest inside the Bank keeps everything you don’t carry. Follow the gold diamond, go in and open it.',m:'Banking: the bank chest inside the Bank keeps what you don’t carry. Follow the gold diamond, go in and open it.',go:()=>panelKind==='bank',wp:'bank'},
  {t:'You are ready. Finish <b>Cold Hearths</b> for Maren, and press <kbd>H</kbd> any time for help.',m:'You are ready. Finish Cold Hearths for Maren. The Help button explains everything else.',go:b=>performance.now()-b.t>9000}];
 let tutB=null;const tutEl=$('#tut');
 function tutStart(i){S.tut=i;tutB={x:P.x,z:P.z,yaw:cam.yaw,pitch:cam.pitch,k:KILLS,wc:S.sx.woodcutting,t:performance.now()};tutShow()}
@@ -2221,16 +2224,17 @@ function useHint(e){const b=e.bld&&BLDI[e.bld];if(b)return `The ${e.name} is ins
 function segRect(ax,az,bx,bz,b){let t0=0,t1=1;const dx=bx-ax,dz=bz-az;for(const[p,q]of[[-dx,ax-b.x0],[dx,b.x1-ax],[-dz,az-b.z0],[dz,b.z1-az]]){if(Math.abs(p)<1e-9){if(q<0)return false}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return t1>t0&&t0<.92}
 const FADE_OP=.16;let CSFOCUS=null;
 function setSideFade(s,on){const m=s.mm&&s.mm.material;if(!m||!!s.f===on)return;s.f=on;m.transparent=on;m.opacity=on?FADE_OP:1;m.depthWrite=!on;m.needsUpdate=true}
-function fadeTick(){if(!S)return;const fo=CS&&CSFOCUS?CSFOCUS:P;if(fo.x<-400||inDungeon(fo.x)){for(const f of BFX)if(f.state){f.state=0;f.roofOff=false;f.roof.visible=f.roofBuilt!==false;for(const k in f.sides)setSideFade(f.sides[k],false);setFar(f,true)}return}
+function fadeTick(){if(!S)return;const fo=CS&&CSFOCUS?CSFOCUS:P;if(fo.x<-400||inDungeon(fo.x)){for(const f of BFX){if(f.state){f.state=0;f.roofOff=false;for(const k in f.sides)setSideFade(f.sides[k],false);setFar(f,true)}roofShow(f)}return}
  const pr=roomOf(fo.x,fo.z),cx=camera.position.x,cz=camera.position.z,cb=roomOf(cx,cz);
  for(const f of BFX){const b=f.b,dx=b.x-fo.x,dz=b.z-fo.z;let st=0;const d2=dx*dx+dz*dz;
   // interiors, stations and signs of distant buildings are not drawn (fewer draw calls, same look)
   const vi=d2<1024;if(f.vi!==vi){f.vi=vi;f.inner.visible=vi;for(const e of PROLE[b.id]||[])if(e.g)e.g.visible=vi}  if(d2<1600){if(pr===b)st=1;else if(cb===b||segRect(cx,cz,fo.x,fo.z,b))st=2}
   setFar(f,st===0);
-  {const vs=d2<3600&&st!==1&&!(b.sign&&Math.hypot(cx-b.sign.position.x,cz-b.sign.position.z)<4);if(b.sign&&b.sign.visible!==vs)b.sign.visible=vs}
-  if(st===f.state&&st!==1)continue;f.state=st;const on=st===0;f.roofOff=!on;f.roof.visible=on&&f.roofBuilt!==false;
+  f.roofOff=st!==0;roofShow(f);
+  if(st===f.state&&st!==1)continue;f.state=st;
   for(const k in f.sides){const s=f.sides[k];let fade=st===2;if(st===1){const n={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]}[k];fade=n[0]*(cx-b.x)+n[1]*(cz-b.z)>-.5}setSideFade(s,fade)}}}
 function tutLoc(){if(!S||typeof S.tut!=='number'||!TUT[S.tut]||!TUT[S.tut].wp)return null;const w=TUT[S.tut].wp;let b=null,bd=1e9;
+ if(w==='forge'){const e=inter.find(e=>e.id==='forge');return e?{x:e.x,z:e.z,n:'Forge'}:null}if(w==='bank')return BANKE?{x:BANKE.x,z:BANKE.z,n:'Bank chest'}:null;
  const arr=w==='slime'?mons.filter(m=>m.type==='slime'&&!m.dead):nodes.filter(n=>n.type===w&&n.alive);for(const e of arr){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e}}
  return b?{x:b.x,z:b.z,n:w==='slime'?'Meadow slime':'Pine tree'}:null}
 function doorRoute(t){if(!t||t.x<-400||inDungeon(t.x)||inDungeon(P.x)||P.x<-400)return t;const tb=roomOf(t.x,t.z),pb=roomOf(P.x,P.z);if(tb===pb)return t;
@@ -2557,7 +2561,7 @@ function openPanel(k,a){sfx('click');{const m=$('#more');if(m&&!m.hidden){m.hidd
 function closePanel(){if(panelKind==='trade'&&TR)mpSend({t:'tcancel'});panelKind=null;$('#panel').hidden=true}
 function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;{const bq=$('#bq');if(bq){bq.oninput=e=>{BQ=e.target.value;const p0=bq.selectionStart;refreshPanel();const n=$('#bq');n.focus();n.setSelectionRange(p0,p0)}}}{const mi=$('#mkid');if(mi){const keep=()=>{MKF.id=mi.value;MKF.n=+$('#mkn').value||1;MKF.p=+$('#mkp').value||0;MKF.o=$('#mko').value};mi.onchange=()=>{keep();if(mi.value&&!MKF.p){$('#mkp').value=ITEMS[mi.value].v;MKF.p=ITEMS[mi.value].v}};['#mkn','#mkp','#mko'].forEach(q=>$(q).onchange=keep)}}if(panelKind==='hero')heroPreview();
  if(panelKind==='map'){mapBind();drawMap();document.querySelectorAll('[data-lay]').forEach(cb=>cb.onchange=()=>{MAPV.lay[cb.dataset.lay]=cb.checked?1:0;drawMap()})}
- const ou=$('#opui');if(ou){ou.oninput=e=>{OPT.ui=+e.target.value;$('#opuiv').textContent=Math.round(OPT.ui*100)+'%';optSave()};$('#oppl').onchange=e=>{OPT.plates=e.target.value;optSave()};$('#opch').onchange=e=>{OPT.chat=e.target.value;optSave()};$('#opgx').onchange=e=>{OPT.gfx=e.target.value;optSave();gfxApply()};$('#opperf').onchange=e=>{OPT.perf=e.target.checked;optSave();if(!OPT.perf)$('#perf').hidden=true}}
+ const ou=$('#opui');if(ou){ou.oninput=e=>{OPT.ui=+e.target.value;$('#opuiv').textContent=Math.round(OPT.ui*100)+'%';optSave()};$('#oppl').onchange=e=>{OPT.plates=e.target.value;optSave()};$('#opch').onchange=e=>{OPT.chat=e.target.value;optSave()};$('#oprf').onchange=e=>{OPT.roofs=e.target.value;optSave();fadeTick()};$('#opgx').onchange=e=>{OPT.gfx=e.target.value;optSave();gfxApply()};$('#opperf').onchange=e=>{OPT.perf=e.target.checked;optSave();if(!OPT.perf)$('#perf').hidden=true}}
  const ao=$('#auon');if(ao){ao.onchange=()=>{AU.vol.on=ao.checked;auWake();auApply()};$('#aum').oninput=e=>{AU.vol.m=+e.target.value;auWake();auApply()};$('#aus').oninput=e=>{AU.vol.s=+e.target.value;auWake();auApply();sfx('click')}}}
 const inputsHTML=(inp)=>Object.entries(inp).map(([k,v])=>`<span style="color:${have(k)>=v?'#7fd36a':'#ff9a8a'}">${v} ${esc(ITEMS[k].n)} (${have(k)})</span>`).join(' · ');
 function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=maxCraft(r),lok=skLvl(r.sk)>=r.lvl,tk=TOOLFOR[r.sk],tok=toolOK(r.sk);
@@ -2651,6 +2655,7 @@ const render={
   const snd=`<h3>Sound</h3><div class="trow" style="flex-wrap:wrap;gap:10px"><label><input type="checkbox" id="auon" ${AU.vol.on?'checked':''}> Sound on</label><label>Music <input type="range" id="aum" min="0" max="1" step=".05" value="${AU.vol.m}"></label><label>Effects <input type="range" id="aus" min="0" max="1" step=".05" value="${AU.vol.s}"></label></div>`;
   return['Settings',`<h3>Interface</h3><div class="setg"><label>Interface size <input type="range" id="opui" min=".8" max="1.3" step=".05" value="${OPT.ui}"> <b id="opuiv">${Math.round(OPT.ui*100)}%</b></label>
   <label>Name labels <select id="oppl"><option value="all"${OPT.plates==='all'?' selected':''}>Everyone</option><option value="key"${OPT.plates==='key'?' selected':''}>Players, villagers and targets</option><option value="off"${OPT.plates==='off'?' selected':''}>Only my target</option></select></label>
+  <label>Roofs <select id="oprf"><option value="auto"${OPT.roofs!=='off'?' selected':''}>Hide only the building I am in</option><option value="off"${OPT.roofs==='off'?' selected':''}>Always hide all roofs</option></select></label>
   <label>Chat panel <select id="opch"><option value="open"${OPT.chat==='open'?' selected':''}>Open</option><option value="min"${OPT.chat==='min'?' selected':''}>Collapsed (latest line)</option></select></label>
   <label>Graphics <select id="opgx"><option value="auto"${OPT.gfx==='auto'?' selected':''}>Automatic</option><option value="high"${OPT.gfx==='high'?' selected':''}>High</option><option value="medium"${OPT.gfx==='medium'?' selected':''}>Medium</option><option value="low"${OPT.gfx==='low'?' selected':''}>Low (faster)</option></select></label><label><input type="checkbox" id="opperf" ${OPT.perf?'checked':''}> Show frame rate and draw calls</label></div>
   ${snd}<h3>Keys</h3><p class="m">Click a key, then press the new one. Esc cancels.</p><div class="keys">${Object.keys(KDEF).map(a=>`<div class="krow"><span>${KNAME[a]}</span><button class="kb${rebind===a?' wait':''}" data-act="rebind" data-id="${a}">${rebind===a?'Press a key…':keyLabel(KEYS[a])}</button></div>`).join('')}</div><p><button class="btn alt" data-act="keyreset">Reset keys</button></p>
@@ -2870,9 +2875,13 @@ const world=document.createElement('canvas');world.width=world.height=340;
 const world2=document.createElement('canvas');world2.width=world2.height=300;
 {const c=world2.getContext('2d'),im=c.createImageData(300,300);for(let py=0;py<300;py++)for(let px=0;px<300;px++){const x=OXC+px-150,z=py-150,col=groundColor(x,z,H(x,z));const i=(py*300+px)*4;im.data[i]=col.r*255;im.data[i+1]=col.g*255;im.data[i+2]=col.b*255;im.data[i+3]=255}c.putImageData(im,0,0)}
 const mini=$('#mini'),mc=mini.getContext('2d');
+// a small round icon (building services on the minimap and the world map)
+let MICN=0; // icons drawn (counted for the tests)
+function mapIcon(c,x,y,ch,col,r){MICN++;c.fillStyle='rgba(20,26,40,.92)';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.lineWidth=1.6;c.strokeStyle=col;c.stroke();c.fillStyle=col;c.font='bold '+Math.round(r*1.15)+'px "Segoe UI Symbol","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","DejaVu Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y+.5)}
 function drawMini(){const W=mini.width,s=W/90;mc.save();mc.fillStyle='#1a1012';mc.fillRect(0,0,W,W);mc.translate(W/2,W/2);
  if(inDungeon(P.x)){const D=dunAt(P.x);mc.fillStyle='#4a3a36';D.R.forEach(q=>{if(q.gate&&!gateOpen[q.gate])return;mc.fillRect((q.x0+D.dx-P.x)*s,(q.z0-P.z)*s,(q.x1-q.x0)*s,(q.z1-q.z0)*s)})}
  else if(P.x<-400)mc.drawImage(world2,(OXC-150-P.x)*s,(-150-P.z)*s,300*s,300*s);else mc.drawImage(world,(-170-P.x)*s,(-170-P.z)*s,340*s,340*s);
+ if(!inDungeon(P.x)&&P.x>-400)for(const b of BLD){const ic=ICONS[b.id];if(!ic)continue;const x=(b.x-P.x)*s,y=(b.z-P.z)*s;if(Math.abs(x)<W/2-6&&Math.abs(y)<W/2-6)mapIcon(mc,x,y,ic[0],ic[1],Math.max(6,W/26))}
  for(const m of mons)if(!m.dead){const x=(m.x-P.x)*s,y=(m.z-P.z)*s;if(Math.abs(x)<W/2&&Math.abs(y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc((b.x-P.x)*s,(b.z-P.z)*s,2.2,0,TAU);mc.fill()}
  for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle=inParty(r.id)?'#d0a8ff':'#9fe0a0';mc.beginPath();mc.arc((r.x-P.x)*s,(r.z-P.z)*s,3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
@@ -2894,6 +2903,7 @@ function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d'),
  const inW=wx=>w.img===world?(wx>-170&&wx<170):(wx<-400);
  if(w.img===world){
   if(L.places)MAPLAB.filter(l=>!(L.dungeons&&['Outlands Waygate','Cinder Hollow'].includes(l[0]))).forEach(([t,lx,lz])=>place(t,SX(lx),SY(lz),'#fff','13px Marcellus',1));
+  for(const b of BLD){const ic=ICONS[b.id];if(ic)mapIcon(x,SX(b.x),SY(b.z),ic[0],ic[1],7+Math.min(4,MAPV.z))}
   if(L.places&&w.img===world&&MAPV.z>=2.2)MAPBLD().forEach(([t,lx,lz])=>place(t,SX(lx),SY(lz),'#ffe9b0','11px Marcellus',3));
   if(L.dungeons){[['Cinder Hollow',0,-128,flag('hollow')?'#ff8a3d':'#a08070'],['Outlands Waygate',16,-36,'#b07aff']].forEach(([n,dx,dz,col])=>{icon(SX(dx),SY(dz),'⛩',col,9);place(n+(n==='Cinder Hollow'&&!flag('hollow')?' (sealed)':''),SX(dx),SY(dz)-15,col,'bold 12px Nunito Sans',3)})}
  }else{
@@ -2967,9 +2977,11 @@ function goInteract(ref){const r=ref.kind==='node'?(ref.def.sk==='fishing'?5.5:2
 /* ================= input ================= */
 const K={};let state='menu';
 /* player options (this browser): interface scale, nameplates, key bindings */
+// the physical key (e.code), so bindings keep working when the keyboard language changes (Arabic, French, ...)
+function keyOf(e){const c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(/^(Digit|Numpad)[0-9]$/.test(c))return c.slice(-1);if(c==='Space')return ' ';return (e.key||'').toLowerCase()}
 const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',use:'e',ab1:'1',ab2:'2',ab3:'3',ab4:'4',eat:'5',potion:'6',bomb:'7',target:'tab',bag:'i',tools:'t',skills:'k',quests:'l',map:'m',social:'o',ride:'r',pet:'p',guild:'g',help:'h',mute:'n',settings:'f10'};
 const KNAME={up:'Move forward',down:'Move back',left:'Move left',right:'Move right',jump:'Jump',use:'Interact / talk',ab1:'Ability 1',ab2:'Ability 2',ab3:'Ability 3',ab4:'Ability 4',eat:'Eat',potion:'Healing draught',bomb:'Throw bomb',target:'Next target',bag:'Bag and hero',tools:'Toolbelt',skills:'Skill grid',quests:'Quest journal',map:'World map',social:'Friends',ride:'Ride',pet:'Companion',guild:'Guild',help:'Help',mute:'Sound on/off',settings:'Settings'};
-const OPT=Object.assign({ui:1,plates:'all',keys:{},gfx:'auto',chat:matchMedia('(pointer:coarse)').matches?'min':'open'},(()=>{try{return JSON.parse(localStorage.getItem('jtr-opts')||'{}')}catch(e){return{}}})());
+const OPT=Object.assign({ui:1,plates:'all',roofs:'auto',keys:{},gfx:'auto',chat:matchMedia('(pointer:coarse)').matches?'min':'open'},(()=>{try{return JSON.parse(localStorage.getItem('jtr-opts')||'{}')}catch(e){return{}}})());
 const KEYS=Object.assign({},KDEF,OPT.keys);let rebind=null;
 function optSave(){OPT.keys={};for(const a in KEYS)if(KEYS[a]!==KDEF[a])OPT.keys[a]=KEYS[a];try{localStorage.setItem('jtr-opts',JSON.stringify(OPT))}catch(e){}optApply()}
 function gfxApply(){const q=OPT.gfx==='auto'?(matchMedia('(pointer:coarse)').matches||devicePixelRatio>2.5?'medium':'high'):OPT.gfx;
@@ -2980,14 +2992,14 @@ function gfxApply(){const q=OPT.gfx==='auto'?(matchMedia('(pointer:coarse)').mat
 let GFXQ='high';
 function optApply(){document.body.classList.toggle('touch',matchMedia('(pointer:coarse)').matches);document.documentElement.style.setProperty('--ui',OPT.ui);document.body.classList.toggle('chatmin',OPT.chat==='min')}
 const keyLabel=k=>k===' '?'Space':k==='tab'?'Tab':k.length===1?k.toUpperCase():k.replace(/^arrow/,'Arrow ').replace(/^f(\d+)$/,'F$1');
-addEventListener('keydown',e=>{if(rebind){e.preventDefault();e.stopPropagation();const k=e.key.toLowerCase();if(k!=='escape'){const old=Object.keys(KEYS).find(a=>KEYS[a]===k&&a!==rebind);if(old)KEYS[old]=KEYS[rebind];KEYS[rebind]=k;optSave()}rebind=null;refreshPanel()}},true);
-addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||rebind)return;const k=e.key.toLowerCase();if(state==='play'&&CS){e.preventDefault();if(k==='escape')csEnd(true);else if(k===' '||k==='enter')csNext();return}if(state==='play'&&DLG){e.preventDefault();if(k===' '||k==='enter'||k===KEYS.use)dNext();else if(k>='1'&&k<='4')dPick(+k-1);else if(k==='escape')closeDlg();return}K[k]=true;if(state!=='play')return;
+addEventListener('keydown',e=>{if(rebind){e.preventDefault();e.stopPropagation();const k=keyOf(e);if(k!=='escape'){const old=Object.keys(KEYS).find(a=>KEYS[a]===k&&a!==rebind);if(old)KEYS[old]=KEYS[rebind];KEYS[rebind]=k;optSave()}rebind=null;refreshPanel()}},true);
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||rebind)return;const k=keyOf(e);if(state==='play'&&CS){e.preventDefault();if(k==='escape')csEnd(true);else if(k===' '||k==='enter')csNext();return}if(state==='play'&&DLG){e.preventDefault();if(k===' '||k==='enter'||k===KEYS.use)dNext();else if(k>='1'&&k<='4')dPick(+k-1);else if(k==='escape')closeDlg();return}K[k]=true;if(state!=='play')return;
  const A=Object.keys(KEYS).find(a=>KEYS[a]===k),tog=p=>panelKind===p?closePanel():openPanel(p);
  if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}return}
  if(!A)return;if(A==='jump'||A==='target'||A==='settings')e.preventDefault();
  ({jump:()=>jump(),target:()=>tabTarget(),ab1:()=>useAbility(0),ab2:()=>useAbility(1),ab3:()=>useAbility(2),ab4:()=>useAbility(3),eat:eatBest,potion:drinkBest,bomb:throwBomb,use:interact,ride:toggleMount,
   mute:()=>{AU.vol.on=!AU.vol.on;auApply();toast(AU.vol.on?'Sound on':'Sound off')},guild:()=>tog('guild'),pet:()=>tog('pet'),skills:toggleSk,settings:()=>tog('settings'),bag:()=>tog('hero'),tools:()=>tog('tools'),quests:()=>tog('quests'),map:()=>tog('map'),help:()=>tog('help'),social:()=>tog('social')}[A]||(()=>{}))()});
-addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
+addEventListener('keyup',e=>{K[keyOf(e)]=false;K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
 function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;sfx('jump');P.vy=8;P.jy=.001;if(P.gather)stopGather()}
 $('#jumpb').onclick=()=>jump();$('#mountb').onclick=()=>toggleMount();
 function toggleSk(){const t=$('#sktab');t.hidden=!t.hidden;$('#more').hidden=true;$('#moreb').classList.remove('on');$('#skb').classList.toggle('on',!t.hidden);if(!t.hidden){skillTab();sfx('click')}}
@@ -3158,7 +3170,7 @@ function frame(now){
   MK.t+=dt;if(MK.t>1){MK.t=0;for(const k in MK.f)MK.f[k]+=(1-MK.f[k])*.01}if(T%90<dt)restock();
   saveT+=dt;if(saveT>15){saveT=0;save()}}
  updateMonsters(dt);updateBots(dt);mpTick(dt);updateFX(dt);updateLoot(dt);if(state==='play')updateMinion(dt);updateNodes(dt);anim.forEach(f=>f(T));animPlayer(dt);updateCamera(dt);
- renderer.render(scene,camera);PERF.calls=renderer.info.render.calls;PERF.tris=renderer.info.render.triangles;PERF.n++;PERF.acc+=dt;if(PERF.acc>=1){PERF.fps=Math.round(PERF.n/PERF.acc);PERF.n=0;PERF.acc=0;if(OPT.perf){const e=$('#perf');e.hidden=false;e.textContent=`${PERF.fps} fps · ${PERF.calls} draws · ${Math.round(PERF.tris/1000)}k tris · ${GFXQ}`}}overlay(dt);dTick(dt);
+ renderer.render(scene,camera);PERF.calls=renderer.info.render.calls;PERF.tris=renderer.info.render.triangles;PERF.n++;{const nw=performance.now();if(!PERF.t0)PERF.t0=nw;PERF.acc=(nw-PERF.t0)/1000}if(PERF.acc>=1){PERF.fps=Math.round(PERF.n/PERF.acc);PERF.n=0;PERF.acc=0;PERF.t0=performance.now();if(OPT.perf){const e=$('#perf');e.hidden=false;e.textContent=`${PERF.fps} fps · ${PERF.calls} draws · ${Math.round(PERF.tris/1000)}k tris · ${GFXQ}`}}overlay(dt);dTick(dt);
  if(state==='play'){hud();hovT+=dt;if(hovT>.08){hovT=0;hoverCheck()}acc+=dt;if(acc>.2){acc=0;drawMini()}}
  if(state==='play'){farmT+=dt;if(farmT>1){farmT=0;checkGoto();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));updateFarmLook();if(panelKind==='farm'||(panelKind==='hero'&&(P.might>0||P.stone>0)))refreshPanel()}if(skDirty){skT+=dt;if(skT>.5){skT=0;skDirty=false;skillTab();if(panelKind==='skills')refreshPanel()}}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').style.opacity=0}

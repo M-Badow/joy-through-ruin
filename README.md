@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.7**
+**Current version: v0.9.8**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.8 | [versions/v0.9.8](versions/v0.9.8/) | Roofs setting, walkable bridges, keys work in any keyboard language, map icons |
 | v0.9.7 | [versions/v0.9.7](versions/v0.9.7/) | Ashford rebuilt: 35 enterable buildings, crafting and bank indoors, bigger region |
 | v0.9.6.1 | [versions/v0.9.6.1](versions/v0.9.6.1/) | Fix: workshop signs show their icons again |
 | v0.9.6 | [versions/v0.9.6](versions/v0.9.6/) | Reliability, new first hour, 13 quests, player market, endgame at level 60 |
@@ -32,9 +33,16 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`).
 
 ## Changelog
+
+### v0.9.8
+- **New setting, Roofs:** choose "Always hide all roofs" to see into every building; the default still hides only the roof of the building you are in.
+- **Bridges and jetties are solid:** you walk on top of the deck instead of through it at water level.
+- **Key bindings work in any keyboard language:** keys are read by their position, so Arabic, French and other layouts keep W A S D, E and the rest working (rebinding also stores the physical key).
+- **No more floating signs over buildings:** workshops, shops and services now show as icons on the minimap and the world map.
+- The tutorial's crafting and banking steps lead you into the forge and the Bank; the performance overlay measures real time.
 
 ### v0.9.7
 - **Ashford rebuilt:** a 340 x 300 m region with the river, three bridges, Mirrorglass Lake, the ferry and Glimmer Isle, and a larger town of districts and lanes.
