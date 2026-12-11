@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.8**
+**Current version: v0.9.9**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.9 | [versions/v0.9.9](versions/v0.9.9/) | Town wall and gates, river water, bridges and roofs fixed, chat history, no bots |
 | v0.9.8 | [versions/v0.9.8](versions/v0.9.8/) | Roofs setting, walkable bridges, keys work in any keyboard language, map icons |
 | v0.9.7 | [versions/v0.9.7](versions/v0.9.7/) | Ashford rebuilt: 35 enterable buildings, crafting and bank indoors, bigger region |
 | v0.9.6.1 | [versions/v0.9.6.1](versions/v0.9.6.1/) | Fix: workshop signs show their icons again |
@@ -33,9 +34,18 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`).
 
 ## Changelog
+
+### v0.9.9
+- **Town wall:** Ashford is now surrounded by one connected wall with towers. You leave town only through its nine gates, one wherever a road or trail goes out; the wall stops at the lake and the river.
+- **The river has water** along its whole length (it was drawn upside down before, so it looked dry from above).
+- **Bridges** slope from bank to bank with a gentle arch, so both ends meet the ground.
+- **Roofs** sit exactly on the walls of every building, with an even overhang (they were skewed on buildings that are not square).
+- **Chat history:** scroll up in the chat with the mouse wheel, by dragging or by swiping to read the last 200 lines; new messages do not pull you back down while you read.
+- **Farms** by the river moved back so the beds stay clear of the water.
+- **No more computer-controlled players (bots):** the people you see are real players.
 
 ### v0.9.8
 - **New setting, Roofs:** choose "Always hide all roofs" to see into every building; the default still hides only the roof of the building you are in.

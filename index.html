@@ -135,8 +135,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #tracker [data-q]{cursor:pointer;border-radius:4px;padding:2px 4px;margin-left:-4px}#tracker [data-q]:hover{background:rgba(0,0,0,.35)}#tracker [data-q]:hover b{text-decoration:underline}#tracker .trk b::before{content:"◆ ";font-size:10px;vertical-align:1px}
 #leftcol{top:146px;left:14px}#buffs{position:fixed;left:14px;top:112px;display:flex;gap:5px;pointer-events:auto}#buffs .bf{position:relative;width:28px;height:28px;border-radius:5px;border:1px solid #c9a45a;background:#0b0f18;display:grid;place-items:center;font-size:15px}#buffs .bf i{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);font:800 10px 'Nunito Sans';font-style:normal;color:#ffe9b0;text-shadow:0 1px 2px #000;white-space:nowrap}
 body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min-height:0}
-#chatp{left:14px;bottom:14px;width:min(380px,40vw);border-radius:6px;padding:8px 10px;pointer-events:none;z-index:4}
-#log{position:static;width:auto;min-height:72px;max-height:150px;overflow:hidden;font-size:13px;line-height:1.38;display:flex;flex-direction:column;justify-content:flex-end}
+#chatp{left:14px;bottom:14px;width:min(380px,40vw);border-radius:6px;padding:8px 10px;pointer-events:auto;z-index:4}
+#log{position:static;width:auto;min-height:72px;max-height:150px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;font-size:13px;line-height:1.38;scrollbar-width:thin;scrollbar-color:rgba(227,194,122,.45) transparent;padding-right:4px}#log::-webkit-scrollbar{width:6px}#log::-webkit-scrollbar-thumb{background:rgba(227,194,122,.45);border-radius:3px}#log::before{content:'';display:block;height:0}
 #log div{opacity:1!important}
 #chatbtn{position:static;display:block;width:100%;margin-top:6px;pointer-events:auto;text-align:left;font:13px "Nunito Sans";color:#8f8670;background:rgba(5,8,14,.7);border:1px solid rgba(227,194,122,.35);border-radius:4px;min-height:30px;padding:4px 10px}
 #chatbox{position:static;width:auto;margin-top:6px;pointer-events:auto}
@@ -845,7 +845,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=8,GAME_V='0.9.8';
+const SAVE_V=8,GAME_V='0.9.9';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1071,7 +1071,7 @@ const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of
  ...COLL.map(([k,n,l])=>['col_'+k,n,`Collect: ${l.map(i=>ITEMS[i]?ITEMS[i].n:i).join(', ')}`,()=>colDone(k)])].filter(a=>a[2]);
 function achCheck(){if(!S||state!=='play')return;S.ach=S.ach||{};let got=0;for(const[id,n,d,t,ti]of ACH){if(S.ach[id])continue;let ok=false;try{ok=t()}catch(e){}if(ok){S.ach[id]=Date.now();got++;toast(`Achievement: ${n}`);msg(`Achievement unlocked: ${n}. ${d}.${ti?` New title: “${ti}”.`:''}`,'#ffd166');sfx('quest')}}if(got){save();if(panelKind==='ach')refreshPanel()}}
 setInterval(achCheck,4000);
-function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=mpOn?`${n+1} real player${n?'s':''} online · ${BOTS.length} bots`:`${BOTS.length+1} players online`}
+function onlineCount(){const n=Object.keys(MPL).length;$('#online').textContent=mpOn?`${n+1} player${n?'s':''} online`:'Offline'}
 function mpConnect(){if(!ONLINE||!TOKEN||mpWS||KICKED)return;let ws;try{ws=new WebSocket(MP_URL)}catch(e){mpLater();return}mpWS=ws;
  ws.onopen=()=>ws.send(JSON.stringify({t:'auth',token:TOKEN}));
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}mpMsg(m)};
@@ -1230,7 +1230,10 @@ const RIV=RG.river,rx=z=>{for(let j=1;j<RIV.length;j++){const[a,b]=RIV[j-1],[x,y
 const LAKE={x:10,z:95},LAKE_R=39.5,ISLE_R=10.5;
 const inTown=(x,z)=>x>-400&&x<400&&Math.abs(x)<80&&Math.abs(z)<57;
 const water=(x,z)=>{if(x<-400||x>400)return false;const dl=Math.hypot(x-LAKE.x,z-LAKE.z);return (z<61&&z>-160&&Math.abs(x-rx(z))<4.55)||(dl<LAKE_R&&dl>ISLE_R)};
-const DECKS=[];const onDeck=(x,z)=>{for(const d of DECKS)if(x>=d.x0&&x<=d.x1&&z>=d.z0&&z<=d.z1)return d;return null};
+const DECKS=[];
+// height of a bridge deck at a point: straight from one bank to the other plus a gentle arch; jetties are flat
+const deckY=(d,x,z)=>{if(d.yL===undefined)return d.y;const t=clamp((x-d.x0)/(d.x1-d.x0),0,1);return d.yL+(d.yR-d.yL)*t+d.arch*Math.sin(Math.PI*t)};
+const onDeck=(x,z)=>{for(const d of DECKS)if(x>=d.x0&&x<=d.x1&&z>=d.z0&&z<=d.z1)return d;return null};
 function Hcore(x,z){const d=Math.hypot(x,z);
  let h=Math.sin(x*.05)*Math.cos(z*.045)*2.2+Math.sin(x*.13+z*.07)*.8;
  h+=7*Math.exp(-((x-95)**2+(z+85)**2)/1600);
@@ -1292,7 +1295,7 @@ const ground=[];
  const wm=new THREE.MeshStandardMaterial({color:0x3a9ad9,transparent:true,opacity:.82,roughness:.3,flatShading:true});
  const w=new THREE.Mesh(new THREE.CircleGeometry(42.5,56),wm);w.rotation.x=-Math.PI/2;w.position.set(LAKE.x,-1.2,LAKE.z);scene.add(w);
  // the river: a ribbon of water following the channel from the northern hills into the lake
- {const P_=[];for(let z=-160;z<60;z+=2){const a=rx(z),b=rx(z+2),hw=5.4;P_.push(a-hw,-1.2,z,a+hw,-1.2,z,b+hw,-1.2,z+2,a-hw,-1.2,z,b+hw,-1.2,z+2,b-hw,-1.2,z+2)}
+ {const P_=[];for(let z=-160;z<60;z+=2){const a=rx(z),b=rx(z+2),hw=5.4;P_.push(a-hw,-1.2,z,b+hw,-1.2,z+2,a+hw,-1.2,z,a-hw,-1.2,z,b-hw,-1.2,z+2,b+hw,-1.2,z+2)}
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));rg.computeVertexNormals();const rm=new THREE.Mesh(rg,wm);scene.add(rm)}
  // roads and trails as flat ribbons laid over the ground
  {const P_=[],C_=[],cA=new THREE.Color(0xb99a6a),cB=new THREE.Color(0xa88e64);
@@ -1309,7 +1312,7 @@ const OB=[]; // circle obstacles
 const nodes=[],inter=[],npcs={},anim=[];
 const DX=600; // dungeon offset
 const inDungeon=x=>x>400;
-const gy=(x,z)=>{if(inDungeon(x))return 0;const h=H(x,z),d=onDeck(x,z);return d?Math.max(h,d.y):h};
+const gy=(x,z)=>{if(inDungeon(x))return 0;const h=H(x,z),d=onDeck(x,z);return d?Math.max(h,deckY(d,x,z)):h};
 function addTree(type,x,z){
  const g=new THREE.Group(),y=H(x,z),s=rr(.85,1.2);g.position.set(x,y,z);g.rotation.y=rr(0,TAU);
  const trunk=part(GCy,0x6b4526,.22*s,1.6*s,.22*s,0,.8*s,0);g.add(trunk);
@@ -1447,6 +1450,11 @@ F_.logs=()=>{const a=[];for(let i=0;i<5;i++){const m=part(GCy,0x8a5a32,.3,1.8,.3
 F_.sheep=()=>[part(GS,0xf3ead9,.8,.6,1,0,.6,0),part(GS,0x3a3030,.3,.3,.35,0,.75,.55),...[[-.2,-.3],[.2,-.3],[-.2,.3],[.2,.3]].map(([a,c])=>part(GB,0x3a3030,.08,.4,.08,a,.2,c))];
 const BFX=[]; // per building fade state
 let FORGE_POS={x:-20,z:-18};
+// a hip roof over a w x d rectangle: two sloping sides along the long walls and two triangular ends, apex ridge height h
+function hipRoof(w,d,h){const L=Math.max(w,d)/2,Sx=Math.min(w,d)/2,r=Math.max(0,L-Sx),c=[[-L,0,Sx],[L,0,Sx],[L,0,-Sx],[-L,0,-Sx]],q1=[-r,h,0],q2=[r,h,0];
+ const T=[c[0],c[1],q2, c[0],q2,q1, c[2],c[3],q1, c[2],q1,q2, c[1],c[2],q2, c[3],c[0],q1, c[0],c[3],c[2], c[0],c[2],c[1]];const P_=[];
+ for(const v of T){if(w>=d)P_.push(v[0],v[1],v[2]);else P_.push(v[2],v[1],-v[0])}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.computeVertexNormals();return g}
 function buildBuilding(b){
  const WH=b.col==='tower'?3.4:clamp(b.h*.5,2.8,3.6),t=.3,y0=b.base,wc=WALLC[b.col],stage=b.id==='H07'?2:0;
  const sides={};
@@ -1471,7 +1479,7 @@ function buildBuilding(b){
  const roof=new THREE.Group(),rc=ROOFC[b.col];
  if(b.col==='tower'){roof.add(part(GB,0x8a847c,b.w,b.h-WH-2.4,b.d,b.x,y0+WH+(b.h-WH-2.4)/2,b.z),part(GB,0x6a645c,b.w+.6,.5,b.d+.6,b.x,y0+b.h-2.2,b.z));
   for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1]])roof.add(part(GB,0x8a847c,.7,.9,.7,b.x+a*(b.w/2),y0+b.h-1.6,b.z+c*(b.d/2)));const cap=part(GC,0x34406a,b.w*.8,2,b.d*.8,b.x,y0+b.h-.4,b.z);cap.geometry=new THREE.ConeGeometry(1,1,4);cap.rotation.y=Math.PI/4;roof.add(cap)}
- else{const rh=Math.max(1.8,b.h-WH),cone=part(GC,rc,(b.w+.9)/1.414,rh,(b.d+.9)/1.414,b.x,y0+WH+rh/2,b.z);cone.geometry=new THREE.ConeGeometry(1,1,4);cone.rotation.y=Math.PI/4;roof.add(cone);
+ else{const rh=Math.max(1.8,b.h-WH),cone=part(GB,rc,1,1,1,b.x,y0+WH+.15,b.z);cone.geometry=hipRoof(b.w+.9,b.d+.9,rh);roof.add(cone);
   roof.add(part(GB,0x5a3a20,b.w+.5,.2,b.d+.5,b.x,y0+WH+.05,b.z))}
  const rm=mergeMeshes(roof.children.slice(),roof);scene.add(roof);
  // furnishings and the building's job
@@ -1596,6 +1604,8 @@ const shoreAt=ang=>{let r=10;while(r<46&&H(LAKE.x+Math.cos(ang)*r,LAKE.z+Math.si
 npc('aldous','Brother Aldous',LOOK(0x6b5a3a,0xb8b8b8,0xd9b08a,0x4a3a2c),-42,-30,2.2,()=>talkTo('aldous'),'Talk to Brother Aldous');
 npc('sela','Sela the Herbalist',LOOK(0x4a7a3a,0x3a2a1a,0xe0b890,0x3a4a2a),-56,72,-.6,()=>talkTo('sela'),'Talk to Sela');
 function boat(x,z,rot){const g=new THREE.Group();g.position.set(x,-1.15,z);g.rotation.y=rot;g.add(part(GB,0x7a4a26,1.4,.4,3.2,0,0,0),part(GB,0x9a6a3e,.15,.5,3.2,-.7,.2,0),part(GB,0x9a6a3e,.15,.5,3.2,.7,.2,0),part(GB,0x5a3a1a,1.2,.12,.4,0,.25,.4));scene.add(g);anim.push(t=>{g.position.y=-1.15+Math.sin(t*1.5+x)*.06;g.rotation.z=Math.sin(t*1.1+z)*.04});return g}
+// beds the plan puts on the river bank move east so they stay 4.5 m clear of the water
+const FARMSHIFT={'Crop bed':[3.7,0],'Flax bed':[5.5,5]};
 const SCN=new THREE.Group();scene.add(SCN); // static scenery, merged into 40 m chunks below
 BLD.forEach(buildBuilding);
 // decorative trees (not choppable) and every gathering node from the plan
@@ -1608,15 +1618,39 @@ function fishAt(type,x,z){const g=new THREE.Group();g.position.set(x,-1.15,z);co
 RG.N.forEach(([t,x,z])=>{if(['pine','oak','ash'].includes(t))addTree(t,x,z);else if(['copper','iron','emberite'].includes(t))addRock(t,x,z);else if(['sunleaf','moonpetal','emberbloom'].includes(t))addHerb(t,x,z);else if(['rabbit','fox','salamander'].includes(t))addBurrow(t,x,z);else fishAt(t,x,z)});
 // bridges and decks over the river and the lake
 const DECKMAT=0x8a5a32;
-RG.BR.forEach(([id,n,x,z,w,d])=>{const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y=Math.max(H(x0-1,z),H(x1+1,z),-.7)+.18;DECKS.push({x0,x1,z0,z1,y,n});
- const g=new THREE.Group();g.add(part(GB,DECKMAT,w,.3,d,x,y-.15,z));for(let i=-w/2+.5;i<w/2;i+=1)g.add(part(GB,0x7a4a26,.08,.31,d,x+i,y-.14,z));
- [z0+.15,z1-.15].forEach(zz=>{g.add(part(GB,0x6b4526,w,.12,.15,x,y+.9,zz));for(let i=-w/2;i<=w/2+.01;i+=2)g.add(part(GB,0x6b4526,.16,1,.16,x+i,y+.45,zz))});
- [-w/2+1.5,w/2-1.5].forEach(o=>g.add(part(GB,0x5a3a20,.3,2.4,.3,x+o,y-1.2,z0+.4),part(GB,0x5a3a20,.3,2.4,.3,x+o,y-1.2,z1-.4)));mergeMeshes(g.children.slice(),g);scene.add(g);
- [z0+.15,z1-.15].forEach(zz=>addWall(x0,x1,zz-.08,zz+.08,id))});
+RG.BR.forEach(([id,n,x,z,w,d])=>{const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,yL=H(x0,z)+.04,yR=H(x1,z)+.04,arch=Math.max(.35,-1.2+.9-Math.min(yL,yR)*.5);
+ const dk={x0,x1,z0,z1,yL,yR,arch,n};dk.y=Math.max(yL,yR)+arch;DECKS.push(dk);const Y=xx=>deckY(dk,xx,z);
+ const g=new THREE.Group(),N=Math.ceil(w/1.0),seg=w/N;
+ for(let i=0;i<N;i++){const xa=x0+i*seg,xb=xa+seg,ya=Y(xa),yb=Y(xb),len=Math.hypot(seg,yb-ya),a=Math.atan2(yb-ya,seg),xm=(xa+xb)/2,ym=(ya+yb)/2;
+  const pl=part(GB,DECKMAT,len+.04,.3,d,xm,ym-.15,z);pl.rotation.z=a;g.add(pl);const sl=part(GB,0x7a4a26,.08,.31,d,xm,ym-.14,z);sl.rotation.z=a;g.add(sl);
+  [z0+.15,z1-.15].forEach(zz=>{const r=part(GB,0x6b4526,len+.04,.12,.15,xm,ym+.9,zz);r.rotation.z=a;g.add(r)})}
+ for(let i=0;i<=N;i+=2){const xx=x0+i*seg;[z0+.15,z1-.15].forEach(zz=>g.add(part(GB,0x6b4526,.16,1,.16,xx,Y(xx)+.45,zz)))}
+ [-w/2+2.5,w/2-2.5].forEach(o=>{const xx=x+o,top=Y(xx)-.3,bot=Math.min(H(xx,z),-2.4)-.3,hh=top-bot;g.add(part(GB,0x5a3a20,.3,hh,.3,xx,bot+hh/2,z0+.4),part(GB,0x5a3a20,.3,hh,.3,xx,bot+hh/2,z1-.4))});
+ mergeMeshes(g.children.slice(),g);scene.add(g);
+ [z0+.15,z1-.15].forEach(zz=>addWall(x0+.6,x1-.6,zz-.08,zz+.08,id))});
 RG.TR.forEach(([id,n,x,z,w,d])=>{if(id!=='T03'&&id!=='T07')return;const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y=Math.max(id==='T03'?H(x,z0-.5):H(x,z1+.5),-.65)+.12;DECKS.push({x0,x1,z0,z1,y,n});
  const g=new THREE.Group();g.add(part(GB,DECKMAT,w,.25,d,x,y-.12,z));for(let i=-d/2+.5;i<d/2;i+=2)[-w/2+.2,w/2-.2].forEach(o=>g.add(part(GCy,0x5a3a1a,.12,2,.12,x+o,y-1,z+i)));mergeMeshes(g.children.slice(),g);scene.add(g)});
 // terrace walls, crates, lantern posts, market stalls
-RG.V.forEach(([x,z,w,d])=>{const y=H(x,z),m=part(GB,0x958c78,w,3.5,d,x,y+1.2,z);SCN.add(m);addWall(x-w/2,x+w/2,z-d/2,z+d/2,'V')});
+// the town wall: one closed ring along the edge of Ashford; you leave town only through its gates (roads and trails), and it stops at the lake and the river
+const TWX=80,TWZ=57,GATES=[['N',0,6],['W',-16,6],['W',-45,5],['W',31,5],['E',-3,6],['E',-39,5],['E',33,5],['S',59.2,5],['S',-40,5]];
+const inGate=(side,u)=>GATES.some(([g,c,w])=>g===side&&Math.abs(u-c)<w/2+.4);
+(function townWall(){const WHT=3.4,TH=1.1,sides=[['N',-TWX,TWX,u=>[u,-TWZ]],['S',-TWX,TWX,u=>[u,TWZ]],['W',-TWZ,TWZ,u=>[-TWX,u]],['E',-TWZ,TWZ,u=>[TWX,u]]];
+ for(const[side,a,b,pt]of sides){let run=null;const flush=()=>{if(!run)return;const[p0,p1]=[pt(run[0]),pt(run[1])];const x0=Math.min(p0[0],p1[0])-(side==='W'||side==='E'?TH/2:0),x1=Math.max(p0[0],p1[0])+(side==='W'||side==='E'?TH/2:0),z0=Math.min(p0[1],p1[1])-(side==='N'||side==='S'?TH/2:0),z1=Math.max(p0[1],p1[1])+(side==='N'||side==='S'?TH/2:0);addWall(x0,x1,z0,z1,'TW');run=null};
+  const out={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]}[side],nearW=m=>{const[x,z]=pt(m);for(let k=0;k<=3;k+=.5)if(water(x+out[0]*k,z+out[1]*k))return true;return false};
+  // where the lake or river comes within 3 m outside, the water is the wall: leave the shore open and close the ends with a short spur down to the water
+  const spur=m=>{const[x,z]=pt(m);for(let k=0;k<=3.5;k+=1){const px=x+out[0]*(k+.5),pz=z+out[1]*(k+.5);if(water(px,pz))break;SCN.add(part(GB,0x9a9284,TH,WHT+1.2,TH,px,H(px,pz)+WHT/2-.6,pz));addWall(px-TH/2-.05,px+TH/2+.05,pz-TH/2-.55,pz+TH/2+.55,'TW')}};
+  let prevSkip=null;
+  for(let u=a;u<b;u+=1){const m=u+.5,[x,z]=pt(m),wet=!inGate(side,m)&&(water(x,z)||nearW(m));if(prevSkip!==null&&wet!==prevSkip&&!inGate(side,m)&&!inGate(side,m-1))spur(wet?m-.5:m-.5);prevSkip=wet;if(inGate(side,m)||wet){flush();continue}
+   const y=Math.min(H(...pt(u)),H(...pt(u+1)),H(x,z)),hor=side==='N'||side==='S';SCN.add(part(GB,0x9a9284,hor?1.02:TH,WHT+1.2,hor?TH:1.02,x,y+WHT/2-.6,z));
+   if(Math.floor(u)%2===0)SCN.add(part(GB,0x8a8274,hor?.6:TH+.12,.6,hor?TH+.12:.6,x,y+WHT-.3+.3,z));
+   if(!run)run=[u,u+1];else run[1]=u+1}flush()}
+ // towers at the corners and on each side of every gate
+ const tower=(x,z)=>{const y=H(x,z);SCN.add(part(GB,0x8a8274,2.2,WHT+2.4,2.2,x,y+WHT/2+.4,z),part(GB,0x6a645c,2.6,.5,2.6,x,y+WHT+1.8,z));addWall(x-1.1,x+1.1,z-1.1,z+1.1,'TW')};
+ [[-TWX,-TWZ],[TWX,-TWZ],[-TWX,TWZ],[TWX,TWZ]].forEach(([x,z])=>{if(!water(x,z))tower(x,z)});
+ for(const[g,c,w]of GATES){const hor=g==='N'||g==='S',bx=g==='W'?-TWX:g==='E'?TWX:0,bz=g==='N'?-TWZ:g==='S'?TWZ:0;
+  const p=o=>hor?[c+o,bz]:[bx,c+o];const A=p(-w/2-1.1),B=p(w/2+1.1);tower(...A);tower(...B);
+  const y=Math.max(H(...A),H(...B)),mid=p(0);SCN.add(part(GB,0x6b4526,hor?w+2.2:1.3,.7,hor?1.3:w+2.2,mid[0],y+WHT+.9,mid[1]))}
+})();
 RG.C.forEach(([x0,z0])=>{const[x,z]=clearOfDoors(x0,z0,.6,'crate');SCN.add(part(GB,0x8a6238,.95,.95,.95,x,H(x,z)+.47,z));OB.push({x,z,r:.6})});
 RG.L.forEach(([x0,z0])=>{const[x,z]=clearOfDoors(x0,z0,.4,'lantern');const g=new THREE.Group();g.position.set(x,H(x,z),z);g.add(part(GCy,0x4a3a2c,.09,3,.09,0,1.5,0),part(GB,0x4a3a2c,.5,.08,.08,.22,2.95,0));const l=part(GB,0xffd27a,.3,.38,.3,.42,2.7,0,{emissive:0xffb340,emissiveIntensity:.9});l.castShadow=false;g.add(l);SCN.add(g);OB.push({x,z,r:.25})});
 RG.ST.forEach(([n,x0,z0])=>{const[x,z]=clearOfDoors(x0,z0,1.6,n);const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=Math.PI/2;const c={'Gem stall':0x2f6a9a,'Cloth stall':0xb84a5a,'Produce stall':0x4a9a3a,'Fish stall':0x3a8ab8,'Seed stall':0xc8a040}[n]||0x8a5a32;
@@ -1624,7 +1658,7 @@ RG.ST.forEach(([n,x0,z0])=>{const[x,z]=clearOfDoors(x0,z0,1.6,n);const g=new THR
  g.add(part(GB,c,.4,.3,.4,-.8,1.05,0),part(GB,0xd9823e,.4,.3,.4,0,1.05,0),part(GB,0xffd166,.4,.3,.4,.8,1.05,0));mergeMeshes(g.children.slice(),g);SCN.add(g);addWall(x-.75,x+.75,z-1.7,z+1.7,'stall')});
 // farms: crop and flax beds, the orchard, and the four starter plots used for farming
 const FARM={x:55,z:9},farmPlants=[];
-RG.F.forEach(([n,x0,z0,w,d])=>{if(n==='Starter plot'||n==='Granary'||n==='Sheep barn')return;const[x,z]=clearOfDoors(x0,z0,Math.max(w,d)/2,n);const y=H(x,z);
+RG.F.forEach(([n,x0,z0,w,d])=>{if(n==='Starter plot'||n==='Granary'||n==='Sheep barn')return;if(FARMSHIFT[n]){x0+=FARMSHIFT[n][0];z0+=FARMSHIFT[n][1]}const[x,z]=clearOfDoors(x0,z0,Math.max(w,d)/2,n);const y=H(x,z);
  if(n==='Apple tree'){const g=new THREE.Group();g.position.set(x,y,z);g.add(part(GCy,0x6b4526,.22,1.6,.22,0,.8,0),part(GS,0x5f9a40,1.8,1.5,1.8,0,2.5,0));for(let i=0;i<5;i++)g.add(part(GS,0xd8402a,.18,.18,.18,Math.cos(i*1.3)*.9,2.4+(i%2)*.4,Math.sin(i*1.3)*.9));mergeMeshes(g.children.slice(),g);SCN.add(g);OB.push({x,z,r:.5});return}
  const g=new THREE.Group();g.position.set(x,y,z);const s=part(GB,0x6a4424,w,.3,d,0,.05,0);s.castShadow=false;g.add(s);const c=n==='Flax bed'?0x7a9ad8:0x8ac04a;for(let i=-w/2+.6;i<w/2;i+=.9)for(let j=-d/2+.6;j<d/2;j+=.9)g.add(part(GC,c,.2,.6,.2,i,.45,j));mergeMeshes(g.children.slice(),g);SCN.add(g)});
 {const g=new THREE.Group();scene.add(g);const plots=RG.F.filter(f=>f[0]==='Starter plot').sort((a,b)=>a[2]-b[2]||a[1]-b[1]);
@@ -1986,7 +2020,8 @@ let CONF={k:'',t:0};function confirmAsk(q){const now=Date.now();if(CONF.k===q&&n
 const ERRLOG=[];try{ERRLOG.push(...JSON.parse(sessionStorage.getItem('jtr-err')||'[]'))}catch(e){}
 function logErr(t){ERRLOG.push(new Date().toISOString().slice(11,19)+' '+String(t).slice(0,240));while(ERRLOG.length>30)ERRLOG.shift();try{sessionStorage.setItem('jtr-err',JSON.stringify(ERRLOG))}catch(e){}}
 addEventListener('error',e=>logErr((e.message||'error')+(e.filename?' @'+(e.lineno||''):'')));addEventListener('unhandledrejection',e=>logErr('promise: '+(e.reason&&e.reason.message||e.reason)));
-const LOGH=[];function msg(t,c){LOGH.push(t);if(LOGH.length>60)LOGH.shift();const e=document.createElement('div');e.textContent=t;if(c)e.style.color=c;logEl.appendChild(e);while(logEl.children.length>8)logEl.firstChild.remove()}
+// the chat keeps the last 200 lines: scroll up (wheel, drag or swipe) to read older ones; new lines only scroll it down while you are at the bottom
+const LOGH=[];function msg(t,c){LOGH.push(t);if(LOGH.length>200)LOGH.shift();const atEnd=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<24;const e=document.createElement('div');e.textContent=t;if(c)e.style.color=c;logEl.appendChild(e);while(logEl.children.length>200)logEl.firstChild.remove();if(atEnd)logEl.scrollTop=logEl.scrollHeight}
 let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;toastT=2.6}
 
 /* ================= progression ================= */
@@ -2375,7 +2410,7 @@ function updateMinion(dt){const m=minion;if(!m)return;m.t-=dt;if(m.t<=0||P.dead|
  m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*10):0,u=m.U.fig;u.legL.rotation.x=w*.7;u.legR.rotation.x=-w*.7;u.armR.rotation.x=m.swing>0?-Math.sin(m.swing/.4*Math.PI)*1.8:w*.5}
 
 /* ===== bot players: computer-controlled characters that share the world ===== */
-const BOT_NAMES=['Kaelith (bot)','Bramblewick (bot)','Tovrin (bot)','MossyFen (bot)','Ashveil (bot)'];
+const BOT_NAMES=[]; // v0.9.9: computer-controlled players removed
 const BOTS=[];
 const WTIER={warrior:['copper_sword','iron_sword','emberite_sword'],mage:['pine_staff','oak_staff','ash_staff'],ranger:['pine_bow','oak_bow','ash_bow'],priest:['copper_mace','iron_mace','emberite_mace'],assassin:['copper_dagger','iron_dagger','emberite_dagger'],necromancer:['pine_staff','oak_staff','ash_staff']};
 const tierOf=l=>l>=20?2:l>=10?1:0;
@@ -2389,7 +2424,7 @@ const CHAT={idle:['anyone up for the Hollow later?','wts iron bars, cheap','wher
  hunt:['this one hits hard','need heals lol','xp is slow here','anyone seen Grimfang?','almost levelled','loot is trash today','pulled too many, oops']};
 function chatMsg(n,t){if(state==='play')msg(`[${n}]: ${t}`,'#8fd0ff')}
 function botChat(b,line){const pool=CHAT[b.act?b.act.t:'idle']||CHAT.idle;chatMsg(b.name,line||pool[Math.floor(Math.random()*pool.length)])}
-function botCongrats(){if(Math.random()<.6){const b=BOTS[Math.floor(Math.random()*BOTS.length)];setTimeout(()=>chatMsg(b.name,['gz','grats!','nice one','gz :)','congrats'][Math.floor(Math.random()*5)]),800+Math.random()*2000)}}
+function botCongrats(){if(BOTS.length&&Math.random()<.6){const b=BOTS[Math.floor(Math.random()*BOTS.length)];setTimeout(()=>chatMsg(b.name,['gz','grats!','nice one','gz :)','congrats'][Math.floor(Math.random()*5)]),800+Math.random()*2000)}}
 function botPick(b){const r=Math.random(),L=b.lvl,idle=()=>({t:'idle',x:rnd(-14,14),z:rnd(-14,14),dur:rnd(20,50)});
  if(r<.25||(mpOn&&r>=.55))return idle();
  if(r<.55){const sk=['woodcutting','mining','fishing'][Math.floor(Math.random()*3)],types=Object.keys(NODES).filter(t=>NODES[t].sk===sk&&NODES[t].req<=L&&t!=='starlight'),t=types[Math.floor(Math.random()*types.length)],ns=nodes.filter(n=>n.type===t&&n.alive&&!(n.x<-100&&n.z<-100));
