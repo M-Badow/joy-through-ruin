@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.9**
+**Current version: v0.9.12**
 
 ## Play
 
@@ -14,6 +14,9 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.12 | [versions/v0.9.12](versions/v0.9.12/) | Ability hover cards, minimap zoom, XP progress pop-ups |
+| v0.9.11 | [versions/v0.9.11](versions/v0.9.11/) | OSRS-style bag, bank limit, rotating minimap, quest-only items, fairer monsters |
+| v0.9.10 | [versions/v0.9.10](versions/v0.9.10/) | NPCs walk around their part of town |
 | v0.9.9 | [versions/v0.9.9](versions/v0.9.9/) | Town wall and gates, river water, bridges and roofs fixed, chat history, no bots |
 | v0.9.8 | [versions/v0.9.8](versions/v0.9.8/) | Roofs setting, walkable bridges, keys work in any keyboard language, map icons |
 | v0.9.7 | [versions/v0.9.7](versions/v0.9.7/) | Ashford rebuilt: 35 enterable buildings, crafting and bank indoors, bigger region |
@@ -34,9 +37,28 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`).
 
 ## Changelog
+
+### v0.9.12
+- **Ability cards:** hover over any ability on the bar to see what it does, its cost, cooldown and key; while it cools down the card counts down. The Eat, Potion and Bomb buttons show what they would use.
+- **Minimap zoom:** + and − buttons on the minimap, or the mouse wheel over it, zoom from 0.5× to 3×; the zoom is remembered.
+- **XP progress pop-ups:** whenever you earn XP, a card at the top centre shows that skill's level, the XP just earned and how far you are through the level (the new part of the bar glows). Up to three skills show at once and fade after a few seconds; a level-up lights the card. They can be turned off in Settings.
+- **Bag moved to the bank:** with the new 28-slot bag, everything each player was carrying is moved to their bank once, the next time they log in (quest items stay in the bag; equipped gear, tools and gold are untouched).
+
+### v0.9.11
+- **Bag (OSRS-style):** a bag tab with 28 slots in a 4 × 7 grid sits where the skill grid does (I key or the bag button). Seeds, runes, bombs, nails and quest items stack in one slot; everything else takes one slot each. Click an item to equip, eat or drink it; right-click (or long-press) for details. Old saves keep everything: items that no longer fit are moved to the bank.
+- **Bank limit:** the bank holds 120 different items; each kind stacks in one bank slot.
+- **Minimap turns with the camera** (Settings has "North always up" if you prefer); the N badge moves round the rim.
+- **Quest items** drop only while you have taken the quest that needs them. **Quest rewards** come only from their quest: they cannot be traded or listed on the market, and Kaela's bounty no longer gives Hrimnir's Heart.
+- **Monsters:** they hit as far as a melee player's weapon reaches, so you cannot stand just out of their reach; they walk round rocks and other obstacles; and a snare, root or stun from any player affects the monster even when someone else is fighting it (needs the updated world server).
+- **World:** the market booths on the river edge are gone, and High Bridge moved south to where both banks stand above the water, with its trail rerouted.
+
+### v0.9.10
+- **NPCs walk around:** Elder Maren strolls around the shrine square, Warden Ilsa, Brother Aldous, Sela and Old Wren walk a round near their posts, and Torvald moves about his forge. Each walks a leg, pauses a few seconds, and moves on, always on open ground and inside their own room when indoors.
+- When you come close, an NPC stops and turns to face you; they hold still during conversations and cut-scenes. Quest markers and the gold guide diamond follow them.
+- Pell has no room to walk behind his counter, so he stays there and looks around instead.
 
 ### v0.9.9
 - **Town wall:** Ashford is now surrounded by one connected wall with towers. You leave town only through its nine gates, one wherever a road or trail goes out; the wall stops at the lake and the river.

@@ -352,6 +352,14 @@ export class World extends DurableObject {
         else if (e.owner !== me) ws.send(JSON.stringify({ t: "mown", id: sid, o: e.owner }));
         return;
       }
+      case "mcc": {
+        // crowd control (root or stun) from any player, passed to the player who runs this monster
+        const sid = int(m.id, 0, 99999), e = this.mons.get(sid), k = m.k === "stun" ? "stun" : m.k === "root" ? "root" : "";
+        if (!k || !e || e.dead || !e.owner || e.owner === me) return;
+        if (this.dist(this.pos(me), e) > 40) return;
+        this.to(e.owner, { t: "mcc", id: sid, k, d: Math.min(8, Math.max(0, num(m.d))) });
+        return;
+      }
       case "mrel": {
         const sid = int(m.id, 0, 99999), e = this.mons.get(sid);
         if (!e || e.owner !== me || e.dead) return;
