@@ -174,7 +174,7 @@ export class World extends DurableObject {
     let e = this.mons.get(sid);
     const now = Date.now();
     if (!e) { e = { hp: max, max, dead: false, until: 0, owner: null, dmg: {}, x: 0, z: 0 }; this.mons.set(sid, e); }
-    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.owner = null; }
+    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.owner = null; e.seen = false; }
     return e;
   }
   monList() {
@@ -258,7 +258,7 @@ export class World extends DurableObject {
       for (const w of this.users(ws)) if (this.att(w).id === u.id) { try { w.close(4002, "Signed in elsewhere"); } catch (e) {} }
       ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0 });
       const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id).map(b => ({ id: b.id, n: b.n, s: b.s }));
-      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList() }));
+      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(), now: Date.now() }));
       const myg = this.gidOf(u.id);
       if (myg) { this.guilds[myg].m[u.id].n = name; this.gsend(myg); }
       this.all({ t: "j", id: u.id, n: name }, ws);
@@ -329,11 +329,17 @@ export class World extends DurableObject {
         if (d > hitCap(lvl)) d = hitCap(lvl);
         const e = this.mon(sid, max);
         if (e.dead || !d) return;
+        // v0.9.13: the largest health and respawn time any player reports wins, so one modified client cannot
+        // shrink a monster or make a boss respawn in seconds; and hits must come from near the monster
+        if (max > e.max) { e.hp += max - e.max; e.max = max; }
+        e.rtc = Math.max(e.rtc || 0, int(m.rt, 5, 600));
+        const at = this.pos(me);
+        if (e.seen && at && this.dist(at, e) > 45) return;
         e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d;
         if (!e.owner) e.owner = me;
         if (e.hp > 0) { this.all({ t: "mhp", id: sid, hp: Math.ceil(e.hp), o: e.owner }); return; }
         e.dead = true; e.hp = 0; e.owner = null;
-        const rt = int(m.rt, 5, 600);
+        const rt = Math.max(int(m.rt, 5, 600), e.rtc || 0);
         e.until = Date.now() + rt * 1000;
         const where = this.pos(me) || e;
         const by = new Set(Object.keys(e.dmg));
@@ -374,7 +380,7 @@ export class World extends DurableObject {
           if (!Array.isArray(r)) continue;
           const sid = int(r[0], 0, 99999), e = this.mons.get(sid);
           if (!e || e.owner !== me || e.dead) continue;
-          e.x = num(r[1]); e.z = num(r[2]);
+          e.x = num(r[1]); e.z = num(r[2]); e.seen = true;
           l.push([sid, e.x, e.z, num(r[3]), int(r[4], 0, 9), int(r[5], 0, 1e6)]);
         }
         if (l.length) this.all({ t: "mpos", o: me, l }, ws);

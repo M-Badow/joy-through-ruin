@@ -585,18 +585,18 @@ const QUESTS=[
   ask:'Will you find out who is stealing the fire of Ashford?',no:'Then keep your cloak close tonight.',locked:'',remind:'Have you found where the embers went?',
   steps:[S_('inspect',{obj:'hearth_a'},'Search the cold hearth beside the forge'),S_('inspect',{obj:'hearth_b'},'Search the cold hearth by the loom'),S_('inspect',{obj:'hearth_c'},'Follow the soot to the hearth by the east huts'),
    S_('talk',{npc:'torvald',d:[['you','Torvald, something small has been stealing the embers. It left sooty footprints.'],['torvald','Small and sooty? A soot sprite. Nasty little things, they eat heat.'],['torvald','You will never catch one by chasing it. Make it come to you. Build a fire it cannot resist.'],['torvald','Bring me three pine logs and I will show you how to stack a proper lure-fire.']]},'Ask Torvald the Smith about the footprints'),
-   S_('bring',{npc:'torvald',item:'pine_log',n:3,wait:'Three pine logs. The trees around the village have plenty.',d:[['torvald','Good dry wood. Stack it like this, bark down, and leave a gap for the wind.'],['torvald','Light it in the east meadow where the trail ended. When the sprite comes to feed, strike.']]},'Bring Torvald 3 pine logs'),
-   S_('inspect',{obj:'lurefire'},'Light the lure-fire in the east meadow'),S_('kill',{mon:'soot_sprite'},'Defeat the Soot Sprite'),
+   S_('bring',{npc:'torvald',item:'pine_log',n:3,wait:'Three pine logs. The trees around the village have plenty.',d:[['torvald','Good dry wood. Stack it like this, bark down, and leave a gap for the wind.'],['torvald','Light it in the meadow south-west of town, where the trail ended. When the sprite comes to feed, strike.']]},'Bring Torvald 3 pine logs'),
+   S_('inspect',{obj:'lurefire'},'Light the lure-fire in the meadow south-west of town'),S_('kill',{mon:'soot_sprite'},'Defeat the Soot Sprite'),
    S_('bring',{npc:'maren',item:'stolen_ember',n:1,wait:'The sprite must have been carrying the stolen fire. Did it drop anything?',d:[['you','The thief was a soot sprite. It was carrying this.'],['maren','The last ember of last night’s fires... still warm. Quickly, to the shrine.'],{cs:'q1_end'},['maren','You gave Ashford back its fire. But soot sprites do not wander this far on their own. Something is driving them.'],['maren','Keep your eyes open. I fear this is only the beginning.']]},'Return the stolen ember to Elder Maren')],
-  rw:{g:150,xp:{cooking:400,woodcutting:400},it:[['hearth_charm',1]]}},
+  rw:{g:150,xp:{cooking:400,woodcutting:400},it:[['ashford_signet',1],['hearth_charm',1]]}},
  {id:'q2',n:'Iron and Oath',diff:'Novice',len:'Medium',qp:1,npc:'torvald',start:'Speak to Torvald the Smith at the forge in Ashford.',req:{sk:{mining:5,smithing:5}},
   d:[['torvald','Hm. You have a smith’s forearms, or the start of them.'],['torvald','Warden Ilsa asked me for better helmets for the watch. Copper is all I have. The iron seam in the Copperback Mines was lost when the old foreman died.'],['torvald','Help me make a start, and maybe we will find that seam again.']],
   ask:'Will you work the forge with me?',no:'The anvil will wait. It always does.',locked:'Come back when you have swung a pickaxe and a hammer a few times.',remind:'Back already? How goes the work?',
   steps:[S_('get',{item:'copper_ore',n:4},'Mine 4 copper ore in the Copperback Mines'),S_('craft',{item:'copper_bar',n:4},'Smelt 4 copper bars at the forge'),S_('craft',{item:'copper_helm',n:1},'Forge a copper helm'),
-   S_('bring',{npc:'ilsa',item:'copper_helm',n:1,wait:'Torvald said you would bring me a helm.',d:[['ilsa','A copper helm. Honest work. But copper bends.'],['ilsa','My scouts saw goblins dragging papers out of the Copperback Mines. Old mining papers, with a foreman’s seal.'],['you','The iron charts! Torvald said they were lost.'],['ilsa','Not lost. Stolen. Go and get them back.']]},'Deliver the copper helm to Warden Ilsa on the north road'),
-   S_('goto',{x:52,z:-52,r:14,place:'Copperback Mines'},'Go to the Copperback Mines'),S_('inspect',{obj:'minecart'},'Search the overturned mine cart'),S_('kill',{mon:'grub'},'Defeat Foreman Grub, the goblin who took the charts'),
+   S_('bring',{npc:'ilsa',item:'copper_helm',n:1,wait:'Torvald said you would bring me a helm.',d:[['ilsa','A copper helm. Honest work. But copper bends.'],['ilsa','My scouts saw goblins dragging papers out of the Copperback Mines. Old mining papers, with a foreman’s seal.'],['you','The iron charts! Torvald said they were lost.'],['ilsa','Not lost. Stolen. Go and get them back.']]},'Deliver the copper helm to Warden Ilsa near the Watch Hall'),
+   S_('goto',{x:56,z:-86,r:14,place:'Copperback Mines'},'Go to the Copperback Mines'),S_('inspect',{obj:'minecart'},'Search the overturned mine cart'),S_('kill',{mon:'grub'},'Defeat Foreman Grub, the goblin who took the charts'),
    S_('bring',{npc:'torvald',item:'iron_charts',n:1,wait:'Any sign of those charts?',d:[['torvald','The foreman’s charts! Look here: the lower tunnel, the iron seam. He marked every vein.'],{cs:'q2_end'},['torvald','Iron needs more heat and more patience than copper. You have both. The forge is yours to use.']]},'Bring the iron charts to Torvald')],
-  rw:{g:100,xp:{smithing:1200,mining:800},unlock:['iron']}},
+  rw:{g:100,xp:{smithing:1200,mining:800},unlock:['iron'],it:[['torvalds_hammer',1]],cls:{'warrior': 'skrag_cleaver', 'mage': 'firestarter_wand', 'necromancer': 'firestarter_wand', 'ranger': 'ilsa_bow', 'priest': 'emberblessed_mace', 'assassin': 'skrag_shiv'}}},
  {id:'q3',n:'The Drowned Lantern',diff:'Intermediate',len:'Medium',qp:2,npc:'wren',start:'Speak to Old Wren on the dock at Mirrorglass Lake.',req:{sk:{fishing:12,cooking:12}},
   d:[['wren','You see that light out on the water at night? No? Then you have not been looking.'],['wren','My Elsie carried a lantern on this lake for forty years. The night she passed, it went into the water with her boat.'],['wren','And now it glows down there, and something tears my nets to rags every morning.'],['wren','I am too old to row out. But I can still teach a young one to fish.']],
   ask:'Will you help an old man find his peace?',no:'The lake is patient. So am I.',locked:'You need to know your way around a rod and a pan first, friend.',remind:'Any luck on the water?',
@@ -606,8 +606,8 @@ const QUESTS=[
    S_('bring',{npc:'wren',item:'old_lantern',n:1,wait:'Did you see it? Did you find the light?',d:[['you','Something was guarding it. I think this is Elsie’s lantern.'],['wren','...Forty years. It still smells of her lamp oil.'],{cs:'q3_boat'},['wren','There is a crystal tree on Glimmer Isle. Elsie always said it could hold any light. Take my boat, hang the lantern there for me.']],unlock:['island']},'Bring the lantern back to Old Wren'),
    S_('goto',{x:10,z:95,r:9,place:'Glimmer Isle'},'Take Wren’s boat to Glimmer Isle'),S_('inspect',{obj:'isle_tree'},'Hang the lantern on the crystal tree'),
    S_('talk',{npc:'wren',d:[['wren','I saw it. The whole lake lit up, like she was smiling.'],['wren','Here, take my old rod. It never let a fish go, and neither did she.']]},'Return to Old Wren')],
-  rw:{xp:{fishing:2500,cooking:1200},it:[['wren_rod',1]],unlock:['island']}},
- {id:'q4',n:'Thornbound',diff:'Intermediate',len:'Long',qp:2,npc:'aldous',start:'Speak to Brother Aldous at the edge of the Whisperpine Forest.',req:{q:['q1'],sk:{herbalism:12}},
+  rw:{xp:{fishing:2500,cooking:1200},it:[['sea_charm',1],['wren_rod',1]],unlock:['island']}},
+ {id:'q4',n:'Thornbound',diff:'Intermediate',len:'Long',qp:2,npc:'aldous',start:'Speak to Brother Aldous by the Rune Sanctuary on the west side of Ashford.',req:{q:['q1'],sk:{herbalism:12}},
   d:[['aldous','Do you hear it? The creaking? The thorn wall around the Ashwood Grove is growing.'],['aldous','Every night it creeps closer to the forest road. The old ward stones that hold it back have cracked.'],['aldous','Elder Maren told me you found the soot thief. Perhaps you can help me with something older.']],
   ask:'Will you help me mend the wards?',no:'Then pray the thorns grow slowly.',locked:'Help Elder Maren with her troubles first, and learn to gather herbs. Then come to me.',remind:'The thorns grow while we talk.',
   steps:[S_('get',{item:'moonpetal',n:3},'Gather 3 moonpetal in the Whisperpine Forest'),
@@ -618,8 +618,8 @@ const QUESTS=[
    S_('talk',{npc:'aldous',d:[['aldous','The wards hold! I felt them wake, both of them.'],['aldous','And the thorns... come, see for yourself.'],{cs:'q4_thorns'},['aldous','The Grove is open for the first time in my life. There is an old altar at its heart. Go, and pray there for all of us.']],unlock:['grove']},'Return to Brother Aldous'),
    S_('goto',{x:-122,z:-122,r:14,place:'Ashwood Grove'},'Enter the Ashwood Grove'),S_('inspect',{obj:'grove_altar'},'Pray at the ancient ember altar'),
    S_('talk',{npc:'aldous',d:[['aldous','You feel lighter. The Grove has accepted you.'],['aldous','Sela left this for you. She said you earned it, which from her is high praise.']]},'Tell Brother Aldous what you found')],
-  rw:{xp:{herbalism:3000,alchemy:1000},it:[['sela_sickle',1]],unlock:['grove']}},
- {id:'q5',n:'The Burning Seal',diff:'Experienced',len:'Long',qp:3,npc:'ilsa',start:'Speak to Warden Ilsa on the north road out of Ashford.',req:{q:['q2','q4'],cls:15,sk:{smithing:15}},
+  rw:{xp:{herbalism:3000,alchemy:1000},it:[['sela_charm',1],['grove_mantle',1],['sela_sickle',1]],unlock:['grove']}},
+ {id:'q5',n:'The Burning Seal',diff:'Experienced',len:'Long',qp:3,npc:'ilsa',start:'Speak to Warden Ilsa near the Watch Hall on the north side of Ashford.',req:{q:['q2','q4'],cls:15,sk:{smithing:15}},
   d:[['ilsa','Look north. See the glow? The gate of the Cinder Hollow is burning again.'],{cs:'q5_start'},['ilsa','Someone is feeding that fire. Soot sprites, beasts tearing up the wards... it all leads back here.'],['ilsa','The Redcap bandits have been trading with someone. Find out who.']],
   ask:'Will you take this on, for Ashford?',no:'Then I will keep watching alone.',locked:'This is dangerous work. Prove yourself to Torvald and Brother Aldous first, and come back stronger.',remind:'Any word from the Redcap camp?',
   steps:[S_('goto',{x:92,z:96,r:14,place:'Redcap camp'},'Scout the Redcap camp on the southeast road'),S_('inspect',{obj:'crate'},'Search the smugglers’ crate'),S_('kill',{mon:'varro'},'Defeat Captain Varro'),
@@ -629,8 +629,8 @@ const QUESTS=[
    S_('goto',{dungeon:true,place:'Cinder Hollow'},'Descend into the Cinder Hollow'),S_('kill',{mon:'gravelmaw'},'Defeat Gravelmaw, guardian of the Hollow'),
    S_('inspect',{obj:'hollow_note'},'Read the scorched journal beyond Gravelmaw’s chamber'),
    S_('talk',{npc:'maren',d:[['you','The old Warden sealed the Hollow to stop anyone feeding the beast. The bandits broke his seal.'],['maren','Then he was a better man than we remembered.'],{cs:'q5_end'},['maren','Ashford owes you more than gold. But gold is what I have, and the thanks of everyone here.']]},'Report to Elder Maren')],
-  rw:{g:500,xp:{combat:6000,smithing:2000},unlock:['hollow']}},
- {id:'q6',n:'Brood of the Hollow',diff:'Experienced',len:'Medium',qp:2,npc:'aldous',start:'Speak to Brother Aldous at the edge of the Ashwood Grove.',req:{q:['q5'],cls:22},
+  rw:{g:500,xp:{combat:6000,smithing:2000},unlock:['hollow'],it:[['guard_helm',1],['gravelheart_plate',1]],cls:{'warrior': 'varro_sabre', 'mage': 'hollowbane_staff', 'necromancer': 'hollowbane_staff', 'ranger': 'varro_bow', 'priest': 'lightbringer', 'assassin': 'varro_knives'}}},
+ {id:'q6',n:'Brood of the Hollow',diff:'Experienced',len:'Medium',qp:2,npc:'aldous',start:'Speak to Brother Aldous by the Rune Sanctuary on the west side of Ashford.',req:{q:['q5'],cls:22},
   d:[['aldous','The spiders in the grove have grown bold. Bolder than spiders should be.'],['aldous','They come from the Hollow. Beyond Gravelmaw’s chamber, something old is laying eggs.'],['you','The Mother Widow.'],['aldous','So the bandits’ letters said. Her brood will choke the grove by spring.']],
   ask:'Will you go back into the Hollow and end her?',no:'Then pray the frost comes early.',locked:'Finish what you started in the Cinder Hollow first, and grow a little stronger.',remind:'The grove grows quieter every day. Too quiet.',
   steps:[S_('get',{item:'spider_silk',n:5},'Collect 5 spider silk from the grove spiders'),
@@ -638,8 +638,8 @@ const QUESTS=[
    S_('goto',{dungeon:true,place:'Cinder Hollow'},'Return to the Cinder Hollow'),
    S_('kill',{mon:'widow'},'Defeat the Mother Widow, beyond Gravelmaw’s gate'),
    S_('talk',{npc:'aldous',d:[['you','She is dead. Her brood scattered when she fell.'],['aldous','I felt it. The trees stopped holding their breath.'],['aldous','But listen: the spiders were not the source. They were fleeing something deeper still.']]},'Tell Brother Aldous')],
-  rw:{g:600,xp:{combat:9000,alchemy:1500,herbalism:1500}}},
- {id:'q7',n:'The Ashen Warden',diff:'Experienced',len:'Long',qp:3,npc:'ilsa',start:'Speak to Warden Ilsa on the north road.',req:{q:['q6'],cls:28},
+  rw:{g:600,xp:{combat:9000,alchemy:1500,herbalism:1500},it:[['broodshroud',1],['rotbloom_robe',1],['rotbloom_cowl',1],['rune_grove',1]]}},
+ {id:'q7',n:'The Ashen Warden',diff:'Experienced',len:'Long',qp:3,npc:'ilsa',start:'Speak to Warden Ilsa near the Watch Hall on the north side of Ashford.',req:{q:['q6'],cls:28},
   d:[['ilsa','Aldous says the spiders were running from something. I know what.'],['ilsa','The old Warden never left the Hollow. The bandits woke more than a beast.'],['ilsa','He wears the crown now. It wears him.']],
   ask:'Will you face the man who once guarded us?',no:'I would not blame you.',locked:'Help Brother Aldous with the grove first. Then we talk about what lies below.',remind:'The crown must be broken. Not kept.',
   steps:[S_('talk',{npc:'maren',d:[['maren','The old Warden... His name was Corvan. He forged that crown himself, at our shrine.'],['maren','If anything of him remains, he will have left word. He always did.']]},'Ask Elder Maren about the old Warden'),
@@ -655,14 +655,14 @@ const QUESTS=[
    S_('craft',{item:'ash_plank',n:4},'Saw 4 ashwood planks for the frame'),
    S_('inspect',{obj:'shrine_base',need:'shrine_brazier'},'Set the brazier on the shrine plinth'),
    S_('talk',{npc:'maren',d:[['maren','Now. Lay the crown in the fire.'],{cs:'q8_end'},['maren','Corvan can rest. And the shrine will warm everyone who works beneath it.']]},'Return to Elder Maren')],
-  rw:{g:700,xp:{combat:6000,smithing:4000,construction:4000},unlock:['shrine2']}},
- {id:'q9',n:'Through the Waygate',diff:'Experienced',len:'Short',qp:1,npc:'ilsa',start:'Speak to Warden Ilsa on the north road.',req:{q:['q8'],cls:35},
+  rw:{g:700,xp:{combat:6000,smithing:4000,construction:4000},unlock:['shrine2'],it:[['heart_of_ashford',1],['master_pickaxe',1]]}},
+ {id:'q9',n:'Through the Waygate',diff:'Experienced',len:'Short',qp:1,npc:'ilsa',start:'Speak to Warden Ilsa near the Watch Hall on the north side of Ashford.',req:{q:['q8'],cls:35},
   d:[['ilsa','Our supply carts to the Outlands have stopped coming back.'],['ilsa','Scout Kaela keeps a camp past the waygate. She has not sent word in a week.']],
   ask:'Will you go through and find her?',no:'Then I will send someone else. I hope they come back.',locked:'The waygate is no place for the untested. Help Maren with the shrine, and reach class level 35.',remind:'The waygate is just north of the village.',
   steps:[S_('goto',{x:9,z:-36,r:7,place:'the Outlands Waygate'},'Go to the waygate north of Ashford'),
    S_('goto',{x:-1000,z:-114,r:12,place:'Kaela’s camp'},'Step through and find Kaela’s camp'),
    S_('talk',{npc:'kaela',d:[['kaela','Ashford finally sent someone. Good.'],['kaela','The carts? Taken. Not by bandits. Things in the snow, and they are getting organised.']]},'Speak to Scout Kaela')],
-  rw:{g:400,xp:{combat:8000}}},
+  rw:{g:400,xp:{combat:8000},it:[['merchant_ring',1]]}},
  {id:'q10',n:'Tracks in the Snow',diff:'Master',len:'Medium',qp:2,npc:'kaela',start:'Speak to Scout Kaela at her camp in the Outlands.',req:{q:['q9'],cls:40},
   d:[['kaela','Frost wolves hunt the cart road. Trolls follow them and take what is left.'],['kaela','The last cart is somewhere east of here. If the driver kept his ledger, we will know what they were after.']],
   ask:'Will you clear the road and find that cart?',no:'Suit yourself. The wolves will not.',locked:'You are not ready for the Outlands yet.',remind:'East, along the road. Watch for trolls.',
@@ -695,7 +695,7 @@ const QUESTS=[
    S_('inspect',{obj:'void_seal'},'Investigate the violet light at the edge of the Badlands'),
    S_('talk',{npc:'kaela',d:[['you','A wall of light, older than anything. Behind it, black glass and fire.'],['kaela','Then that is where the fire comes from. And that is where we go, when the wall falls.'],['kaela','Rest, hero. The road north will open. When it does, I want you with me.']]},'Tell Kaela what you saw')],
   rw:{g:2500,xp:{combat:50000}},done:'The story continues beyond the violet barrier in a future update.'}];
-const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it again.',torvald:'Iron remembers every blow. So do I.',ilsa:'Eyes on the north road. Always.',pell:'Coin for goods, goods for coin, and a smile for free.',aldous:'The trees remember what the village forgets.',wren:'The lake gives, if you are patient.',sela:'Every poison is a medicine in the right hands.'};
+const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it again.',torvald:'Iron remembers every blow. So do I.',ilsa:'Eyes on the north gate. Always.',pell:'Coin for goods, goods for coin, and a smile for free.',aldous:'The trees remember what the village forgets.',wren:'The lake gives, if you are patient.',sela:'Every poison is a medicine in the right hands.'};
 
 
 /* ================= icons: original SVG art ================= */
@@ -866,7 +866,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=10,GAME_V='0.9.12';
+const SAVE_V=11,GAME_V='0.9.13';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -877,7 +877,8 @@ const MIGRATIONS=[
  [7,s=>{s.enh=s.enh||{};s.sock=s.sock||{};s.comm=s.comm||null}],
  [8,s=>{s.ach=s.ach||{};s.bk=s.bk||{};s.col=s.col||{};s.heroic=!!s.heroic}],
  [9,s=>{let used=0;const keep={};for(const k of Object.keys(s.inv)){const c=s.inv[k];if(!(c>0)||!ITEMS[k])continue;if(freeSlot(k)){keep[k]=c;continue}if(stacks(k)){if(used<BAG){keep[k]=c;used++}else s.bank[k]=(s.bank[k]||0)+c;continue}const f=Math.min(c,BAG-used);if(f>0){keep[k]=f;used+=f}if(c-f>0){s.bank[k]=(s.bank[k]||0)+(c-f);s.migBag=(s.migBag||0)+(c-f)}}s.inv=keep}],   // v0.9.11: OSRS-style bag; what no longer fits goes to the bank
- [10,s=>{let n=0;for(const k of Object.keys(s.inv)){const c=s.inv[k];if(!(c>0)||!ITEMS[k]||ITEMS[k].t==='quest'||ITEMS[k].t==='mount')continue;s.bank[k]=(s.bank[k]||0)+c;delete s.inv[k];n+=c}if(n)s.migAll=n}] // v0.9.12: every player's bag emptied into their bank once (quest items stay)
+ [10,s=>{let n=0;for(const k of Object.keys(s.inv)){const c=s.inv[k];if(!(c>0)||!ITEMS[k]||ITEMS[k].t==='quest'||ITEMS[k].t==='mount')continue;s.bank[k]=(s.bank[k]||0)+c;delete s.inv[k];n+=c}if(n)s.migAll=n}],   // v0.9.12: every player's bag emptied into their bank once (quest items stay)
+ [11,s=>{let n=0;for(const q of QUESTS){if(!s.q[q.id]||s.q[q.id].st!=='done')continue;const it=(q.rw.it||[]).map(x=>x[0]).concat(q.rw.cls&&q.rw.cls[s.cls]?[q.rw.cls[s.cls]]:[]);for(const i of it){if(['hearth_charm','wren_rod','sela_sickle','hrimnir_heart'].includes(i))continue;if((s.inv[i]||0)+(s.bank[i]||0)+(Object.values(s.eq||{}).includes(i)?1:0)+(Object.values(s.tools||{}).includes(i)?1:0)>0)continue;s.bank[i]=(s.bank[i]||0)+1;n++}}if(n)s.migRw=n}] // v0.9.13: quest rewards added to finished quests are delivered
 ]; // v0.9.6: achievements, boss kills, collections, heroic toggle // v0.9.6: enhancements, sockets, commissions (existing enchantments untouched)
 function migrate(s){s.got=s.got||{};s.cx=s.cx||{};s.sx=s.sx||{};s.inv=s.inv||{};for(const c in CLASSES)s.cx[c]=+s.cx[c]||0;for(const k in SKILLS)s.sx[k]=+s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
@@ -1107,7 +1108,7 @@ function mpConnect(){if(!ONLINE||!TOKEN||mpWS||KICKED)return;let ws;try{ws=new W
 let mpNext=0;function mpLater(){if(!ONLINE||KICKED)return;mpRetry=Math.min(30,(mpRetry||1)*2);mpNext=Date.now()+mpRetry*1000;setTimeout(mpConnect,mpRetry*1000)}
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
- if(m.t==='w'){mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
+ if(m.t==='w'){if(m.now)SRVDT=m.now-Date.now();mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
   if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=MSID[sid];if(!q||q.off)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null;if(q.type in gateOpen&&!gateOpen[q.type]){gateOpen[q.type]=true;gateMesh[q.type].visible=false}}else{q.hp=Math.min(q.max,hp);q.owner=o}}
   const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat. Click a player to invite them to a party or trade. Type /help for chat commands.','#9fe0a0')}
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
@@ -1747,8 +1748,8 @@ function storyWorld(){if(!S)return;const lit=qDoneId('q1');
 const HOLLOW=m=>m.x>450&&m.x<750;
 function heroicApply(){const on=!!(S&&S.heroic&&flag('heroic'));for(const m of mons){if(!HOLLOW(m)||m.off)continue;const hx=on?1.7:1;if((m.hx||1)===hx)continue;m.hx=hx;m.max=Math.round(m.d.hp*hx);m.lvl=m.d.lvl+(on?14:0);if(!m.dead)m.hp=m.max}}
 function heroicSet(on){if(inDungeon(P.x)&&HOLLOW(P)){msg('Leave the Hollow before changing its difficulty.','#ff9a8a');return}S.heroic=!!on;heroicApply();msg(on?'Heroic Cinder Hollow: monsters are 70% tougher and 14 levels higher. Better rewards, and bosses always drop an emberheart.':'The Cinder Hollow is back to normal.','#ffd166');save()}
-function bounty(){const day=Math.floor(Date.now()/864e5);if(S.bty===day){dialog([['kaela','You have had today’s bounty. Hrimnir needs time to grow a new heart.']]);return}if(!haveAll('frost_heart')){dialog([['kaela','Bring me Hrimnir’s frost heart and I will pay you for it. Once a day.']]);return}
- dialog([['kaela','Another heart. The village sleeps easier.']],()=>{if(!haveAll('frost_heart')||S.bty===day)return;takeItem('frost_heart',1);S.bty=day;S.gold+=600;addXP('c',S.cls,6000);msg('Kaela pays 600 gold for the frost heart.','#ffd166');save()})}
+function bounty(){const now=Date.now()+SRVDT,day=Math.floor(now/864e5);if(S.btyT&&now<S.btyT){dialog([['kaela','The heart can wait. Come back tomorrow.']]);return}if(S.bty===day){dialog([['kaela','You have had today’s bounty. Hrimnir needs time to grow a new heart.']]);return}if(!haveAll('frost_heart')){dialog([['kaela','Bring me Hrimnir’s frost heart and I will pay you for it. Once a day.']]);return}
+ dialog([['kaela','Another heart. The village sleeps easier.']],()=>{if(!haveAll('frost_heart')||S.bty===day)return;takeItem('frost_heart',1);S.bty=day;S.btyT=now;S.gold+=600;addXP('c',S.cls,6000);msg('Kaela pays 600 gold for the frost heart.','#ffd166');save()})}
 {['ward_n','ward_w'].forEach(k=>{const o=QOBJ[k],r=part(GB,0x7fd36a,.5,1,.1,o.x+1.2,H(o.x+1.2,o.z)+.8,o.z+.27,{emissive:0x5ac04a,emissiveIntensity:1.2,transparent:true,opacity:.85});r.castShadow=false;r.visible=false;scene.add(r);wardGlow.push(r)});
  const io=QOBJ.isle_tree,l=new THREE.Group();l.position.set(io.x,H(io.x,io.z)+2.2,io.z);l.add(part(GB,0x5a4a3a,.25,.35,.25,0,0,0),part(GS,0xffe08a,.2,.2,.2,0,0,0,{emissive:0xffc040,emissiveIntensity:1.4}));const pl=new THREE.PointLight(0xffd080,1.2,14,2);l.add(pl);l.visible=false;scene.add(l);isleLamp=l;
  const sg=new THREE.Group();sg.position.set(0,H(0,-128)+2.6,-127.6);const ringM=new THREE.Mesh(new THREE.TorusGeometry(1.3,.16,6,20),M(0xff5a1a,{emissive:0xff3a00,emissiveIntensity:1.2}));const crown=part(GC,0xffb03a,.5,.6,.5,0,0,0,{emissive:0xff6a10,emissiveIntensity:1});sg.add(ringM,crown);anim.push(t=>{if(sg.visible){ringM.rotation.z=t*.8;crown.position.y=Math.sin(t*2)*.1}});scene.add(sg);hollowSeal=sg}
@@ -1982,7 +1983,7 @@ Object.assign(ITEMS,{
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 /* level cap: prune hidden gathering, recipes, quests and items */
-const HIDE=new Set();{
+const HIDE=new Set(['wrens_lure']);{
  const live=new Set(RECIPES.filter(r=>r.lvl<=LVCAP).map(r=>r.id));for(const n of nodes){const d=n.def;live.add(d.item);if(d.extra)live.add(d.extra[0])}for(const m of mons)if(!m.off&&m.d.drop)live.add(m.d.drop[0]);
  for(const k in NODES){const d=NODES[k];if(d.req>LVCAP){[d.item,d.extra&&d.extra[0],d.seed&&d.seed[0]].forEach(i=>i&&!live.has(i)&&HIDE.add(i));delete NODES[k]}else if(d.seed&&ITEMS[d.seed[0]]&&ITEMS[d.seed[0]].req>LVCAP){HIDE.add(d.seed[0]);delete d.seed}}
  for(const k in MON){const d=MON[k];if(d.lvl>LVCAP&&d.drop&&!live.has(d.drop[0]))HIDE.add(d.drop[0])}
@@ -2103,7 +2104,7 @@ const BANK_SLOTS=120,bankUsed=()=>Object.keys(S.bank).filter(k=>S.bank[k]>0).len
 function addItem(id,n=1){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};S.col[id]=1}if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
  const fit=Math.min(n,bagRoom(id));if(fit<n){const rest=n-fit;
   if(bankFits(id)){S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to your bank.`,'#ffb36b')}
-  else{dropLoot(P.x,P.z,[[id,rest]],0);msg(`Your bag and bank are full, so ${rest>1?rest+' ':''}${ITEMS[id].n} ${rest>1?'were':'was'} left on the ground beside you.`,'#ff9a8a')}
+  else{S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full and your bank is over its ${BANK_SLOTS} slots, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to the bank anyway. Make room there before depositing anything new.`,'#ffb36b')}
   if(!fit){qEvent('get',id,n);refreshPanel();return}n=fit}
  invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
 const have=id=>S.inv[id]||0,haveAll=id=>(S.inv[id]||0)+(S.bank[id]||0);
@@ -2117,7 +2118,7 @@ const bestCls=()=>Math.max(...Object.keys(CLASSES).map(c=>lvlOf(S.cx[c]||0)));
 function reqList(q){const r=q.req||{},o=[];(r.q||[]).forEach(id=>o.push([`Completion of ${qById[id].n}`,qDoneId(id),{q:id}]));if(r.cls)o.push([`Class level ${r.cls} (any class)`,!!S&&bestCls()>=r.cls,{cur:S?bestCls():0,need:r.cls}]);for(const k in r.sk||{})o.push([`Level ${r.sk[k]} ${SKILLS[k]}`,!!S&&skLvl(k)>=r.sk[k],{sk:k,cur:S?skLvl(k):0,need:r.sk[k]}]);return o}
 const reqsMet=q=>reqList(q).every(r=>r[1]);
 const qPoints=()=>QUESTS.filter(q=>qDoneId(q.id)).reduce((a,q)=>a+q.qp,0),qTotal=()=>QUESTS.reduce((a,q)=>a+q.qp,0);
-function rewardList(q){const r=q.rw,p=[`${q.qp} Quest point${q.qp>1?'s':''}`];for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat (class)':SKILLS[k]} XP`);if(r.g)p.push(`${r.g} gold`);(r.it||[]).forEach(([i,n])=>p.push((n>1?n+' × ':'')+qn(i)));(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p}
+function rewardList(q){const r=q.rw,p=[`${q.qp} Quest point${q.qp>1?'s':''}`];for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat (class)':SKILLS[k]} XP`);if(r.g)p.push(`${r.g} gold`);(r.it||[]).forEach(([i,n])=>p.push((n>1?n+' × ':'')+qn(i)));if(r.cls)p.push(S&&r.cls[S.cls]?qn(r.cls[S.cls])+' <span class="m">(for your class)</span>':'A weapon for your class');(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p}
 function qStep(q){const s=S&&S.q[q.id];return s&&s.st==='active'?q.steps[s.step]:null}
 function activeSteps(){const o=[];if(!S)return o;for(const q of QUESTS){const st=qStep(q);if(st)o.push([q,st])}return o}
 const qmonNeeded=id=>activeSteps().some(([q,st])=>st.t==='kill'&&st.mon===id);
@@ -2135,7 +2136,7 @@ function advance(q){const s=S.q[q.id],st=q.steps[s.step];(st.give||[]).forEach((
  if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
  else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto();setTimeout(qCarry,0)}tracker();save();refreshPanel()}
 function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
- for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n));if(pick)addItem(pick,1);
+ for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n,true));if(rw.cls&&rw.cls[S.cls])addItem(rw.cls[S.cls],1,true);if(pick)addItem(pick,1);
  (rw.unlock||[]).forEach(f=>{if(!S.flags[f])msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a');S.flags[f]=1});updateFlagsWorld();
  toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n} (+${q.qp} quest point${q.qp>1?'s':''})`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');setTimeout(()=>{if(!CS&&!DLG)openPanel('qdone',q.id)},CS?100:300);
  tracker();save();if(panelKind==='reward')openPanel('quests');else refreshPanel()}
@@ -2411,7 +2412,7 @@ const questOnly=id=>!!ITEMS[id]&&ITEMS[id].t==='quest';
 function questWants(id){if(!S)return false;for(const q of QUESTS){const st=S.q[q.id];if(!st||st.st==='done'||st.st==='choose'&&false)continue;
   for(let i=st.step||0;i<q.steps.length;i++){const x=q.steps[i];if((x.item===id||x.need===id)&&haveAll(id)<(x.n||1))return true}}return false}
 // v0.9.11: quest rewards come only from their quest: they cannot be traded, listed on the market or found anywhere else
-const QREWARD=new Set();QUESTS.forEach(q=>{(q.rw&&q.rw.it||[]).forEach(([i])=>QREWARD.add(i));(q.rw&&q.rw.choice||[]).forEach(c=>[].concat(c).forEach(x=>Array.isArray(x)?QREWARD.add(x[0]):typeof x==='string'&&ITEMS[x]&&QREWARD.add(x)));q.steps.forEach(x=>(x.give||[]).forEach(([i])=>QREWARD.add(i)))});
+const QREWARD=new Set();QUESTS.forEach(q=>{(q.rw&&q.rw.it||[]).forEach(([i])=>QREWARD.add(i));Object.values(q.rw&&q.rw.cls||{}).forEach(i=>QREWARD.add(i));(q.rw&&q.rw.choice||[]).forEach(c=>[].concat(c).forEach(x=>Array.isArray(x)?QREWARD.add(x[0]):typeof x==='string'&&ITEMS[x]&&QREWARD.add(x)));q.steps.forEach(x=>(x.give||[]).forEach(([i])=>QREWARD.add(i)))});
 const giftOnly=id=>QREWARD.has(id);
 function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?1.6:1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
@@ -2680,9 +2681,12 @@ function harvest(i){const p=S.farm[i];if(!p)return;const sd=ITEMS[p.s];if(Date.n
 
 /* simulated market */
 const MK={f:{},stock:[],t:0};
-const price=id=>Math.max(1,Math.round(ITEMS[id].v*(MK.f[id]||1)*(flag('pellbonus')?1.1:1)));
-function restock(){const pool=Object.keys(ITEMS).filter(k=>!HIDE.has(k)&&!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&!ITEMS[k].u&&ITEMS[k].t!=='quest'&&ITEMS[k].v<200);
- MK.stock=[];for(let i=0;i<8;i++){const id=pool[Math.floor(Math.random()*pool.length)];if(MK.stock.some(s=>s.id===id))continue;MK.stock.push({by:BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)],id,n:1+Math.floor(Math.random()*(ITEMS[id].t==='mat'||ITEMS[id].t==='food'?8:1)),p:Math.round(ITEMS[id].v*rnd(1.15,1.6))})}}
+let SRVDT=0; // world server clock minus this device's clock (set when the world connects)
+const price=id=>{const p=Math.max(1,Math.round(ITEMS[id].v*(MK.f[id]||1)*(flag('pellbonus')?1.1:1)));return SHOP.includes(id)?Math.min(p,Math.max(1,Math.floor(ITEMS[id].v*.9))):p}; // v0.9.13: buying his own stock back at most 90% of his price (no gold loop)
+// traders whose goods Pell sells on (the simulated market)
+const MKSELLERS=['Pell the Trader','a river trader','a travelling pedlar','the Millbank co-op','a Westcommon smallholder'];
+function restock(){const pool=Object.keys(ITEMS).filter(k=>!HIDE.has(k)&&!giftOnly(k)&&!['gravel_heart','widow_fang','ashen_crown','burnt_fish'].includes(k)&&!ITEMS[k].leg&&!ITEMS[k].u&&ITEMS[k].t!=='quest'&&ITEMS[k].v<200);
+ MK.stock=[];for(let i=0;i<8;i++){const id=pool[Math.floor(Math.random()*pool.length)];if(MK.stock.some(s=>s.id===id))continue;MK.stock.push({by:MKSELLERS[Math.floor(Math.random()*MKSELLERS.length)],id,n:1+Math.floor(Math.random()*(ITEMS[id].t==='mat'||ITEMS[id].t==='food'?8:1)),p:Math.round(ITEMS[id].v*rnd(1.15,1.6))})}}
 restock();
 function sell(id,n){if(isLocked(id)){msg(`${ITEMS[id].n} is locked. Unlock it in your bag to sell it.`,'#ff9a8a');return}n=Math.min(n,have(id));let g=0;for(let i=0;i<n;i++){g+=price(id);MK.f[id]=Math.max(.4,(MK.f[id]||1)*.97)}invAdd(id,-n);S.gold+=g;msg(`Sold ${n} ${ITEMS[id].n} for ${g} gold.`);qEvent('sell','any',n);save();refreshPanel()}
 function buy(i){const s=MK.stock[i];if(!s)return;if(S.gold<s.p){msg('Not enough gold.','#ff9a8a');return}if(!bagFree(s.id)){msg(`Your bag is full (${BAG} slots).`,'#ff9a8a');return}S.gold-=s.p;s.n--;addItem(s.id,1);if(s.n<=0)MK.stock.splice(i,1);save();refreshPanel()}
@@ -2886,7 +2890,7 @@ function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[id]=ISRC[id]||[]).push(
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
  for(const k in ITEMS){const it=ITEMS[k];if(it.t==='seed'&&!HIDE.has(k))add(it.crop,`Harvested from ${it.n.toLowerCase()} · Farming ${it.req}`)}
  SHOP.forEach(id=>add(id,`Sold by Pell the Trader for ${ITEMS[id].v} gold`));
- QUESTS.forEach(q=>{(q.rw.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}`));(q.rw.choice||[]).forEach(i=>add(i,`Reward choice from the quest ${q.n}`))});for(const k in QMON){const q=QMON[k];if(q.drop)add(q.drop[0],`Carried by ${q.n}`)}
+ QUESTS.forEach(q=>{(q.rw.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}`));Object.entries(q.rw.cls||{}).forEach(([c,i])=>add(i,`Reward from the quest ${q.n} (${CLASSES[c]?CLASSES[c].n:c})`));(q.rw.choice||[]).forEach(i=>add(i,`Reward choice from the quest ${q.n}`))});for(const k in QMON){const q=QMON[k];if(q.drop)add(q.drop[0],`Carried by ${q.n}`)}
  for(const c in CLASSES)add(CLASSES[c].starter,`Starting weapon for the ${CLASSES[c].n}`);
  STARTER_TOOLS.forEach(id=>add(id,'Every new character starts with one'));
  add('burnt_fish','Burning food at the cooking fire');
@@ -3103,8 +3107,10 @@ function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>{b.onmouseenter=()=>abTip(b);b.onmouseleave=()=>{$('#abtip').hidden=true;abTipB=null};b.onfocus=()=>abTip(b);b.onblur=()=>{$('#abtip').hidden=true;abTipB=null}});
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
-function zoneOf(x,z){if(inTown(x,z)&&!inArena(x,z))return 'Ashford';if(inDungeon(x))return dunAt(x).n;if(x<-400){if(Math.hypot(x+1000,z+118)<16)return 'Waygate Camp';return z<-45?'Frostfell Tundra':z<45?'Scorched Badlands':'The Voidmarch'}if(inArena(x,z))return 'Ember Arena';const d=Math.hypot(x,z);if(d<30)return 'Ashford';if(Math.hypot(x-LAKE.x,z-LAKE.z)<12)return 'Glimmer Isle';if(nearLake(x,z))return 'Mirrorglass Lake';if(z<-105&&Math.abs(x)<25)return 'North Road';
- if(x>30&&z<-30)return x>95&&z<-70?'Golem Ridge':'Copperback Mines';if(x<-30&&z<-10)return x<-100&&z<-100?'Ashwood Grove':'Whisperpine Forest';if(x<-40&&z<60)return 'Tuskfield';if(x<-40)return 'Silkfen Marsh';if(x>40&&z<55)return 'Goblin Hollows';if(x>40)return 'Redcap Road';return 'Ashford Meadows'}
+function zoneOf(x,z){if(inTown(x,z)&&!inArena(x,z))return 'Ashford';if(inDungeon(x))return dunAt(x).n;if(x<-400){if(Math.hypot(x+1000,z+118)<16)return 'Waygate Camp';return z<-45?'Frostfell Tundra':z<45?'Scorched Badlands':'The Voidmarch'}if(inArena(x,z))return 'Ember Arena';// v0.9.13: overworld zone names follow the regional map: the island, the lake, the Hollow approach, else the nearest zone
+ if(Math.hypot(x-10,z-95)<12)return 'Glimmer Isle';if(z>52&&water(x,z))return 'Mirrorglass Lake';if(z<-118&&Math.abs(x)<16)return 'Cinder Hollow';
+ let best='First Meadow',bd=1e9;for(const[n,zx,zz]of ZONEC){const d=Math.hypot(x-zx,z-zz);if(d<bd){bd=d;best=n}}return best}
+const ZONEC=[['Ashwood Grove',-127,-134],['Whisperpine Forest',-80,-95],['Copperback Mines',58,-91],['Golem Ridge',123,-126],['Wolf Run',-114,-49],['Tuskfield',-130,15],['Goblin Hollows',119,-11],['First Meadow',-26,105],['Silkfen Marsh',-104,118],['Redcap Road',108,112],['Mirrorglass Lake',10,118],['North Road',0,-100],['Sunfield',84,-40]];
 let near=null;
 function hud(){
  const mh=maxHP(),c=CLASSES[S.cls];E.pName.textContent=S.name;E.pLvl.textContent=c.n;E.plv.textContent=clsLvl();
@@ -3396,6 +3402,7 @@ $('#go').onclick=async e=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');con
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').onclick({viaEnter:true})});
 function start(s){S=migrate(s);backupSave(S,'session start');$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&!sealed(S.pos.x,S.pos.z)&&!(LVCAP<72&&S.pos.x>=700)){const sp=safeSpawn(S.pos.x,S.pos.z);if(sp){P.x=sp.x;P.z=sp.z;P.face=S.pos.f||0;cam.yaw=0;if(sp.moved)setTimeout(()=>msg('Ashford has been rebuilt since you were last here, so you start at the arrival point by the shrine.','#ffd166'),1500)}}
+ if(S.migRw){const n=S.migRw;delete S.migRw;setTimeout(()=>msg(`Quests you had already finished now give extra rewards: ${n} item${n>1?'s were':' was'} added to your bank.`,'#ffd166'),3200)}
  if(S.migAll){const n=S.migAll;delete S.migAll;delete S.migBag;setTimeout(()=>msg(`With the new 28-slot bag, everything you were carrying (${n} item${n>1?'s':''}) has been moved to your bank. Quest items stayed in your bag.`,'#ffd166'),2200)}
  if(S.migBag){const n=S.migBag;delete S.migBag;setTimeout(()=>msg(`Bags now work like OSRS: most items take one slot each, and only seeds, runes, bombs, nails and quest items stack. ${n} item${n>1?'s that no longer fit were':' that no longer fit was'} moved to your bank.`,'#ffd166'),2200)}
  P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));

@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.12**
+**Current version: v0.9.13**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.13 | [versions/v0.9.13](versions/v0.9.13/) | Audit fixes: quest texts and rewards, zone names, fairer server checks |
 | v0.9.12 | [versions/v0.9.12](versions/v0.9.12/) | Ability hover cards, minimap zoom, XP progress pop-ups |
 | v0.9.11 | [versions/v0.9.11](versions/v0.9.11/) | OSRS-style bag, bank limit, rotating minimap, quest-only items, fairer monsters |
 | v0.9.10 | [versions/v0.9.10](versions/v0.9.10/) | NPCs walk around their part of town |
@@ -37,9 +38,18 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`).
 
 ## Changelog
+
+### v0.9.13
+- **Quests:** quest 2 now sends you to the real Copperback Mines; Warden Ilsa and Brother Aldous are described where they actually stand in the new Ashford (by the Watch Hall, and by the Rune Sanctuary); the lure-fire meadow is south-west of town.
+- **New quest rewards:** 24 items that had no way to be obtained are now quest rewards (for example Ashford signet, Torvald's Hammer, Pell's Merchant Ring, Gravelheart Plate). Quests 2 and 5 also give a weapon for your class. Players who already finished those quests receive the items in their bank once, next time they log in.
+- **Zone names:** the banner shows the zone names from the regional map (Wolf Run, First Meadow, Cinder Hollow and so on) instead of the old layout's names.
+- **Market:** listings show a trader's name (no more "listed by undefined"), quest rewards never appear on the market, and Pell never buys his own stock back for more than he sells it.
+- **No lost items:** when both bag and bank are full, rewards and crafted items go to the bank anyway instead of the ground.
+- **Kaela's bounty** uses the world server's clock, so changing the device clock no longer repeats it.
+- **World server:** hits must come from near the monster, a monster's health and respawn time can no longer be lowered by one player's client, and the server sends its clock to the game. **Online saves** also reject items rising faster than the game allows.
 
 ### v0.9.12
 - **Ability cards:** hover over any ability on the bar to see what it does, its cost, cooldown and key; while it cools down the card counts down. The Eat, Potion and Bomb buttons show what they would use.
