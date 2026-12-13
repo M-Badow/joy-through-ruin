@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.13**
+**Current version: v0.9.14**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.9.14 | [versions/v0.9.14](versions/v0.9.14/) | Safe trades and market, fair boss credit, gear checks on class change, loot and quest fixes |
 | v0.9.13 | [versions/v0.9.13](versions/v0.9.13/) | Audit fixes: quest texts and rewards, zone names, fairer server checks |
 | v0.9.12 | [versions/v0.9.12](versions/v0.9.12/) | Ability hover cards, minimap zoom, XP progress pop-ups |
 | v0.9.11 | [versions/v0.9.11](versions/v0.9.11/) | OSRS-style bag, bank limit, rotating minimap, quest-only items, fairer monsters |
@@ -38,9 +39,18 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`).
 
 ## Changelog
+
+### v0.9.14
+- **Trades and the market never lose or duplicate items or gold:** a delivery is confirmed to the world server only after a save that contains it has been stored; if saving fails or the browser crashes, the delivery is sent again and applied exactly once. Saves go one at a time and carry a rising number, so an older save can never overwrite newer progress. What you offer is set aside while a trade or market action finishes.
+- **Real income is never refused:** the world server signs every trade and market payment; the save check verifies the signature, so a big sale is accepted while unexplained gold is still refused. Every delivery is kept in a server transaction log.
+- **Boss credit only for real participants:** kill credit, XP, loot, quest progress, boss counts and achievements go to players who dealt damage, healed a fighter, took hits or used crowd control, within the last two minutes and near the monster. Idle players and onlookers get nothing; gates open only for the participants and their party.
+- **Changing class re-checks your gear:** anything the new class or its level cannot use moves to your bag or bank, class-only effects end, and each class keeps its own saved equipment set.
+- **Boss loot is rolled per category** (weapon, armour, accessory, a rare roll for another class's weapon), so the Rimeheart Band and every relic can drop.
+- **Quests:** entering a dungeon counts only for the dungeon the step names. All 13 quests were checked end to end.
+- **Fixes:** logging out in the Rimeheart Caves keeps you there; Artisan counts only gathering and production skills; healing XP counts healing that lands; combat XP ignores overkill; enhancing rings and amulets raises their power; tooltips show real stats and compare with what you wear; commissions and Kaela's bounty follow the world server's day (00:00 UTC), and the bounty is recorded by the server; Normal and Heroic Hollow monsters no longer share health.
 
 ### v0.9.13
 - **Quests:** quest 2 now sends you to the real Copperback Mines; Warden Ilsa and Brother Aldous are described where they actually stand in the new Ashford (by the Watch Hall, and by the Rune Sanctuary); the lure-fire meadow is south-west of town.

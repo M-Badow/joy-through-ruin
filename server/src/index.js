@@ -144,7 +144,23 @@ export class World extends DurableObject {
   isMod(uid) { return !!this.mods[uid] || String(this.env.ADMINS || "").split(",").map(x => x.trim()).includes(uid); }
   async logPush(key, item, cap) { const l = (await this.ctx.storage.get(key)) || []; l.push(item); while (l.length > cap) l.shift(); await this.ctx.storage.put(key, l); return l.length; }
   // ----- trades: deliveries are stored until each side confirms, so a disconnect can never lose or duplicate items -----
-  async deliver(uid, d) { const k = "pend:" + uid, l = (await this.ctx.storage.get(k)) || []; if (!l.some(x => x.tid === d.tid)) l.push(d); await this.ctx.storage.put(k, l); this.to(uid, Object.assign({ t: "tdone" }, d)); }
+  // v0.9.14: every delivery that brings gold or items carries a receipt signed with RCPT_KEY (a Worker secret). The save
+  // check in the database verifies it, so income from trades and the market is never refused as "too fast".
+  async sign(msg) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(this.env.RCPT_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg)));
+    return [...sig].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async deliver(uid, d) {
+    const k = "pend:" + uid, l = (await this.ctx.storage.get(k)) || [];
+    const old = l.find(x => x.tid === d.tid);
+    if (old) { this.to(uid, Object.assign({ t: "tdone" }, old)); return; }
+    const g = int(d.get && d.get.gold, 0, 1e12), i = Object.values((d.get && d.get.items) || {}).reduce((a, b) => a + int(b, 0, 1e9), 0);
+    if (this.env.RCPT_KEY && (g > 0 || i > 0)) { const ts = Date.now(); d.rc = { t: d.tid, g, i, ts, s: await this.sign(`${uid}|${d.tid}|${g}|${i}|${ts}`) }; }
+    l.push(d); await this.ctx.storage.put(k, l);
+    await this.logPush("tx", { t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get }, 2000);
+    this.to(uid, Object.assign({ t: "tdone" }, d));
+  }
 
   // ----- player market: every change of hands goes through deliver(), so it survives disconnects and reaches offline sellers -----
   async mkLoad() { if (!this.mkt) this.mkt = Object.assign({ ls: [], os: [] }, (await this.ctx.storage.get("mkt")) || {}); return this.mkt; }
@@ -174,8 +190,22 @@ export class World extends DurableObject {
     let e = this.mons.get(sid);
     const now = Date.now();
     if (!e) { e = { hp: max, max, dead: false, until: 0, owner: null, dmg: {}, x: 0, z: 0 }; this.mons.set(sid, e); }
-    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.owner = null; e.seen = false; }
+    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.part = {}; e.owner = null; e.seen = false; }
+    if (!e.part) e.part = {};
     return e;
+  }
+  // v0.9.14: who took part in a fight: damage, tanking (damage taken), healing and crowd control, with the last time
+  part(e, uid, k, v) { const p = e.part[uid] || (e.part[uid] = { d: 0, t: 0, h: 0, c: 0, last: 0 }); p[k] += v; p.last = Date.now(); }
+  // a player is credited for a kill only if they did something real in the last 2 minutes and are near the monster
+  eligible(e, where) {
+    const now = Date.now(), need = Math.max(1, e.max * 0.01), out = [];
+    for (const [u, p] of Object.entries(e.part || {})) {
+      if (now - p.last > 120000) continue;
+      if (p.d + p.t + p.h < need && p.c < 1) continue;
+      if (this.dist(this.pos(u), where) > SHARE_RANGE) continue;
+      out.push(u);
+    }
+    return out;
   }
   monList() {
     const now = Date.now(), out = [];
@@ -315,7 +345,10 @@ export class World extends DurableObject {
         const tid = str(m.id, 64), p = this.partyOf(me);
         if (!p || !p.m.includes(tid) || tid === me) return;
         if (this.dist(this.pos(me), this.pos(tid)) > 35) return;
-        this.to(tid, { t: "healed", from: me, n: a.n, h: int(m.h, 0, 5000) });
+        const hv = int(m.h, 0, 5000);
+        this.to(tid, { t: "healed", from: me, n: a.n, h: hv });
+        // healing someone who is fighting counts as taking part in that fight
+        if (hv > 0) for (const e of this.mons.values()) if (!e.dead && e.part && e.part[tid] && Date.now() - e.part[tid].last < 30000) this.part(e, me, "h", hv);
         return;
       }
 
@@ -335,20 +368,20 @@ export class World extends DurableObject {
         e.rtc = Math.max(e.rtc || 0, int(m.rt, 5, 600));
         const at = this.pos(me);
         if (e.seen && at && this.dist(at, e) > 45) return;
-        e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d;
+        e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d; this.part(e, me, "d", d);
         if (!e.owner) e.owner = me;
         if (e.hp > 0) { this.all({ t: "mhp", id: sid, hp: Math.ceil(e.hp), o: e.owner }); return; }
         e.dead = true; e.hp = 0; e.owner = null;
         const rt = Math.max(int(m.rt, 5, 600), e.rtc || 0);
         e.until = Date.now() + rt * 1000;
-        const where = this.pos(me) || e;
-        const by = new Set(Object.keys(e.dmg));
-        for (const u of [...by]) {
-          const p = this.partyOf(u);
-          if (p) for (const v of p.m) if (this.dist(this.pos(v), where) <= SHARE_RANGE) by.add(v);
-        }
-        this.all({ t: "mdie", id: sid, by: [...by], dmg: e.dmg, rt });
-        e.dmg = {};
+        // v0.9.14: credit goes to real participants near the monster (not everyone near whoever landed the last hit);
+        // gates also open for their party members, never for unrelated players
+        const where = e.seen ? e : (this.pos(me) || e);
+        const by = new Set(this.eligible(e, where)); by.add(me);
+        const gate = new Set(by);
+        for (const u of by) { const p = this.partyOf(u); if (p) for (const v of p.m) gate.add(v); }
+        this.all({ t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
+        e.dmg = {}; e.part = {};
         return;
       }
       case "mclaim": {
@@ -363,7 +396,33 @@ export class World extends DurableObject {
         const sid = int(m.id, 0, 99999), e = this.mons.get(sid), k = m.k === "stun" ? "stun" : m.k === "root" ? "root" : "";
         if (!k || !e || e.dead || !e.owner || e.owner === me) return;
         if (this.dist(this.pos(me), e) > 40) return;
+        if (e.part) this.part(e, me, "c", 1);
         this.to(e.owner, { t: "mcc", id: sid, k, d: Math.min(8, Math.max(0, num(m.d))) });
+        return;
+      }
+      case "mpart": {
+        if (!Array.isArray(m.l)) return;
+        if (now0() - (a.pw || 0) < 1500) return; a.pw = now0(); ws.serializeAttachment(a);
+        const at = this.pos(me);
+        for (const r of m.l.slice(0, 20)) {
+          if (!Array.isArray(r)) continue;
+          const e = this.mons.get(int(r[0], 0, 99999));
+          if (!e || e.dead || !e.part) continue;
+          if (e.seen && at && this.dist(at, e) > 45) continue;
+          const cap = Math.max(50, e.max * 0.25);
+          const t = Math.min(cap, int(r[1], 0, 1e7)), h = Math.min(cap, int(r[2], 0, 1e7));
+          if (t) this.part(e, me, "t", t);
+          if (h) this.part(e, me, "h", h);
+        }
+        return;
+      }
+      case "daily": {
+        // v0.9.14: daily rewards are claimed through the server, once per server day (00:00 UTC)
+        const k = m.k === "bty" ? "bty" : ""; if (!k) return;
+        const now = Date.now(), day = Math.floor(now / 864e5), key = "daily:" + me, d = (await this.ctx.storage.get(key)) || {};
+        if (d[k] === day) { ws.send(JSON.stringify({ t: "daily", k, ok: false, day, now })); return; }
+        d[k] = day; await this.ctx.storage.put(key, d);
+        ws.send(JSON.stringify({ t: "daily", k, ok: true, day, now }));
         return;
       }
       case "mrel": {
@@ -629,6 +688,7 @@ export class World extends DurableObject {
         if (cmd === "mute" && tid) { const mins = int(m.mins, 1, 10080); this.mutes[tid] = Date.now() + mins * 60000; await this.ctx.storage.put("mutes", this.mutes); this.sys(tid, `A moderator muted you for ${mins} minutes.`); this.sys(me, `${this.att(w).n} muted for ${mins} minutes.`); }
         else if (cmd === "unmute" && tid) { delete this.mutes[tid]; await this.ctx.storage.put("mutes", this.mutes); this.sys(me, `${this.att(w).n} unmuted.`); }
         else if (cmd === "kick" && tid) { this.sys(me, `${this.att(w).n} was removed from the world.`); try { w.close(4004, "Removed by a moderator"); } catch (e) {} }
+        else if (cmd === "tx") { const l = (await this.ctx.storage.get("tx")) || []; this.to(me, { t: "modlist", kind: "tx", l: l.slice(-25).reverse() }); }
         else if (cmd === "reports" || cmd === "bugs") { const l = (await this.ctx.storage.get(cmd)) || []; this.to(me, { t: "modlist", kind: cmd, l: l.slice(-25).reverse() }); }
         else if (cmd === "addmod" && tid) { this.mods[tid] = this.att(w).n; await this.ctx.storage.put("mods", this.mods); this.to(tid, { t: "mod" }); this.sys(me, `${this.att(w).n} is now a moderator.`); }
         else this.sys(me, "Moderator commands: /mute name minutes, /unmute name, /remove name, /reports, /bugs, /addmod name");
