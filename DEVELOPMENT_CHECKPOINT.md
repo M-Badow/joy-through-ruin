@@ -86,7 +86,24 @@ Tests run slowly here (software rendering, 2 cores): a 3-4 player suite takes 15
 checks used fixed real-time waits and failed only because the game clock runs slowly here; they now wait for game time
 (p7_replace passes alone; p11_npcwalk, p1_mp fixed). No game bugs found in the regression.
 
+## Phase 3 (v0.11.0) on branch dev-0.11.0: built and verified (829/829), not released
+
+| Part | Test | Result |
+|---|---|---|
+| 3.3 individual equipment records | test_p24_items, test_items_unit.cjs, test_p26_items_mp | 22/22, 7/7, 13/13 |
+| 3.4 rarity | test_p24_items | (included) |
+| 3.1 classes | test_p25_classes | 36/36 |
+| 3.2 action bars | test_p25_classes, test_p13_ui | (included), 18/18 |
+
+Item instance ids: base#uid.e<enh>.r<rarity>.g<gem>.n<enchant>.b (soulbound). ITEMS is a Proxy resolving instances to
+the base item. Save v12 migration moves S.enh/S.sock/S.ench onto every owned copy (old maps kept in S.mods11) and sets
+S.abOld for characters with progress (they keep their earlier abilities at any level). Server: itemId accepts instances,
+cleanOffer no longer truncates ids and drops soulbound items, market lists a copy one at a time, no orders for copies.
+Abilities: ABIL entries have lvl, old, spec, ult, r (range), d (description); bars in S.bars[cls].b (two rows), S.barLock;
+keys s1..s10, t1..t6 (old ab1..ab6/eat/potion/bomb bindings migrate). Patch scripts: /home/claude/dev/p31-p33_client.py.
+
 ## Exact next step
 
-v0.10.0 approved for release on 14 Dec 2026 08:12 (Bahrain). After it is pushed, tagged and checked live,
-start Phase 3 (combat and equipment, v0.11.0) on the dev branch.
+v0.11.0 approved for release on 15 Dec 2026 20:40 (Bahrain). After it is pushed, tagged and checked live,
+start Phase 4 (skills and economy) on a new dev branch. Release: versions/v0.11.0, README row/tag, push main (deploys
+the world server), tag v0.11.0. No database change is needed.

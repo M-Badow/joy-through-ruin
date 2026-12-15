@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.10.0**
+**Current version: v0.11.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.11.0 | [versions/v0.11.0](versions/v0.11.0/) | Reworked classes and action bars, individual equipment records, rarity |
 | v0.10.0 | [versions/v0.10.0](versions/v0.10.0/) | Private dungeons, threat and tanking, healing and support, party tools, dungeon finder |
 | v0.9.14 | [versions/v0.9.14](versions/v0.9.14/) | Safe trades and market, fair boss credit, gear checks on class change, loot and quest fixes |
 | v0.9.13 | [versions/v0.9.13](versions/v0.9.13/) | Audit fixes: quest texts and rewards, zone names, fairer server checks |
@@ -40,9 +41,15 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`).
 
 ## Changelog
+
+### v0.11.0
+- **Six reworked classes:** every class now has 8 to 10 abilities that unlock as it levels: basic attacks at 1, a defensive ability at 5, mobility at 10, the specialisation at 15 (chosen specialisations are kept), talents at 20/30/40/50, a new combat ability at 25, a specialisation ability at 35, a utility ability at 45, an ultimate at 55 and a mastery passive at 60. Characters made before this version keep every ability they already had, at any level.
+- **Action bars:** two bars per class (10 + 6 slots). Drag abilities from the spellbook (B) onto a slot, drag slots to swap, or tap Place then a slot on a phone. Bars can be locked, resized and rebound; old custom keys move to the same slots. Slots show the cooldown sweep, the global cooldown, abilities you cannot afford or reach, and locked abilities; the target frame shows its debuffs with timers. Phones get a thumb grid on the right.
+- **Every item is its own item:** enhancing, socketing or enchanting changes only that copy. Older saves move their upgrades onto every copy they owned, so nothing is lost. Upgraded copies keep their record in the bank, in trades, on the market and in class presets.
+- **Rarity:** gear drops and crafted gear roll Common, Uncommon, Rare, Epic or Legendary (each step about 6% stronger than usual); heroic bosses can drop Mythic. Boss gear of Epic or better and all Mythic gear is soulbound and cannot be traded or sold. Skilled crafters make rarer copies more often.
 
 ### v0.10.0
 - **Private dungeon instances:** each party (or solo player) gets its own copy of a dungeon, with its own monsters, kills and gates. You return to the same instance if you disconnect, and empty instances are cleaned up.

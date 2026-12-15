@@ -50,14 +50,16 @@ function clean(s) {
     ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
 }
 const MK_TAX = 0.05, MK_LIFE = 3 * 864e5, MK_PER = 10, MK_MAX = 400, EMPTY = () => ({ items: {}, gold: 0 });
-const itemId = v => /^[a-z0-9_]{2,24}$/.test(String(v || "")) ? String(v) : "";
+// v0.11.0: an item is a base id, or an instance "base#uid.e3.r4.gruby.n2.b" carrying its own record (b = soulbound)
+const itemId = v => /^[a-z0-9_]{2,24}(#[a-z0-9_.]{1,64})?$/.test(String(v || "")) ? String(v) : "";
+const isInst = id => id.includes("#"), isBound = id => /#[^#]*\.b(\.|$)/.test(id);
 function cleanOffer(o) {
   const items = {};
   let n = 0;
   if (o && typeof o.items === "object") for (const k in o.items) {
     if (n >= 12) break;
-    const id = str(k, 24), c = int(o.items[k], 0, 99999);
-    if (id && c > 0) { items[id] = c; n++; }
+    const id = itemId(k), c = int(o.items[k], 0, isInst(k) ? 1 : 99999);
+    if (id && !isBound(id) && c > 0) { items[id] = c; n++; }
   }
   return { items, gold: int(o && o.gold, 0, 1e9) };
 }
@@ -962,6 +964,8 @@ export class World extends DurableObject {
         if (this.mcu.has(me)) return this.sys(me, "Wait for your last market action to finish.");
         const id = itemId(m.id), n = int(m.n, 1, 9999), p = int(m.p, 1, 1e6), M = await this.mkLoad(), ord = m.t === "mord", arr = ord ? M.os : M.ls;
         if (!id || !n || !p) return this.sys(me, "That listing is not valid.");
+        if (isBound(id)) return this.sys(me, "Soulbound items cannot be sold.");
+        if (isInst(id) && (ord || n !== 1)) return this.sys(me, ord ? "Buy orders are for ordinary items, not a particular copy." : "A particular copy of an item is listed one at a time.");
         if (arr.filter(x => x.u === me).length >= MK_PER) return this.sys(me, `You can have at most ${MK_PER} ${ord ? "buy orders" : "listings"} at once.`);
         if (arr.length >= MK_MAX) return this.sys(me, "The market is full right now. Try again later.");
         if (n * p > 1e9) return this.sys(me, "That is too much gold for one listing.");

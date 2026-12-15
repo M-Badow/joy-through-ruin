@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 .xpc .xb u{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,240,180,.95),#fff3c4);box-shadow:0 0 6px #ffe08a;transition:left .6s,width .6s;text-decoration:none}
 .xpc .xs{font:700 10.5px 'Nunito Sans';color:#b9ad94;margin-top:2px}
 @media (max-width:700px){#xpdrop{top:118px}.xpc{min-width:200px}}
-#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:5px;background:var(--plate);border:1px solid var(--edge);border-radius:12px;padding:6px}
+#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) scale(var(--abs,1));transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--plate);border:1px solid var(--edge);border-radius:12px;padding:6px}
 .ab{position:relative;width:56px;height:56px;border-radius:6px;border:1px solid #9a7a48;background:#111;padding:0;overflow:hidden;box-shadow:0 0 0 1px #000}.ab svg{position:absolute;inset:0;width:100%;height:100%}.ab .lb{position:absolute;left:0;right:0;bottom:2px;font-size:9px;font-weight:800;line-height:1;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000}
 .ab kbd{position:absolute;left:4px;top:2px;font:800 12px "Nunito Sans";color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;z-index:1}
 .ab .cdt{position:absolute;inset:0;display:grid;place-items:center;font:800 20px 'Nunito Sans';color:#fff;text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none;z-index:2}.ab kbd{font-size:13px!important}
@@ -113,6 +113,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #joy i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,138,61,.6)}
 @media (pointer:coarse){#joy{display:block}#log{bottom:304px}}
 @media (max-width:700px){.frame{width:180px;padding:6px 8px}#tf{left:12px;top:84px}#sktab{width:118px;bottom:84px;padding:3px;gap:2px}.st{height:24px;padding:0 1px}.st .si{width:15px;height:15px}.st .lv{width:15px;height:25px;font-size:11px}.st .lv u,.st .lv::after{display:none}.st .lv i{top:7px;left:auto;right:0}.st.tot{height:20px;font-size:10px}#mm{width:118px}#mini{width:110px;height:110px}#tracker{display:none}.ab{width:44px;height:44px;font-size:10px}.ab .lb{font-size:8px}#menu{top:186px;width:124px;grid-template-columns:repeat(2,minmax(0,1fr))}#menu button{padding:6px 4px}#log{width:55vw}}
+#bar .brow{display:flex;gap:5px;align-items:center}@media (max-width:1500px) and (min-width:701px){#bar .b1 .ab{width:50px;height:50px}#bar .brow{gap:4px}}#bar .b2 .ab{width:44px;height:44px}#bar .b2 .ab .lb{font-size:8px}
+.ab .cd{position:absolute;inset:0;height:auto!important;background:conic-gradient(rgba(0,0,0,.68) var(--p,0%),transparent 0);pointer-events:none}.ab.gcd .cd{background:conic-gradient(rgba(0,0,0,.4) var(--p,0%),transparent 0)}
+.ab.empty{background:rgba(0,0,0,.25);border-style:dashed;border-color:#5a4a30}.ab.lock{filter:grayscale(1) brightness(.45)}.ab.lock::after{content:'🔒';position:absolute;right:3px;top:2px;font-size:11px}
+.ab.oor svg{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}.ab.oor kbd{color:#ff7a6a}
+#bar .bctl{display:flex;flex-direction:column;gap:3px;margin-left:2px}#bar .bbt{width:26px;height:26px;border-radius:6px;border:1px solid var(--edge);background:rgba(0,0,0,.35);font-size:13px;cursor:pointer;padding:0}
+#bar.mgrid{left:auto;right:54px;transform:scale(var(--abs,1));transform-origin:100% 100%;bottom:70px;padding:4px;gap:3px}#bar.mgrid .brow{display:grid;grid-template-columns:repeat(4,auto);gap:3px}#bar.mgrid kbd{display:none}#bar.mland{bottom:22px;padding:4px;gap:3px}#bar.mland .b1{display:grid;grid-template-columns:repeat(5,auto);gap:3px}#bar.mland .b2{gap:3px}#bar.mland kbd{display:none}#bar.mland:not(.picking) .ab.empty{display:none}#bar.mland .bctl{position:absolute;right:-38px;bottom:2px}@media (pointer:coarse) and (orientation:portrait){body #prompt{bottom:312px!important;left:50%!important}}@media (pointer:coarse) and (orientation:landscape){body #prompt{bottom:180px!important}}#bar.mgrid:not(.picking) .ab.empty{display:none}#bar.mgrid .ab .lb{font-size:7px}#bar.mgrid .bctl{flex-direction:row;grid-column:span 4;justify-content:flex-end}
+#tDeb{display:flex;gap:4px;margin-top:3px;min-height:0}#tDeb i{font-style:normal;font-size:12px;background:rgba(0,0,0,.35);border-radius:4px;padding:0 4px}#tDeb b{font-size:10px;margin-left:2px;color:#ffd166}
+#pc .sbk{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid rgba(227,194,122,.15)}#pc .sbk.off{opacity:.55}#pc .sbk .sbi{width:46px;height:46px;flex:0 0 46px;position:relative;border:1px solid #9a7a48;border-radius:6px;overflow:hidden;cursor:grab}#pc .sbk .sbi svg{width:100%;height:100%}#pc .sbk p{margin:2px 0}#pc .sbk .btn{min-height:30px;padding:3px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto}#pc .sbk.mast{border:1px solid var(--gold,#e3c27a);border-radius:8px}
 </style>
 <div id="game"></div>
 <div id="nps"></div>
@@ -228,7 +236,7 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
   <div id="pf" class="frame orn"><div class="por"><canvas id="pcv" width="96" height="96"></canvas><span id="plv"></span></div><div class="pinfo"><div class="fn"><b id="pName"></b><span id="pLvl"></span></div><div class="bar"><i id="pHp"></i><span id="pHpT"></span></div><div class="bar res"><i id="pRes"></i><span id="pResT"></span></div></div></div>
   <div id="buffs" aria-label="Active effects"></div>
   <div id="rcbox" hidden role="dialog" aria-label="Ready check"></div><div id="insp" hidden role="dialog" aria-label="Inspect player"></div><div id="dsum" hidden role="dialog" aria-label="Dungeon summary"></div><div id="lfgbox" hidden role="dialog" aria-label="Dungeon finder group ready"></div>
-  <div id="tf" class="frame orn" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div><div id="tThr" class="thr" hidden></div><div id="tMark" hidden></div></div>
+  <div id="tf" class="frame orn" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div><div id="tThr" class="thr" hidden></div><div id="tMark" hidden></div><div id="tDeb"></div></div>
   <div id="zban"><i class="dm"></i><span class="ln"></span><span id="zone"></span><span class="ln"></span><i class="dm"></i></div>
   <div id="mm"><div class="ring"><canvas id="mini" width="170" height="170"></canvas><b class="nmk">N</b><span id="mmz"><button id="mmzi" title="Zoom in" aria-label="Zoom the minimap in">+</button><button id="mmzo" title="Zoom out" aria-label="Zoom the minimap out">−</button></span><button id="mmleg" title="Map legend" aria-label="Map legend">?</button><div id="mmlegd" hidden><b style="color:#fff">▲</b> You · <b style="color:#9fe0a0">●</b> Players · <b style="color:#d0a8ff">●</b> Party · <b style="color:#8fd0ff">●</b> Bots<br><b style="color:#e8463b">●</b> Monsters · <b style="color:#ff9a3c">●</b> Bosses · <b style="color:#ffd166">●</b> Villagers<br><b style="color:#ffd23a">!</b> Quest to start · <b style="color:#ffd23a">?</b> Hand in · <b style="color:#e3c27a">◆</b> Current task</div></div><div class="mmi"><span id="gold"></span><span id="online"></span><span id="cloud"></span></div><div id="svst" title="Save and connection status"></div></div>
   <div id="tracker"></div>
@@ -405,7 +413,9 @@ const lvlOf=xp=>Math.min(typeof LVCAP==='number'?LVCAP:99,lvlRaw(xp)),capNote=(x
 
 /* ================= data ================= */
 const I=(n,t,v,c,x={})=>Object.assign({n,t,v,c},x);
-const ITEMS={
+/* v0.11.0: an item instance id is base#uid plus its record (e enhancement, r rarity, g gem, n enchantment, b soulbound);
+   ITEMS[instance] gives the base item's definition, so every table and screen keyed by item works with instances */
+const ITEMS=new Proxy({
 riding_horse:I('Riding horse','mount',600,'#8a5a32',{spd:1.6,req:10}),ember_warhorse:I('Ember warhorse','mount',6000,'#ff7a2e',{spd:2,req:30}),
 copper_ore:I('Copper ore','mat',4,'#c27a45'),iron_ore:I('Iron ore','mat',10,'#9a8a84'),emberite_ore:I('Emberite ore','mat',24,'#ff7a2e'),
 copper_bar:I('Copper bar','mat',10,'#e09a5e'),iron_bar:I('Iron bar','mat',24,'#b9b2b0'),emberite_bar:I('Emberite bar','mat',55,'#ffa04c'),
@@ -423,7 +433,7 @@ emberfall_blade:I('Emberfall Blade','weapon',900,'#ff6a1a',{cls:'warrior',pow:30
 copper_helm:I('Copper helm','head',18,'#e09a5e',{def:2,req:1}),iron_helm:I('Iron helm','head',50,'#c9c4c2',{def:5,req:10}),emberite_helm:I('Emberite helm','head',120,'#ff9a3c',{def:9,req:20}),
 copper_chest:I('Copper chestplate','body',28,'#e09a5e',{def:4,req:1}),iron_chest:I('Iron chestplate','body',80,'#c9c4c2',{def:9,req:10}),emberite_chest:I('Emberite chestplate','body',200,'#ff9a3c',{def:15,req:20}),
 copper_shield:I('Copper shield','off',20,'#e09a5e',{def:3,req:1,cls:'warrior'}),iron_shield:I('Iron shield','off',60,'#c9c4c2',{def:7,req:10,cls:'warrior'}),emberite_shield:I('Emberite shield','off',150,'#ff9a3c',{def:12,req:20,cls:'warrior'}),
-};
+},{get(t,k){if(typeof k==='string'&&!(k in t)){const i=k.indexOf('#');if(i>0)return t[k.slice(0,i)]}return t[k]},has(t,k){if(typeof k==='string'&&!(k in t)){const i=k.indexOf('#');if(i>0)return k.slice(0,i) in t}return k in t}});
 const SLOT={weapon:'weapon',head:'head',body:'body',off:'off'};
 const CLASSES={
  warrior:{n:'Warrior',role:'Tank · melee damage',res:'Rage',resC:'#d8463b',range:3,auto:2,shirt:0x9a3b2c,starter:'copper_sword',desc:'Swords, shields and heavy armour. Builds rage by hitting and being hit.'},
@@ -712,12 +722,41 @@ const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it aga
 /* ================= icons: original SVG art ================= */
 let ICN=0;
 function shade(h,f){const c=new THREE.Color(h),t=f<0?0:1,k=Math.abs(f);c.r+=(t-c.r)*k;c.g+=(t-c.g)*k;c.b+=(t-c.b)*k;return '#'+c.getHexString()}
-const QCOL=['#9d9d9d','#ffffff','#1eff00','#3f9bff','#c37cff','#ff8000'],QB=['#5a5a5a','#a8a196','#1ec800','#0070dd','#a335ee','#ff8000'];
-function quality(id){const it=ITEMS[id];if(it.leg)return 5;if(it.u)return 4;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
+const QCOL=['#9d9d9d','#ffffff','#1eff00','#3f9bff','#c37cff','#ff8000','#ff3b3b'],QB=['#5a5a5a','#a8a196','#1ec800','#0070dd','#a335ee','#ff8000','#e0202a'];
+const isInst=id=>typeof id==='string'&&id.indexOf('#')>0,ibase=id=>isInst(id)?id.slice(0,id.indexOf('#')):id;
+const ICACHE=new Map();
+function iinfo(id){if(!isInst(id))return{};let o=ICACHE.get(id);if(o)return o;o={};const ps=id.slice(id.indexOf('#')+1).split('.');o.u=ps[0];
+ for(const q of ps.slice(1)){const k=q[0],v=q.slice(1);if(k==='e')o.e=Math.max(0,Math.min(10,+v||0));else if(k==='r')o.r=Math.max(0,Math.min(6,+v||0));else if(k==='g')o.g=v;else if(k==='n')o.n=Math.max(0,Math.min(99,+v||0));else if(k==='b')o.b=1}
+ ICACHE.set(id,o);return o}
+const newUid=()=>(Date.now()%1e9).toString(36)+Math.random().toString(36).slice(2,5);
+function imake(base,o){base=ibase(base);let s=base+'#'+(o.u||newUid());if(o.e)s+='.e'+o.e;if(o.r!=null&&o.r!==baseQ(base))s+='.r'+o.r;if(o.g)s+='.g'+o.g;if(o.n)s+='.n'+o.n;if(o.b)s+='.b';return s}
+const imod=(id,ch)=>imake(id,Object.assign({},iinfo(id),ch));
+const isBound=id=>!!iinfo(id).b;
+// the copy you own that a saved reference means: the same item, the same item after an upgrade (same uid), or any copy of that base item
+function ownKey(id){if(!id)return null;if((S.inv[id]||0)>0||(S.bank[id]||0)>0)return id;const u=iinfo(id).u,b=ibase(id);
+ for(const o of [S.inv,S.bank])for(const k in o)if(o[k]>0&&ibase(k)===b&&(!u||iinfo(k).u===u))return k;return null}
+const isGear=id=>!!(ITEMS[id]&&SLOT[ITEMS[id].t]);
+// rarity: each step above the item's usual rarity adds about 6% to its stats, so a rarer copy is better without making the next tier useless
+const RARF=[.92,1,1.06,1.12,1.19,1.26,1.34];
+const baseQ=id=>quality(ibase(id));
+const rarOf=id=>{const r=iinfo(id).r;return r!=null?r:baseQ(id)};
+const irf=id=>isInst(id)&&iinfo(id).r!=null?RARF[iinfo(id).r]/RARF[Math.max(1,baseQ(id))]:1;
+// a new piece of gear from a monster, boss or workbench rolls its rarity; heroic bosses can drop Mythic, boss Epic+ binds on pickup
+function rollGear(id,src){if(!isGear(id))return id;const b=Math.max(1,baseQ(id));let up=0;const x=Math.random();
+ if(src.boss){up=x<.15?3:x<.5?2:1;if(src.hx&&Math.random()<.35)up++}
+ else if(src.craft){const m=Math.max(0,src.margin||0);up=x<Math.min(.06,m*.002)?2:x<Math.min(.35,.05+m*.012)?1:0}
+ else up=x<.01?3:x<.07?2:x<.27?1:0;
+ const cap=src.boss&&src.hx?6:5;const r=Math.min(cap,b+up);const bind=src.boss&&r>=4;
+ return r===b&&!bind?id:imake(id,{r,b:bind?1:0})}
+function replaceItem(oldId,newId){if(oldId===newId)return;for(const c in S.presets||{})for(const sl in S.presets[c])if(S.presets[c][sl]===oldId)S.presets[c][sl]=newId;
+ for(const sl in S.eq)if(S.eq[sl]===oldId){S.eq[sl]=newId;return}
+ if((S.inv[oldId]||0)>0){const bo=S.bo||[],i=bo.indexOf(oldId);invAdd(oldId,-1);invAdd(newId,1);if(i>=0&&!(S.inv[oldId]>0)){S.bo=bo.filter(k=>k!==newId);S.bo.splice(i,0,newId)}if(S.lock&&S.lock[oldId]&&!(S.inv[oldId]>0)){S.lock[newId]=1;delete S.lock[oldId]}return}
+ if((S.bank[oldId]||0)>0){S.bank[oldId]--;if(S.bank[oldId]<=0)delete S.bank[oldId];S.bank[newId]=(S.bank[newId]||0)+1}}
+function quality(id){if(isInst(id)){const r=iinfo(id).r;if(r!=null)return r;id=ibase(id)}const it=ITEMS[id];if(it.leg)return 5;if(it.u)return 4;if(['gravel_heart','widow_fang','ashen_crown','emberheart'].includes(id))return 4;if(id==='burnt_fish')return 0;
  if(id==='ember_warhorse'||['frost_heart','wyrm_heart','hollow_crown','void_heart'].includes(id))return 4;if(/^void|voidstone|starwood|nightshade|moth_|shade_|voidsilk|voideel|rune_might4/.test(id))return 3;if(/mithril|adamant|frost|charwood|drake|magma|icechar|firethorn|lizard|obsidian|molten|troll|snow|sunfruit|superior|restoring_elixir|rune_might3|rune_ward2/.test(id))return 3;if(id==='riding_horse')return 3;if(/emberite|ash_|glowfin|golem_core|wraith|emberbloom|salamander|silk_cloth|silk_|ember_|scale|might2|greater|pepper/.test(id))return 3;
  if(/iron|oak|trout|spider|bandit|bat_|bone|moonpetal|fox|flax|leather|sapphire|ruby|ward|stoneskin|mana|bomb/.test(id))return 2;return 1}
-const qn=id=>`<b data-item="${id}" style="color:${QCOL[quality(id)]}">${esc(ITEMS[id].n)}</b>`;
-function glyphOf(id){const it=ITEMS[id];if(it.w)return it.w;if(it.tool)return't_'+it.tool;
+const qn=id=>`<b data-item="${id}" style="color:${QCOL[quality(id)]}">${esc(ITEMS[id].n)}${iinfo(id).e?' +'+iinfo(id).e:''}</b>`;
+function glyphOf(id){id=ibase(id);const it=ITEMS[id];if(it.w)return it.w;if(it.tool)return't_'+it.tool;
  if(it.t==='head')return it.hp?'hood':'helm';if(it.t==='body')return it.hp?'robe':'chest';if(it.t==='off')return'shield';
  const T={seed:'seed',potion:'potion',ring:'ring',neck:'amulet',rune:'rune',bomb:'bomb',mount:'horse'}[it.t];if(T)return T;
  if(id.endsWith('_ore'))return'ore';if(id.endsWith('_bar'))return'bar';if(id.endsWith('_log'))return'log';if(id.endsWith('_plank'))return'plank';if(id.startsWith('raw_')&&id!=='raw_meat')return'rawfish';
@@ -829,7 +868,13 @@ Object.assign(AG,{
 });
 Object.assign(AG,{renew:`<path d="M32 54 C14 42 10 30 16 22 C22 14 30 18 32 24 C34 18 42 14 48 22 C54 30 50 42 32 54Z"/><path d="M44 8 A10 10 0 1 1 30 12 M30 12 L30 4 M30 12 L38 12"/>`,
  purify:`<path d="M32 8 C24 22 16 30 16 40 C16 50 23 57 32 57 C41 57 48 50 48 40 C48 30 40 22 32 8Z"/><path d="M24 40 L30 46 L41 33"/>`});
-Object.assign(AB_ICON,{'Renew':['#2f8a6a','renew'],'Purify':['#3a7aa0','purify'],'Smite':['#c8a030','smite'],'Heal':['#3a9a5a','heal'],'Holy Nova':['#c89a20','sun'],'Divine Shield':['#4a8ac0','dshield'],'Backstab':['#6a2a3a','backstab'],'Poison Blade':['#3a7a2a','poison'],'Shadowstep':['#3a2a6a','step'],'Vanish':['#2a2a3a','vanish'],
+Object.assign(AB_ICON,{'Shield Slam':['#4f6a84','wall'],'Rallying Cry':['#b08a2a','sun'],'Rampage':['#a8302a','cleave'],'Intimidating Shout':['#8a5a2a','charge'],'Avatar of War':['#c0401a','sword'],
+ 'Flamestrike':['#d0501a','fire'],'Combustion':['#e0301a','fire'],'Ice Barrier':['#2a6ab0','dshield'],'Polymorph':['#7a7ab8','arcane'],'Meteor':['#b03a0a','fire'],
+ 'Aimed Shot':['#3a6a2a','arrow'],'Rapid Fire':['#6a8a24','multi'],'Bestial Wrath':['#8a4a2a','charge'],'Hunter\'s Mark':['#8a2a2a','trap'],'Volley':['#5f8a24','multi'],
+ 'Angelic Stride':['#b0a050','blink'],'Prayer of Healing':['#3a9a5a','heal'],'Holy Fire':['#c87020','smite'],'Fade':['#5a5a8a','vanish'],'Divine Hymn':['#c8a030','sun'],
+ 'Eviscerate':['#7a1a2a','backstab'],'Envenom':['#2a7a2a','poison'],'Shadow Dance':['#4a2a8a','step'],'Kidney Shot':['#5a2a3a','backstab'],'Death Mark':['#3a0a1a','vanish'],
+ 'Spectral Walk':['#4a2a7a','blink'],'Corpse Explosion':['#5a7a2a','curse'],'Pestilence':['#4a6a1a','curse'],'Bone Armor':['#6a6a5a','skull'],'Terrify':['#3a1a4a','skull'],'Soul Reap':['#2a6a3a','drain'],
+ 'Renew':['#2f8a6a','renew'],'Purify':['#3a7aa0','purify'],'Smite':['#c8a030','smite'],'Heal':['#3a9a5a','heal'],'Holy Nova':['#c89a20','sun'],'Divine Shield':['#4a8ac0','dshield'],'Backstab':['#6a2a3a','backstab'],'Poison Blade':['#3a7a2a','poison'],'Shadowstep':['#3a2a6a','step'],'Vanish':['#2a2a3a','vanish'],
  'Shadow Bolt':['#4a2a7a','sbolt'],'Curse of Decay':['#4a5a2a','curse'],'Raise Skeleton':['#3a3a4a','skull'],'Life Drain':['#7a1a3a','drain'],'Potion':['#8a2a3a','potion'],'Bomb':['#5a4a3a','bomb']});
 function abilSVG(name){const [bg,g]=AB_ICON[name],n=++ICN;
  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ab${n}" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="${shade(bg,.3)}"/><stop offset=".6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg,-.75)}"/></radialGradient><filter id="gw${n}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter></defs><rect width="64" height="64" fill="url(#ab${n})"/><g fill="none" stroke="#ffe39a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#gw${n})" opacity=".85">${AG[g]}</g><g fill="none" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${AG[g]}</g><rect x="1" y="1" width="62" height="62" fill="none" stroke="#000" stroke-width="2"/><rect x="3" y="3" width="58" height="58" fill="none" stroke="#fff" stroke-opacity=".2"/></svg>`}
@@ -879,7 +924,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=11,GAME_V='0.10.0';
+const SAVE_V=12,GAME_V='0.11.0';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -891,7 +936,14 @@ const MIGRATIONS=[
  [8,s=>{s.ach=s.ach||{};s.bk=s.bk||{};s.col=s.col||{};s.heroic=!!s.heroic}],
  [9,s=>{let used=0;const keep={};for(const k of Object.keys(s.inv)){const c=s.inv[k];if(!(c>0)||!ITEMS[k])continue;if(freeSlot(k)){keep[k]=c;continue}if(stacks(k)){if(used<BAG){keep[k]=c;used++}else s.bank[k]=(s.bank[k]||0)+c;continue}const f=Math.min(c,BAG-used);if(f>0){keep[k]=f;used+=f}if(c-f>0){s.bank[k]=(s.bank[k]||0)+(c-f);s.migBag=(s.migBag||0)+(c-f)}}s.inv=keep}],   // v0.9.11: OSRS-style bag; what no longer fits goes to the bank
  [10,s=>{let n=0;for(const k of Object.keys(s.inv)){const c=s.inv[k];if(!(c>0)||!ITEMS[k]||ITEMS[k].t==='quest'||ITEMS[k].t==='mount')continue;s.bank[k]=(s.bank[k]||0)+c;delete s.inv[k];n+=c}if(n)s.migAll=n}],   // v0.9.12: every player's bag emptied into their bank once (quest items stay)
- [11,s=>{let n=0;for(const q of QUESTS){if(!s.q[q.id]||s.q[q.id].st!=='done')continue;const it=(q.rw.it||[]).map(x=>x[0]).concat(q.rw.cls&&q.rw.cls[s.cls]?[q.rw.cls[s.cls]]:[]);for(const i of it){if(['hearth_charm','wren_rod','sela_sickle','hrimnir_heart'].includes(i))continue;if((s.inv[i]||0)+(s.bank[i]||0)+(Object.values(s.eq||{}).includes(i)?1:0)+(Object.values(s.tools||{}).includes(i)?1:0)>0)continue;s.bank[i]=(s.bank[i]||0)+1;n++}}if(n)s.migRw=n}] // v0.9.13: quest rewards added to finished quests are delivered
+ [11,s=>{let n=0;for(const q of QUESTS){if(!s.q[q.id]||s.q[q.id].st!=='done')continue;const it=(q.rw.it||[]).map(x=>x[0]).concat(q.rw.cls&&q.rw.cls[s.cls]?[q.rw.cls[s.cls]]:[]);for(const i of it){if(['hearth_charm','wren_rod','sela_sickle','hrimnir_heart'].includes(i))continue;if((s.inv[i]||0)+(s.bank[i]||0)+(Object.values(s.eq||{}).includes(i)?1:0)+(Object.values(s.tools||{}).includes(i)?1:0)>0)continue;s.bank[i]=(s.bank[i]||0)+1;n++}}if(n)s.migRw=n}], // v0.9.13: quest rewards added to finished quests are delivered
+ [12,s=>{const E=s.enh||{},G=s.sock||{},N=s.ench||{},ids=new Set([...Object.keys(E),...Object.keys(G),...Object.keys(N)].filter(k=>ITEMS[k]&&SLOT[ITEMS[k].t]));
+  const mods=id=>({e:E[id]||0,g:G[id]||'',n:N[id]||0});let moved=0;
+  // every copy keeps what it had before: identical copies all carried the upgrade, so each becomes its own record with it
+  for(const id of ids){for(const sl in s.eq)if(s.eq[sl]===id){s.eq[sl]=imake(id,mods(id));moved++}
+   for(const box of [s.inv,s.bank]){const c=box[id]||0;if(!c)continue;delete box[id];for(let i=0;i<c;i++){box[imake(id,mods(id))]=1;moved++}}}
+  if(Object.values(s.cx||{}).some(v=>v>0))s.abOld=1;
+  s.mods11={enh:E,sock:G,ench:N};s.enh={};s.sock={};s.ench={};if(moved)s._inst=moved}],
 ]; // v0.9.6: achievements, boss kills, collections, heroic toggle // v0.9.6: enhancements, sockets, commissions (existing enchantments untouched)
 function migrate(s){s.got=s.got||{};s.cx=s.cx||{};s.sx=s.sx||{};s.inv=s.inv||{};for(const c in CLASSES)s.cx[c]=+s.cx[c]||0;for(const k in SKILLS)s.sx[k]=+s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
@@ -1183,7 +1235,7 @@ function tradeDone(m){S.trd=S.trd||[];if(m.tid&&S.trd.includes(m.tid)){ackWhenSa
  ackWhenSaved(m.tid);refreshPanel()}
 /* player market (online): the server holds listings and orders; items and gold move only through stored deliveries */
 let MKP=null,MKT=0,MKF={id:'',n:1,p:0,o:''};
-const mkTradeable=id=>!!ITEMS[id]&&!HIDE.has(id)&&ITEMS[id].t!=='quest'&&ITEMS[id].t!=='mount'&&!ITEMS[id].u&&!giftOnly(id);
+const mkTradeable=id=>!!ITEMS[id]&&!isBound(id)&&!HIDE.has(id)&&ITEMS[id].t!=='quest'&&ITEMS[id].t!=='mount'&&!ITEMS[id].u&&!giftOnly(id);
 function mkAsk(){if(!mpOn)return;const t=performance.now();if(t-MKT<400)return;MKT=t;mpSend({t:'mopen'})}
 function mkCommit(m){let w='';if(!mkTradeable(m.id))w='that item cannot be traded';else if((m.k==='list'||m.k==='fill')&&isLocked(m.id))w=`${ITEMS[m.id].n} is locked in your bag`;
  w=w||tradeCheck(m.give,m.get);if(w){mpSend({t:'mcfail',cid:m.cid,why:w});msg(`The market action could not finish: ${w}.`,'#ff9a8a');return}resvSet(m.give);mpSend({t:'mcok',cid:m.cid})}
@@ -1213,7 +1265,7 @@ const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of
  ['heroic','Cinderbane','Defeat the Ashen Warden on heroic',()=>bk('h_warden')>0,'Cinderbane'],['giant','Giantslayer','Defeat Hrimnir the Frost Giant',()=>bk('hrimnir')>0,'Giantslayer'],['giant5','Old Enemies','Defeat Hrimnir 5 times',()=>bk('hrimnir')>=5],
  ['rime','Into the Cold','Defeat the Rimeheart Weaver',()=>bk('rimeheart')>0,'of the Rime'],['c30','Seasoned','Reach class level 30',()=>bestCls()>=30],['c60','Veteran','Reach class level 60',()=>bestCls()>=60,'the Veteran'],
  ['all6','Jack of All Arms','Reach level 20 in all six classes',()=>Object.keys(CLASSES).every(c=>clsLvl(c)>=20),'the Versatile'],['sk60','Artisan','Reach level 60 in a gathering or production skill',()=>maxSk()>=60,'the Artisan'],
- ['tot500','Well Rounded','Reach a total level of 500',()=>totalSkill()>=500],['gold','Deep Pockets','Hold 10,000 gold',()=>S.gold>=1e4,'the Wealthy'],['enh5','Perfectionist','Enhance an item to +5',()=>Object.values(S.enh||{}).some(v=>v>=5)],
+ ['tot500','Well Rounded','Reach a total level of 500',()=>totalSkill()>=500],['gold','Deep Pockets','Hold 10,000 gold',()=>S.gold>=1e4,'the Wealthy'],['enh5','Perfectionist','Enhance an item to +5',()=>[...Object.values(S.eq),...Object.keys(S.inv),...Object.keys(S.bank)].some(k=>k&&(iinfo(k).e||0)>=5)],
  ['comm10','Reliable','Deliver 10 commissions',()=>(S.commN||0)>=10,'the Reliable'],['mk','Merchant','Sell an item on the player market',()=>(S.mkN||0)>0],
  ...COLL.map(([k,n,l])=>['col_'+k,n,`Collect: ${l.map(i=>ITEMS[i]?ITEMS[i].n:i).join(', ')}`,()=>colDone(k)])].filter(a=>a[2]);
 function achCheck(){if(!S||state!=='play')return;S.ach=S.ach||{};let got=0;for(const[id,n,d,t,ti]of ACH){if(S.ach[id])continue;let ok=false;try{ok=t()}catch(e){}if(ok){S.ach[id]=Date.now();got++;toast(`Achievement: ${n}`);msg(`Achievement unlocked: ${n}. ${d}.${ti?` New title: “${ti}”.`:''}`,'#ffd166');sfx('quest')}}if(got){save();if(panelKind==='ach')refreshPanel()}}
@@ -1358,12 +1410,12 @@ async function boot(){$('#lf').onsubmit=e=>{e.preventDefault();auth('in')};$('#l
 function loadSave(){let raw=null;try{raw=localStorage.getItem(KEY);const s=JSON.parse(raw);if(s&&s.cx)return s}catch(e){}
  if(raw){const l=backups();for(let i=l.length-1;i>=0;i--){try{const s=JSON.parse(l[i].d);if(s&&s.cx){setTimeout(()=>msg('Your save was damaged, so the most recent backup was loaded.','#ffb36b'),3000);return s}}catch(e){}}}return null}
 const clsLvl=(c=S.cls)=>lvlOf(S.cx[c]), skLvl=k=>lvlOf(S.sx[k]);
-const enhF=id=>1+((S.enh&&S.enh[id])||0)*.06,GEMS={sapphire:{hp:25,n:'+25 health'},ruby:{pow:3,n:'+3 power'},emberheart:{pow:2,hp:20,n:'+2 power, +20 health'},frost_essence:{hp:40,n:'+40 health'},molten_core:{pow:5,n:'+5 power'}},gemOf=id=>S.sock&&S.sock[id]&&GEMS[S.sock[id]]||{};
+const enhF=id=>(1+(iinfo(id).e||0)*.06)*irf(id),enchOf=id=>iinfo(id).n||0,GEMS={sapphire:{hp:25,n:'+25 health'},ruby:{pow:3,n:'+3 power'},emberheart:{pow:2,hp:20,n:'+2 power, +20 health'},frost_essence:{hp:40,n:'+40 health'},molten_core:{pow:5,n:'+5 power'}},gemOf=id=>GEMS[iinfo(id).g]||{};
 /* v0.9.14: an item's real stats, as the game uses them: enhancement (+6% a level on every stat), enchantment and socketed gem */
-function effStats(id){const it=ITEMS[id]||{},f=enhF(id),g=gemOf(id),e=(S.ench||{})[id]||0;
+function effStats(id){const it=ITEMS[id]||{},f=enhF(id),g=gemOf(id),e=enchOf(id);
  return{pow:(it.pow?Math.round(it.pow*f):0)+(it.t==='weapon'?e:0)+(g.pow||0),def:(it.def!=null&&['head','body','off'].includes(it.t)?Math.round(it.def*f)+e:0),hp:(it.hp?Math.round(it.hp*f):0)+(g.hp||0)}}
-const armorDef=()=>['head','body','off'].reduce((a,k)=>a+(S.eq[k]?Math.round(ITEMS[S.eq[k]].def*enhF(S.eq[k]))+(S.ench[S.eq[k]]||0):0),0);
-const wPow=()=>(S.eq.weapon?Math.round(ITEMS[S.eq.weapon].pow*enhF(S.eq.weapon))+(S.ench[S.eq.weapon]||0):1)+['ring','neck'].reduce((a,k)=>a+(S.eq[k]?Math.round((ITEMS[S.eq[k]].pow||0)*enhF(S.eq[k])):0),0)+Object.values(S.eq).reduce((a,id)=>a+(id&&gemOf(id).pow||0),0);
+const armorDef=()=>['head','body','off'].reduce((a,k)=>a+(S.eq[k]?Math.round(ITEMS[S.eq[k]].def*enhF(S.eq[k]))+enchOf(S.eq[k]):0),0);
+const wPow=()=>(S.eq.weapon?Math.round(ITEMS[S.eq.weapon].pow*enhF(S.eq.weapon))+enchOf(S.eq.weapon):1)+['ring','neck'].reduce((a,k)=>a+(S.eq[k]?Math.round((ITEMS[S.eq[k]].pow||0)*enhF(S.eq[k])):0),0)+Object.values(S.eq).reduce((a,id)=>a+(id&&gemOf(id).pow||0),0);
 const eqHP=()=>Object.values(S.eq).reduce((a,id)=>a+(id?Math.round((ITEMS[id].hp||0)*enhF(id))+(gemOf(id).hp||0):0),0);
 const maxHP=()=>Math.round((60+clsLvl()*6+skLvl('vitality')*6+armorDef()*3+eqHP())*(spec()==='guardian'?1.1:1)*(tal('tough')?1.08:1));
 
@@ -2245,7 +2297,7 @@ const TORD={weapon:0,off:1,head:2,body:3,ring:4,neck:5,tool:6,food:7,potion:8,bo
 function bagSort(){bagList();S.bo.sort((a,b)=>(TORD[ITEMS[a].t]??20)-(TORD[ITEMS[b].t]??20)||QORD(b)-QORD(a)||ITEMS[a].n.localeCompare(ITEMS[b].n));save();refreshPanel()}
 const QORD=id=>['poor','common','uncommon','rare','unique','legend'].indexOf(quality(id));
 const isLocked=id=>!!(S.lock&&S.lock[id]);
-function itemStats(id){const it=id&&ITEMS[id];if(!it)return{pow:0,def:0,hp:0};return{pow:(it.pow||0)+(it.t==='weapon'?(S.ench&&S.ench.weapon||0):0),def:(it.def||0),hp:it.hp||0}}
+function itemStats(id){const it=id&&ITEMS[id];if(!it)return{pow:0,def:0,hp:0};return effStats(id)}
 // v0.9.11, as in OSRS: some items stack in one bag slot (seeds, runes, bombs, nails, quest items), everything else takes
 // one slot per item (ores, bars, logs, fish, food, potions, gear...). Tools ride on the toolbelt and take no slot.
 const STACKT=new Set(['seed','rune','bomb','quest']),STACKID=new Set(['nails']);
@@ -2264,8 +2316,14 @@ function addItem(id,n=1){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};
   else{S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full and your bank is over its ${BANK_SLOTS} slots, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to the bank anyway. Make room there before depositing anything new.`,'#ffb36b')}
   if(!fit){qEvent('get',id,n);refreshPanel();return}n=fit}
  invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
-const have=id=>S.inv[id]||0,haveAll=id=>(S.inv[id]||0)+(S.bank[id]||0);
-function takeItem(id,n){const a=Math.min(n,have(id));invAdd(id,-a);if(n-a>0){S.bank[id]-=n-a;if(S.bank[id]<=0)delete S.bank[id];msg(`${n-a} ${ITEMS[id].n} taken from your bank.`,'#ffb36b')}}
+const have=id=>S.inv[id]||0;
+// a base item id also counts its instances (a quest that wants a copper helm takes any copper helm)
+const instKeys=(o,id)=>Object.keys(o).filter(k=>k!==id&&ibase(k)===id&&o[k]>0).sort((a,b)=>rarOf(a)-rarOf(b)||(iinfo(a).e||0)-(iinfo(b).e||0));
+const haveAll=id=>isInst(id)?(S.inv[id]||0)+(S.bank[id]||0):(S.inv[id]||0)+(S.bank[id]||0)+instKeys(S.inv,id).reduce((a,k)=>a+S.inv[k],0)+instKeys(S.bank,id).reduce((a,k)=>a+S.bank[k],0);
+function takeItem(id,n){let left=n,fb=0;const ks=o=>isInst(id)?[id]:[id,...instKeys(o,id)];
+ for(const k of ks(S.inv)){const a=Math.min(left,S.inv[k]||0);if(a){invAdd(k,-a);left-=a}if(!left)break}
+ if(left)for(const k of ks(S.bank)){const a=Math.min(left,S.bank[k]||0);if(a){S.bank[k]-=a;if(S.bank[k]<=0)delete S.bank[k];left-=a;fb+=a}if(!left)break}
+ if(fb)msg(`${fb} ${ITEMS[id].n} taken from your bank.`,'#ffb36b')}
 
 /* ===== quest engine ===== */
 const qById=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
@@ -2439,7 +2497,7 @@ setInterval(()=>{if(state!=='play'||!S||typeof S.tut!=='number'||CS)return;if(!t
  if(st.go(tutB)){sfx('click');if(S.tut+1>=TUT.length){S.tut='done';tutEl.hidden=true;save();return}tutStart(S.tut+1);save()}},400);
 function buffsUI(){const el=$('#buffs');if(!el)return;const b=[];const t=v=>Math.ceil(v)+'s';
  if(P.might>0)b.push(['💪','Elixir of might: +20% damage',t(P.might)]);if(P.stone>0)b.push(['🪨','Stoneskin: +50% armour',t(P.stone)]);if(P.wall>0)b.push(['🛡','Shield Wall: half damage',t(P.wall)]);
- if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.hot)b.push(['💚','Renew: healing over time',t(P.hot.t)]);for(const k in P.deb||{})b.push([DEBN[k][0],DEBN[k][1]+' (cure: Purify or a healing draught)',t(P.deb[k].t)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
+ if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.hot)b.push(['💚','Renew: healing over time',t(P.hot.t)]);if(P.avT>T)b.push(['⚔','Avatar of War: +30% damage, -30% damage taken',t(P.avT-T)]);if(P.fadeT>T)b.push(['👻','Fade: -30% damage taken',t(P.fadeT-T)]);if(P.wrathT>T)b.push(['🐗','Bestial Wrath: companion deals double damage',t(P.wrathT-T)]);if(P.crits>0)b.push(['🗡','Shadow Dance: '+P.crits+' critical strikes','']);for(const k in P.deb||{})b.push([DEBN[k][0],DEBN[k][1]+' (cure: Purify or a healing draught)',t(P.deb[k].t)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
  if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
  el.innerHTML=b.map(x=>`<div class="bf" title="${x[1]}" aria-label="${x[1]}">${x[0]}<i>${x[2]}</i></div>`).join('')}
 let hpRT=null,hpCam=null,hpBuf=null,hpImg=null,hpFig=null,hpKey='';
@@ -2450,7 +2508,7 @@ function heroPreview(){const cv=$('#hpv');if(!cv||!S)return;const ctx=cv.getCont
    hpFig.position.set(40,-300,0);hpFig.rotation.y=.5;scene.add(hpFig);hpKey=key}
   hpCam.position.set(40,-298.6,6.2);hpCam.lookAt(40,-298.85,0);const fog=scene.fog,bg=scene.background;scene.fog=null;scene.background=null;renderer.setClearColor(0,0);renderer.setRenderTarget(hpRT);renderer.clear();renderer.render(scene,hpCam);renderer.readRenderTargetPixels(hpRT,0,0,W,H,hpBuf);renderer.setRenderTarget(null);scene.fog=fog;scene.background=bg;
   for(let y=0;y<H;y++)hpImg.data.set(hpBuf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);ctx.clearRect(0,0,W,H);ctx.putImageData(hpImg,0,0)}catch(e){}}
-function enhCost(id){const lv=(S.enh[id]||0)+1,it=ITEMS[id],r=RECIPES.find(x=>x.id===id),bar=(r&&Object.keys(r.inp).find(k=>/_bar$|_plank$|_log$|cloth|leather|linen|silk/.test(k)))||'iron_bar';return{bar,bars:lv*2,gold:Math.round(it.v*.4*lv)+20}}
+function enhCost(id){const lv=(iinfo(id).e||0)+1,it=ITEMS[id],r=RECIPES.find(x=>x.id===ibase(id)),bar=(r&&Object.keys(r.inp).find(k=>/_bar$|_plank$|_log$|cloth|leather|linen|silk/.test(k)))||'iron_bar';return{bar,bars:lv*2,gold:Math.round(it.v*.4*lv)+20}}
 function commRoll(){const day=gameDay();if(S.comm&&!S.comm.v&&Math.abs(S.comm.day-day)<=1){S.comm.day=day;S.comm.v=2}if(S.comm&&S.comm.day===day)return;let sd=day*7+S.name.length;const rnd2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const who={smithing:'Torvald',cooking:'Old Wren',alchemy:'Sela',tailoring:'Elder Maren',jewelcrafting:'Pell',enchanting:'Brother Aldous',fletching:'Warden Ilsa',engineering:'Warden Ilsa',construction:'Torvald'};
  const pool=RECIPES.filter(r=>who[r.sk]&&skLvl(r.sk)>=r.lvl&&skLvl(r.sk)-r.lvl<=20&&!r.unlock&&ITEMS[r.id].t!=='quest'),o=[],used=new Set();
@@ -2559,8 +2617,8 @@ function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatTex
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
 /* v0.10.0 threat: warriors are the tanks (double threat, more in Shield Wall); summons give their owner half */
 let HITK=1;const thrK=()=>+(HITK*(S.cls==='warrior'?2:1)*(S.cls==='warrior'&&P.wall>0?1.5:1)).toFixed(2);
-function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit,m);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);sfx(r.c?'crit':'hit');if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
-function addDot(m,total,dur,split,col,key){m.dots=m.dots||[];const old=key&&m.dots.find(d=>d.key===key);if(old){old.dps=total/dur;old.t=dur}else m.dots.push({dps:total/dur,t:dur,acc:0,split,col,key});if(m.state!=='return')m.state='chase';P.combatT=0}
+function hitMon(m,mult,o={}){if(m.dead)return;if(P.crits>0&&!o.crit){o.crit=true;P.crits--}const r=roll(mult,o.crit,m);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);sfx(r.c?'crit':'hit');if(S.cls==='warrior')P.res=Math.min(100,P.res+(mast()?5:4));if(o.drain)healPlayer(r.d*o.drain);return r}
+function addDot(m,total,dur,split,col,key){if(mast()&&S.cls==='necromancer')total*=1.15;m.dots=m.dots||[];const old=key&&m.dots.find(d=>d.key===key);if(old){old.dps=total/dur;old.t=dur}else m.dots.push({dps:total/dur,t:dur,acc:0,split,col,key});if(m.state!=='return')m.state='chase';P.combatT=0}
 function tickDots(m,dt){if(!m.dots||!m.dots.length)return;for(const d of m.dots){d.t-=dt;d.acc+=dt;if(d.acc>=1){d.acc-=1;dealDmg(m,Math.max(1,Math.round(d.dps)),false,d.split,d.col);if(m.dead)return}}m.dots=m.dots.filter(d=>d.t>0)}
 function selfHeal(h){h=Math.round(h);const real=Math.min(h,maxHP()-P.hp);healAck(myId(),real,h-real,0);healPlayer(h,1)}
 function healPlayer(h,faith){h=Math.round(h);if(h>=10)sfx('heal');const real=Math.min(h,maxHP()-P.hp);if(real>0&&P.combatT<8)partNote(0,real);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');if(faith&&real>0)addXP('s','faith',real*.5,1)}
@@ -2603,10 +2661,10 @@ function lootRoll(m){const pool=m.d.loot||[],me=id=>usableBy(ITEMS[id],S.cls),hx
  return out}
 function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?1.6:1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
- if(m.d.loot)for(const id of lootRoll(m))drops.push([id,1]);dropLoot(m.x,m.z,drops,gold);
+ if(m.d.loot)for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)*(spec()==='guardian'?1.2:1)*(tal('iron')?1.1:1)}
-function hurtPlayer(dmg){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));partNote(d,0);
+function hurtPlayer(dmg){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;if(P.avT>T)d*=.7;if(P.fadeT>T)d*=.7;d=Math.max(1,Math.round(d));partNote(d,0);
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;healAck(P.absorbFrom,0,0,a);floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
  if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard*(spec()==='beast'?1.6:1));d-=g}P.hp-=d;METER.tk+=d;if(tal('wind')&&windT<=0&&P.hp>0&&P.hp<maxHP()*.3){windT=60;healPlayer(maxHP()*.15);msg('Second wind!','#7fd36a')}P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
@@ -2649,44 +2707,75 @@ function rezMe(by){if(!P.dead||!P.waitRez)return;clearTimeout(P.relT);P.waitRez=
 function releaseSpirit(){if(!P.dead)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()}
 const ABIL={
  warrior:[
-  {n:'Strike',cd:0,cost:20,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,2.45)}},
-  {n:'Cleave',cd:6,cost:25,fn(){P.swing=.35;fxRing(P.x,P.z,5,0xff6a4a);aoe(P.x,P.z,5,1.5)}},
-  {n:'Charge',cd:12,cost:0,fn(){const t=needT(22);if(!t)return 0;if(inRange(t,4)){msg('Too close to charge.','#ff9a8a');return 0}faceTarget();P.dash={t,k:0};P.res=Math.min(100,P.res+25)}},
-  {n:'Shield Wall',cd:25,cost:0,self:1,fn(){P.wall=6;fxRing(P.x,P.z,2,0x9ad0ff,.6);msg('Shield Wall: damage taken halved for 6 seconds.')}}],
+  {n:'Strike',lvl:1,old:1,d:'A heavy blow: 245% weapon damage. Builds rage.',cd:0,cost:20,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,2.45)}},
+  {n:'Cleave',lvl:1,old:1,d:'Sweep everything within 5 m for 150% damage.',cd:6,cost:25,fn(){P.swing=.35;fxRing(P.x,P.z,5,0xff6a4a);aoe(P.x,P.z,5,1.5)}},
+  {n:'Charge',lvl:10,old:1,d:'Rush to a target up to 22 m away and gain 25 rage.',cd:12,cost:0,fn(){const t=needT(22);if(!t)return 0;if(inRange(t,4)){msg('Too close to charge.','#ff9a8a');return 0}faceTarget();P.dash={t,k:0};P.res=Math.min(100,P.res+25)}},
+  {n:'Shield Wall',lvl:5,old:1,d:'Halve all damage you take for 6 seconds.',cd:25,cost:0,self:1,fn(){P.wall=6;fxRing(P.x,P.z,2,0x9ad0ff,.6);msg('Shield Wall: damage taken halved for 6 seconds.')}},
+  {n:'Shield Slam',lvl:25,cd:10,cost:15,r:'m',d:'Slam your target for 180% damage and stun it for 1.5 seconds.',fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,1.8);ccMon(t,'stun',1.5);fxRing(t.x,t.z,1.4,0x9ad0ff,.4)}},
+  {n:'Rallying Cry',lvl:35,spec:'guardian',cd:40,cost:0,self:1,d:'Guardian: heal 20% of your health and absorb the next 20%.',fn(){selfHeal(maxHP()*.2);P.absorb=Math.max(P.absorb||0,Math.round(maxHP()*.2));P.absorbFrom=myId();P.absorbT=10;fxRing(P.x,P.z,3,0xffd166,.6);msg('Rallying Cry!','#ffd166')}},
+  {n:'Rampage',lvl:35,spec:'berserker',cd:45,cost:0,self:1,d:'Berserker: +20% damage for 10 seconds and 40 rage.',fn(){P.might=Math.max(P.might||0,10);P.res=Math.min(100,P.res+40);fxRing(P.x,P.z,2.5,0xff4a2a,.6);msg('Rampage: +20% damage for 10 seconds.','#ff8a6a')}},
+  {n:'Intimidating Shout',lvl:45,cd:30,cost:10,self:1,d:'Stun every monster within 6 m for 2.5 seconds.',fn(){let n=0;for(const m of mons)if(!m.dead&&!m.d.boss&&Math.hypot(m.x-P.x,m.z-P.z)<6){ccMon(m,'stun',2.5);n++}fxRing(P.x,P.z,6,0xffb36b,.5);if(!n)msg('Nothing nearby to frighten (bosses are not affected).')}},
+  {n:'Avatar of War',lvl:55,ult:1,cd:120,cost:0,self:1,d:'Ultimate: for 12 seconds deal 30% more damage and take 30% less.',fn(){P.avT=T+12;fxRing(P.x,P.z,4,0xff6a2a,.8);msg('Avatar of War!','#ff8a3d')}}],
  mage:[
-  {n:'Firebolt',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xff6a1a,m=>{hitMon(m,1.85*AB('Firebolt'));if(spec()==='pyro'&&!m.dead)addDot(m,basePow()*.35,4,{magic:1},'dot','burn')})}},
-  {n:'Frost Nova',cd:10,cost:20,fn(){fxRing(P.x,P.z,7,0x9ad8ff,.5);aoe(P.x,P.z,7,.8,m=>ccMon(m,'root',spec()==='frost'?6:4))}},
-  {n:'Arcane Blast',cd:6,cost:30,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xc07cff,m=>hitMon(m,3.2),.4)}},
-  {n:'Blink',cd:12,cost:10,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});fxRing(P.x,P.z,2,0xc07cff,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<20;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0xc07cff,.4)}}],
+  {n:'Firebolt',lvl:1,old:1,d:'A bolt of fire: 185% damage.',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xff6a1a,m=>{hitMon(m,1.85*AB('Firebolt'));if(spec()==='pyro'&&!m.dead)addDot(m,basePow()*.35,4,{magic:1},'dot','burn')})}},
+  {n:'Frost Nova',lvl:5,old:1,d:'Freeze everything within 7 m in place for 4 seconds (80% damage).',cd:10,cost:20,fn(){fxRing(P.x,P.z,7,0x9ad8ff,.5);aoe(P.x,P.z,7,.8,m=>ccMon(m,'root',spec()==='frost'?6:4))}},
+  {n:'Arcane Blast',lvl:1,old:1,d:'A slow, heavy blast of arcane force: 320% damage.',cd:6,cost:30,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xc07cff,m=>hitMon(m,3.2),.4)}},
+  {n:'Blink',lvl:10,old:1,d:'Teleport 10 m forward and shed half your threat.',cd:12,cost:10,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});fxRing(P.x,P.z,2,0xc07cff,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<20;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0xc07cff,.4)}},
+  {n:'Flamestrike',lvl:25,cd:12,cost:35,r:20,d:'Call fire down around your target: 200% damage within 5 m.',fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;fxRing(t.x,t.z,5,0xff6a1a,.6);aoe(t.x,t.z,5,2)}},
+  {n:'Combustion',lvl:35,spec:'pyro',cd:30,cost:30,r:20,d:'Pyromancer: 200% damage and a fierce burn for 400% over 8 seconds.',fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xff3a0a,m=>{hitMon(m,2);if(!m.dead)addDot(m,basePow()*4,8,{magic:1},'dot','burn')})}},
+  {n:'Ice Barrier',lvl:35,spec:'frost',cd:30,cost:25,self:1,d:'Frostbinder: absorb damage equal to 30% of your health and freeze attackers within 4 m.',fn(){P.absorb=Math.max(P.absorb||0,Math.round(maxHP()*.3));P.absorbFrom=myId();P.absorbT=12;aoe(P.x,P.z,4,.3,m=>ccMon(m,'root',3));fxRing(P.x,P.z,2.5,0x9ad8ff,.6)}},
+  {n:'Polymorph',lvl:45,cd:25,cost:20,r:20,d:'Turn your target into a harmless sheep for 6 seconds (not bosses).',fn(){const t=needT(20);if(!t)return 0;if(t.d.boss){msg('Bosses cannot be polymorphed.','#ff9a8a');return 0}ccMon(t,'stun',6);fxRing(t.x,t.z,1.5,0xffffff,.6)}},
+  {n:'Meteor',lvl:55,ult:1,cd:120,cost:40,r:20,d:'Ultimate: a meteor strikes your target a second later for 450% damage within 7 m.',fn(){const t=needT(20);if(!t)return 0;faceTarget();const x=t.x,z=t.z;fxRing(x,z,7,0xff6a1a,1);later(1,()=>{fxRing(x,z,7,0xff3a0a,.8);aoe(x,z,7,4.5)})}}],
  ranger:[
-  {n:'Quick Shot',cd:0,cost:15,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.5*AB('Quick Shot')),.15)}},
-  {n:'Multishot',cd:7,cost:30,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;mons.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.z-t.z)<9).slice(0,4).forEach(m=>shoot(P,m,0xffe08a,q=>hitMon(q,1.1),.15))}},
-  {n:'Snare Trap',cd:14,cost:20,fn(){const t=needT(24);if(!t)return 0;ccMon(t,'root',5);fxRing(t.x,t.z,2,0x9adf6a,.6);hitMon(t,.6)}},
-  {n:'Disengage',cd:10,cost:0,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});P.dash={back:true,k:0,dx:-Math.sin(P.face),dz:-Math.cos(P.face)};P.res=Math.min(100,P.res+20)}}],
+  {n:'Quick Shot',lvl:1,old:1,d:'A fast arrow: 150% damage.',cd:0,cost:15,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.5*AB('Quick Shot')),.15)}},
+  {n:'Multishot',lvl:1,old:1,d:'Fire at up to four monsters around your target (110% each).',cd:7,cost:30,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;mons.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.z-t.z)<9).slice(0,4).forEach(m=>shoot(P,m,0xffe08a,q=>hitMon(q,1.1),.15))}},
+  {n:'Snare Trap',lvl:5,old:1,d:'Root your target for 5 seconds.',cd:14,cost:20,fn(){const t=needT(24);if(!t)return 0;ccMon(t,'root',5);fxRing(t.x,t.z,2,0x9adf6a,.6);hitMon(t,.6)}},
+  {n:'Disengage',lvl:10,old:1,d:'Leap backwards, shed half your threat and gain 20 focus.',cd:10,cost:0,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});P.dash={back:true,k:0,dx:-Math.sin(P.face),dz:-Math.cos(P.face)};P.res=Math.min(100,P.res+20)}},
+  {n:'Aimed Shot',lvl:25,cd:9,cost:35,r:26,d:'A carefully aimed arrow: 340% damage.',fn(){const t=needT(26);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xfff0a0,m=>hitMon(m,3.4),.1)}},
+  {n:'Rapid Fire',lvl:35,spec:'marks',cd:25,cost:30,r:24,d:'Marksman: fire five arrows in quick succession (120% each).',fn(){const t=needT(24);if(!t)return 0;faceTarget();for(let i=0;i<5;i++)later(i*.4,()=>{if(!t.dead)shoot(P,t,0xffe08a,m=>hitMon(m,1.2),.1)})}},
+  {n:'Bestial Wrath',lvl:35,spec:'beast',cd:40,cost:20,self:1,d:'Beastmaster: your companion deals double damage for 12 seconds and you heal 15%.',fn(){P.wrathT=T+12;selfHeal(maxHP()*.15);fxRing(P.x,P.z,3,0xff8a3d,.6)}},
+  {n:'Hunter\'s Mark',lvl:45,cd:20,cost:10,r:30,d:'Mark your target: it takes 15% more damage from you for 15 seconds.',fn(){const t=needT(30);if(!t)return 0;t.markT=T+15;fxRing(t.x,t.z,1.5,0xff4a4a,.6)}},
+  {n:'Volley',lvl:55,ult:1,cd:120,cost:40,r:26,d:'Ultimate: three waves of arrows rain on your target (130% each within 7 m).',fn(){const t=needT(26);if(!t)return 0;faceTarget();const x=t.x,z=t.z;for(let i=0;i<3;i++)later(i*.6,()=>{fxRing(x,z,7,0xffe08a,.5);aoe(x,z,7,1.3)})}}],
  priest:[
-  {n:'Smite',cd:0,cost:12,fn(){const t=needT(18);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.4*AB('Smite')),.25)}},
-  {n:'Heal',cd:6,cost:25,self:1,heal:1,fn(){const amt=(maxHP()*.25+skLvl('faith')*4)*AB('Heal');const st=supTarget();if(!st)return 0;let best=st.r||null,bf=P.hp/maxHP();if(!best)for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&r.mh>1&&Math.hypot(r.x-P.x,r.z-P.z)<30&&r.hp/r.mh<bf){best=r;bf=r.hp/r.mh}}
+  {n:'Smite',lvl:1,old:1,d:'Holy light: 140% damage.',cd:0,cost:12,fn(){const t=needT(18);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.4*AB('Smite')),.25)}},
+  {n:'Heal',lvl:1,old:1,d:'Heal your selected party member, or the most hurt one, or yourself, for 25% of your health.',cd:6,cost:25,self:1,heal:1,fn(){const amt=(maxHP()*.25+skLvl('faith')*4)*AB('Heal');const st=supTarget();if(!st)return 0;let best=st.r||null,bf=P.hp/maxHP();if(!best)for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&r.mh>1&&Math.hypot(r.x-P.x,r.z-P.z)<30&&r.hp/r.mh<bf){best=r;bf=r.hp/r.mh}}
    if(best){const real=Math.max(0,Math.min(amt,best.mh-best.hp));mpSend({t:'heal',id:best.id,h:Math.round(amt)});fxRing(best.x,best.z,2.5,0x9aff9a,.6);floatText(best.x,gy(best.x,best.z)+2.4,best.z,'+'+Math.round(amt),'heal');if(real>0)addXP('s','faith',real*.5,1);return}
    if(P.hp>=maxHP()){msg('Everyone nearby is at full health.');return 0}selfHeal(amt);fxRing(P.x,P.z,2.5,0x9aff9a,.6)}},
-  {n:'Holy Nova',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);const h=(maxHP()*.1+skLvl('faith')*2)*AB('Nova');selfHeal(h);for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<8)mpSend({t:'heal',id:r.id,h:Math.round(h)})}}},
-  {n:'Divine Shield',cd:30,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=Math.round(maxHP()*.3+skLvl('faith')*5);
+  {n:'Holy Nova',lvl:25,old:1,d:'Damage everything within 7 m and heal you and nearby party members.',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);const h=(maxHP()*.1+skLvl('faith')*2)*AB('Nova');selfHeal(h);for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<8)mpSend({t:'heal',id:r.id,h:Math.round(h)})}}},
+  {n:'Divine Shield',lvl:5,old:1,d:'Shield yourself or your selected party member, absorbing 30% of your health.',cd:30,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=Math.round(maxHP()*.3+skLvl('faith')*5);
    if(st.r){supSend(st.r,'sh',v);fxRing(st.r.x,st.r.z,2.2,0x9ad0ff,.6);msg(`Divine Shield on ${st.r.name}: absorbs ${v} damage.`);return}P.absorb=v;P.absorbFrom=myId();P.absorbT=10;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`Divine Shield absorbs the next ${P.absorb} damage.`)}},
-  {n:'Renew',cd:8,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=(maxHP()*.3+skLvl('faith')*4)*AB('Heal');
+  {n:'Renew',lvl:1,old:1,d:'Heal 30% of your health over 12 seconds.',cd:8,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=(maxHP()*.3+skLvl('faith')*4)*AB('Heal');
    if(st.r){supSend(st.r,'hot',v);fxRing(st.r.x,st.r.z,2,0x6affb0,.6);return}P.hot={per:v/12,t:12,from:myId()};fxRing(P.x,P.z,2,0x6affb0,.6);msg(`Renew: ${Math.round(v)} health over 12 seconds.`)}},
-  {n:'Purify',cd:6,cost:15,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;
+  {n:'Purify',lvl:1,old:1,d:'Cure poison, bleeding and burning.',cd:6,cost:15,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;
    if(st.r){if(!st.r.sdb){msg(`${st.r.name} has nothing to cleanse.`);return 0}supSend(st.r,'cl');fxRing(st.r.x,st.r.z,2,0x9ad8ff,.6);addXP('s','faith',30,1);return}
-   if(!cleanse()){msg('You have nothing to cleanse.');return 0}fxRing(P.x,P.z,2,0x9ad8ff,.6);addXP('s','faith',30,1)}}],
+   if(!cleanse()){msg('You have nothing to cleanse.');return 0}fxRing(P.x,P.z,2,0x9ad8ff,.6);addXP('s','faith',30,1)}},
+  {n:'Angelic Stride',lvl:10,cd:15,cost:10,self:1,d:'Glide 8 m forward on wings of light.',fn(){fxRing(P.x,P.z,2,0xfff0a0,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<16;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0xfff0a0,.4)}},
+  {n:'Prayer of Healing',lvl:35,spec:'light',cd:20,cost:40,self:1,heal:1,d:'Lightbringer: heal yourself and every party member within 30 m for 35% of your health.',fn(){const h=Math.round(maxHP()*.35*AB('Heal'));selfHeal(h);for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<30)mpSend({t:'heal',id:r.id,h})}fxRing(P.x,P.z,6,0x9aff9a,.6)}},
+  {n:'Holy Fire',lvl:35,spec:'zealot',cd:12,cost:30,r:18,d:'Zealot: 250% holy damage and a burn for 150% over 6 seconds.',fn(){const t=needT(18);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffb020,m=>{hitMon(m,2.5*AB('Smite'));if(!m.dead)addDot(m,basePow()*1.5,6,{magic:1},'dot','holyfire')})}},
+  {n:'Fade',lvl:45,cd:30,cost:10,self:1,d:'Fade from sight: monsters forget most of your threat and you take 30% less damage for 6 seconds.',fn(){if(mpOn)mpSend({t:'mthrdrop',f:.3});P.fadeT=T+6;fxRing(P.x,P.z,2,0xc0c0ff,.5)}},
+  {n:'Divine Hymn',lvl:55,ult:1,cd:120,cost:40,self:1,heal:1,d:'Ultimate: heal yourself and every party member within 30 m for 60% of your health and shield yourself.',fn(){const h=Math.round(maxHP()*.6*AB('Heal'));selfHeal(h);P.absorb=Math.max(P.absorb||0,Math.round(maxHP()*.15));P.absorbFrom=myId();P.absorbT=10;for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<30)mpSend({t:'heal',id:r.id,h})}fxRing(P.x,P.z,8,0xfff0a0,.9)}}],
  assassin:[
-  {n:'Backstab',cd:0,cost:30,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;const st=P.stealth>0;hitMon(t,(st||t.stun>0?2.6:1.4)*AB('Backstab'),{crit:st})}},
-  {n:'Poison Blade',cd:4,cost:25,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,.7);if(!t.dead){addDot(t,basePow()*1.7*AB('Poison')*(1+skLvl('assassination')*.008),8,{assassination:1},'dot','poison');fxRing(t.x,t.z,1.5,0x6ad04a,.4)}}},
-  {n:'Shadowstep',cd:14,cost:15,fn(){const t=needT(22);if(!t)return 0;fxRing(P.x,P.z,1.5,0x8a6aff,.4);const bx=t.x-Math.sin(t.face)*(t.rad+1.2),bz=t.z-Math.cos(t.face)*(t.rad+1.2);
+  {n:'Backstab',lvl:1,old:1,d:'140% damage, 260% from stealth or against a stunned target.',cd:0,cost:30,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;const st=P.stealth>0;hitMon(t,(st||t.stun>0?2.6:1.4)*AB('Backstab'),{crit:st})}},
+  {n:'Poison Blade',lvl:1,old:1,d:'Poison your target for heavy damage over 8 seconds.',cd:4,cost:25,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,.7);if(!t.dead){addDot(t,basePow()*1.7*AB('Poison')*(1+skLvl('assassination')*.008),8,{assassination:1},'dot','poison');fxRing(t.x,t.z,1.5,0x6ad04a,.4)}}},
+  {n:'Shadowstep',lvl:10,old:1,d:'Step behind your target and stun it for 1.2 seconds.',cd:14,cost:15,fn(){const t=needT(22);if(!t)return 0;fxRing(P.x,P.z,1.5,0x8a6aff,.4);const bx=t.x-Math.sin(t.face)*(t.rad+1.2),bz=t.z-Math.cos(t.face)*(t.rad+1.2);
    if(walkable(bx,bz,.6)){P.x=bx;P.z=bz}else{P.x=t.x+(P.x-t.x)*.2;P.z=t.z+(P.z-t.z)*.2}faceTarget();ccMon(t,'stun',1.2);fxRing(P.x,P.z,1.5,0x8a6aff,.4)}},
-  {n:'Vanish',cd:25,cost:0,self:1,fn(){P.stealth=10;if(mpOn)mpSend({t:'mthrdrop',f:0});stealthLook(true);P.attacking=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});fxRing(P.x,P.z,2.5,0x6a5a8a,.6);msg('You vanish. Monsters lose track of you, and your next strike always lands a critical hit.')}}],
+  {n:'Vanish',lvl:5,old:1,d:'Disappear: monsters lose track of you and your next strike is a critical hit.',cd:25,cost:0,self:1,fn(){P.stealth=10;if(mpOn)mpSend({t:'mthrdrop',f:0});stealthLook(true);P.attacking=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});fxRing(P.x,P.z,2.5,0x6a5a8a,.6);msg('You vanish. Monsters lose track of you, and your next strike always lands a critical hit.')}},
+  {n:'Eviscerate',lvl:25,cd:8,cost:35,r:'m',d:'A vicious finisher: 300% damage, 450% against a poisoned target.',fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;const po=(t.dots||[]).some(d=>d.key==='poison');hitMon(t,po?4.5:3)}},
+  {n:'Envenom',lvl:35,spec:'venom',cd:15,cost:25,r:'m',d:'Venomancer: the poison on your target bursts at once for 150% of what it had left.',fn(){const t=needT(mr());if(!t)return 0;const d=(t.dots||[]).find(x=>x.key==='poison');if(!d){msg('Your target is not poisoned.','#ff9a8a');return 0}faceTarget();P.swing=.35;t.dots=t.dots.filter(x=>x!==d);dealDmg(t,Math.round(d.dps*d.t*1.5),true,{assassination:1},'poison');fxRing(t.x,t.z,1.6,0x6ad04a,.6)}},
+  {n:'Shadow Dance',lvl:35,spec:'shadow',cd:40,cost:0,self:1,d:'Shadowdancer: your next three strikes are critical hits.',fn(){P.crits=3;fxRing(P.x,P.z,2,0x6a5aff,.6);msg('Shadow Dance: your next three strikes are critical.','#b09aff')}},
+  {n:'Kidney Shot',lvl:45,cd:20,cost:25,r:'m',d:'Stun your target for 3 seconds (1.5 seconds on bosses).',fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,.6);ccMon(t,'stun',t.d.boss?1.5:3)}},
+  {n:'Death Mark',lvl:55,ult:1,cd:120,cost:30,r:'m',d:'Ultimate: six lightning strikes on your target (110% each); the last is always critical.',fn(){const t=needT(mr());if(!t)return 0;faceTarget();for(let i=0;i<6;i++)later(i*.25,()=>{if(!t.dead){P.swing=.2;hitMon(t,1.1,{crit:i===5})}})}}],
  necromancer:[
-  {n:'Shadow Bolt',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x9a5aff,m=>hitMon(m,1.5))}},
-  {n:'Curse of Decay',cd:3,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;addDot(t,basePow()*2.5*AB('Curse')*(1+skLvl('summoning')*.01),10,{magic:.5,summoning:.5},'shadow');fxRing(t.x,t.z,1.6,0x9adf3a,.5)}},
-  {n:'Raise Skeleton',cd:25,cost:35,self:1,fn(){raiseMinion()}},
-  {n:'Life Drain',cd:8,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x7aff8a,m=>hitMon(m,1.3,{drain:.6}),.3)}}],
+  {n:'Shadow Bolt',lvl:1,old:1,d:'A bolt of shadow: 150% damage.',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x9a5aff,m=>hitMon(m,1.5))}},
+  {n:'Curse of Decay',lvl:1,old:1,d:'A curse that deals heavy damage over 10 seconds.',cd:3,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;addDot(t,basePow()*2.5*AB('Curse')*(1+skLvl('summoning')*.01),10,{magic:.5,summoning:.5},'shadow');fxRing(t.x,t.z,1.6,0x9adf3a,.5)}},
+  {n:'Raise Skeleton',lvl:1,old:1,d:'Raise a skeleton to fight beside you.',cd:25,cost:35,self:1,fn(){raiseMinion()}},
+  {n:'Life Drain',lvl:5,old:1,d:'Drain 130% damage and heal yourself for 60% of it.',cd:8,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x7aff8a,m=>hitMon(m,1.3,{drain:.6}),.3)}},
+  {n:'Spectral Walk',lvl:10,cd:15,cost:10,self:1,d:'Slip through the veil 8 m forward and shed half your threat.',fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});fxRing(P.x,P.z,2,0x9a5aff,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<16;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0x9a5aff,.4)}},
+  {n:'Corpse Explosion',lvl:25,cd:12,cost:30,r:20,d:'Blast everything within 5 m of your target for 240% damage.',fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;fxRing(t.x,t.z,5,0x9adf3a,.6);aoe(t.x,t.z,5,2.4)}},
+  {n:'Pestilence',lvl:35,spec:'plague',cd:15,cost:30,r:20,d:'Plaguebringer: spread Curse of Decay to every monster within 8 m of your target.',fn(){const t=needT(20);if(!t)return 0;faceTarget();let n=0;for(const m of mons)if(!m.dead&&Math.hypot(m.x-t.x,m.z-t.z)<8){addDot(m,basePow()*2.5*AB('Curse'),10,{magic:.5,summoning:.5},'shadow');n++}fxRing(t.x,t.z,8,0x9adf3a,.5)}},
+  {n:'Bone Armor',lvl:35,spec:'bone',cd:30,cost:25,self:1,d:'Bonecaller: absorb damage equal to 25% of your health; your skeleton is mended.',fn(){P.absorb=Math.max(P.absorb||0,Math.round(maxHP()*.25));P.absorbFrom=myId();P.absorbT=12;if(typeof minion!=='undefined'&&minion&&minion.hp)minion.hp=minion.max||minion.hp;fxRing(P.x,P.z,2.2,0xe0e0d0,.6)}},
+  {n:'Terrify',lvl:45,cd:30,cost:20,self:1,d:'Freeze every monster within 7 m in terror for 2.5 seconds (not bosses).',fn(){for(const m of mons)if(!m.dead&&!m.d.boss&&Math.hypot(m.x-P.x,m.z-P.z)<7)ccMon(m,'stun',2.5);fxRing(P.x,P.z,7,0x6a3a8a,.5)}},
+  {n:'Soul Reap',lvl:55,ult:1,cd:120,cost:40,self:1,d:'Ultimate: tear the souls from everything within 8 m (260% damage) and heal for 40% of it.',fn(){fxRing(P.x,P.z,8,0x7aff8a,.9);for(const m of mons.slice())if(!m.dead&&Math.hypot(m.x-P.x,m.z-P.z)-m.rad<=8)hitMon(m,2.6,{drain:.4})}}],
 };
 /* ===== specialisations (class level 10) and talents (levels 20, 30, 40, 50); chosen at the Ember Shrine, free to change there ===== */
 const SPECS={warrior:[['guardian','Guardian','Tank: +20% armour, +10% health, Shield Wall every 20 s.'],['berserker','Berserker','Damage: +12% damage, Strike costs 15 rage.']],
@@ -2698,14 +2787,22 @@ const SPECS={warrior:[['guardian','Guardian','Tank: +20% armour, +10% health, Sh
 const TALENTS=[[20,['tough','Toughness','+8% health'],['prec','Precision','+3% critical chance']],[30,['swift','Swift recovery','+20% resource regeneration'],['focus','Battle focus','Cooldowns 10% shorter']],
  [40,['iron','Iron skin','+10% armour'],['fero','Ferocity','+15% critical damage']],[50,['wind','Second wind','Below 30% health, heal 15% (once a minute)'],['exec','Executioner','+20% damage to targets below 30% health']]];
 const spec=()=>S&&S.spec&&S.spec[S.cls]||'',tal=k=>!!(S&&S.tal&&(S.tal[S.cls]||[]).includes(k));
-const AB=n=>({Firebolt:spec()==='pyro'?1.1:1,'Quick Shot':spec()==='marks'?1.12:1,Smite:spec()==='zealot'?1.25:1,Backstab:spec()==='shadow'?1.2:1,Poison:spec()==='venom'?1.35:1,Curse:spec()==='plague'?1.3:1,Heal:spec()==='light'?1.3:1,Nova:spec()==='light'?1.5:1}[n]||1);
-function dmgMul(t){let m=1;const sp=spec();if(sp==='berserker')m*=1.12;if(sp==='zealot')m*=1.08;if(sp==='frost'&&t&&t.root>0)m*=1.15;if(tal('exec')&&t&&t.max&&t.hp/t.max<.3)m*=1.2;return m}
-const critAdd=()=>(tal('prec')?.03:0)+(spec()==='marks'?.05:0),critDmgAdd=()=>tal('fero')?.15:0;
+const mast=()=>S&&clsLvl()>=60;
+const MASTERY={warrior:['Warmaster','+6% damage and 25% more rage from your hits.'],mage:['Archmage','+6% damage and spells cost 10% less mana.'],ranger:['Deadeye','+6% damage and +4% critical chance.'],
+ priest:['Grace','+10% healing, +6% damage and spells cost 10% less mana.'],assassin:['Cold Blood','+6% damage and +20% critical damage.'],necromancer:['Lich Lord','+6% damage and curses and other damage over time 15% stronger.']};
+// abilities an older character already had stay usable at any level; others unlock at their class level (spec abilities need that specialisation)
+const abKnown=a=>!!a&&(!a.spec||spec()===a.spec)&&(clsLvl()>=(a.lvl||1)||(a.old&&S&&S.abOld));
+let LATER=[];const later=(d,f)=>LATER.push({t:T+d,f});
+function tickLater(){if(!LATER.length)return;const now=LATER.filter(l=>l.t<=T);LATER=LATER.filter(l=>l.t>T);for(const l of now)try{if(!P.dead)l.f()}catch(e){}}
+const AB=n=>(mast()&&S.cls==='priest'&&(n==='Heal'||n==='Nova')?1.1:1)*({Firebolt:spec()==='pyro'?1.1:1,'Quick Shot':spec()==='marks'?1.12:1,Smite:spec()==='zealot'?1.25:1,Backstab:spec()==='shadow'?1.2:1,Poison:spec()==='venom'?1.35:1,Curse:spec()==='plague'?1.3:1,Heal:spec()==='light'?1.3:1,Nova:spec()==='light'?1.5:1}[n]||1);
+function dmgMul(t){let m=1;const sp=spec();if(mast())m*=1.06;if(P.avT>T)m*=1.3;if(t&&t.markT>T)m*=1.15;if(sp==='berserker')m*=1.12;if(sp==='zealot')m*=1.08;if(sp==='frost'&&t&&t.root>0)m*=1.15;if(tal('exec')&&t&&t.max&&t.hp/t.max<.3)m*=1.2;return m}
+const critAdd=()=>(tal('prec')?.03:0)+(spec()==='marks'?.05:0)+(mast()&&S.cls==='ranger'?.04:0),critDmgAdd=()=>(tal('fero')?.15:0)+(mast()&&S.cls==='assassin'?.2:0);
 function abilCd(a){let c=a.cd;const sp=spec();if(a.n==='Shield Wall'&&sp==='guardian')c=20;if(a.n==='Frost Nova'&&sp==='frost')c=7;if(a.n==='Vanish'&&sp==='shadow')c=17;return c*(tal('focus')?.9:1)}
-function abilCost(a){return a.n==='Strike'&&spec()==='berserker'?15:a.cost}
+function abilCost(a){const c=a.n==='Strike'&&spec()==='berserker'?15:a.cost;return mast()&&(S.cls==='mage'||S.cls==='priest')?Math.round(c*.9):c}
 let windT=0;
 function useAbility(i){if(P.mount)dismount();
  if(state!=='play'||P.dead)return;const a=ABIL[S.cls][i];if(!a)return;
+ if(!abKnown(a)){msg(a.spec&&spec()!==a.spec?`${a.n} belongs to the ${SPECS[S.cls].find(x=>x[0]===a.spec)[1]} specialisation.`:`${a.n} unlocks at ${CLASSES[S.cls].n} level ${a.lvl}.`,'#ff9a8a');return}
  if(P.cds[i]>0||(a.cd===0&&P.gcd>0))return;if(P.gcd>0&&!a.self)return;
  if(P.res<abilCost(a)){msg(`Not enough ${CLASSES[S.cls].res.toLowerCase()}.`,'#ff9a8a');return}
  if(P.gather)stopGather();
@@ -2732,7 +2829,7 @@ function updatePet(dt){if(petWanted()){if(!pet||pet.type!==S.pet)spawnPet()}else
  const tx=t?t.x:P.x-Math.sin(P.face)*2+Math.cos(P.face)*1.2,tz=t?t.z:P.z-Math.cos(P.face)*2-Math.sin(P.face)*1.2,reach=t?t.rad+1.3:.8;
  const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let walk=0;
  if(d>25||(d>5&&roomOf(P.x,P.z)!==roomOf(m.x,m.z))){if(walkable(tx,tz,.4)&&roomOf(tx,tz)===roomOf(P.x,P.z)){m.x=tx;m.z=tz}else{m.x=P.x+.6;m.z=P.z+.6}}else if(d>reach){const sp=Math.min(d-reach+.01,(P.mount?14:9)*dt);tryMove(m,dx/d*sp,dz/d*sp,.4);m.face=Math.atan2(dx,dz);walk=1}
- else if(t&&m.atkT<=0){m.atkT=1.6;m.swing=.4;m.face=Math.atan2(dx,dz);HITK=.5;dealDmg(t,Math.round((3+clsLvl()*.9+skLvl('summoning')*1.1)*m.d.mult*rnd(.85,1.15)*(spec()==='beast'?1.5:1)),false,{summoning:.6,ranged:.4},'shadow');HITK=1}
+ else if(t&&m.atkT<=0){m.atkT=1.6;m.swing=.4;m.face=Math.atan2(dx,dz);HITK=.5;dealDmg(t,Math.round((3+clsLvl()*.9+skLvl('summoning')*1.1)*m.d.mult*rnd(.85,1.15)*(spec()==='beast'?1.5:1)*(P.wrathT>T?2:1)),false,{summoning:.6,ranged:.4},'shadow');HITK=1}
  m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*12):0;if(m.U.legs)m.U.legs.forEach((l,j)=>{l.rotation.x=(j%2?w:-w)*.6});if(m.U.bob)m.U.bob.scale.y=.75+Math.sin(m.ph*(walk?9:4))*.08}
 /* necromancer minion */
 const MINION_DEF=Object.assign({},MON.skeleton,{look:{skin:0xb8e0b0,shirt:0x5a7a5a,pants:0x3a4a3a,hair:0xb8e0b0,eye:0x7aff8a},sc:.9});
@@ -2847,7 +2944,7 @@ function craft(id,n){const r=RECIPES.find(x=>x.id===id);P.swing=.35;sfx(r&&r.st=
  let full=false;for(let i=0;i<n;i++){const after={...S.inv};for(const[k,v]of Object.entries(r.inp))after[k]=(after[k]||0)-v;after[r.id]=(after[r.id]||0)+out;if(r.sk==='cooking')after.burnt_fish=(after.burnt_fish||0)+1;if(slotsOf(after)>BAG&&ITEMS[r.id].t!=='tool'){full=true;break}
   for(const[k,v]of Object.entries(r.inp))invAdd(k,-v);
   if(r.sk==='cooking'&&Math.random()<Math.max(0,.45-(skLvl('cooking')-r.lvl)*.04)){invAdd('burnt_fish',1);burnt++;addXP('s',r.sk,Math.round(r.xp*.3),1);continue}
-  invAdd(r.id,out);made+=out;addXP('s',r.sk,r.xp,1)}
+  if(isGear(r.id)&&out===1){const g=rollGear(r.id,{craft:1,margin:skLvl(r.sk)-r.lvl});invAdd(g,1);if(g!==r.id)msg(`You crafted a ${QNAME[rarOf(g)].toLowerCase()} ${ITEMS[g].n}!`,QCOL[rarOf(g)])}else invAdd(r.id,out);made+=out;addXP('s',r.sk,r.xp,1)}
  if(ITEMS[r.id].t==='tool')belt(r.id);
  if(made){qEvent('craft',r.id,made);qEvent('get',r.id,made);if(ITEMS[r.id].leg)toast(`Legendary forged: ${ITEMS[r.id].n}`)}
  floatText(P.x,P.y+2.6,P.z,`+${Math.round(r.xp*n)} ${SKILLS[r.sk]} xp`,'xp');
@@ -2869,7 +2966,7 @@ function equip(id){const it=ITEMS[id];if(!it||!SLOT[it.t])return;if(txHold(id))r
 function unequip(s){if(!S.eq[s])return;if(!bagFree(S.eq[s])){msg(`Your bag is full (${BAG} slots), so there is nowhere to put the ${ITEMS[S.eq[s]].n}.`,'#ff9a8a');return}invAdd(S.eq[s],1);S.eq[s]=null;P.hp=Math.min(P.hp,maxHP());updateLook();save();refreshPanel()}
 function eat(id){const it=ITEMS[id];if(!it||it.t!=='food'||!have(id))return;if(txHold(id))return;if(P.hp>=maxHP()){msg('You are already at full health.');return}
  invAdd(id,-1);P.hp=Math.min(maxHP(),P.hp+it.heal);floatText(P.x,P.y+2,P.z,'+'+it.heal,'heal');refreshPanel()}
-const ownedBy=(t,f)=>Object.keys(ITEMS).filter(k=>ITEMS[k].t===t&&have(k)&&(!f||f(ITEMS[k])));
+const ownedBy=(t,f)=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].t===t&&have(k)&&(!f||f(ITEMS[k])));
 function eatBest(){const f=ownedBy('food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);if(!f.length){msg('You have no cooked food. Fish, hunt or farm, then cook at the fire.','#ff9a8a');return}
  const miss=maxHP()-P.hp;eat(f.find(id=>ITEMS[id].heal>=miss)||f[f.length-1])}
 function drinkBest(){const p=ownedBy('potion',it=>it.heal).sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);if(!p.length){msg('You have no healing draughts. Brew them at the alchemy table.','#ff9a8a');return}
@@ -2879,8 +2976,8 @@ function useItem(id){const it=ITEMS[id];if(!it||!have(id))return;if(it.t!=='food
  if(it.t==='potion'){invAdd(id,-1);if(it.heal){healPlayer(it.heal);cleanse()}if(it.res){P.res=Math.min(100,P.res+it.res);floatText(P.x,P.y+2,P.z,`+${it.res} ${CL().res.toLowerCase()}`,'xp')}
   if(it.buff==='might'){P.might=90;msg('Elixir of might: +20% damage for 90 seconds.','#ffd166')}if(it.buff==='stone'){P.stone=90;msg('Stoneskin: +50% armour for 90 seconds.','#ffd166')}refreshPanel();return}
  if(it.t==='rune'){const tgt=S.eq[it.ench];if(!tgt){msg(`Equip ${it.ench==='weapon'?'a weapon':'body armour'} first.`,'#ff9a8a');return}
-  if((S.ench[tgt]||0)>=it.val){msg('That item already carries an equal or stronger enchantment.','#ff9a8a');return}
-  invAdd(id,-1);S.ench[tgt]=it.val;msg(`${ITEMS[tgt].n} is enchanted: +${it.val} ${it.ench==='weapon'?'power':'armour'}.`,'#c07cff');fxRing(P.x,P.z,2,0xc07cff,.6);save();refreshPanel();return}
+  if(enchOf(tgt)>=it.val){msg('That item already carries an equal or stronger enchantment.','#ff9a8a');return}
+  invAdd(id,-1);replaceItem(tgt,imod(tgt,{n:it.val}));msg(`${ITEMS[tgt].n} is enchanted: +${it.val} ${it.ench==='weapon'?'power':'armour'}.`,'#c07cff');fxRing(P.x,P.z,2,0xc07cff,.6);save();refreshPanel();return}
  if(it.t==='tool'){belt(id,true);save();return}
  if(it.t==='bomb')return throwBomb();
  if(it.t==='seed')msg('Plant seeds at the farm patches east of the village.')}
@@ -2900,7 +2997,7 @@ function switchClass(c){if(c===S.cls)return;if(P.combatT<4){msg('You cannot attu
  for(const sl of Object.keys(S.eq)){const id=S.eq[sl];if(!id)continue;if(!gearOk(id,c)||(sl==='off'&&c!=='warrior')){stash(id);S.eq[sl]=null;off.push(ITEMS[id].n)}}
  // the new class's saved set: take each piece from the bag or bank if it is still owned and usable
  const pre=S.presets[c]||{};
- for(const sl of Object.keys(pre)){const id=pre[sl];if(!id||S.eq[sl]===id||!gearOk(id,c)||(sl==='off'&&c!=='warrior'))continue;if(haveAll(id)<1)continue;
+ for(const sl of Object.keys(pre)){const id=S.eq[sl]===pre[sl]?pre[sl]:ownKey(pre[sl]);if(!id||S.eq[sl]===id||!gearOk(id,c)||(sl==='off'&&c!=='warrior'))continue;if(haveAll(id)<1)continue;
   if(S.eq[sl])stash(S.eq[sl]);if(have(id))invAdd(id,-1);else{S.bank[id]--;if(S.bank[id]<=0)delete S.bank[id]}S.eq[sl]=id}
  if(!S.eq.weapon){const best=Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].t==='weapon'&&gearOk(k,c)).sort((a,b)=>ITEMS[b].pow-ITEMS[a].pow)[0];
   if(best){invAdd(best,-1);S.eq.weapon=best}else if(!S.got[CLASSES[c].starter]){S.got[CLASSES[c].starter]=1;S.eq.weapon=CLASSES[c].starter;msg(`The shrine grants you a ${ITEMS[CLASSES[c].starter].n}.`,'#ffd166')}}
@@ -2940,8 +3037,8 @@ let panelKind=null,panelArg=null,invSel=null,mkTab='sell',BQ='';
 const icon=id=>`<span class="ic" data-item="${id}">${itemSVG(id)}</span>`;
 const skillsForTool=t=>Object.keys(TOOLFOR).filter(k=>TOOLFOR[k]===t).map(k=>SKILLS[k]).join(', ');
 function itemDesc(id){const it=ITEMS[id];let s=[];
- if(it.t==='weapon')s.push(`${clsNames(it)} weapon · power ${it.pow}${S.ench[id]?` (+${S.ench[id]} enchanted)`:''} · needs level ${it.req}`);
- if(['head','body','off'].includes(it.t))s.push(`Armour ${it.def}${S.ench[id]?` (+${S.ench[id]} enchanted)`:''}${it.hp?` · +${it.hp} health`:''} · needs level ${it.req}${it.cls?' · Warrior only':''}`);
+ if(it.t==='weapon')s.push(`${clsNames(it)} weapon · power ${it.pow}${enchOf(id)?` (+${enchOf(id)} enchanted)`:''} · needs level ${it.req}`);
+ if(['head','body','off'].includes(it.t))s.push(`Armour ${it.def}${enchOf(id)?` (+${enchOf(id)} enchanted)`:''}${it.hp?` · +${it.hp} health`:''} · needs level ${it.req}${it.cls?' · Warrior only':''}`);
  if(it.t==='ring'||it.t==='neck')s.push(`${it.t==='ring'?'Ring':'Amulet'} · +${it.hp} health${it.pow?` · +${it.pow} power`:''} · needs level ${it.req}`);
  if(it.t==='food')s.push(`Heals ${it.heal} health`);
  if(it.t==='potion')s.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
@@ -2963,6 +3060,14 @@ function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=max
 const xbar=(x,l)=>`<div class="bar"><i style="width:${l>=99||l>=LVCAP?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100}%"></i></div>`;
 const totalSkill=()=>Object.keys(SKILLS).reduce((a,k)=>a+skLvl(k),0);
 const render={
+ spells(){const A=ABIL[S.cls],C=CLASSES[S.cls],L=clsLvl(),lock=!!S.barLock,ms=MASTERY[S.cls];
+  const row=(a)=>{const kn=abKnown(a),k=refKey('a:'+a.n),st=kn?(k?`On your bar: <kbd>${keyLabel(k)}</kbd>`:'Not on a bar'):a.spec&&spec()!==a.spec?`${esc(SPECS[S.cls].find(x=>x[0]===a.spec)[1])} specialisation`:`Unlocks at level ${a.lvl}`;
+   return `<div class="sbk${kn?'':' off'}"><span class="sbi" ${kn&&!lock?`draggable="true" data-drag="a:${esc(a.n)}"`:''} title="${kn&&!lock?'Drag onto an action bar':''}">${abilSVG(a.n)}</span><div class="grow"><b>${esc(a.n)}</b>${a.ult?' <small style="color:#ff8a3d">Ultimate</small>':''} <small class="m">level ${a.lvl||1}${a.spec?' · '+esc(SPECS[S.cls].find(x=>x[0]===a.spec)[1]):''}${a.old&&S.abOld&&L<(a.lvl||1)?' · kept from before':''}</small><p class="m">${esc(ABDESC[a.n]||a.d||'')}</p><small>${abilCost(a)?abilCost(a)+' '+C.res.toLowerCase():'No cost'} · ${abilCd(a)?+abilCd(a).toFixed(1)+' s cooldown':'no cooldown'}${a.r?` · ${a.r==='m'?'melee':a.r+' m'}`:''} · ${st}</small></div>${kn&&!lock?`<button class="btn alt" data-act="sbpick" data-id="a:${esc(a.n)}">Place</button>${k?`<button class="btn alt" data-act="sbrem" data-id="a:${esc(a.n)}">Remove</button>`:''}`:''}</div>`};
+  return['Spellbook',`<p class="m">${C.n} level ${L}. Drag an ability onto a slot of your action bars${TOUCH?', or tap Place and then tap a slot':', or click Place on bar and then click a slot'}. Drag one slot onto another to swap them. Each class keeps its own bars.</p>
+   <p><button class="btn alt" data-act="sblock">${lock?'🔒 Unlock the bars':'🔓 Lock the bars'}</button> <button class="btn alt" data-act="sbreset"${lock?' disabled':''}>Reset to the default layout</button></p>
+   <p><label>Action bar size <input type="range" id="sbsize" min="0.7" max="1.4" step="0.05" value="${OPT.barScale||1}"> <b id="sbsv">${Math.round((OPT.barScale||1)*100)}%</b></label>${TOUCH?` · <label>Phone layout <select id="sbmb"><option value="grid"${(OPT.mbar||'grid')==='grid'?' selected':''}>Thumb grid (right side)</option><option value="row"${OPT.mbar==='row'?' selected':''}>One long row</option></select></label>`:''}</p>
+   <div class="sbk mast${L>=60?'':' off'}"><span class="sbi">${abilSVG(A[0].n)}</span><div class="grow"><b>Mastery: ${esc(ms[0])}</b> <small class="m">passive · level 60</small><p class="m">${esc(ms[1])}</p><small>${L>=60?'Active':'Unlocks at level 60'}</small></div></div>
+   ${A.map(row).join('')}`]},
  finder(){const q=LFGQ,inP=PARTY.m.length>1,lead=PARTY.leader===myId(),tog=(k,on,lab,dis,why)=>`<button class="btn alt tg${on?' on':''}" data-act="${k}"${dis?' disabled':''}${why?` title="${esc(why)}"`:''}>${on?'☑':'☐'} ${lab}</button>`;
   let h='';
   if(q&&q.q){const t=Math.floor((Date.now()-q.since)/1000);h+=`<div class="lfgq"><b>${q.prop?'A group is ready - see the dialog.':'In the queue'}</b><p class="m">${q.ds.map(esc).join(', ')}${q.hx?' · Heroic':''} · waiting ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</p><button class="btn alt" data-act="lfgleave">Leave the queue</button></div>`}
@@ -3081,8 +3186,8 @@ const render={
  reward(id){const q=qById[id];if(!q||!S.q[id]||S.q[id].st!=='choose')return['Reward','<p class="m">Nothing to choose.</p>'];return[`Reward: ${q.n}`,`${q.done?`<p>${esc(q.done)}</p>`:''}<p class="m">Choose one:</p>${q.rw.choice.map(i=>`<div class="row">${icon(i)}<div class="grow">${qn(i)}<small>${esc(itemDesc(i).split(' · ').slice(0,2).join(' · '))}</small></div><button class="btn" data-act="pick" data-id="${id}" data-s="${i}">Take</button></div>`).join('')}`]},
  lore(a){return[a.t,`<p style="font-size:17px;line-height:1.6"><i>${esc(a.txt)}</i></p>`]},
 
- enhance(){const eq=Object.entries(S.eq).filter(([s,id])=>id);return['Improve your gear',`<p class="m">Enhancing raises an item’s power, armour and health by 6% per level, up to +5. Socketing sets one gem into an item for a flat bonus; a new gem replaces the old one. Both apply to every copy of that item you own. Enchantment runes stay as they are.</p>
-  ${eq.map(([sl,id])=>{const lv=S.enh[id]||0,c=enhCost(id),g=S.sock[id];return `<div class="row">${icon(id)}<div class="grow">${qn(id)} ${lv?`<b style="color:#7fd36a">+${lv}</b>`:''}<small>${g?`Socket: ${esc(ITEMS[g].n)} (${GEMS[g].n})`:'Empty socket'}</small>${lv<5?`<small>Next level: ${c.bars} ${esc(ITEMS[c.bar].n)} and ${c.gold} gold</small>`:'<small>Fully enhanced</small>'}</div>${lv<5?`<button class="btn alt" data-act="enh" data-id="${id}" ${have(c.bar)>=c.bars&&S.gold>=c.gold?'':'disabled'}>Enhance</button>`:''}${Object.keys(GEMS).filter(k=>have(k)).map(k=>`<button class="btn alt" data-act="sock" data-id="${id}" data-s="${k}" title="${GEMS[k].n}">Set ${esc(ITEMS[k].n)}</button>`).join('')}</div>`}).join('')||'<p class="m">Equip something first.</p>'}`]},
+ enhance(){const eq=Object.entries(S.eq).filter(([s,id])=>id);return['Improve your gear',`<p class="m">Enhancing raises an item’s power, armour and health by 6% per level, up to +5. Socketing sets one gem into an item for a flat bonus; a new gem replaces the old one. Each change applies to this item only; other copies of it keep their own upgrades. Enchantment runes work the same way.</p>
+  ${eq.map(([sl,id])=>{const lv=iinfo(id).e||0,c=enhCost(id),g=iinfo(id).g;return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${g?`Socket: ${esc(ITEMS[g].n)} (${GEMS[g].n})`:'Empty socket'}</small>${lv<5?`<small>Next level: ${c.bars} ${esc(ITEMS[c.bar].n)} and ${c.gold} gold</small>`:'<small>Fully enhanced</small>'}</div>${lv<5?`<button class="btn alt" data-act="enh" data-id="${id}" ${have(c.bar)>=c.bars&&S.gold>=c.gold?'':'disabled'}>Enhance</button>`:''}${Object.keys(GEMS).filter(k=>have(k)).map(k=>`<button class="btn alt" data-act="sock" data-id="${id}" data-s="${k}" title="${GEMS[k].n}">Set ${esc(ITEMS[k].n)}</button>`).join('')}</div>`}).join('')||'<p class="m">Equip something first.</p>'}`]},
  ach(){S.ach=S.ach||{};const n=ACH.filter(a=>S.ach[a[0]]).length,ts=ACH.filter(a=>a[4]&&S.ach[a[0]]);return['Achievements',`<p class="m">${n} of ${ACH.length} earned. Some award a title you can show on your character.</p>
   <h3>Title</h3><div class="row"><select id="tsel"><option value="">No title</option>${ts.map(a=>`<option ${S.title===a[4]?'selected':''}>${esc(a[4])}</option>`).join('')}</select><button class="btn alt" data-act="title">Use title</button></div>
   ${ACH.map(([id,nm,d,t,ti])=>`<div class="gl${S.ach[id]?'':' lock'}"><span class="lv">${S.ach[id]?'★':'☆'}</span><div><b>${esc(nm)}</b> <small>· ${esc(d)}${ti?` · title “${esc(ti)}”`:''}${S.ach[id]?' · '+new Date(S.ach[id]).toLocaleDateString():''}</small></div></div>`).join('')}`]},
@@ -3108,7 +3213,7 @@ const render={
   const qx=QUESTS.filter(q=>q.rw.xp&&q.rw.xp[k]).map(q=>`<div class="gl${qDoneId(q.id)?' lock':''}"><span class="lv">${qDoneId(q.id)?'✓':'!'}</span><div><b>${esc(q.n)}</b> <small>· ${q.rw.xp[k].toLocaleString()} xp · from ${esc(npcs[q.npc].name)}</small></div></div>`).join('');
   return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}`]},
  shrine(){const L=clsLvl(),sp=spec(),tl=S.tal[S.cls]||[];
-  const specH=`<h3>${CLASSES[S.cls].n} specialisation</h3>${L<10?`<p class="m">Reach ${CLASSES[S.cls].n} level 10 to choose a specialisation (you are ${L}).</p>`:`<div class="specs">${SPECS[S.cls].map(([k,n,d])=>`<button class="spc${sp===k?' on':''}" data-act="spec" data-id="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="m">Free to change here at any time. Your four abilities stay the same; the specialisation sharpens them.</p>`}
+  const specH=`<h3>${CLASSES[S.cls].n} specialisation</h3>${L<15&&!sp?`<p class="m">Reach ${CLASSES[S.cls].n} level 15 to choose a specialisation (you are ${L}).</p>`:`<div class="specs">${SPECS[S.cls].map(([k,n,d])=>`<button class="spc${sp===k?' on':''}" data-act="spec" data-id="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="m">Free to change here at any time. Your four abilities stay the same; the specialisation sharpens them.</p>`}
   <h3>Talents</h3><div class="tals">${TALENTS.map(([lv,a,b],i)=>`<div class="talr${L<lv?' lockd':''}"><span class="tl">Level ${lv}</span>${[a,b].map(([k,n,d])=>`<button class="spc${tl[i]===k?' on':''}" data-act="tal" data-id="${i}" data-s="${k}" ${L<lv?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>`).join('')}</div>`;
   return['Ember Shrine',specH+`<h3>Classes</h3><p>The shrine lets you take up any combat style. Each class keeps its own level, so nothing is lost when you switch.</p>${Object.keys(CLASSES).map(c=>`<div class="row">${skillSVG(c)}<div class="grow"><b>${CLASSES[c].n} · level ${clsLvl(c)}</b><small>${CLASSES[c].role}. ${CLASSES[c].desc}</small><small>Abilities: ${ABIL[c].map(a=>a.n).join(', ')}</small></div>${c===S.cls?'<span class="m">Active</span>':`<button class="btn" data-act="cls" data-id="${c}">Attune</button>`}</div>`).join('')}`]},
  map(){const ql=PIN?null:qLoc(),qp=PIN?`<p class="qloc"><b>${esc(PIN.q)}</b> · ${esc(PIN.t)}</p>`:ql?`<p class="qloc"><b>${esc(ql.q.n)}</b> · ${esc(stepText(ql.q,ql.st))}${realm(ql.x)!==realm(P.x)?` <span class="m">(${realm(ql.x)==='o'?'in the Outlands, through the purple waygate':realm(ql.x)==='w'?(P.x<-400?'back in the Ashford lands':'outside, in the Ashford lands'):'inside '+dunAt(ql.x).n})</span>`:''}</p>`:'';const lay=[['places','Places'],['quest','Quests'],['npc','Villagers'],['stations','Crafting and shops'],['dungeons','Dungeons and bosses'],['players','Players']];
@@ -3135,7 +3240,7 @@ function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NOD
  o.sort((a,b)=>a[0]-b[0]);return o[0]?`${o[0][1]} at ${o[0][0]}`:''}
 /* item tooltips: stats, use and source */
 let ISRC=null;
-function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[id]=ISRC[id]||[]).push(t)};
+function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(id)]||[]).push(t)};
  for(const k in MON){const d=MON[k];if(d.lvl<=LVCAP&&d.drop&&d.drop[0]&&!d.elite)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
  for(const k in NODES){const d=NODES[k];add(d.item,`Gathered from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.extra)add(d.extra[0],`Sometimes from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.seed)add(d.seed[0],`Sometimes found at ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.gems)d.gems.forEach(([g,c])=>add(g,`Rare find while mining a ${d.n.toLowerCase()} (${Math.round(c*100)}%)`))}
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
@@ -3148,8 +3253,8 @@ function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[id]=ISRC[id]||[]).push(
  QUESTS.forEach(q=>q.steps.forEach(st=>(st.give||[]).forEach(([i])=>add(i,`Given during the quest ${q.n}`))));
  for(const k in ITEMS)if(!ISRC[k]&&(ITEMS[k].u||ITEMS[k].t==='quest'))add(k,HIDE.has(k)?'Not available yet (above the level 60 cap)':'Earned in an earlier version of the game; no longer obtainable');
  for(const k of HIDE)ISRC[k]=['Not available yet (above the level 60 cap)'];}
-const QNAME=['Poor','Common','Uncommon','Rare','Epic','Legendary'];
-function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=[];if(S&&((S.enh||{})[id]||(S.sock||{})[id]))L.push(`<div class="use">${S.enh[id]?'Enhanced +'+S.enh[id]+' ':''}${S.sock[id]?'· Socket: '+esc(ITEMS[S.sock[id]].n):''}</div>`);
+const QNAME=['Poor','Common','Uncommon','Rare','Epic','Legendary','Mythic'];
+function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=[];{const I=iinfo(id);if(I.e||I.g||I.b||I.r!=null)L.push(`<div class="use">${I.r!=null?`<span style="color:${QCOL[I.r]}">${QNAME[I.r]} copy</span> `:''}${I.e?'Enhanced +'+I.e+' ':''}${I.g&&ITEMS[I.g]?'· Socket: '+esc(ITEMS[I.g].n)+' ':''}${I.b?'· <b style="color:#ffb36b">Soulbound</b> (cannot be traded or sold)':''}</div>`)}
  const T={quest:'Quest item',weapon:'Weapon',head:'Head armour',body:'Body armour',off:'Shield',ring:'Ring',neck:'Amulet',mat:'Material',food:'Food',potion:'Potion',rune:'Rune',bomb:'Bomb',tool:'Tool',seed:'Seed',junk:'Trade goods'}[it.t];
  L.push(`<div class="nm" style="color:${QCOL[q]}">${esc(it.n)}</div><div class="ty">${QNAME[q]} ${T.toLowerCase()}${it.t==='weapon'?` · ${clsNames(it)}`:''}${it.t==='off'?' · Warrior':''}${it.tool?` · ${esc(TOOLN[it.tool])}`:''}</div>`);
  const st=[];
@@ -3174,7 +3279,7 @@ function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=
  const qn2=QUESTS.filter(qq=>qq.steps.some(st=>st.item===id&&st.t==='bring'||st.need===id)).map(qq=>qq.n);
  const uses=[use?`<span class="use">Use: ${esc(use)}</span>`:'',mk.length?`Used to make: ${esc(mk.slice(0,6).join(', '))}${mk.length>6?` and ${mk.length-6} more`:''}`:'',qn2.length?`Needed for the quest ${esc(qn2.join(', '))}`:''].filter(Boolean);
  if(uses.length)L.push(`<span class="h">Uses</span>${uses.join('<br>')}`);
- const src=ISRC[id]||[];if(src.length)L.push(`<span class="h">Where to get it</span><span class="src">${src.slice(0,5).map(esc).join('<br>')}</span>`);
+ const src=ISRC[ibase(id)]||[];if(src.length)L.push(`<span class="h">Where to get it</span><span class="src">${src.slice(0,5).map(esc).join('<br>')}</span>`);
  L.push(`<div class="val">Sells for ${price(id)} gold${have(id)?` · you have ${have(id)}`:''}</div>`);
  return L.join('')}
 {const tip=$('#itip');let cur=null;
@@ -3223,6 +3328,9 @@ function classGuide(c){const C=CLASSES[c],x=Math.floor(S.cx[c]),l=lvlOf(x);
  return[C.n,head+`<h3>Abilities</h3>${ab}<h3>Equipment unlocked by ${C.n} level</h3><p class="m">Weapons shown are the ones a ${C.n} can use; armour and jewellery work for every class.</p>${gear}`]}
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A')e.preventDefault();const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
+ if(a==='sbpick'){PICK=id;$('#bar').classList.add('picking');toast(TOUCH?'Now tap a slot on your action bar':'Now click a slot on your action bar');return}
+ if(a==='sbrem'){const o=barsOf();for(const k of[0,1]){const i=o.b[k].indexOf(id);if(i>=0)barSet(k,i,'')}return}
+ if(a==='sblock'){S.barLock=!S.barLock;save();actionBar();refreshPanel();return}if(a==='sbreset'){barReset();return}
  if(a.startsWith('lfg')){const [k,v]=a.split(':');if(k==='lfgd'){if(v==='random'){LFGF.ds={random:!LFGF.ds.random}}else{delete LFGF.ds.random;LFGF.ds[v]=!LFGF.ds[v]}}else if(k==='lfghx'){LFGF.hx=+v;if(LFGF.hx)for(const d of LFGD)if(!d[6])delete LFGF.ds[d[0]]}else if(k==='lfgr')LFGF.roles[v]=!LFGF.roles[v];
   else if(k==='lfgjoin')lfgJoin();else if(k==='lfgleave')mpSend({t:'lfgleave'});else if(k==='lfgrepl')lfgReplace();else if(k==='lfgback')lfgBack();refreshPanel();return}
  if(a==='sel'){invSel=invSel===id?null:id;refreshPanel()}else if(a==='bsort')bagSort();else if(a==='lock'){S.lock=S.lock||{};if(S.lock[id])delete S.lock[id];else S.lock[id]=1;save();refreshPanel()}
@@ -3244,10 +3352,10 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
   else if(a==='signall'){if(confirmAsk('Sign out on every device, including this one?'))(async()=>{save();await cloudPut(true);try{await sb.auth.signOut({scope:'global'})}catch(e){}location.reload()})()}
   else if(a==='bkres'){if(confirmAsk('Restore this backup? Your current progress is backed up first.'))restoreBackup(+id)}
   else if(a==='mz'){mapZoom(+id)}else if(a==='mme'){MAPV.z=Math.max(MAPV.z,2.5);MAPV.cx=inDungeon(P.x)?0:P.x;MAPV.cz=inDungeon(P.x)?-128:P.z;mapClamp();drawMap()}else if(a==='mreset'){MAPV.cx=null;drawMap()}
-  else if(a==='spec'){if(clsLvl()<10)return;S.spec[S.cls]=S.spec[S.cls]===id?'':id;P.hp=Math.min(P.hp,maxHP());save();refreshPanel();sfx('level')}
+  else if(a==='spec'){if(clsLvl()<15&&!spec())return;S.spec[S.cls]=S.spec[S.cls]===id?'':id;P.hp=Math.min(P.hp,maxHP());save();refreshPanel();sfx('level')}
   else if(a==='tal'){const i=+id,lv=TALENTS[i][0];if(clsLvl()<lv)return;const t=S.tal[S.cls]=S.tal[S.cls]||[];t[i]=t[i]===b.dataset.s?null:b.dataset.s;P.hp=Math.min(P.hp,maxHP());save();refreshPanel();sfx('click')}
-  else if(a==='enh'){const c=enhCost(id);if(have(c.bar)<c.bars||S.gold<c.gold)return;if(txHold(c.bar,c.bars,c.gold))return;invAdd(c.bar,-c.bars);S.gold-=c.gold;S.enh[id]=(S.enh[id]||0)+1;sfx('forge');msg(`${ITEMS[id].n} enhanced to +${S.enh[id]}.`,'#7fd36a');P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
-  else if(a==='sock'){const g=b.dataset.s;if(!have(g))return;if(txHold(g))return;invAdd(g,-1);S.sock[id]=g;sfx('craft');msg(`${ITEMS[g].n} set into ${ITEMS[id].n}.`,'#7fd36a');save();refreshPanel()}
+  else if(a==='enh'){const c=enhCost(id);if(have(c.bar)<c.bars||S.gold<c.gold)return;if(txHold(c.bar,c.bars,c.gold))return;invAdd(c.bar,-c.bars);S.gold-=c.gold;const nid=imod(id,{e:(iinfo(id).e||0)+1});replaceItem(id,nid);sfx('forge');msg(`${ITEMS[nid].n} enhanced to +${iinfo(nid).e}. Only this ${ITEMS[nid].n} changes.`,'#7fd36a');P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
+  else if(a==='sock'){const g=b.dataset.s;if(!have(g))return;if(txHold(g))return;invAdd(g,-1);replaceItem(id,imod(id,{g}));sfx('craft');msg(`${ITEMS[g].n} set into ${ITEMS[id].n}.`,'#7fd36a');save();refreshPanel()}
   else if(a==='comm'){const o=S.comm.o[+id];if(!o||o.done||have(o.item)<o.n)return;if(txHold(o.item,o.n))return;takeItem(o.item,o.n);o.done=true;S.commN=(S.commN||0)+1;S.gold+=o.gold;addXP('s',o.sk,o.xp);sfx('coin');msg(`${o.who} pays ${o.gold} gold for the ${ITEMS[o.item].n}.`,'#ffd166');save();refreshPanel()}
   else if(a==='title'){const v=$('#tsel').value;S.title=ACH.some(x=>x[4]===v&&S.ach[x[0]])?v:'';msg(S.title?`You are now known as ${S.name} ${S.title.startsWith('the')||S.title.startsWith('of')?S.title:'· '+S.title}.`:'Title removed.','#ffd166');save();refreshPanel()}
   else if(a==='qf'){QF=id;refreshPanel()}
@@ -3258,7 +3366,7 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Click again to permanently delete';return}S=null;if(ONLINE){deleteCloud().then(()=>location.reload());return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
  else if(a==='logout')logout();
  else if(a==='tadd'||a==='trem'||a==='tgold'){if(!TR)return;const o={items:Object.assign({},TR.mine.items),gold:TR.mine.gold||0};
-  if(a==='tadd'&&isLocked(id)){msg(`${ITEMS[id].n} is locked. Unlock it in your bag to trade it.`,'#ff9a8a');return}if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
+  if(a==='tadd'&&isBound(id)){msg(`${ITEMS[id].n} is soulbound and cannot be traded.`,'#ff9a8a');return}if(a==='tadd'&&isLocked(id)){msg(`${ITEMS[id].n} is locked. Unlock it in your bag to trade it.`,'#ff9a8a');return}if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
  else if(a==='tok')tradeOk();else if(a==='tcancel')closePanel();
  else if(a==='bdep'||a==='bwd'||a==='bdepall'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}
   if(a==='bdepall'){let kept=0;for(const k of Object.keys(S.inv))if(S.inv[k]>0&&!isLocked(k)&&ITEMS[k].t!=='quest'){if(!bankFits(k)){kept++;continue}S.bank[k]=(S.bank[k]||0)+S.inv[k];delete S.inv[k]}if(kept)msg(`Your bank is full (${BANK_SLOTS} slots), so ${kept} kind${kept>1?'s':''} of item stayed in your bag.`,'#ff9a8a')}
@@ -3355,14 +3463,55 @@ function mapBind(){const c=$('#bigmap');if(!c||c.dataset.b)return;c.dataset.b=1;
 const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$('#pRes'),pResT:$('#pResT'),tf:$('#tf'),tName:$('#tName'),tLvl:$('#tLvl'),tHp:$('#tHp'),tHpT:$('#tHpT'),tThr:$('#tThr'),zone:$('#zone'),gold:$('#gold'),xpb:$('#xpb i'),xpt:$('#xpb span'),plv:$('#plv'),prompt:$('#prompt')};
 // v0.9.12: hovering an ability shows what it does, its cost, cooldown and key; it updates while the cooldown runs
 let abTipB=null,abTT=0;
-function abTipHTML(k){const C=CLASSES[S.cls],key=n=>`<kbd>${keyLabel(KEYS[n])}</kbd>`;
- if(k==='food'){const f=ownedBy('food').sort((a,b)=>ITEMS[b].heal-ITEMS[a].heal);return `<b>Eat</b>${key('eat')}<p>Eats the food that best fits your missing health.</p><small>${f.length?f.slice(0,3).map(i=>`${esc(ITEMS[i].n)} ×${have(i)} (+${ITEMS[i].heal})`).join(' · '):'<span style="color:#ff9a8a">No cooked food in your bag</span>'}</small>`}
+function abTipHTML(k){const C=CLASSES[S.cls],key=n=>{const r={eat:'i:eat',potion:'i:potion',bomb:'i:bomb'}[n]||(n.startsWith('ab')?'a:'+ABIL[S.cls][+n.slice(2)-1].n:n),kk=refKey(r);return kk?`<kbd>${keyLabel(kk)}</kbd>`:''};
+ if(k==='food'||k==='eat'){const f=ownedBy('food').sort((a,b)=>ITEMS[b].heal-ITEMS[a].heal);return `<b>Eat</b>${key('eat')}<p>Eats the food that best fits your missing health.</p><small>${f.length?f.slice(0,3).map(i=>`${esc(ITEMS[i].n)} ×${have(i)} (+${ITEMS[i].heal})`).join(' · '):'<span style="color:#ff9a8a">No cooked food in your bag</span>'}</small>`}
  if(k==='potion'){const f=ownedBy('potion',it=>it.heal);return `<b>Potion</b>${key('potion')}<p>Drinks the healing draught that best fits your missing health.</p><small>${f.length?f.map(i=>`${esc(ITEMS[i].n)} ×${have(i)}`).join(' · '):'<span style="color:#ff9a8a">No healing draughts in your bag</span>'}</small>`}
  if(k==='bomb'){const f=ownedBy('bomb').sort((a,c)=>ITEMS[c].dmg-ITEMS[a].dmg);return `<b>Bomb</b>${key('bomb')}<p>Throws your strongest bomb at your target.</p><small>${f.length?`${esc(ITEMS[f[0]].n)} ×${have(f[0])} · ${ITEMS[f[0]].dmg} damage`:'<span style="color:#ff9a8a">No bombs: make them at the tinker’s bench</span>'}</small>`}
  const i=+k,a=ABIL[S.cls][i],cd=P.cds[i]||0,cost=abilCost(a),short=P.res<cost;
- return `<b>${esc(a.n)}</b>${key('ab'+(i+1))}<p>${esc(ABDESC[a.n]||'')}</p><small><span style="color:${short?'#ff9a8a':C.resC}">${cost?`${cost} ${C.res.toLowerCase()}`:'No cost'}</span> · ${abilCd(a)?`${+abilCd(a).toFixed(1)} s cooldown`:'No cooldown'}${a.self?' · on yourself':''}${cd>0?` · <span style="color:#ffd166">ready in ${cd.toFixed(1)} s</span>`:''}</small>`}
+ return `<b>${esc(a.n)}</b>${key('ab'+(i+1))}<p>${esc(ABDESC[a.n]||a.d||'')}</p>${abKnown(a)?'':`<p style="color:#ff9a8a">${a.spec&&spec()!==a.spec?`Needs the ${SPECS[S.cls].find(x=>x[0]===a.spec)[1]} specialisation`:`Unlocks at ${C.n} level ${a.lvl}`}</p>`}<small>${a.r?`${a.r==='m'?'Melee range':a.r+' m range'} · `:''}${a.ult?'<b style="color:#ff8a3d">Ultimate</b> · ':''}<span style="color:${short?'#ff9a8a':C.resC}">${cost?`${cost} ${C.res.toLowerCase()}`:'No cost'}</span> · ${abilCd(a)?`${+abilCd(a).toFixed(1)} s cooldown`:'No cooldown'}${a.self?' · on yourself':''}${cd>0?` · <span style="color:#ffd166">ready in ${cd.toFixed(1)} s</span>`:''}</small>`}
 function abTip(b){abTipB=b;const t=$('#abtip');t.innerHTML=abTipHTML(b.dataset.ab);t.hidden=false;const r=b.getBoundingClientRect(),w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-t.offsetHeight-10)+'px'}
-function actionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}">${abilSVG(a.n)}<span class="cd"></span><span class="cdt"></span><kbd>${keyLabel(KEYS['ab'+(i+1)])}</kbd><span class="lb">${a.n}</span></button>`).join('')
+/* v0.11.0 action bars: each class keeps its own two bars (10 + 6 slots). A slot holds an ability ("a:Name") or an
+   item action ("i:eat", "i:potion", "i:bomb"). New abilities go into the first free slot when you learn them. */
+const B1=10,B2=6,ITEMACT={'i:eat':['Eat','food',()=>eatBest()],'i:potion':['Potion','potion',()=>drinkBest()],'i:bomb':['Bomb','bomb',()=>throwBomb()]};
+const ABRANGE={Strike:'m',Charge:22,Firebolt:20,'Arcane Blast':20,'Quick Shot':24,Multishot:24,'Snare Trap':24,Smite:18,Backstab:'m','Poison Blade':'m',Shadowstep:22,'Shadow Bolt':20,'Curse of Decay':20,'Life Drain':20};
+for(const c in ABIL)for(const a of ABIL[c])if(a.r==null&&ABRANGE[a.n])a.r=ABRANGE[a.n];
+let PICK=null;
+function barsOf(){S.bars=S.bars||{};let o=S.bars[S.cls];if(!o||!Array.isArray(o.b)){o=S.bars[S.cls]={b:[Array(B1).fill(''),Array(B2).fill('')],init:0}}
+ for(const[k,n]of[[0,B1],[1,B2]]){o.b[k]=(o.b[k]||[]).slice(0,n);while(o.b[k].length<n)o.b[k].push('')}return o}
+const abIdx=n=>ABIL[S.cls].findIndex(a=>a.n===n);
+function barSync(){const o=barsOf(),A=ABIL[S.cls];if(!o.init){o.init=1;o.b[1][0]=o.b[1][0]||'i:eat';o.b[1][1]=o.b[1][1]||'i:potion';o.b[1][2]=o.b[1][2]||'i:bomb'}
+ // a specialisation ability that no longer applies is swapped in place for the one that does
+ for(const row of o.b)for(let i=0;i<row.length;i++){const r=row[i];if(!r.startsWith('a:'))continue;const a=A[abIdx(r.slice(2))];if(!a){row[i]='';continue}
+  if(a.spec&&spec()!==a.spec){const alt=A.find(x=>x.spec&&x.spec===spec()&&x.lvl===a.lvl);if(alt&&abKnown(alt)&&![...o.b[0],...o.b[1]].includes('a:'+alt.n))row[i]='a:'+alt.n}}
+ const on=new Set([...o.b[0],...o.b[1]]);
+ for(const a of A){if(!abKnown(a))continue;const r='a:'+a.n;if(on.has(r))continue;let k=0,p=o.b[0].indexOf('');if(p<0){k=1;p=o.b[1].indexOf('')}if(p<0)break;o.b[k][p]=r;on.add(r)}}
+function slotAct(r){if(!r)return;if(ITEMACT[r])return ITEMACT[r][2]();if(r.startsWith('a:')){const i=abIdx(r.slice(2));if(i>=0)useAbility(i)}}
+function useSlot(k,i){if(PICK!=null){const r=PICK;PICK=null;$('#bar').classList.remove('picking');barSet(k,i,r);return}slotAct(barsOf().b[k][i])}
+const slotKey=(k,i)=>KEYS[(k?'t':'s')+(i+1)];
+const refKey=r=>{const o=barsOf();for(const k of[0,1]){const i=o.b[k].indexOf(r);if(i>=0)return slotKey(k,i)}return null};
+function barSet(k,i,r){if(S.barLock){msg('Your action bars are locked. Unlock them in the spellbook (B).','#ff9a8a');return}const o=barsOf();
+ if(r){for(const kk of[0,1])for(let j=0;j<o.b[kk].length;j++)if(o.b[kk][j]===r)o.b[kk][j]=''}o.b[k][i]=r||'';save();actionBar();if(panelKind==='spells')refreshPanel()}
+function barSwap(a,b){if(S.barLock)return;const o=barsOf(),t=o.b[a[0]][a[1]];o.b[a[0]][a[1]]=o.b[b[0]][b[1]];o.b[b[0]][b[1]]=t;save();actionBar()}
+function barReset(){if(S.barLock)return;S.bars[S.cls]=null;barSync();save();actionBar();refreshPanel()}
+function slotHTML(k,i,r){const key=keyLabel(slotKey(k,i)),it=ITEMACT[r],a=r&&r.startsWith('a:')?ABIL[S.cls][abIdx(r.slice(2))]:null,nm=it?it[0]:a?a.n:'',ab=it?it[1]:a?abIdx(a.n):'';
+ return `<button class="ab${r?'':' empty'}" data-slot="${k}:${i}" data-ref="${esc(r||'')}"${r?` data-ab="${ab}" draggable="${S.barLock?'false':'true'}"`:''} aria-label="${nm?esc(nm):'Empty slot'} (${key})">${nm?abilSVG(nm):''}<span class="cd"></span><span class="cdt"></span><kbd>${key}</kbd>${nm?`<span class="lb">${esc(nm)}</span>`:''}</button>`}
+function actionBar(){barSync();const o=barsOf(),el=$('#bar');el.classList.toggle('mgrid',TOUCH&&innerHeight>innerWidth&&(OPT.mbar||'grid')==='grid');el.classList.toggle('mland',TOUCH&&innerWidth>=innerHeight);el.classList.toggle('locked',!!S.barLock);
+ el.style.setProperty('--abs',OPT.barScale||1);
+ el.innerHTML=`<div class="brow b2">${o.b[1].map((r,i)=>slotHTML(1,i,r)).join('')}</div><div class="brow b1">${o.b[0].map((r,i)=>slotHTML(0,i,r)).join('')}<span class="bctl"><button class="bbt" id="bSpell" title="Spellbook (${keyLabel(KEYS.spells)})" aria-label="Spellbook">📖</button><button class="bbt" id="bLock" title="${S.barLock?'Unlock':'Lock'} the action bars" aria-label="${S.barLock?'Unlock':'Lock'} the action bars">${S.barLock?'🔒':'🔓'}</button></span></div>`;
+ $('#bSpell').onclick=()=>panelKind==='spells'?closePanel():openPanel('spells');$('#bLock').onclick=()=>{S.barLock=!S.barLock;save();actionBar();if(panelKind==='spells')refreshPanel();toast(S.barLock?'Action bars locked':'Action bars unlocked')};
+ el.querySelectorAll('[data-slot]').forEach(b=>{const [k,i]=b.dataset.slot.split(':').map(Number);
+  b.onclick=()=>{b.blur();useSlot(k,i)};
+  if(b.dataset.ref){b.onmouseenter=()=>abTip(b);b.onmouseleave=()=>{$('#abtip').hidden=true;abTipB=null};b.onfocus=()=>abTip(b);b.onblur=()=>{$('#abtip').hidden=true;abTipB=null}}
+  b.ondragstart=e=>{if(S.barLock){e.preventDefault();return}e.dataTransfer.setData('text/plain','slot:'+k+':'+i);$('#abtip').hidden=true};
+  b.ondragover=e=>{if(!S.barLock)e.preventDefault()};
+  b.ondrop=e=>{e.preventDefault();const d=e.dataTransfer.getData('text/plain');if(d.startsWith('slot:')){const[,a,c]=d.split(':');barSwap([+a,+c],[k,i])}else if(d.startsWith('ref:'))barSet(k,i,d.slice(4))}})}
+document.addEventListener('dragstart',e=>{const d=e.target.closest&&e.target.closest('[data-drag]');if(d&&!S.barLock)e.dataTransfer.setData('text/plain','ref:'+d.dataset.drag)});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#pc .sbk'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!(e.target.closest&&e.target.closest('#pc .sbk')))return;e.preventDefault();const d=e.dataTransfer.getData('text/plain');if(d.startsWith('slot:')){const[,k,i]=d.split(':');barSet(+k,+i,'')}});
+document.addEventListener('input',e=>{if(e.target.id==='sbsize'){OPT.barScale=+e.target.value;$('#sbsv').textContent=Math.round(OPT.barScale*100)+'%';optSave();actionBar()}});
+addEventListener('resize',()=>{if(S&&state==='play'&&TOUCH&&$('#bar').classList.contains('mland')!==(innerWidth>=innerHeight))actionBar()});
+document.addEventListener('change',e=>{if(e.target.id==='sbmb'){OPT.mbar=e.target.value;optSave();actionBar()}});
+function oldActionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}">${abilSVG(a.n)}<span class="cd"></span><span class="cdt"></span><kbd>${keyLabel(KEYS['ab'+(i+1)])}</kbd><span class="lb">${a.n}</span></button>`).join('')
  +[['food','Eat','Eat your best food',5],['potion','Potion','Drink a healing draught',6],['bomb','Bomb','Throw your best bomb at your target',7]].map(([k,l,t,n])=>`<button class="ab" data-ab="${k}" aria-label="${l}">${abilSVG(l)}<kbd>${n}</kbd><span class="lb">${l}</span></button>`).join('');
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>{b.onmouseenter=()=>abTip(b);b.onmouseleave=()=>{$('#abtip').hidden=true;abTipB=null};b.onfocus=()=>abTip(b);b.onblur=()=>{$('#abtip').hidden=true;abTipB=null}});
  $('#bar').querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{b.blur();const k=b.dataset.ab;k==='food'?eatBest():k==='potion'?drinkBest():k==='bomb'?throwBomb():useAbility(+k)})}
@@ -3376,13 +3525,20 @@ function hud(){
  E.pHp.style.width=(P.hp/mh*100)+'%';E.pHpT.textContent=`${Math.ceil(P.hp)} / ${mh}`;E.pRes.style.width=P.res+'%';E.pRes.style.background=c.resC;E.pResT.textContent=`${c.res} ${Math.floor(P.res)}`;
  const t=P.target;E.tf.hidden=!t;if(t){E.tName.textContent=t.d.n;E.tLvl.textContent='Level '+t.lvl;E.tHp.style.width=(t.hp/t.max*100)+'%';E.tHpT.textContent=`${Math.ceil(t.hp)} / ${t.max}`;
   const th=mpOn&&t.kind!=='pc'&&isSync(t)&&!t.dead&&(t.agg||t.thr)?t:null;E.tThr.hidden=!th;
+  {const dl=[];if(t.kind!=='pc'&&!t.dead){for(const d of t.dots||[])dl.push([{poison:'🟢',burn:'🔥',holyfire:'🔥'}[d.key]||'🩸',d.t]);if(t.stun>0)dl.push(['💫',t.stun]);if(t.root>0)dl.push(['❄',t.root]);if(t.markT>T)dl.push(['🎯',t.markT-T])}
+   const h=dl.map(([i,v])=>`<i>${i}<b>${Math.ceil(v)}</b></i>`).join('');const td=$('#tDeb');if(td._h!==h){td._h=h;td.innerHTML=h}}
   const tm=$('#tMark'),showM=mpOn&&PARTY.m.length>1&&t.kind==='mon'&&!t.dead&&t.sid!=null;tm.hidden=!showM;
   if(showM){const k=markOf(t)+'|'+t.sid;if(tm._k!==k){tm._k=k;tm.innerHTML=MARKS.map((c,i)=>i?`<button data-mk="${i}" class="${markOf(t)===i?'on':''}" title="Mark: ${MARKN[i]}">${c}</button>`:`<button data-mk="0" title="Clear mark">✕</button>`).join('');tm.onclick=e=>{const b=e.target.closest('[data-mk]');if(b)markSet(P.target,+b.dataset.mk)}}}
   if(th){const mine=((th.thr||[]).find(x=>x[0]===myId())||[0,0])[1],who=th.agg===myId()?'<b class="me">attacking you</b>':th.agg&&MPL[th.agg]?'attacking '+esc(MPL[th.agg].name):'';const k=E.tThr.dataset.k=who+'|'+mine;
    if(E.tThr._k!==k){E.tThr._k=k;E.tThr.innerHTML=`<span>${who}</span><span>your threat ${mine}%</span><i style="width:${mine}%"></i>`}}}
  const z=zoneOf(P.x,P.z);if(z!==P.zone){P.zone=z;E.zone.textContent=z}E.gold.textContent=S.gold+' gold';
  const l=clsLvl(),x=S.cx[S.cls];E.xpb.style.width=(l>=99||l>=LVCAP?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100)+'%';E.xpt.textContent=l>=99?'EXP  MAX':l>=LVCAP?`LEVEL ${LVCAP} CAP · ${Math.floor(x-XPT[l]).toLocaleString()} XP BANKED`:`EXP  ${Math.floor(x-XPT[l]).toLocaleString()} / ${(XPT[l+1]-XPT[l]).toLocaleString()}`;
- document.querySelectorAll('.ab[data-ab]').forEach(b=>{const i=b.dataset.ab;if(isNaN(i))return;const a=ABIL[S.cls][i],cd=Math.max(P.cds[i],a.cd===0||!a.self?P.gcd:0),tot=P.cds[i]>0?a.cd:1;b.querySelector('.cd').style.height=(cd>0?clamp(cd/tot,0,1)*100:0)+'%';b.classList.toggle('na',P.res<a.cost);b.classList.toggle('oor',!!(a.heal&&ftgt()&&Math.hypot(ftgt().x-P.x,ftgt().z-P.z)>HEALR));const ct=b.querySelector('.cdt');if(ct)ct.textContent=P.cds[i]>1?Math.ceil(P.cds[i]):''});
+ document.querySelectorAll('#bar .ab[data-ref]').forEach(b=>{const r=b.dataset.ref;if(!r.startsWith('a:'))return;const i=abIdx(r.slice(2)),a=ABIL[S.cls][i];if(!a)return;
+  const kn=abKnown(a),cdv=P.cds[i]||0,g=!a.self?P.gcd:Math.min(P.gcd,.5),cd=Math.max(cdv,g),tot=cdv>0&&cdv>=g?Math.max(abilCd(a),cdv):1,t=P.target;
+  b.style.setProperty('--p',(cd>0?clamp(cd/tot,0,1)*100:0)+'%');b.classList.toggle('gcd',g>0&&cdv<g);b.classList.toggle('na',kn&&P.res<abilCost(a));b.classList.toggle('lock',!kn);
+  b.classList.toggle('oor',!!(kn&&(a.heal&&ftgt()?Math.hypot(ftgt().x-P.x,ftgt().z-P.z)>HEALR:!a.self&&a.r&&t&&!t.dead&&t.kind!=='pc'&&!inRange(t,a.r==='m'?mr():a.r))));
+  const ct=b.querySelector('.cdt');if(ct)ct.textContent=cdv>1?Math.ceil(cdv):''});
+ if(clsLvl()!==actionBar.lv||spec()!==actionBar.sp){actionBar.lv=clsLvl();actionBar.sp=spec();actionBar()}
  buffsUI();
  near=null;let best=1e9;for(const e of inter){if(e.cond&&!e.cond())continue;if(!canUse(e))continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<e.r&&d<best){best=d;near=e}}
  for(const n of nodes){if(!canUse(n))continue;const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<(n.def.sk==='fishing'?6:3)&&d<best){best=d;near=n}}
@@ -3419,10 +3575,11 @@ const K={};let state='menu';
 /* player options (this browser): interface scale, nameplates, key bindings */
 // the physical key (e.code), so bindings keep working when the keyboard language changes (Arabic, French, ...)
 function keyOf(e){const c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(/^(Digit|Numpad)[0-9]$/.test(c))return c.slice(-1);if(c==='Space')return ' ';return (e.key||'').toLowerCase()}
-const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',use:'e',ab1:'1',ab2:'2',ab3:'3',ab4:'4',ab5:'q',ab6:'f',finder:'j',eat:'5',potion:'6',bomb:'7',target:'tab',bag:'i',tools:'t',skills:'k',quests:'l',map:'m',social:'o',ride:'r',pet:'p',guild:'g',help:'h',mute:'n',settings:'f10'};
-const KNAME={up:'Move forward',down:'Move back',left:'Move left',right:'Move right',jump:'Jump',use:'Interact / talk',ab1:'Ability 1',ab2:'Ability 2',ab3:'Ability 3',ab4:'Ability 4',ab5:'Ability 5',ab6:'Ability 6',finder:'Dungeon finder',eat:'Eat',potion:'Healing draught',bomb:'Throw bomb',target:'Next target',bag:'Bag',tools:'Toolbelt',skills:'Skill grid',quests:'Quest journal',map:'World map',social:'Friends',ride:'Ride',pet:'Companion',guild:'Guild',help:'Help',mute:'Sound on/off',settings:'Settings'};
+const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',use:'e',s1:'1',s2:'2',s3:'3',s4:'4',s5:'q',s6:'f',s7:'z',s8:'x',s9:'c',s10:'v',t1:'5',t2:'6',t3:'7',t4:'8',t5:'9',t6:'0',finder:'j',spells:'b',target:'tab',bag:'i',tools:'t',skills:'k',quests:'l',map:'m',social:'o',ride:'r',pet:'p',guild:'g',help:'h',mute:'n',settings:'f10'};
+const KNAME={up:'Move forward',down:'Move back',left:'Move left',right:'Move right',jump:'Jump',use:'Interact / talk',s1:'Bar 1, slot 1',s2:'Bar 1, slot 2',s3:'Bar 1, slot 3',s4:'Bar 1, slot 4',s5:'Bar 1, slot 5',s6:'Bar 1, slot 6',s7:'Bar 1, slot 7',s8:'Bar 1, slot 8',s9:'Bar 1, slot 9',s10:'Bar 1, slot 10',t1:'Bar 2, slot 1',t2:'Bar 2, slot 2',t3:'Bar 2, slot 3',t4:'Bar 2, slot 4',t5:'Bar 2, slot 5',t6:'Bar 2, slot 6',finder:'Dungeon finder',spells:'Spellbook',target:'Next target',bag:'Bag',tools:'Toolbelt',skills:'Skill grid',quests:'Quest journal',map:'World map',social:'Friends',ride:'Ride',pet:'Companion',guild:'Guild',help:'Help',mute:'Sound on/off',settings:'Settings'};
 const OPT=Object.assign({ui:1,plates:'all',roofs:'auto',mmrot:true,mmz:1,xpdrop:true,keys:{},gfx:'auto',chat:matchMedia('(pointer:coarse)').matches?'min':'open'},(()=>{try{return JSON.parse(localStorage.getItem('jtr-opts')||'{}')}catch(e){return{}}})());
-const KEYS=Object.assign({},KDEF,OPT.keys);let rebind=null;
+const KMIG={ab1:'s1',ab2:'s2',ab3:'s3',ab4:'s4',ab5:'s5',ab6:'s6',eat:'t1',potion:'t2',bomb:'t3'};
+const KEYS=Object.assign({},KDEF,Object.fromEntries(Object.entries(OPT.keys||{}).map(([a,k])=>[KMIG[a]||a,k]).filter(([a])=>a in KDEF)));let rebind=null;
 function optSave(){OPT.keys={};for(const a in KEYS)if(KEYS[a]!==KDEF[a])OPT.keys[a]=KEYS[a];try{localStorage.setItem('jtr-opts',JSON.stringify(OPT))}catch(e){}optApply()}
 function gfxApply(){const q=OPT.gfx==='auto'?(matchMedia('(pointer:coarse)').matches||devicePixelRatio>2.5?'medium':'high'):OPT.gfx;
  renderer.setPixelRatio(q==='low'?1:q==='medium'?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2));sun.castShadow=q!=='low';
@@ -3437,7 +3594,7 @@ addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagN
  const A=Object.keys(KEYS).find(a=>KEYS[a]===k),tog=p=>panelKind===p?closePanel():openPanel(p);
  if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}return}
  if(!A)return;if(A==='jump'||A==='target'||A==='settings')e.preventDefault();
- ({jump:()=>jump(),target:()=>tabTarget(),ab1:()=>useAbility(0),ab2:()=>useAbility(1),ab3:()=>useAbility(2),ab4:()=>useAbility(3),ab5:()=>useAbility(4),ab6:()=>useAbility(5),finder:()=>panelKind==='finder'&&!$('#panel').hidden?closePanel():lfgOpen(),eat:eatBest,potion:drinkBest,bomb:throwBomb,use:interact,ride:toggleMount,
+ ({jump:()=>jump(),target:()=>tabTarget(),...Object.fromEntries([...Array(10)].map((_,i)=>['s'+(i+1),()=>useSlot(0,i)]).concat([...Array(6)].map((_,i)=>['t'+(i+1),()=>useSlot(1,i)]))),spells:()=>tog('spells'),finder:()=>panelKind==='finder'&&!$('#panel').hidden?closePanel():lfgOpen(),use:interact,ride:toggleMount,
   mute:()=>{AU.vol.on=!AU.vol.on;auApply();toast(AU.vol.on?'Sound on':'Sound off')},guild:()=>tog('guild'),pet:()=>tog('pet'),skills:toggleSk,settings:()=>tog('settings'),bag:toggleBag,tools:()=>tog('tools'),quests:()=>tog('quests'),map:()=>tog('map'),help:()=>tog('help'),social:()=>tog('social')}[A]||(()=>{}))()});
 addEventListener('keyup',e=>{K[keyOf(e)]=false;K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
 function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;sfx('jump');P.vy=8;P.jy=.001;if(P.gather)stopGather()}
@@ -3513,7 +3670,7 @@ function updatePlayer(dt){
 }
 function updateStats(dt){
  P.gcd=Math.max(0,P.gcd-dt);P.cds=P.cds.map(c=>Math.max(0,c-dt));P.wall=Math.max(0,P.wall-dt);P.swing=Math.max(0,P.swing-dt);P.combatT+=dt;
- P.might=Math.max(0,P.might-dt);P.stone=Math.max(0,P.stone-dt);if(P.absorbT>0){P.absorbT-=dt;if(P.absorbT<=0)P.absorb=0}tickSupport(dt);pstatTick(dt);
+ P.might=Math.max(0,P.might-dt);P.stone=Math.max(0,P.stone-dt);if(P.absorbT>0){P.absorbT-=dt;if(P.absorbT<=0)P.absorb=0}tickSupport(dt);pstatTick(dt);tickLater();
  if(P.stealth>0){P.stealth-=dt;if(P.stealth<=0)breakStealth()}
  const c=S.cls,rg=tal('swift')?1.2:1;windT=Math.max(0,windT-dt);if(c==='mage'||c==='priest'||c==='necromancer')P.res=Math.min(100,P.res+6*rg*dt);else if(c==='ranger')P.res=Math.min(100,P.res+9*rg*dt);else if(c==='assassin')P.res=Math.min(100,P.res+12*rg*dt);else if(P.combatT>5)P.res=Math.max(0,P.res-3*dt);
  if(P.combatT>5&&!P.dead)P.hp=Math.min(maxHP(),P.hp+maxHP()*.03*(S.house>=4?2:1)*dt);
