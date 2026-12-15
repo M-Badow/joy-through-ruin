@@ -58,7 +58,35 @@ All 27 suites pass: 618 of 618 checks.
 3. Deploy `server/src/index.js` to the Worker (dashboard editor).
 4. Push `index.html`, `versions/v0.9.14/`, README, server source and SQL files to main; tag v0.9.14.
 
+## Phase 1 released (13 Dec 2026, approved)
+
+v0.9.14 is live: Pages serves 0.9.14, the world server runs v0.9.14 with the runtime secret RCPT_KEY, and a live
+list/cancel on the market produced a verified receipt in the database. Note: Cloudflare Workers Builds deploys the world
+server automatically from GitHub main, so pushing main also deploys the server.
+
+## Phase 2 (v0.10.0) on branch dev-0.9.14: built, not released
+
+| Part | Test | Result |
+|---|---|---|
+| 2.1 private dungeon instances | test_p19_instances | 24/24 |
+| 2.2 threat and tanking | test_p20_threat | 16/16 |
+| 2.3 healing and support | test_p21_support | 31/31 |
+| 2.4 party management | test_p22_party | 27/27 |
+| 2.5 dungeon finder | test_p23_finder + test_lfg_unit.cjs | 22/22 + 12/12 |
+
+Also fixed: parties and instances lost on world-server hibernation/restart (now saved to DO storage key "pt");
+threat list updates lost inside the 1 s throttle; player state whitelist now carries ab/ho/db; Pell/help texts.
+GAME_V is 0.10.0 (SAVE_V unchanged at 11, no migration). README has the v0.10.0 section. Game document change log
+rows added 14 Dec 01:36 (Bahrain) and the progress table updated.
+Tests run slowly here (software rendering, 2 cores): a 3-4 player suite takes 15-25 minutes; run_all timeout 2400 s.
+
+## Full regression (14 Dec 2026): 751 / 751
+
+22 single-player suites (524 checks), 10 multiplayer suites (215 checks), dungeon finder unit test (12). Three older
+checks used fixed real-time waits and failed only because the game clock runs slowly here; they now wait for game time
+(p7_replace passes alone; p11_npcwalk, p1_mp fixed). No game bugs found in the regression.
+
 ## Exact next step
 
-Phase 2.1: server-managed private dungeon instances (instance id per party/solo entry, per-instance monster state on the
-world server keyed by instance, reconnect grace period, cleanup of empty instances).
+v0.10.0 approved for release on 14 Dec 2026 08:12 (Bahrain). After it is pushed, tagged and checked live,
+start Phase 3 (combat and equipment, v0.11.0) on the dev branch.

@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.9.14**
+**Current version: v0.10.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.10.0 | [versions/v0.10.0](versions/v0.10.0/) | Private dungeons, threat and tanking, healing and support, party tools, dungeon finder |
 | v0.9.14 | [versions/v0.9.14](versions/v0.9.14/) | Safe trades and market, fair boss credit, gear checks on class change, loot and quest fixes |
 | v0.9.13 | [versions/v0.9.13](versions/v0.9.13/) | Audit fixes: quest texts and rewards, zone names, fairer server checks |
 | v0.9.12 | [versions/v0.9.12](versions/v0.9.12/) | Ability hover cards, minimap zoom, XP progress pop-ups |
@@ -39,9 +40,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`).
 
 ## Changelog
+
+### v0.10.0
+- **Private dungeon instances:** each party (or solo player) gets its own copy of a dungeon, with its own monsters, kills and gates. You return to the same instance if you disconnect, and empty instances are cleaned up.
+- **Threat and tanking:** monsters attack whoever has the most threat. Warriors make double threat (more with Shield Wall); healing makes threat; Charge taunts; Vanish clears and Blink/Disengage halve your threat. Monsters hit their target through the world server even when another player's game runs them. The target frame shows who is being attacked and your share of threat; party frames mark who has a monster on them.
+- **Healing and support:** click a party frame (or a player) to select them. Heal, Divine Shield and the new priest spells Renew (heal over time, key Q) and Purify (cleanse, key F) go to the selected member. Spiders and the Mother Widow poison, bandits make you bleed, wraiths and the Ashen Warden burn; Purify or a healing draught cures it. A fallen player with party nearby can wait for a priest's Resurrect or release to the shrine. Party frames show range, shields, Renew, debuffs and deaths; healers see their effective healing, overheal and shield absorption.
+- **Party management:** roles (tank, healer, damage) with icons, ready checks, leader transfer, party difficulty chosen by the leader, markers on monsters, party names and map pings (double-click the world map), a shared damage and healing meter, inspecting members, and a summary when a dungeon is cleared.
+- **Dungeon finder (J):** queue alone or as a party for a group of three (tank, healer, damage) for the Cinder Hollow (normal or heroic) or the Rimeheart Caves, or a random dungeon. Everyone accepts, the group is teleported in together, and can teleport back afterwards. A party that loses a member can queue for a replacement.
+- **World server:** parties and dungeon instances now survive the server hibernating or restarting.
 
 ### v0.9.14
 - **Trades and the market never lose or duplicate items or gold:** a delivery is confirmed to the world server only after a save that contains it has been stored; if saving fails or the browser crashes, the delivery is sent again and applied exactly once. Saves go one at a time and carry a rising number, so an older save can never overwrite newer progress. What you offer is set aside while a trade or market action finishes.

@@ -5,6 +5,9 @@ import { DurableObject } from "cloudflare:workers";
 const SB_URL = "https://vnnegkglkcsstjsugrdn.supabase.co";
 const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
 const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" };
+// v0.10.0 dungeon finder: groups of three (one tank, one healer, one damage) for the dungeons open at the level cap
+const LFG = { "Cinder Hollow": { lvl: 10, hx: true }, "Rimeheart Caves": { lvl: 55, hx: false } };
+const LFG_NEED = { tank: 1, heal: 1, dps: 1 }, LFG_SIZE = 3, LFG_ACCEPT = 30000;
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
@@ -42,7 +45,9 @@ const txt = (v, l) => str(v, 400).replace(/[\u0000-\u001f\u007f]/g, "").trim().s
 function clean(s) {
   return { x: num(s.x), z: num(s.z), y: num(s.y), f: num(s.f), m: s.m ? 1 : 0, a: str(s.a, 8), k: num(s.k) | 0,
     c: str(s.c, 12), l: num(s.l) | 0, w: str(s.w, 24), h: str(s.h, 24), b: str(s.b, 24), o: str(s.o, 24), d: s.d ? 1 : 0,
-    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), lk: /^\d{5}$/.test(s.lk) ? s.lk : "", g: "" };
+    hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), lk: /^\d{5}$/.test(s.lk) ? s.lk : "", g: "",
+    // v0.10.0 party frames: shielded, healing over time, and debuffs (poison, bleed, burn)
+    ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
 }
 const MK_TAX = 0.05, MK_LIFE = 3 * 864e5, MK_PER = 10, MK_MAX = 400, EMPTY = () => ({ items: {}, gold: 0 });
 const itemId = v => /^[a-z0-9_]{2,24}$/.test(String(v || "")) ? String(v) : "";
@@ -60,7 +65,12 @@ function cleanOffer(o) {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.mons = new Map();    // sid -> {hp,max,dead,until,owner,dmg,x,z}
+    this.mons = new Map();    // sid (world) or "instanceId:sid" (dungeon instance) -> {hp,max,dead,until,owner,dmg,x,z}
+    // v0.10.0: private dungeon instances. One per party (or solo player), dungeon and difficulty.
+    this.insts = new Map();   // instance id -> {d, hx, key, gate:{sid:1}, empty, created}
+    this.ikey = new Map();    // "p<party>|dungeon|hx" or "u<uid>|dungeon|hx" -> instance id
+    this.igrace = new Map();  // uid -> {id, until}: a player who drops out returns to the same instance
+    this.isw = 0;
     this.parties = new Map(); // pid -> {leader, m:[uid]}
     this.pof = new Map();     // uid -> pid
     this.inv = new Map();     // invitee uid -> inviter uid
@@ -68,6 +78,9 @@ export class World extends DurableObject {
     this.trades = new Map();  // tid -> {a,b,off:{},acc:{}}
     this.tof = new Map();     // uid -> tid
     this.seq = 1;
+    this.lfg = new Map();     // queue entry id -> {id, m:[uid], roles:{uid:[role]}, ds:[dungeon], hx, t, pid, prop}
+    this.lfgOf = new Map();   // uid -> entry id
+    this.props = new Map();   // proposal id -> {id, es:[entry id], d, hx, as:{uid:role}, acc:{uid:1}, until}
     this.duels = new Map();   // uid -> {o, start}
     this.dreq = new Map();    // target uid -> requester uid
     this.mkt = null;          // player market {ls:[listings], os:[buy orders]}, loaded from storage when first used
@@ -82,6 +95,20 @@ export class World extends DurableObject {
       this.guilds = (await ctx.storage.get("guilds")) || {};
       this.mutes = (await ctx.storage.get("mutes")) || {};
       this.mods = (await ctx.storage.get("mods")) || {};
+      // v0.10.0: parties and dungeon instances survive the object hibernating while every player is idle
+      const pt = await ctx.storage.get("pt");
+      if (pt) {
+        this.seq = Math.max(this.seq, pt.seq || 1);
+        for (const [pid, p] of pt.parties || []) { p.rc = null; this.parties.set(pid, p); for (const u of p.m) this.pof.set(u, pid); }
+        for (const [id, I] of pt.insts || []) {
+          this.insts.set(id, I);
+          // bosses killed in an instance stay dead for the life of the instance
+          for (const sid in I.gate || {}) this.mons.set(id + ":" + sid, { hp: 0, max: 1, dead: true, until: Infinity, rt: 999999, owner: null, dmg: {}, part: {}, x: 0, z: 0, thr: {} });
+        }
+        for (const [k, v] of pt.ikey || []) this.ikey.set(k, v);
+        for (const [k, v] of pt.igrace || []) this.igrace.set(k, v);
+        this.ptLast = JSON.stringify(pt); this.ptRestored = Date.now();
+      }
     });
   }
 
@@ -185,12 +212,73 @@ export class World extends DurableObject {
   mcEnd(cid) { const c = this.mc.get(cid); if (!c) return null; clearTimeout(c.timer); this.mc.delete(cid); if (this.mcu.get(c.u) === cid) this.mcu.delete(c.u);
     if (c.ref) { const r = (this.mres.get(c.ref) || 0) - c.n; if (r > 0) this.mres.set(c.ref, r); else this.mres.delete(c.ref); } return c; }
 
+  // ---------- dungeon instances ----------
+  idle() { return int(Number(this.env.INST_IDLE_MS) || 600000, 1000, 864e5); }
+  mk(a, sid) { return a && a.inst ? a.inst + ":" + sid : sid; }            // monster key for the sender's instance
+  kInst(key) { return typeof key === "string" ? key.slice(0, key.indexOf(":")) : null; }
+  kSid(key) { return typeof key === "string" ? +key.slice(key.indexOf(":") + 1) : key; }
+  room(inst, msg, except) { const d = JSON.stringify(msg); for (const w of this.users(except)) if ((this.att(w).inst || null) === (inst || null)) try { w.send(d); } catch (e) {} }
+  roomOf(uid) { const w = this.sock(uid); return w ? this.att(w).inst || null : null; }
+  members(inst) { return this.users().filter(w => this.att(w).inst === inst); }
+  isweep(force) {
+    // after a restart, members of restored parties who have not come back within two minutes leave their party
+    if (this.ptRestored && Date.now() - this.ptRestored > 120000) {
+      this.ptRestored = 0;
+      for (const [u] of [...this.pof]) if (!this.sock(u)) this.leaveParty(u, "left the game");
+    }
+    const now = Date.now(); if (!force && now - this.isw < 15000) return; this.isw = now;
+    for (const [u, g] of this.igrace) if (g.until < now) this.igrace.delete(u);
+    for (const [id, I] of this.insts) {
+      if (this.members(id).length) { I.empty = 0; continue; }
+      if (!I.empty) { I.empty = now; continue; }
+      if (now - I.empty < this.idle()) continue;
+      this.insts.delete(id); if (this.ikey.get(I.key) === id) this.ikey.delete(I.key);
+      for (const k of [...this.mons.keys()]) if (this.kInst(k) === id) this.mons.delete(k);
+    }
+  }
+  visList(inst, except) { return this.users(except).map(w => this.att(w)).filter(b => (b.inst || null) === (inst || null)).map(b => ({ id: b.id, n: b.n, s: b.s })); }
+  setRoom(ws, a, inst) {
+    const old = a.inst || null; if (old === (inst || null)) return;
+    a.inst = inst || null; ws.serializeAttachment(a);
+    this.room(old, { t: "hide", id: a.id }, ws);        // players in the old place stop seeing this player
+    for (const [k, e] of this.mons) if (e.owner === a.id && !e.dead && this.kInst(k) === old) { e.owner = null; e.hp = e.max; e.dmg = {}; this.room(old, { t: "mhp", id: this.kSid(k), hp: e.hp, o: null }); }
+  }
+
+  // ---------- threat (v0.10.0) ----------
+  // Every monster keeps a threat table: damage (x2 for warriors, more in Shield Wall; half for summons), healing
+  // (half, spread over the fights of the player healed), taunts. The monster attacks the player at the top; a new
+  // player takes it over only with 10% more threat than the current target. Taunt forces the target for 4 seconds.
+  addThr(e, u, v) { if (!(v > 0)) return; e.thr = e.thr || {}; e.thr[u] = (e.thr[u] || 0) + v; }
+  pickAgg(key, e) {
+    if (e.dead) return;
+    const inst = this.kInst(key), now = Date.now();
+    const ok = u => { const w = this.sock(u); const b = w && this.att(w); return b && (b.inst || null) === (inst || null) && b.s && !b.s.d && this.dist(b.s, e.seen ? e : b.s) <= 60; };
+    let top = null;
+    if (e.taunt && e.taunt.until > now && ok(e.taunt.u)) top = e.taunt.u;
+    else {
+      const cur = e.agg && ok(e.agg) ? e.agg : null, cv = cur ? (e.thr || {})[cur] || 0 : 0;
+      let best = cur, bv = cv * 1.1;
+      for (const [u, v] of Object.entries(e.thr || {})) if (u !== cur && v > bv && ok(u)) { best = u; bv = v; }
+      top = best || (e.owner && ok(e.owner) ? e.owner : null);
+    }
+    if (top !== e.agg) { e.agg = top; this.room(inst, { t: "magg", id: this.kSid(key), u: top }); }
+    // the threat list for target frames, at most once a second; a change inside that second is sent when it ends
+    const send = () => {
+      e.thrT = Date.now(); e.thrQ = false;
+      const l = Object.entries(e.thr || {}).sort((x, y) => y[1] - x[1]).slice(0, 5), mx = l.length ? l[0][1] : 1;
+      this.room(inst, { t: "mthr", id: this.kSid(key), l: l.map(([u, v]) => [u, Math.round(v / mx * 100)]) });
+    };
+    if (!e.thrT || now - e.thrT > 1000) send();
+    else if (!e.thrQ) { e.thrQ = true; setTimeout(() => { if (e.thrQ) send(); }, 1000 - (now - e.thrT) + 20); }
+  }
+  thrReset(e) { e.thr = {}; e.agg = null; e.taunt = null; e.thrQ = false; }
+
   // ---------- monsters ----------
   mon(sid, max) {
     let e = this.mons.get(sid);
     const now = Date.now();
     if (!e) { e = { hp: max, max, dead: false, until: 0, owner: null, dmg: {}, x: 0, z: 0 }; this.mons.set(sid, e); }
-    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.part = {}; e.owner = null; e.seen = false; }
+    if (e.dead && now >= e.until) { e.dead = false; e.hp = e.max; e.dmg = {}; e.part = {}; e.owner = null; e.seen = false; this.thrReset(e); }
     if (!e.part) e.part = {};
     return e;
   }
@@ -207,20 +295,28 @@ export class World extends DurableObject {
     }
     return out;
   }
-  monList() {
+  monList(inst) {
     const now = Date.now(), out = [];
-    for (const [sid, e] of this.mons) {
-      if (e.dead && now >= e.until) { this.mons.delete(sid); continue; }
-      if (e.dead) out.push([sid, 0, e.max, Math.ceil((e.until - now) / 1000), null]);
+    for (const [key, e] of this.mons) {
+      if ((this.kInst(key) || null) !== (inst || null)) continue;
+      const sid = this.kSid(key);
+      if (e.dead && now >= e.until) { this.mons.delete(key); continue; }
+      if (e.dead) out.push([sid, 0, e.max, Math.min(999999, Math.ceil((e.until - now) / 1000)), null]);
       else if (e.owner || e.hp < e.max) out.push([sid, Math.ceil(e.hp), e.max, 0, e.owner]);
     }
     return out;
   }
   release(uid) {
-    for (const [sid, e] of this.mons) if (e.owner === uid && !e.dead) {
-      e.owner = null; e.hp = e.max; e.dmg = {};
-      this.all({ t: "mhp", id: sid, hp: e.hp, o: null });
+    for (const [key, e] of this.mons) if (e.owner === uid && !e.dead) {
+      e.owner = null; e.hp = e.max; e.dmg = {}; this.thrReset(e);
+      this.room(this.kInst(key), { t: "mhp", id: this.kSid(key), hp: e.hp, o: null });
     }
+  }
+
+  async ptSave() {
+    const pt = { seq: this.seq, parties: [...this.parties].map(([k, p]) => [k, Object.assign({}, p, { rc: null })]), insts: [...this.insts], ikey: [...this.ikey], igrace: [...this.igrace] }, j = JSON.stringify(pt);
+    if (j === this.ptLast) return;
+    this.ptLast = j; await this.ctx.storage.put("pt", pt);
   }
 
   // ---------- parties ----------
@@ -228,8 +324,91 @@ export class World extends DurableObject {
   partySend(pid) {
     const p = this.parties.get(pid);
     if (!p) return;
-    const msg = { t: "party", id: pid, leader: p.leader, m: p.m.map(u => ({ id: u, n: this.name(u) })) };
+    const msg = { t: "party", id: pid, leader: p.leader, m: p.m.map(u => ({ id: u, n: this.name(u) })), roles: p.roles || {}, hx: p.hx ? 1 : 0, rc: p.rc ? { ans: p.rc.ans, left: Math.max(0, Math.round((p.rc.until - Date.now()) / 1000)) } : null };
     for (const u of p.m) this.to(u, msg);
+  }
+  // ---------- dungeon finder ----------
+  lfgStatus(e) {
+    const msg = { t: "lfgst", q: true, ds: e.ds, hx: e.hx, since: e.t, n: this.lfg.size, prop: !!e.prop };
+    for (const u of e.m) this.to(u, msg);
+  }
+  lfgDrop(eid, why) {
+    const e = this.lfg.get(eid); if (!e) return;
+    this.lfg.delete(eid); for (const u of e.m) { if (this.lfgOf.get(u) === eid) this.lfgOf.delete(u); this.to(u, { t: "lfgst", q: false, why: why || "" }); }
+  }
+  lfgFind() {   // oldest entry first; try to build a full group for one of its dungeons
+    const es = [...this.lfg.values()].filter(e => !e.prop).sort((x, y) => x.t - y.t);
+    for (const first of es) for (const d of first.ds) {
+      const pool = es.filter(e => e !== first && e.hx === first.hx && e.ds.includes(d));
+      const pick = [first], need = Object.assign({}, LFG_NEED);
+      const assign = (list, as) => {   // give every member one of their roles so the needs are met exactly
+        const us = list.flatMap(e => e.m.map(u => [u, e.roles[u] || []]));
+        const go = (i, left) => {
+          if (i === us.length) return Object.values(left).every(v => v === 0) ? {} : null;
+          for (const r of us[i][1]) if (left[r] > 0) { left[r]--; const rest = go(i + 1, left); left[r]++; if (rest) return Object.assign(rest, { [us[i][0]]: r }); }
+          return null;
+        };
+        if (us.length > LFG_SIZE) return null;
+        if (us.length < LFG_SIZE) {   // partial: just check the roles so far fit
+          const fit = (i, left) => i === us.length || us[i][1].some(r => { if (left[r] > 0) { left[r]--; const ok = fit(i + 1, left); left[r]++; return ok; } return false; });
+          return fit(0, Object.assign({}, need)) ? "partial" : null;
+        }
+        return go(0, Object.assign({}, need));
+      };
+      if (!assign(pick)) continue;
+      const grow = (i, cur) => {
+        const r = assign(cur);
+        if (r && r !== "partial") return { list: cur, as: r };
+        if (!r) return null;
+        for (let j = i; j < pool.length; j++) { const res = grow(j + 1, cur.concat([pool[j]])); if (res) return res; }
+        return null;
+      };
+      const g = grow(0, pick);
+      if (g) { this.lfgPropose(g.list, d, first.hx, g.as); return this.lfgFind(); }
+    }
+  }
+  lfgPropose(list, d, hx, as) {
+    const id = "g" + this.seq++, until = Date.now() + LFG_ACCEPT;
+    const P = { id, es: list.map(e => e.id), d, hx, as, acc: {}, until };
+    this.props.set(id, P);
+    for (const e of list) { e.prop = id; for (const u of e.m) this.to(u, { t: "lfgprop", id, d, hx, role: as[u], sec: LFG_ACCEPT / 1000, m: Object.keys(as).map(u => ({ n: this.name(u), r: as[u] })) }); }
+    setTimeout(() => this.lfgDecide(id, true), LFG_ACCEPT + 500);
+  }
+  lfgDecide(id, timeUp, decliner) {
+    const P = this.props.get(id); if (!P) return;
+    const us = Object.keys(P.as);
+    if (!decliner && !timeUp && !us.every(u => P.acc[u])) return;
+    this.props.delete(id);
+    const out = decliner ? [decliner] : us.filter(u => !P.acc[u]);
+    if (out.length) {   // someone declined or did not answer: they leave the queue, everyone else goes back in it
+      for (const eid of P.es) {
+        const e = this.lfg.get(eid); if (!e) continue; e.prop = null;
+        if (e.m.some(u => out.includes(u))) this.lfgDrop(eid, out.includes(e.m[0]) && e.m.length === 1 ? "You declined or did not answer, so you left the queue." : "A member of your group declined, so your group left the queue.");
+        else { for (const u of e.m) this.sys(u, "Someone declined the group. You keep your place in the queue."); this.lfgStatus(e); }
+      }
+      this.lfgFind();
+      return;
+    }
+    // everyone accepted: one party (a queued party is kept and the others join it), roles and difficulty set, then in
+    const es = P.es.map(k => this.lfg.get(k)).filter(Boolean);
+    for (const e of es) { this.lfg.delete(e.id); for (const u of e.m) this.lfgOf.delete(u); }
+    const keep = es.find(e => e.pid && this.parties.get(e.pid));
+    let pid;
+    if (keep) pid = keep.pid;
+    else { const lead = us.find(u => P.as[u] === "tank") || us[0]; for (const u of [lead]) if (this.pof.get(u)) this.leaveParty(u, "joined a dungeon finder group"); pid = "p" + this.seq++; this.parties.set(pid, { leader: lead, m: [lead], roles: {}, hx: 0 }); this.pof.set(lead, pid); }
+    const p = this.parties.get(pid);
+    for (const u of us) if (!p.m.includes(u)) { if (this.pof.get(u)) this.leaveParty(u, "joined a dungeon finder group"); p.m.push(u); this.pof.set(u, pid); }
+    p.roles = Object.assign(p.roles || {}, P.as); p.hx = P.hx ? 1 : 0; p.lfg = P.d;
+    this.partySend(pid);
+    for (const u of us) this.to(u, { t: "lfggo", d: P.d, hx: P.hx });
+  }
+  pcast(p, msg, except) { for (const u of p.m) if (u !== except) this.to(u, msg); }
+  rcCheck(pid, timeUp) {   // a ready check ends when everyone has answered or after 30 seconds
+    const p = this.parties.get(pid); if (!p || !p.rc) return;
+    if (!timeUp && !p.m.every(u => u in p.rc.ans)) return;
+    const ans = p.rc.ans; p.rc = null;
+    this.pcast(p, { t: "rcdone", ans, m: p.m.map(u => ({ id: u, n: this.name(u) })) });
+    this.partySend(pid);
   }
   leaveParty(uid, why, nm) {
     nm = nm || this.name(uid);
@@ -239,7 +418,9 @@ export class World extends DurableObject {
     this.pof.delete(uid);
     this.to(uid, { t: "party", m: [] });
     if (!p) return;
-    p.m = p.m.filter(u => u !== uid);
+    { const eid = this.lfgOf.get(uid), e = eid && this.lfg.get(eid); if (e && e.m.length > 1) { if (e.prop) this.lfgDecide(e.prop, false, uid); this.lfgDrop(eid, `${nm} left the party, so the group left the queue.`); } }
+    p.m = p.m.filter(u => u !== uid); if (p.roles) delete p.roles[uid];
+    if (p.rc) { delete p.rc.ans[uid]; this.rcCheck(pid); }
     for (const u of p.m) this.sys(u, `${nm} ${why || "left the party"}.`);
     if (p.m.length < 2) {
       for (const u of p.m) { this.pof.delete(u); this.to(u, { t: "party", m: [] }); this.sys(u, "Your party has disbanded."); }
@@ -267,7 +448,8 @@ export class World extends DurableObject {
   }
 
   // ---------- messages ----------
-  async webSocketMessage(ws, raw) {
+  async webSocketMessage(ws, raw) { try { await this.onMsg(ws, raw); } finally { await this.ptSave(); } }
+  async onMsg(ws, raw) {
     if (typeof raw !== "string" || raw.length > 6000) return;
     let m;
     try { m = JSON.parse(raw); } catch (e) { return; }
@@ -287,13 +469,14 @@ export class World extends DurableObject {
       const name = String(md.display || md.username || "Player").slice(0, 16);
       for (const w of this.users(ws)) if (this.att(w).id === u.id) { try { w.close(4002, "Signed in elsewhere"); } catch (e) {} }
       ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0 });
-      const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id).map(b => ({ id: b.id, n: b.n, s: b.s }));
-      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(), now: Date.now() }));
+      const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id && !b.inst).map(b => ({ id: b.id, n: b.n, s: b.s }));
+      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(null), now: Date.now() }));
       const myg = this.gidOf(u.id);
       if (myg) { this.guilds[myg].m[u.id].n = name; this.gsend(myg); }
       this.all({ t: "j", id: u.id, n: name }, ws);
       this.soc.delete(u.id); await this.soLoad(u.id);
       this.soSend(u.id); await this.presence(u.id, name, true);
+      { const pid = this.pof.get(u.id); if (pid && this.parties.has(pid)) this.partySend(pid); }   // party kept across a server restart
       for (const d of (await this.ctx.storage.get("pend:" + u.id)) || []) ws.send(JSON.stringify(Object.assign({ t: "tdone" }, d)));
       if (this.isMod(u.id)) ws.send(JSON.stringify({ t: "mod" }));
       return;
@@ -323,7 +506,8 @@ export class World extends DurableObject {
         a.s = s; ws.serializeAttachment(a);
         const d = this.duels.get(me);
         if (d && (this.dist(s, this.pos(d.o)) > DUEL_RANGE || Date.now() - d.start > DUEL_TIME)) this.duelEnd(me, `The duel between ${a.n} and ${this.name(d.o)} ended in a draw.`);
-        this.all({ t: "s", id: me, s }, ws);
+        this.room(a.inst, { t: "s", id: me, s }, ws);
+        this.isweep();
         return;
       }
       case "c": {
@@ -335,10 +519,10 @@ export class World extends DurableObject {
         for (const w of this.users()) if (!this.blocks(this.att(w).id, me)) try { w.send(msg); } catch (e) {}
         return;
       }
-      case "e": this.all({ t: "e", id: me, n: a.n, e: txt(m.e, 80) }, ws); return;
+      case "e": this.room(a.inst, { t: "e", id: me, n: a.n, e: txt(m.e, 80) }, ws); return;
       case "bm": {
         const k = m.k === "safe" ? "safe" : "c";
-        this.all({ t: "bm", k, x: num(m.x), z: num(m.z), r: Math.min(30, Math.max(1, num(m.r))), delay: Math.min(8, Math.max(.5, num(m.delay))), dmg: int(m.dmg, 0, 3000), col: int(m.col, 0, 0xffffff) }, ws);
+        this.room(a.inst, { t: "bm", k, x: num(m.x), z: num(m.z), r: Math.min(30, Math.max(1, num(m.r))), delay: Math.min(8, Math.max(.5, num(m.delay))), dmg: int(m.dmg, 0, 3000), col: int(m.col, 0, 0xffffff) }, ws);
         return;
       }
       case "heal": {
@@ -348,7 +532,39 @@ export class World extends DurableObject {
         const hv = int(m.h, 0, 5000);
         this.to(tid, { t: "healed", from: me, n: a.n, h: hv });
         // healing someone who is fighting counts as taking part in that fight
-        if (hv > 0) for (const e of this.mons.values()) if (!e.dead && e.part && e.part[tid] && Date.now() - e.part[tid].last < 30000) this.part(e, me, "h", hv);
+        if (hv > 0) {
+          const fights = [...this.mons].filter(([k, e]) => (this.kInst(k) || null) === (a.inst || null) && !e.dead && e.part && e.part[tid] && Date.now() - e.part[tid].last < 30000);
+          for (const [k, e] of fights) { this.part(e, me, "h", hv); this.addThr(e, me, hv * 0.5 / fights.length); this.pickAgg(k, e); }
+        }
+        return;
+      }
+
+      case "sup": {
+        // v0.10.0 support spells on a party member: shield (sh), heal over time (hot), cleanse (cl), resurrect (rez)
+        const tid = str(m.id, 64), k = str(m.k, 4), p = this.partyOf(me);
+        if (!["sh", "hot", "cl", "rez"].includes(k) || !p || !p.m.includes(tid) || tid === me) return;
+        const tw = this.sock(tid), tb = tw && this.att(tw);
+        if (!tb || (tb.inst || null) !== (a.inst || null) || this.dist(this.pos(me), this.pos(tid)) > 35) return;
+        const now = Date.now(); a.supT = a.supT || {};
+        if (now - (a.supT[k] || 0) < (k === "rez" ? 15000 : 1500)) return;
+        if (k === "rez" && !(tb.s && tb.s.d)) return;
+        if (a.s && a.s.d) return;
+        a.supT[k] = now; ws.serializeAttachment(a);
+        const v = k === "sh" ? int(m.v, 0, 6000) : k === "hot" ? int(m.v, 0, 8000) : 0;
+        this.to(tid, { t: "sup", from: me, n: a.n, k, v });
+        // shields and heals over time on someone who is fighting count as healing for threat and taking part
+        const tv = k === "hot" ? v * 0.5 : k === "sh" ? v * 0.25 : 0;
+        if (tv > 0) {
+          const fights = [...this.mons].filter(([kk, e]) => (this.kInst(kk) || null) === (a.inst || null) && !e.dead && e.part && e.part[tid] && now - e.part[tid].last < 30000);
+          for (const [kk, e] of fights) { this.part(e, me, "h", tv * 2); this.addThr(e, me, tv / fights.length); this.pickAgg(kk, e); }
+        }
+        return;
+      }
+      case "hack": {
+        // the receiver of a heal or shield reports how much was needed (effective), wasted (overheal) and absorbed
+        const to = str(m.to, 64), p = this.partyOf(me);
+        if (!p || !p.m.includes(to) || to === me) return;
+        this.to(to, { t: "hack", e: int(m.e, 0, 100000), o: int(m.o, 0, 100000), a: int(m.a, 0, 100000) });
         return;
       }
 
@@ -360,7 +576,8 @@ export class World extends DurableObject {
         a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
         if (a.hc > MAX_HITS_PER_SEC) return;
         if (d > hitCap(lvl)) d = hitCap(lvl);
-        const e = this.mon(sid, max);
+        const key = this.mk(a, sid), e = this.mon(key, max);
+        if (m.b) e.boss = true;
         if (e.dead || !d) return;
         // v0.9.13: the largest health and respawn time any player reports wins, so one modified client cannot
         // shrink a monster or make a boss respawn in seconds; and hits must come from near the monster
@@ -370,30 +587,35 @@ export class World extends DurableObject {
         if (e.seen && at && this.dist(at, e) > 45) return;
         e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d; this.part(e, me, "d", d);
         if (!e.owner) e.owner = me;
-        if (e.hp > 0) { this.all({ t: "mhp", id: sid, hp: Math.ceil(e.hp), o: e.owner }); return; }
+        this.addThr(e, me, d * Math.min(4, Math.max(0.1, num(m.k) || 1)));
+        this.pickAgg(key, e);
+        if (e.hp > 0) { this.room(a.inst, { t: "mhp", id: sid, hp: Math.ceil(e.hp), o: e.owner }); return; }
         e.dead = true; e.hp = 0; e.owner = null;
-        const rt = Math.max(int(m.rt, 5, 600), e.rtc || 0);
-        e.until = Date.now() + rt * 1000;
+        // in a dungeon instance a boss stays dead for the life of the instance (no farming by waiting or reconnecting)
+        const I = a.inst && this.insts.get(a.inst), keep = !!(I && e.boss);
+        const rt = keep ? 999999 : Math.max(int(m.rt, 5, 600), e.rtc || 0);
+        e.until = keep ? Infinity : Date.now() + rt * 1000;
+        if (keep) I.gate[sid] = 1;
         // v0.9.14: credit goes to real participants near the monster (not everyone near whoever landed the last hit);
         // gates also open for their party members, never for unrelated players
         const where = e.seen ? e : (this.pos(me) || e);
         const by = new Set(this.eligible(e, where)); by.add(me);
         const gate = new Set(by);
         for (const u of by) { const p = this.partyOf(u); if (p) for (const v of p.m) gate.add(v); }
-        this.all({ t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
-        e.dmg = {}; e.part = {};
+        this.room(a.inst, { t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
+        e.dmg = {}; e.part = {}; this.thrReset(e);
         return;
       }
       case "mclaim": {
-        const sid = int(m.id, 0, 99999), e = this.mon(sid, int(m.max, 1, 1e6));
+        const sid = int(m.id, 0, 99999), e = this.mon(this.mk(a, sid), int(m.max, 1, 1e6));
         if (e.dead) return;
-        if (!e.owner) { e.owner = me; this.all({ t: "mown", id: sid, o: me }); }
+        if (!e.owner) { e.owner = me; this.room(a.inst, { t: "mown", id: sid, o: me }); }
         else if (e.owner !== me) ws.send(JSON.stringify({ t: "mown", id: sid, o: e.owner }));
         return;
       }
       case "mcc": {
         // crowd control (root or stun) from any player, passed to the player who runs this monster
-        const sid = int(m.id, 0, 99999), e = this.mons.get(sid), k = m.k === "stun" ? "stun" : m.k === "root" ? "root" : "";
+        const sid = int(m.id, 0, 99999), e = this.mons.get(this.mk(a, sid)), k = m.k === "stun" ? "stun" : m.k === "root" ? "root" : "";
         if (!k || !e || e.dead || !e.owner || e.owner === me) return;
         if (this.dist(this.pos(me), e) > 40) return;
         if (e.part) this.part(e, me, "c", 1);
@@ -406,13 +628,13 @@ export class World extends DurableObject {
         const at = this.pos(me);
         for (const r of m.l.slice(0, 20)) {
           if (!Array.isArray(r)) continue;
-          const e = this.mons.get(int(r[0], 0, 99999));
+          const e = this.mons.get(this.mk(a, int(r[0], 0, 99999)));
           if (!e || e.dead || !e.part) continue;
           if (e.seen && at && this.dist(at, e) > 45) continue;
           const cap = Math.max(50, e.max * 0.25);
           const t = Math.min(cap, int(r[1], 0, 1e7)), h = Math.min(cap, int(r[2], 0, 1e7));
           if (t) this.part(e, me, "t", t);
-          if (h) this.part(e, me, "h", h);
+          if (h) { this.part(e, me, "h", h); this.addThr(e, me, h * 0.5); this.pickAgg(this.mk(a, int(r[0], 0, 99999)), e); }
         }
         return;
       }
@@ -425,11 +647,64 @@ export class World extends DurableObject {
         ws.send(JSON.stringify({ t: "daily", k, ok: true, day, now }));
         return;
       }
+      case "mtaunt": {
+        const sid = int(m.id, 0, 99999), key = this.mk(a, sid), e = this.mons.get(key);
+        if (!e || e.dead || (e.seen && this.dist(this.pos(me), e) > 30)) return;
+        const mx = Math.max(0, ...Object.values(e.thr || {}));
+        e.thr = e.thr || {}; e.thr[me] = Math.max(e.thr[me] || 0, mx * 1.1 + 1); e.taunt = { u: me, until: Date.now() + 4000 };
+        this.part(e, me, "c", 1); this.pickAgg(key, e);
+        return;
+      }
+      case "mthrdrop": {
+        const f = Math.min(1, Math.max(0, num(m.f)));
+        for (const [k, e] of this.mons) if ((this.kInst(k) || null) === (a.inst || null) && e.thr && e.thr[me]) {
+          e.thr[me] *= f; if (e.taunt && e.taunt.u === me) e.taunt = null; this.pickAgg(k, e);
+        }
+        return;
+      }
+      case "mswing": {
+        // the player who runs a monster reports its hit on another player; the server checks it and passes it on
+        const sid = int(m.id, 0, 99999), key = this.mk(a, sid), e = this.mons.get(key), u = str(m.u, 64);
+        if (!e || e.dead || e.owner !== me || !u || u === me || e.agg !== u) return;
+        const now = Date.now(); if (now - (e.swT || 0) < 900) return; e.swT = now;
+        const tp = this.pos(u); if (!tp || (this.roomOf(u) || null) !== (a.inst || null) || this.dist(tp, e.seen ? e : this.pos(me)) > 12) return;
+        const x = ["poison", "bleed", "burn"].includes(m.x) ? m.x : undefined;
+        this.to(u, { t: "mhurt", id: sid, d: int(m.d, 0, 5000), n: txt(m.n, 30), x });
+        return;
+      }
+      case "ienter": {
+        const dn = txt(m.d, 40); if (!dn) return;
+        const pp = this.partyOf(me), hx = pp ? (pp.hx && dn === "Cinder Hollow" ? 1 : 0) : (m.hx ? 1 : 0);
+        this.isweep(true);
+        const now = Date.now(); let id = null, how = "new";
+        const g = this.igrace.get(me), gi = g && this.insts.get(g.id);
+        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx) { id = g.id; how = "back"; }
+        if (!id) {
+          const pid = this.pof.get(me), key = (pid ? "p" + pid : "u" + me) + "|" + dn + "|" + hx, ex = this.ikey.get(key);
+          // a party member who is already inside this dungeon (same difficulty) decides the party's instance
+          const p = this.partyOf(me), mate = p && p.m.map(u => this.roomOf(u)).find(i => i && this.insts.has(i) && this.insts.get(i).d === dn && this.insts.get(i).hx === hx);
+          if (mate) { id = mate; how = "party"; this.ikey.set(key, mate); }
+          else if (ex && this.insts.has(ex)) { id = ex; how = pid ? "party" : "back"; }
+          else { id = "i" + (this.seq++) + "_" + now.toString(36); this.insts.set(id, { d: dn, hx, key, gate: {}, empty: 0, created: now }); this.ikey.set(key, id); }
+        }
+        const I = this.insts.get(id); I.empty = 0;
+        this.setRoom(ws, a, id); this.igrace.set(me, { id, until: now + this.idle() });
+        ws.send(JSON.stringify({ t: "inst", id, d: dn, hx, how, mons: this.monList(id), gate: Object.keys(I.gate).map(Number), players: this.visList(id, ws) }));
+        return;
+      }
+      case "ileave": {
+        if (!a.inst) return;
+        this.igrace.set(me, { id: a.inst, until: Date.now() + this.idle() });
+        this.setRoom(ws, a, null);
+        ws.send(JSON.stringify({ t: "inst", id: null, mons: this.monList(null), players: this.visList(null, ws) }));
+        this.isweep(true);
+        return;
+      }
       case "mrel": {
-        const sid = int(m.id, 0, 99999), e = this.mons.get(sid);
+        const sid = int(m.id, 0, 99999), e = this.mons.get(this.mk(a, sid));
         if (!e || e.owner !== me || e.dead) return;
-        e.owner = null; e.hp = e.max; e.dmg = {};
-        this.all({ t: "mhp", id: sid, hp: e.hp, o: null });
+        e.owner = null; e.hp = e.max; e.dmg = {}; this.thrReset(e);
+        this.room(a.inst, { t: "mhp", id: sid, hp: e.hp, o: null });
         return;
       }
       case "mpos": {
@@ -437,12 +712,12 @@ export class World extends DurableObject {
         const l = [];
         for (const r of m.l.slice(0, 40)) {
           if (!Array.isArray(r)) continue;
-          const sid = int(r[0], 0, 99999), e = this.mons.get(sid);
+          const sid = int(r[0], 0, 99999), e = this.mons.get(this.mk(a, sid));
           if (!e || e.owner !== me || e.dead) continue;
           e.x = num(r[1]); e.z = num(r[2]); e.seen = true;
           l.push([sid, e.x, e.z, num(r[3]), int(r[4], 0, 9), int(r[5], 0, 1e6)]);
         }
-        if (l.length) this.all({ t: "mpos", o: me, l }, ws);
+        if (l.length) this.room(a.inst, { t: "mpos", o: me, l }, ws);
         return;
       }
 
@@ -486,7 +761,7 @@ export class World extends DurableObject {
         if (!from || !this.sock(from)) { this.sys(me, "That invite has expired."); return; }
         if (this.pof.get(me)) return;
         let pid = this.pof.get(from);
-        if (!pid) { pid = "p" + this.seq++; this.parties.set(pid, { leader: from, m: [from] }); this.pof.set(from, pid); }
+        if (!pid) { pid = "p" + this.seq++; this.parties.set(pid, { leader: from, m: [from], roles: {}, hx: 0 }); this.pof.set(from, pid); }
         const p = this.parties.get(pid);
         if (p.m.length >= PARTY_MAX) { this.sys(me, "That party is full."); return; }
         p.m.push(me); this.pof.set(me, pid);
@@ -501,6 +776,103 @@ export class World extends DurableObject {
         return;
       }
       case "pleave": this.leaveParty(me); return;
+      // v0.10.0 dungeon finder
+      case "lfgq": {
+        const p = this.partyOf(me), mem = p ? p.m : [me];
+        if (p && p.leader !== me) { this.sys(me, "Only the party leader can queue the party."); return; }
+        if (mem.some(u => this.lfgOf.has(u))) return;
+        if (mem.length >= LFG_SIZE) { this.sys(me, `A finder group has ${LFG_SIZE} players; your party is already full.`); return; }
+        const hx = m.hx ? 1 : 0, ds = (Array.isArray(m.ds) ? m.ds : []).map(d => txt(d, 40)).filter(d => LFG[d] && (!hx || LFG[d].hx)).slice(0, 4);
+        if (!ds.length) { this.sys(me, "Choose a dungeon you can enter."); return; }
+        const roles = {};
+        for (const u of mem) {
+          const w = this.sock(u), b = w && this.att(w);
+          if (!b) { this.sys(me, `${this.name(u)} must be online to queue.`); return; }
+          const lvl = (b.s && b.s.l) || 1, low = ds.filter(d => lvl < LFG[d].lvl);
+          if (low.length === ds.length) { this.sys(me, `${b.n} is below the level for ${ds.join(" and ")}.`); return; }
+          const want = u === me && Array.isArray(m.roles) ? m.roles : p && p.roles && p.roles[u] ? [p.roles[u]] : ["dps"];
+          roles[u] = want.filter(r => r in LFG_NEED); if (!roles[u].length) roles[u] = ["dps"];
+        }
+        const okDs = ds.filter(d => mem.every(u => { const b = this.att(this.sock(u)); return ((b.s && b.s.l) || 1) >= LFG[d].lvl; }));
+        const id = "q" + this.seq++, e = { id, m: mem.slice(), roles, ds: okDs.length ? okDs : ds, hx, t: Date.now(), pid: p ? this.pof.get(me) : null, prop: null };
+        this.lfg.set(id, e); for (const u of mem) this.lfgOf.set(u, id);
+        this.lfgStatus(e); this.lfgFind();
+        return;
+      }
+      case "lfgleave": {
+        const eid = this.lfgOf.get(me); if (!eid) return;
+        const e = this.lfg.get(eid); if (e && e.prop) { this.lfgDecide(e.prop, false, me); return; }
+        this.lfgDrop(eid, `${a.n} left the queue.`);
+        return;
+      }
+      case "lfgacc": {
+        const P = this.props.get(str(m.id, 20)); if (!P || !(me in P.as)) return;
+        if (!m.ok) { this.lfgDecide(P.id, false, me); return; }
+        P.acc[me] = 1; for (const u of Object.keys(P.as)) this.to(u, { t: "lfgacc", n: Object.keys(P.acc).length, of: Object.keys(P.as).length });
+        this.lfgDecide(P.id);
+        return;
+      }
+
+      // v0.10.0 party management
+      case "plead": {
+        const p = this.partyOf(me), uid = str(m.id, 64);
+        if (!p || p.leader !== me || uid === me || !p.m.includes(uid)) return;
+        p.leader = uid; this.pcast(p, { t: "sys", m: `${this.name(uid)} is now the party leader.` }); this.partySend(this.pof.get(me));
+        return;
+      }
+      case "prole": {
+        const p = this.partyOf(me), r = str(m.r, 4);
+        if (!p || !["tank", "heal", "dps"].includes(r)) return;
+        p.roles = p.roles || {}; if (p.roles[me] === r) return; p.roles[me] = r; this.partySend(this.pof.get(me));
+        return;
+      }
+      case "pdiff": {
+        const p = this.partyOf(me), hx = m.hx ? 1 : 0;
+        if (!p || p.leader !== me || (p.hx ? 1 : 0) === hx) return;
+        if (p.m.some(u => { const w = this.sock(u); return w && this.att(w).inst; })) { this.sys(me, "Everyone must leave the dungeon before the difficulty changes."); return; }
+        p.hx = hx; this.pcast(p, { t: "sys", m: hx ? "Party difficulty: Heroic. The Cinder Hollow is 70% tougher, 14 levels higher, with better rewards." : "Party difficulty: Normal." });
+        this.partySend(this.pof.get(me));
+        return;
+      }
+      case "pready": {
+        const p = this.partyOf(me), pid = this.pof.get(me);
+        if (!p || p.leader !== me || p.rc) return;
+        p.rc = { until: Date.now() + 30000, ans: { [me]: 1 } };
+        this.pcast(p, { t: "rcheck", by: me, n: a.n, sec: 30 }, me);
+        this.partySend(pid);
+        setTimeout(() => this.rcCheck(pid, true), 30500);
+        return;
+      }
+      case "prdy": {
+        const p = this.partyOf(me), pid = this.pof.get(me);
+        if (!p || !p.rc || me in p.rc.ans) return;
+        p.rc.ans[me] = m.ok ? 1 : 0; this.partySend(pid); this.rcCheck(pid);
+        return;
+      }
+      case "pmark": {   // raid markers on monsters: skull, cross, star, moon (0 clears)
+        const p = this.partyOf(me), k = int(m.k, 0, 4), sid = int(m.id, 0, 99999), now = Date.now();
+        if (!p) return; if (now - (a.mkT || 0) < 250) return; a.mkT = now; ws.serializeAttachment(a);
+        this.pcast(p, { t: "pmark", id: sid, k, by: me, n: a.n });
+        return;
+      }
+      case "pping": {
+        const p = this.partyOf(me), now = Date.now();
+        if (!p || now - (a.pgT || 0) < 1000) return; a.pgT = now; ws.serializeAttachment(a);
+        this.pcast(p, { t: "pping", x: num(m.x), z: num(m.z), n: a.n, by: me });
+        return;
+      }
+      case "pstat": {   // damage and healing meter: each member reports their own totals
+        const p = this.partyOf(me), now = Date.now();
+        if (!p || now - (a.psT || 0) < 1500) return; a.psT = now; ws.serializeAttachment(a);
+        this.pcast(p, { t: "pstat", id: me, d: int(m.d, 0, 1e9), h: int(m.h, 0, 1e9), tk: int(m.tk, 0, 1e9), dd: int(m.dd, 0, 999) }, me);
+        return;
+      }
+      case "pmreset": {
+        const p = this.partyOf(me);
+        if (!p || p.leader !== me) return;
+        this.pcast(p, { t: "pmreset", n: a.n });
+        return;
+      }
       case "pkick": {
         const p = this.partyOf(me), uid = str(m.id, 64);
         if (!p || p.leader !== me || uid === me || !p.m.includes(uid)) return;
@@ -825,10 +1197,13 @@ export class World extends DurableObject {
     }
   }
 
-  async webSocketClose(ws, code) {
+  async webSocketClose(ws, code) { try { await this.onClose(ws, code); } finally { await this.ptSave(); } }
+  async onClose(ws, code) {
     const a = this.att(ws);
     if (a.id && !this.users(ws).some(w => this.att(w).id === a.id)) {
+      if (a.inst) this.igrace.set(a.id, { id: a.inst, until: Date.now() + this.idle() });
       this.tradeEnd(a.id, `${a.n} left the game, so the trade was cancelled.`);
+      { const eid = this.lfgOf.get(a.id), e = eid && this.lfg.get(eid); if (e) { if (e.prop) this.lfgDecide(e.prop, false, a.id); this.lfgDrop(eid, `${a.n} left the game, so the group left the queue.`); } }
       this.leaveParty(a.id, "left the game", a.n);
       this.release(a.id);
       { const cid = this.mcu.get(a.id); if (cid) this.mcEnd(cid); }
@@ -837,6 +1212,7 @@ export class World extends DurableObject {
       const g = this.gidOf(a.id);
       if (g) setTimeout(() => this.gsend(g), 50);
       this.all({ t: "l", id: a.id }, ws);
+      this.isweep(true);
       await this.presence(a.id, a.n, false); this.soc.delete(a.id);
     }
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "bye"); } catch (e) {}

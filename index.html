@@ -74,9 +74,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 .np.npc{color:var(--gold)}.np.pc{color:#9fe0a0}.np.pc span{font-size:12px}.np.pt{color:#d0a8ff}
 #party{position:static;width:200px;display:grid;gap:5px;z-index:4}#party[hidden]{display:none}
 #party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
-#party .ph button{font-size:11px;min-height:24px;padding:2px 8px}
+#party .ph button{font-size:11px;min-height:24px;padding:2px 8px}#party .ph em.hx{color:#ff8a3d;font-style:normal}
+.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
+.meter{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 6px;font-size:11px}.meter .mh{display:grid;grid-template-columns:1fr 1fr;margin-left:60px;color:var(--mute)}.meter .mr{display:grid;grid-template-columns:56px 1fr 1fr;gap:4px;align-items:center;margin-top:2px}.meter .mr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6d4ff}
+.meter .mb{position:relative;height:13px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.meter .mb i{position:absolute;left:0;top:0;bottom:0;opacity:.75}.meter .mb em{position:relative;font-style:normal;padding-left:3px;text-shadow:0 1px 2px #000}
+.rolep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.rolep .btn{font-size:11px;padding:2px 4px;text-align:center!important}.rolep .btn.on{border-color:var(--gold,#e8c06a);color:var(--gold,#e8c06a)}
+#tMark{display:flex;gap:3px;margin-top:4px}#tMark[hidden]{display:none}#tMark button{flex:1;min-height:24px;background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:5px;color:#fff;cursor:pointer;font-size:13px}#tMark button.on{border-color:var(--gold,#e8c06a);background:rgba(232,192,106,.2)}
+#lfgbox{top:120px}#lfgbox p{margin:0 0 8px}#lfgbox .row{display:flex;gap:8px;justify-content:center}#lfgbox .btn{min-height:40px;min-width:100px}#lfgbox[hidden]{display:none}.btn.tg{display:block;width:100%;text-align:left;margin:3px 0}.btn.tg.on{border-color:var(--gold,#e8c06a)}.lfgwhy{display:block;margin:-2px 0 4px 26px;color:#ff9a8a}.lfgq{border:1px solid var(--gold,#e8c06a);border-radius:10px;padding:10px}
+#rcbox,#insp,#dsum,#lfgbox{position:fixed;left:50%;transform:translateX(-50%);z-index:9;background:var(--plate2);border:1px solid var(--gold,#e8c06a);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;min-width:260px}#rcbox{top:120px}#insp{top:110px;text-align:left;min-width:280px}#dsum{top:90px;min-width:340px}
+#rcbox[hidden],#insp[hidden],#dsum[hidden]{display:none}#rcbox p{margin:0 0 10px;font-weight:800}#rcbox .row{display:flex;gap:8px;justify-content:center}#rcbox .btn{min-height:40px;min-width:100px}
+#insp .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}#insp .row{display:flex;align-items:baseline;gap:6px;padding:2px 0}#dsum h3{margin:0 0 4px;color:var(--gold,#e8c06a);font-family:Marcellus,serif}#dsum table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}#dsum th,#dsum td{padding:3px 6px;text-align:right}#dsum th:first-child,#dsum td:first-child{text-align:left}#dsum th{color:var(--mute);font-weight:700;border-bottom:1px solid var(--edge)}
 .pm{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 7px}.pm .fn{font-size:12px;display:flex;justify-content:space-between;gap:6px}.pm .fn b{color:#e6d4ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm .fn span{color:var(--mute);font-size:11px;white-space:nowrap}
-.pm .bar{height:9px;margin-top:3px}.pm.far{opacity:.55}
+.pm .bar{height:9px;margin-top:3px}.pm.far{opacity:.55}.pm{cursor:pointer}.pm.sel{border-color:var(--gold,#e8c06a);box-shadow:0 0 0 1px var(--gold,#e8c06a) inset}.pm.oor{opacity:.6}.pm.oor .fn span{color:#ff9a8a}.pm.dead .fn b{color:#ff9a8a}.pm .ic i{font-style:normal;font-size:11px;margin-right:2px}.pm .ic i.db{filter:drop-shadow(0 0 2px #f00)}.pm .rez{margin-top:4px;width:100%;min-height:28px;font-size:12px}#party .hst{font-size:11px;color:#9fe0a0;background:var(--plate);border-radius:6px;padding:3px 6px}.ab.oor{filter:grayscale(.7) brightness(.7)}.ab.oor kbd{color:#ff9a8a}
 #ask{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9;background:var(--plate2);border:1px solid #8a5ab0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;min-width:260px}#ask[hidden]{display:none}
 #ask p{margin:0 0 10px;font-weight:800}#ask .row{display:flex;gap:8px;justify-content:center}#ask .btn{min-height:40px;min-width:90px}
 #pmenu{position:fixed;z-index:9;background:var(--plate2);border:1px solid var(--edge);border-radius:10px;padding:6px;display:grid;gap:4px;min-width:170px;box-shadow:0 8px 24px rgba(0,0,0,.6)}#pmenu[hidden]{display:none}
@@ -123,6 +132,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 .bar i{background:linear-gradient(#e8574a,#a32a20 60%,#7a1c15)}.bar.res i{background:linear-gradient(#5aa0ff,#2a5fd0 60%,#1c3f96)}
 .bar span{font-size:10.5px;line-height:15px}
 #tf{left:50%;top:62px;transform:translateX(-50%);width:260px;text-align:left}#tf .fn{font-size:16px}
+#tThr{position:relative;display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;padding-bottom:4px}#tThr i{position:absolute;left:0;bottom:0;height:2px;background:#ffb36b}#tThr b.me{color:#ff8a6b}
 #zban{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
 #zban .dm{width:12px;height:12px;background:#e3c27a;transform:rotate(45deg);box-shadow:0 0 0 1px #2a1f0c,0 0 8px rgba(227,194,122,.5)}
 #zban .ln{width:46px;height:1px;background:linear-gradient(90deg,transparent,#e3c27a,transparent)}
@@ -217,7 +227,8 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
 <div id="hud" hidden>
   <div id="pf" class="frame orn"><div class="por"><canvas id="pcv" width="96" height="96"></canvas><span id="plv"></span></div><div class="pinfo"><div class="fn"><b id="pName"></b><span id="pLvl"></span></div><div class="bar"><i id="pHp"></i><span id="pHpT"></span></div><div class="bar res"><i id="pRes"></i><span id="pResT"></span></div></div></div>
   <div id="buffs" aria-label="Active effects"></div>
-  <div id="tf" class="frame orn" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div></div>
+  <div id="rcbox" hidden role="dialog" aria-label="Ready check"></div><div id="insp" hidden role="dialog" aria-label="Inspect player"></div><div id="dsum" hidden role="dialog" aria-label="Dungeon summary"></div><div id="lfgbox" hidden role="dialog" aria-label="Dungeon finder group ready"></div>
+  <div id="tf" class="frame orn" hidden><div class="fn"><b id="tName"></b><span id="tLvl"></span></div><div class="bar"><i id="tHp"></i><span id="tHpT"></span></div><div id="tThr" class="thr" hidden></div><div id="tMark" hidden></div></div>
   <div id="zban"><i class="dm"></i><span class="ln"></span><span id="zone"></span><span class="ln"></span><i class="dm"></i></div>
   <div id="mm"><div class="ring"><canvas id="mini" width="170" height="170"></canvas><b class="nmk">N</b><span id="mmz"><button id="mmzi" title="Zoom in" aria-label="Zoom the minimap in">+</button><button id="mmzo" title="Zoom out" aria-label="Zoom the minimap out">−</button></span><button id="mmleg" title="Map legend" aria-label="Map legend">?</button><div id="mmlegd" hidden><b style="color:#fff">▲</b> You · <b style="color:#9fe0a0">●</b> Players · <b style="color:#d0a8ff">●</b> Party · <b style="color:#8fd0ff">●</b> Bots<br><b style="color:#e8463b">●</b> Monsters · <b style="color:#ff9a3c">●</b> Bosses · <b style="color:#ffd166">●</b> Villagers<br><b style="color:#ffd23a">!</b> Quest to start · <b style="color:#ffd23a">?</b> Hand in · <b style="color:#e3c27a">◆</b> Current task</div></div><div class="mmi"><span id="gold"></span><span id="online"></span><span id="cloud"></span></div><div id="svst" title="Save and connection status"></div></div>
   <div id="tracker"></div>
@@ -816,7 +827,9 @@ Object.assign(AG,{
  potion:`<path d="M26 8 H38 M28 8 V22 C18 26 14 34 14 42 C14 52 22 58 32 58 C42 58 50 52 50 42 C50 34 46 26 36 22 V8"/><path d="M17 42 H47"/>`,
  bomb:`<circle cx="30" cy="38" r="16"/><path d="M36 22 C40 12 48 12 52 16"/><path d="M53 9 V5 M57 13 H61 M57 8 L59 6"/>`,
 });
-Object.assign(AB_ICON,{'Smite':['#c8a030','smite'],'Heal':['#3a9a5a','heal'],'Holy Nova':['#c89a20','sun'],'Divine Shield':['#4a8ac0','dshield'],'Backstab':['#6a2a3a','backstab'],'Poison Blade':['#3a7a2a','poison'],'Shadowstep':['#3a2a6a','step'],'Vanish':['#2a2a3a','vanish'],
+Object.assign(AG,{renew:`<path d="M32 54 C14 42 10 30 16 22 C22 14 30 18 32 24 C34 18 42 14 48 22 C54 30 50 42 32 54Z"/><path d="M44 8 A10 10 0 1 1 30 12 M30 12 L30 4 M30 12 L38 12"/>`,
+ purify:`<path d="M32 8 C24 22 16 30 16 40 C16 50 23 57 32 57 C41 57 48 50 48 40 C48 30 40 22 32 8Z"/><path d="M24 40 L30 46 L41 33"/>`});
+Object.assign(AB_ICON,{'Renew':['#2f8a6a','renew'],'Purify':['#3a7aa0','purify'],'Smite':['#c8a030','smite'],'Heal':['#3a9a5a','heal'],'Holy Nova':['#c89a20','sun'],'Divine Shield':['#4a8ac0','dshield'],'Backstab':['#6a2a3a','backstab'],'Poison Blade':['#3a7a2a','poison'],'Shadowstep':['#3a2a6a','step'],'Vanish':['#2a2a3a','vanish'],
  'Shadow Bolt':['#4a2a7a','sbolt'],'Curse of Decay':['#4a5a2a','curse'],'Raise Skeleton':['#3a3a4a','skull'],'Life Drain':['#7a1a3a','drain'],'Potion':['#8a2a3a','potion'],'Bomb':['#5a4a3a','bomb']});
 function abilSVG(name){const [bg,g]=AB_ICON[name],n=++ICN;
  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="ab${n}" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="${shade(bg,.3)}"/><stop offset=".6" stop-color="${bg}"/><stop offset="1" stop-color="${shade(bg,-.75)}"/></radialGradient><filter id="gw${n}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter></defs><rect width="64" height="64" fill="url(#ab${n})"/><g fill="none" stroke="#ffe39a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#gw${n})" opacity=".85">${AG[g]}</g><g fill="none" stroke="#fffbea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${AG[g]}</g><rect x="1" y="1" width="62" height="62" fill="none" stroke="#000" stroke-width="2"/><rect x="3" y="3" width="58" height="58" fill="none" stroke="#fff" stroke-opacity=".2"/></svg>`}
@@ -866,7 +879,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=11,GAME_V='0.9.14';
+const SAVE_V=11,GAME_V='0.10.0';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1036,6 +1049,86 @@ function pvpHurt(m){if(P.dead||state!=='play')return;if(P.mount)dismount();const
  if(P.hp<=0){if(DUEL&&DUEL.id===m.from){P.hp=1;mpSend({t:'pdown',by:m.from});P.target=null;P.attacking=false}else if(inArena(P.x,P.z)){P.hp=maxHP();mpSend({t:'pdown',by:m.from});travel(ARENA.x,ARENA.z-ARENA.r-3,`${m.n} defeated you in the arena. You get back up at the gate.`)}else P.hp=1}}
 const myId=()=>USER?USER.id:null,isSync=m=>mpOn&&m.sid!=null,inParty=id=>PARTY.m.some(p=>p.id===id);
 function mClaim(m){if(m.claimT&&T-m.claimT<2)return;m.claimT=T;if(!m.owner)m.owner=myId();mpSend({t:'mclaim',id:wsid(m),max:m.max})}
+/* v0.10.0: private dungeon instances. Entering a dungeon asks the world server for this party's (or this player's)
+   instance of it; monsters, kills, gates and the players you see there are that instance's alone. */
+let MYINST=null,CURDUN=null;
+/* v0.10.0 party management: roles, ready checks, markers, map pings, party difficulty, meters, inspection, summaries */
+const ROLE={tank:['🛡','Tank'],heal:['✚','Healer'],dps:['⚔','Damage']},ROLEDEF={warrior:'tank',priest:'heal'};
+const MARKS=['','💀','❌','⭐','🌙'],MARKN=['','Skull','Cross','Star','Moon'];let MARKD={};
+let PINGS=[],PMET={},METERON=false,RUN=null,RCSHOW=null;
+const METER={d:0,h:0,tk:0,dd:0},meterH0={v:0};
+/* v0.10.0 dungeon finder: queue alone or as a party for a group of three (tank, healer, damage); everyone accepts, then
+   the group is teleported in, and can teleport back to where they were. A short party can queue for a replacement. */
+const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Rimeheart Caves',55,()=>true,'',1200,6,0],
+ ['Frostforge Halls',55,()=>LVCAP>=72,'Sealed until the level cap rises',800,6,0],['The Void Throne',85,()=>LVCAP>=99,'Sealed until the level cap rises',1000,6,0]];
+let LFGQ=null,LFGF={ds:{},hx:0,roles:{}},LFGPROP=null,LFGT=null;
+function lfgReason(d){const [n,lvl,ok,why]=d;if(!ok())return why;if(clsLvl()<lvl)return `Level ${lvl}+ (you are ${clsLvl()})`;return ''}
+function lfgOpen(){if(!mpOn){msg('The dungeon finder needs the online world.','#ff9a8a');return}if(!Object.keys(LFGF.roles).length)LFGF.roles[ROLEDEF[S.cls]||'dps']=1;openPanel('finder')}
+function lfgJoin(){const ds=LFGF.ds.random?LFGD.filter(d=>!lfgReason(d)).map(d=>d[0]):Object.keys(LFGF.ds).filter(k=>LFGF.ds[k]);
+ if(!ds.length){msg('Choose at least one dungeon you can enter.','#ff9a8a');return}const roles=Object.keys(LFGF.roles).filter(k=>LFGF.roles[k]);if(!roles.length){msg('Choose at least one role.','#ff9a8a');return}
+ if(LFGF.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}
+ mpSend({t:'lfgq',ds,hx:LFGF.hx,roles})}
+function lfgReplace(){const d=dunKey();if(!d)return;mpSend({t:'lfgq',ds:[d],hx:PARTY.hx?1:0,roles:[myRole()]})}
+function lfgGo(d,hx){const D=LFGD.find(x=>x[0]===d);if(!D)return;$('#lfgbox').hidden=true;if(dunKey()===d){msg('Your group is complete.','#9fe0a0');return}
+ if(!inDungeon(P.x))S.lfgRet={x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10};if(P.mount)dismount();travel(D[4],D[5],`The dungeon finder takes you into ${d==='Cinder Hollow'?'the Cinder Hollow':'the '+d}${hx?' (Heroic)':''}.`);save()}
+function lfgBack(){const r=S.lfgRet;if(!r){msg('There is nowhere to return to.');return}delete S.lfgRet;travel(r.x,r.z,'You return to where you were.');save();if(panelKind==='finder')refreshPanel()}
+function wantHx(){return PARTY.m.length>1?!!PARTY.hx:!!(S&&S.heroic&&flag('heroic'))}
+function meterReset(){METER.d=METER.h=METER.tk=METER.dd=0;meterH0.v=HST.eff;PMET={};pstatLast=''}
+let pstatT=0,pstatLast='';
+function pstatTick(dt){METER.h=Math.max(0,HST.eff-meterH0.v);if(!mpOn||PARTY.m.length<2)return;pstatT+=dt;if(pstatT<2)return;pstatT=0;
+ const st={t:'pstat',d:Math.round(METER.d),h:Math.round(METER.h),tk:Math.round(METER.tk),dd:METER.dd},j=JSON.stringify(st);if(j!==pstatLast){pstatLast=j;mpSend(st)}}
+function meterRows(){const me={id:myId(),n:(S&&S.name)||'You',d:METER.d,h:METER.h,tk:METER.tk,dd:METER.dd};
+ return [me,...PARTY.m.filter(p=>p.id!==myId()).map(p=>Object.assign({id:p.id,n:p.n,d:0,h:0,tk:0,dd:0},PMET[p.id]||{}))]}
+function meterHTML(){const rows=meterRows(),md=Math.max(1,...rows.map(r=>r.d)),mh=Math.max(1,...rows.map(r=>r.h));
+ const bar=(v,mx,c)=>`<span class="mb"><i style="width:${Math.round(v/mx*100)}%;background:${c}"></i><em>${Math.round(v).toLocaleString()}</em></span>`;
+ return `<div class="meter"><div class="mh"><span>Damage</span><span>Healing</span></div>${rows.sort((a,b)=>b.d-a.d).map(r=>`<div class="mr"><b>${esc(r.n)}</b>${bar(r.d,md,'#e07a4a')}${bar(r.h,mh,'#6ad08a')}</div>`).join('')}</div>`}
+function myRole(){return PARTY.roles&&PARTY.roles[myId()]||ROLEDEF[S.cls]||'dps'}
+function setRole(r){mpSend({t:'prole',r})}
+function readyAnswer(ok){mpSend({t:'prdy',ok:ok?1:0});const b=$('#rcbox');if(b)b.hidden=true}
+function mapPing(x,z){if(PARTY.m.length<2){msg('Join a party to ping the map for your group.','#ff9a8a');return}mpSend({t:'pping',x:Math.round(x*10)/10,z:Math.round(z*10)/10});PINGS.push({x,z,t:performance.now(),n:'You'})}
+function pingsLive(){const now=performance.now();PINGS=PINGS.filter(p=>now-p.t<6000);return PINGS}
+function markSet(m,k){if(!m||m.kind!=='mon'||m.sid==null||PARTY.m.length<2)return;mpSend({t:'pmark',id:wsid(m),k})}
+function markOf(m){return m&&m.sid!=null?MARKD[wsid(m)]||0:0}
+/* inspection: what another player wears, from the state their game shares */
+function inspect(id){const r=MPL[id];if(!r){msg('That player is too far away to inspect.','#ff9a8a');return}const el=$('#insp');
+ const slot=(lab,it)=>{const I=ITEMS[it];return `<div class="row"><span class="m" style="width:70px">${lab}</span><b>${I?esc(I.n):'—'}</b>${I&&I.req?`<small class="m"> · level ${I.req}</small>`:''}</div>`};
+ const eq=r.eq||{},gs=[eq.w,eq.h,eq.b,eq.o].reduce((a,it)=>a+(ITEMS[it]?Math.round(Math.sqrt(ITEMS[it].v||0)):0),0),role=PARTY.roles&&PARTY.roles[id];
+ el.innerHTML=`<div class="ph"><b>${esc(r.name)}</b><button class="btn alt" id="inspX">Close</button></div><p class="m">${CLASSES[r.cls].n} · level ${r.lvl}${role?' · '+ROLE[role][1]:''}${r.tag?' · &lt;'+esc(r.tag)+'&gt;':''}</p>
+  ${slot('Weapon',eq.w)}${slot('Off hand',eq.o)}${slot('Head',eq.h)}${slot('Body',eq.b)}<p class="m">Gear score ${gs}</p>`;el.hidden=false;$('#inspX').onclick=()=>el.hidden=true}
+/* dungeon run summary when the last boss of a dungeon falls in your instance */
+function runCheck(m){if(!MYINST||!RUN||RUN.done||RUN.id!==MYINST||!m.d.boss)return;const dn=dunAt(m.x);
+ if(mons.some(q=>q.d.boss&&!q.dead&&!q.off&&q.x>dn.dx-150&&dunAt(q.x)===dn))return;RUN.done=true;
+ const t=Math.round((performance.now()-RUN.t0)/1000),rows=meterRows().sort((a,b)=>b.d-a.d),el=$('#dsum');
+ el.innerHTML=`<h3>${esc(dn.n)} cleared${RUN.hx?' · Heroic':''}</h3><p class="m">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · ${rows.length} player${rows.length>1?'s':''} · ${rows.reduce((a,r)=>a+r.dd,0)} deaths</p>
+  <table><tr><th>Player</th><th>Damage</th><th>Healing</th><th>Taken</th><th>Deaths</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${Math.round(r.d).toLocaleString()}</td><td>${Math.round(r.h).toLocaleString()}</td><td>${Math.round(r.tk).toLocaleString()}</td><td>${r.dd}</td></tr>`).join('')}</table>
+  <button class="btn" id="dsumX">Close</button>${S.lfgRet?' <button class="btn alt" id="dsumB">Teleport back</button>':''}`;el.hidden=false;$('#dsumX').onclick=()=>el.hidden=true;if($('#dsumB'))$('#dsumB').onclick=()=>{el.hidden=true;lfgBack()};msg(`${dn.n} cleared in ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}.`,'#ffd166')}
+function partyMenu(x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),r=myRole();
+ pm.innerHTML=`<b>Party</b><div class="rolep">${Object.keys(ROLE).map(k=>`<button class="btn alt${r===k?' on':''}" data-pq="role:${k}" title="${ROLE[k][1]}">${ROLE[k][0]} ${ROLE[k][1]}</button>`).join('')}</div>
+  ${lead?`<button class="btn alt" data-pq="ready">Ready check</button><button class="btn alt" data-pq="diff">Difficulty: ${PARTY.hx?'Heroic':'Normal'} (change)</button><button class="btn alt" data-pq="mreset">Reset damage meter</button>`:`<small class="m" style="padding:2px 6px">Difficulty: ${PARTY.hx?'Heroic':'Normal'} (the leader chooses)</small>`}
+  <button class="btn alt" data-pq="meter">${METERON?'Hide':'Show'} damage meter</button><button class="btn alt" data-pq="finder">Dungeon finder (J)</button>`;
+ pm.hidden=false;pm.style.left=Math.min(x,innerWidth-200)+'px';pm.style.top=Math.min(y,innerHeight-260)+'px';
+ pm.onclick=e=>{const b=e.target.closest('[data-pq]');if(!b)return;const k=b.dataset.pq;pm.hidden=true;
+  if(k.startsWith('role:'))setRole(k.slice(5));else if(k==='ready')mpSend({t:'pready'});
+  else if(k==='diff'){if(!PARTY.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}mpSend({t:'pdiff',hx:PARTY.hx?0:1})}
+  else if(k==='mreset')mpSend({t:'pmreset'});else if(k==='finder')lfgOpen();else if(k==='meter'){METERON=!METERON;partyUI()}}}
+function memberMenu(id,x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),p=PARTY.m.find(q=>q.id===id);if(!p)return;
+ pm.innerHTML=`<b>${esc(p.n)}</b><button class="btn alt" data-mq="insp">Inspect</button><button class="btn alt" data-mq="wh">Whisper</button>${lead?`<button class="btn alt" data-mq="lead">Make party leader</button><button class="btn alt" data-mq="kick">Remove from party</button>`:''}`;
+ pm.hidden=false;pm.style.left=Math.min(x,innerWidth-190)+'px';pm.style.top=Math.min(y,innerHeight-200)+'px';
+ pm.onclick=e=>{const b=e.target.closest('[data-mq]');if(!b)return;const k=b.dataset.mq;pm.hidden=true;
+  if(k==='insp')inspect(id);else if(k==='wh'){openChat();$('#chatin').value=`/w ${p.n} `}else if(k==='lead')mpSend({t:'plead',id});else if(k==='kick')mpSend({t:'pkick',id})}}
+const dunKey=()=>inDungeon(P.x)?dnorm(dunAt(P.x).n):null;
+function instTick(){if(!mpOn||!S||state!=='play')return;const d=dunKey();if(d===CURDUN)return;CURDUN=d;
+ if(d)mpSend({t:'ienter',d,hx:d==='Cinder Hollow'&&wantHx()?1:0});else mpSend({t:'ileave'})}
+setInterval(instTick,400);
+function mpHide(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r);r.g=null}r.key=null;if(r.horse){scene.remove(r.horse);r.horse=null}r.mountId='';
+ if(r.petG){scene.remove(r.petG.g);r.petG=null}r.petId='';r.seen=false;r.hid=true;if(P.target===r){P.target=null;P.attacking=false}}
+function instApply(m){instApply.last=m;MYINST=m.id||null;if(m.id&&(!RUN||RUN.id!==m.id)){RUN={id:m.id,t0:performance.now(),hx:wantHx()&&m.d==='Cinder Hollow'};if(m.how==='new')meterReset()}for(const id in MPL)mpHide(id);(m.players||[]).forEach(p=>{const r=mpAdd(p.id,p.n,null);r.hid=false;if(p.s)mpState(r,p.s)});
+ if(m.id){for(const q of mons){if(q.off||q.sid==null||!inDungeon(q.x)||dnorm(dunAt(q.x).n)!==m.d)continue;
+   q.dead=false;q.hp=q.max;q.x=q.sx;q.z=q.sz;q.state='idle';q.owner=null;q.rx=null;q.dots=[];q.tgt=null;q.g.visible=true;if(P.target===q){P.target=null;P.attacking=false}}
+  if(m.d==='Cinder Hollow')for(const k in gateOpen){const b=mons.find(x=>x.type===k);const open=!!(b&&(m.gate||[]).includes(b.sid));gateOpen[k]=open;if(gateMesh[k])gateMesh[k].visible=!open}
+  msg(m.how==='back'?'You are back in your dungeon instance.':m.how==='party'?'You joined your party’s dungeon instance.':'A fresh dungeon instance, just for you'+(PARTY.m.length>1?'r party':'')+'.','#9fe0a0')}
+ for(const[sid,hp,max,dead,o]of m.mons||[]){const q=msid(sid);if(!q||q.off)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null}else{q.hp=Math.min(q.max,hp);q.owner=o}}
+ onlineCount()}
 function mpMonReset(){if(typeof MSID==='undefined')return;for(const m of MSID){if(m.owner&&m.owner!==myId()&&!m.dead)m.state='return';m.owner=null}}
 const ASKQ=[];let askCur=null,askTO=0;
 function askBox(text,yes,onY,onN){ASKQ.push({text,yes,onY,onN});if(!askCur)askNext()}
@@ -1048,10 +1141,18 @@ function openPMenu(r,x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),inP=in
  pm.onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm;pm.hidden=true;
   if(k==='inv')mpSend({t:'pinv',id:r.id});else if(k==='trade')mpSend({t:'treq',id:r.id});else if(k==='kick')mpSend({t:'pkick',id:r.id});else if(k==='duel')mpSend({t:'dreq',id:r.id});else if(k==='fadd'||k==='badd')mpSend({t:k,id:r.id});else if(k==='rep')openPanel('report',{id:r.id,n:r.name});else{openChat();$('#chatin').value=`/w ${r.name} `}}}
 addEventListener('pointerdown',e=>{const pm=$('#pmenu');if(!pm.hidden&&!pm.contains(e.target))setTimeout(()=>{pm.hidden=true},0)},true);
+function rcMark(id){const rc=PARTY.rc||(PARTY.rcLast&&performance.now()-PARTY.rcLast.t<8000?PARTY.rcLast:null);if(!rc)return '';const a=rc.ans[id];return a===1?'<span class="rc ok" title="Ready">✔</span> ':a===0?'<span class="rc no" title="Not ready">✖</span> ':'<span class="rc" title="Waiting">…</span> '}
 function partyUI(){const el=$('#party');if(!PARTY.m.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
- const mem=PARTY.m.filter(p=>p.id!==myId()).map(p=>{const r=MPL[p.id],hp=r?r.hp:0,mh=r?r.mh:1,far=!r||Math.hypot(r.x-P.x,r.z-P.z)>60||inDungeon(r.x)!==inDungeon(P.x);
-  return `<div class="pm${far?' far':''}"><div class="fn"><b>${PARTY.leader===p.id?'★ ':''}${esc(p.n)}</b><span>${r?CLASSES[r.cls].n+' '+r.lvl:''}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,hp/mh*100))}%"></i></div></div>`}).join('');
- el.innerHTML=`<div class="ph"><span>Party${PARTY.leader===myId()?' · you lead':''}</span><button class="btn alt" id="pleave">Leave</button></div>${mem}`;$('#pleave').onclick=()=>mpSend({t:'pleave'})}
+ const icons=(ab,ho,db)=>`${ab?'<i title="Shielded">✨</i>':''}${ho?'<i title="Renew">💚</i>':''}${(db||'').split(',').filter(k=>DEBN[k]).map(k=>`<i class="db" title="${DEBN[k][1]}: Purify cures it">${DEBN[k][0]}</i>`).join('')}`;
+ const mr=PARTY.roles&&PARTY.roles[myId()],me=`<div class="pm me${!ftgt()?' sel':''}" data-pf="me"><div class="fn"><b>${rcMark(myId())}${mr?`<span class="rl" title="${ROLE[mr][1]}">${ROLE[mr][0]}</span> `:''}${PARTY.leader===myId()?'★ ':''}${esc(S.name||'You')} (you)</b><span class="ic">${icons(P.absorb>0,P.hot,Object.keys(P.deb||{}).join(','))}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,P.hp/maxHP()*100))}%"></i></div></div>`;
+ const mem=me+PARTY.m.filter(p=>p.id!==myId()).map(p=>{const r=MPL[p.id],hp=r?r.hp:0,mh=r?r.mh:1,dist=r?Math.hypot(r.x-P.x,r.z-P.z):1e9,far=!r||dist>60||inDungeon(r.x)!==inDungeon(P.x),oor=!far&&dist>HEALR,dead=r&&r.dead,sel=r&&P.target===r;
+  const agg=mons.some(q=>!q.dead&&q.agg===p.id&&q.state!=='return'&&(q.hp<q.max||q.state==='chase'));const rl=PARTY.roles&&PARTY.roles[p.id],rc=rcMark(p.id);return `<div class="pm${far?' far':''}${oor?' oor':''}${dead?' dead':''}${sel?' sel':''}" data-pf="${esc(p.id)}" title="${oor?'Out of healing range ('+HEALR+' m)':'Click to select'}"><div class="fn"><b>${rc}${rl?`<span class="rl" title="${ROLE[rl][1]}">${ROLE[rl][0]}</span> `:''}${PARTY.leader===p.id?'★ ':''}${agg?'<span class="agg" title="A monster is attacking this player">⚔</span> ':''}${dead?'💀 ':''}${esc(p.n)}</b><span>${r&&!far?`<span class="ic">${icons(r.sab,r.sho,r.sdb)}</span>`:''}${r?CLASSES[r.cls].n+' '+r.lvl:''}${oor?` · ${Math.round(dist)} m`:''}</span></div><div class="bar"><i style="width:${dead?0:Math.max(0,Math.min(100,hp/mh*100))}%"></i></div>${dead&&S.cls==='priest'&&!far?`<button class="btn rez" data-rez="${esc(p.id)}">Resurrect</button>`:''}<button class="pmm" data-mm="${esc(p.id)}" aria-label="Options for ${esc(p.n)}">⋯</button></div>`}).join('');
+ const hs=healStatsTxt(),mt=METERON?meterHTML():'',k=mem+hs+PARTY.leader+mt+PARTY.hx;if(el.dataset.k===k)return;el.dataset.k=k;
+ el.innerHTML=`<div class="ph"><span>Party${PARTY.leader===myId()?' · you lead':''}${PARTY.hx?' · <em class="hx">Heroic</em>':''}</span><span><button class="btn alt" id="pmore" aria-label="Party options">⋯</button> <button class="btn alt" id="pleave">Leave</button></span></div>${mem}${hs?`<div class="hst" title="Healing that was needed, healing wasted on full health, and damage your shields soaked up">${hs}</div>`:''}${mt}`;$('#pleave').onclick=()=>mpSend({t:'pleave'});
+ $('#pmore').onclick=e=>{e.stopPropagation();const r=e.target.getBoundingClientRect();partyMenu(r.right+6,r.top)};
+ el.querySelectorAll('[data-mm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();memberMenu(b.dataset.mm,r.right+6,r.top)});
+ el.querySelectorAll('[data-pf]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-rez],[data-mm]'))return;const id=e.dataset.pf;if(id==='me'){P.target=null;P.attacking=false}else{const r=MPL[id];if(r&&r.g){P.target=r;P.attacking=false}}partyUI()});
+ el.querySelectorAll('[data-rez]').forEach(b=>b.onclick=()=>resurrect(b.dataset.rez))}
 function tradeCheck(give,get){give=give||{items:{},gold:0};get=get||{items:{},gold:0};
  for(const id in give.items){if(!ITEMS[id])return 'an offered item is unknown';if(have(id)<give.items[id])return `you no longer have ${give.items[id]} ${ITEMS[id].n} in your bag`}
  if((give.gold||0)>S.gold)return 'you no longer have that much gold';
@@ -1128,12 +1229,17 @@ function mpConnect(){if(!ONLINE||!TOKEN||mpWS||KICKED)return;let ws;try{ws=new W
 let mpNext=0;function mpLater(){if(!ONLINE||KICKED)return;mpRetry=Math.min(30,(mpRetry||1)*2);mpNext=Date.now()+mpRetry*1000;setTimeout(mpConnect,mpRetry*1000)}
 function mpSend(o){if(mpWS&&mpWS.readyState===1)try{mpWS.send(JSON.stringify(o))}catch(e){}}
 function mpMsg(m){
- if(m.t==='w'){if(m.now)SRVDT=m.now-Date.now();mpOn=true;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
+ if(m.t==='w'){if(m.now)SRVDT=m.now-Date.now();mpOn=true;MYINST=null;CURDUN=null;mpRetry=0;mpLast='';m.players.forEach(p=>mpAdd(p.id,p.n,p.s));onlineCount();$('#chatbtn').hidden=false;
   if(m.mons)for(const[sid,hp,max,dead,o]of m.mons){const q=msid(sid);if(!q||q.off)continue;if(dead>0){q.dead=true;q.hp=0;q.rt=dead;q.g.visible=false;q.owner=null}else{q.hp=Math.min(q.max,hp);q.owner=o}}
   const n=m.players.length;msg(n?`Connected to the world. ${n} other player${n>1?'s are':' is'} online: ${m.players.map(p=>p.n).join(', ')}.`:'Connected to the world. No other real players are online right now.','#9fe0a0');msg('Press Enter to chat. Click a player to invite them to a party or trade. Type /help for chat commands.','#9fe0a0')}
  else if(m.t==='j'){if(!MPL[m.id])msg(`${m.n} joined the world.`,'#9fe0a0');mpAdd(m.id,m.n,null);onlineCount()}
  else if(m.t==='l'){const r=MPL[m.id];if(r)msg(`${r.name} left the world.`,'#b9ab95');mpRemove(m.id);onlineCount()}
- else if(m.t==='s'){mpState(MPL[m.id]||mpAdd(m.id,'Player',null),m.s)}
+ else if(m.t==='s'){const r=MPL[m.id]||mpAdd(m.id,'Player',null);r.hid=false;mpState(r,m.s)}
+ else if(m.t==='hide')mpHide(m.id);
+ else if(m.t==='magg'){const q=msid(m.id);if(q){const was=q.agg;q.agg=m.u||null;if(q.agg===myId()&&was!==myId()&&!q.dead){q.state='chase';floatText(P.x,gy(P.x,P.z)+2.6,P.z,'!','crit')}}}
+ else if(m.t==='mthr'){const q=msid(m.id);if(q)q.thr=m.l}
+ else if(m.t==='mhurt'){const q=msid(m.id);if(state==='play'&&!P.dead){P.combatT=0;hurtPlayer(m.d);if(m.x&&DEBN[m.x])addDeb(m.x,m.d*.2,6)}}
+ else if(m.t==='inst')instApply(m);
  else if(m.t==='c'){if(isBlocked(m.id))return;if(m.ch==='p')msg(`[Party] ${m.n}: ${m.m}`,'#d0a8ff');else if(m.ch==='w'){if(m.id===myId())msg(`To ${m.to}: ${m.m}`,'#ff9ad5');else{lastWh=m.n;msg(`From ${m.n}: ${m.m}`,'#ff9ad5')}}else if(m.ch==='g')msg(`[Guild] ${m.n}: ${m.m}`,'#7fe0c0');else msg(`[${m.n}]: ${m.m}`,m.id===myId()?'#ffe2b0':'#ffffff')}
  else if(m.t==='sys')msg(m.m,'#d0a8ff');
  else if(m.t==='guild'){GUILD=m.g;if(panelKind==='guild')refreshPanel()}
@@ -1145,14 +1251,33 @@ function mpMsg(m){
  else if(m.t==='phit')pvpHurt(m);
  else if(m.t==='rb'){if(m.why==='move'&&isFinite(m.x)){P.x=m.x;P.z=m.z;P.path=null;P.goal=null;mpLast='';if(!rbWarn||performance.now()-rbWarn>8000){rbWarn=performance.now();msg('The server moved you back: that movement was not possible.','#ff9a8a')}}}
  else if(m.t==='bm'){if(Math.hypot(P.x-m.x,P.z-m.z)<80&&inDungeon(P.x)===inDungeon(m.x)){if(m.k==='safe')safeZone(m.x,m.z,m.r,m.delay,m.dmg,m.col);else tele(m.x,m.z,m.r,m.delay,m.dmg,m.col)}}
- else if(m.t==='healed'){if(!P.dead){const h=Math.round(m.h);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');msg(`${m.n} heals you for ${h}.`,'#9aff9a')}}
+ else if(m.t==='sup'){const n=esc(m.n||'A party member');if(m.k==='rez')rezMe(n);else if(P.dead)return;else if(m.k==='sh'){P.absorb=Math.max(P.absorb||0,m.v);P.absorbT=10;P.absorbFrom=m.from;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`${n} shields you (${m.v}).`,'#9ad0ff')}
+  else if(m.k==='hot'){P.hot={per:m.v/12,t:12,from:m.from};msg(`${n} casts Renew on you.`,'#9aff9a')}else if(m.k==='cl')cleanse(n)}
+ else if(m.t==='hack'){HST.eff+=m.e||0;HST.over+=m.o||0;HST.abs+=m.a||0}
+ else if(m.t==='healed'){if(!P.dead){const h=Math.round(m.h),real=Math.min(h,maxHP()-P.hp);healAck(m.from,real,h-real,0);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');msg(`${m.n} heals you for ${h}.`,'#9aff9a')}}
  else if(m.t==='mhp'){const q=msid(m.id);if(!q||q.dead||q.off)return;q.hp=m.hp;const prev=q.owner;q.owner=m.o;if(!m.o&&prev&&prev!==myId()){q.state='return';q.rx=null}}
  else if(m.t==='mown'){const q=msid(m.id);if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
  else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=msid(sid);if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
- else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
+ else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;delete MARKD[m.id];const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
   if(cred){rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
   else if((m.gate||[]).includes(me))openGate(q)}
- else if(m.t==='party'){PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m}:{id:null,leader:null,m:[]};partyUI()}
+ else if(m.t==='party'){const hx0=wantHx(),was=PARTY.id;PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m,roles:m.roles||{},hx:m.hx||0,rc:m.rc||null}:{id:null,leader:null,m:[],roles:{},hx:0,rc:null};
+  if(PARTY.id&&!PARTY.roles[myId()]&&!m.rq){setRole(ROLEDEF[S.cls]||'dps')}if(!PARTY.id){PMET={};MARKD={};$('#rcbox').hidden=true}if(PARTY.id!==was)PMET={};
+  if(wantHx()!==hx0&&!(inDungeon(P.x)&&HOLLOW(P)))heroicApply();partyUI()}
+ else if(m.t==='rcheck'){const b=$('#rcbox');b.innerHTML=`<p>${esc(m.n)} started a ready check. Are you ready?</p><div class="row"><button class="btn" id="rcY">Ready</button><button class="btn alt" id="rcN">Not ready</button></div><small class="m" id="rcT">${m.sec} s</small>`;b.hidden=false;sfx('quest');
+  $('#rcY').onclick=()=>readyAnswer(1);$('#rcN').onclick=()=>readyAnswer(0);const t0=performance.now();clearInterval(RCSHOW);RCSHOW=setInterval(()=>{const left=Math.max(0,m.sec-Math.floor((performance.now()-t0)/1000));const e=$('#rcT');if(e)e.textContent=left+' s';if(!left){clearInterval(RCSHOW);b.hidden=true}},500)}
+ else if(m.t==='rcdone'){$('#rcbox').hidden=true;clearInterval(RCSHOW);const no=(m.m||[]).filter(p=>m.ans[p.id]!==1).map(p=>esc(p.n)+(p.id in m.ans?'':' (no answer)'));
+  msg(no.length?`Ready check: not ready - ${no.join(', ')}.`:'Ready check: everyone is ready.',no.length?'#ff9a8a':'#9fe0a0');toast(no.length?'Not everyone is ready':'Everyone is ready');PARTY.rcLast={ans:m.ans,t:performance.now()};partyUI()}
+ else if(m.t==='pmark'){for(const k in MARKD)if(MARKD[k]===m.k)delete MARKD[k];if(m.k)MARKD[m.id]=m.k;else delete MARKD[m.id]}
+ else if(m.t==='pping'){PINGS.push({x:m.x,z:m.z,t:performance.now(),n:m.n});msg(`${esc(m.n)} pinged the map.`,'#d0a8ff');sfx('click');if(!$('#bigmap')||$('#panel').hidden)return;drawMap()}
+ else if(m.t==='pstat'){PMET[m.id]={d:m.d,h:m.h,tk:m.tk,dd:m.dd}}
+ else if(m.t==='lfgst'){const was=LFGQ&&LFGQ.q;LFGQ=m.q?{q:1,ds:m.ds,hx:m.hx,since:m.since-(SRVDT||0),prop:m.prop}:null;if(!m.q){$('#lfgbox').hidden=true;if(m.why)msg(esc(m.why),'#ffd166');else if(was)msg('You left the dungeon finder queue.')}else if(!was)msg(`You joined the dungeon finder queue for ${m.ds.join(', ')}.`,'#9fe0a0');if(panelKind==='finder')refreshPanel()}
+ else if(m.t==='lfgprop'){LFGPROP=m;const b=$('#lfgbox');b.innerHTML=`<p>A group for <b>${esc(m.d)}</b>${m.hx?' (Heroic)':''} is ready.</p><p class="m">Your role: ${ROLE[m.role]?ROLE[m.role][0]+' '+ROLE[m.role][1]:m.role}<br>${m.m.map(x=>esc(x.n)+' - '+(ROLE[x.r]?ROLE[x.r][1]:x.r)).join('<br>')}</p><div class="row"><button class="btn" id="lfgY">Enter</button><button class="btn alt" id="lfgN">Decline</button></div><small class="m" id="lfgT">${m.sec} s</small>`;
+  b.hidden=false;sfx('quest');toast('Your dungeon group is ready');$('#lfgY').onclick=()=>{mpSend({t:'lfgacc',id:m.id,ok:1});$('#lfgY').disabled=true;$('#lfgT').textContent='Waiting for the others…'};$('#lfgN').onclick=()=>{mpSend({t:'lfgacc',id:m.id,ok:0});b.hidden=true};
+  const t0=performance.now();clearInterval(LFGT);LFGT=setInterval(()=>{const left=Math.max(0,m.sec-Math.floor((performance.now()-t0)/1000)),e=$('#lfgT');if(e&&!$('#lfgY').disabled)e.textContent=left+' s';if(!left){clearInterval(LFGT);b.hidden=true}},500);if(LFGQ)LFGQ.prop=1}
+ else if(m.t==='lfgacc'){const e=$('#lfgT');if(e&&$('#lfgY')&&$('#lfgY').disabled)e.textContent=`${m.n} of ${m.of} ready…`}
+ else if(m.t==='lfggo'){clearInterval(LFGT);LFGQ=null;lfgGo(m.d,m.hx);if(panelKind==='finder')refreshPanel()}
+ else if(m.t==='pmreset'){meterReset();msg(`${esc(m.n)} reset the damage meter.`,'#d0a8ff')}
  else if(m.t==='pinv')askBox(`${m.n} invites you to a party.`,'Join party',()=>mpSend({t:'pacc'}),()=>mpSend({t:'pdec'}));
  else if(m.t==='treq')askBox(`${m.n} wants to trade with you.`,'Trade',()=>mpSend({t:'tacc'}),()=>mpSend({t:'tdec'}));
  else if(m.t==='topen'){TR={id:m.id,n:m.n,mine:{items:{},gold:0},theirs:{items:{},gold:0},acc:{}};$('#pmenu').hidden=true;openPanel('trade')}
@@ -1179,14 +1304,14 @@ function mpModel(r,s){const key=[s.c,s.w,s.h,s.b,s.o,s.lk||''].join('|');if(r.g&
  if(ITEMS[s.h])u.helm.add(part(GS,ITEMS[s.h].c,.38,.24,.4,0,0,0,{metalness:.3}));
  if(ITEMS[s.b])u.torso.material=M(new THREE.Color(ITEMS[s.b].c).getHex(),{metalness:.3});
  f.position.set(r.x,gy(r.x,r.z),r.z);f.rotation.y=r.face;scene.add(f);pickable(f,r);r.g=f;r.u=u}
-function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;r.hp=s.hp||0;r.mh=s.mh||1;r.max=r.mh;r.tag=s.g||'';
+function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1;r.tx=s.x;r.tz=s.z;r.tf=s.f;r.ty=s.y||0;r.moving=!!s.m;r.act=s.a||'';r.dead=!!s.d;r.hp=s.hp||0;r.mh=s.mh||1;r.eq={w:s.w||'',h:s.h||'',b:s.b||'',o:s.o||''};r.sab=!!s.ab;r.sho=!!s.ho;r.sdb=typeof s.db==='string'?s.db.slice(0,40):'';r.max=r.mh;r.tag=s.g||'';
  if((r.mountId||'')!==(s.r||'')){if(r.horse){scene.remove(r.horse);r.horse=null}r.mountId=s.r||'';if(ITEMS[r.mountId]&&ITEMS[r.mountId].t==='mount'){r.horse=horseModel(r.mountId);scene.add(r.horse)}}
  if((r.petId||'')!==(s.p||'')){if(r.petG){scene.remove(r.petG.g);r.petG=null}r.petId=s.p||'';const pd=PETS[r.petId];if(pd){const b=buildMonster(Object.assign({},MON[pd.base],{c:pd.c,sc:pd.sc}));scene.add(b.g);r.petG={g:b.g,U:b.U,x:s.x-1.5,z:s.z-1.5,ph:0}}}
  if(!r.seen||Math.hypot(r.x-s.x,r.z-s.z)>25){r.seen=true;r.x=s.x;r.z=s.z;r.face=s.f}
  if(s.k!==r.k){if(r.k){r.swing=.35;sfx('hit',r.x,r.z)}r.k=s.k}mpModel(r,s)}
 function mpTick(dt){
  if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
-  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),r:P.mount||'',p:pet?pet.type:'',lk:lkStr(S.look)},j=JSON.stringify(st);
+  if(mpSendT>=.2){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),ab:P.absorb>0?1:0,ho:P.hot?1:0,db:Object.keys(P.deb||{}).join(','),r:P.mount||'',p:pet?pet.type:'',lk:lkStr(S.look)},j=JSON.stringify(st);
    if(st.l!==mpLvl){mpLvl=st.l;mpBurst=12}if(j!==mpLast||mpBeat>4||mpBurst>0){if(mpBurst>0)mpBurst--;mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}
   mpPosT+=dt;if(mpPosT>=.2){mpPosT=0;const me=myId(),l=[];for(const q of MSID)if(q.owner===me&&!q.dead&&q.state!=='idle')l.push([wsid(q),Math.round(q.x*100)/100,Math.round(q.z*100)/100,Math.round(q.face*100)/100,q.state==='chase'?1:2,q.swc||0]);if(l.length)mpSend({t:'mpos',l})}
   mpPartyT+=dt;if(mpPartyT>.3&&PARTY.m.length){mpPartyT=0;partyUI()}}
@@ -1770,7 +1895,7 @@ function storyWorld(){if(!S)return;const lit=qDoneId('q1');
  if(isleLamp)isleLamp.visible=qDoneId('q3');if(hollowSeal)hollowSeal.visible=!flag('hollow');
  if(flag('shrine2')&&SHRINE.cr){SHRINE.cr.material=M(0xfff0b0,{emissive:0xffb030,emissiveIntensity:1.5});SHRINE.cr.scale.setScalar(1.6);SHRINE.light.intensity=2.6}heroicApply()}
 const HOLLOW=m=>m.x>450&&m.x<750;
-function heroicApply(){const on=!!(S&&S.heroic&&flag('heroic'));for(const m of mons){if(!HOLLOW(m)||m.off)continue;const hx=on?1.7:1;if((m.hx||1)===hx)continue;if(m.owner===myId()&&mpOn)mpSend({t:'mrel',id:wsid(m)});m.owner=null;m.rx=null;m.dead=false;m.g.visible=true;m.hx=hx;m.max=Math.round(m.d.hp*hx);m.lvl=m.d.lvl+(on?14:0);if(!m.dead)m.hp=m.max}}
+function heroicApply(){const on=wantHx();for(const m of mons){if(!HOLLOW(m)||m.off)continue;const hx=on?1.7:1;if((m.hx||1)===hx)continue;if(m.owner===myId()&&mpOn)mpSend({t:'mrel',id:wsid(m)});m.owner=null;m.rx=null;m.dead=false;m.g.visible=true;m.hx=hx;m.max=Math.round(m.d.hp*hx);m.lvl=m.d.lvl+(on?14:0);if(!m.dead)m.hp=m.max}}
 function heroicSet(on){if(inDungeon(P.x)&&HOLLOW(P)){msg('Leave the Hollow before changing its difficulty.','#ff9a8a');return}S.heroic=!!on;heroicApply();msg(on?'Heroic Cinder Hollow: monsters are 70% tougher and 14 levels higher. Better rewards, and bosses always drop an emberheart.':'The Cinder Hollow is back to normal.','#ffd166');save()}
 function bounty(){const now=Date.now()+SRVDT,day=Math.floor(now/864e5);if(S.btyT&&now<S.btyT){dialog([['kaela','The heart can wait. Come back tomorrow.']]);return}if(S.bty===day){dialog([['kaela','You have had today’s bounty. Hrimnir needs time to grow a new heart.']]);return}if(!haveAll('frost_heart')){dialog([['kaela','Bring me Hrimnir’s frost heart and I will pay you for it. Once a day.']]);return}
  dialog([['kaela','Another heart. The village sleeps easier.']],()=>{if(!haveAll('frost_heart')||S.bty===day)return;
@@ -2025,7 +2150,7 @@ const HIDE=new Set(['wrens_lure']);{
 for(const k in QMON){const q=QMON[k],m=spawnMonster(k,q.x,q.z,{qid:k});m.dead=true;m.rt=1;m.g.visible=false}
 
 /* ================= player ================= */
-const P={x:0,z:5,y:0,face:Math.PI,hp:100,res:0,target:null,attacking:false,gcd:0,cds:[0,0,0,0],autoT:0,combatT:99,gather:null,goto:null,dead:false,jy:0,vy:0,wall:0,stealth:0,absorb:0,absorbT:0,might:0,stone:0,dash:null,swing:0,moving:false,ph:0,zone:''};
+const P={x:0,z:5,y:0,face:Math.PI,hp:100,res:0,target:null,attacking:false,gcd:0,cds:[0,0,0,0,0,0],autoT:0,combatT:99,gather:null,goto:null,dead:false,jy:0,vy:0,wall:0,stealth:0,absorb:0,absorbT:0,might:0,stone:0,dash:null,swing:0,moving:false,ph:0,zone:''};
 let PF=null;
 function buildPlayer(){if(PF)scene.remove(PF);PF=figure(lookOf(S.cls,S.look));scene.add(PF);updateLook()}
 function updateLook(){if(!PF)return;if(P.stealth>0)breakStealth();const u=PF.userData;u.hand.clear();u.hand.add(weaponModel(S.eq.weapon));u.offh.clear();u.helm.clear();
@@ -2070,8 +2195,8 @@ function overlay(dt){waypoint();portrait(dt);
   let sy=s[1];const w=Math.max(60,(p.s.textContent||'').length*6.5),hh=16;for(let tries=0;tries<4;tries++){const hit=boxes.find(bx=>Math.abs(bx[0]-s[0])<(bx[2]+w)/2&&Math.abs(bx[1]-sy)<hh);if(!hit)break;sy=hit[1]-hh}
   if(boxes.length&&boxes.some(bx=>Math.abs(bx[0]-s[0])<(bx[2]+w)/2&&Math.abs(bx[1]-sy)<hh)&&o!==P.target){p.e.style.display='none';return}boxes.push([s[0],sy,w]);
   p.e.style.display='';p.e.style.transform=`translate(${s[0]}px,${sy}px) translate(-50%,-100%)`;
-  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o):isB?o.name+o.cls+o.lvl+(isPC&&inParty(o.id))+(o.tag||'')+(isPC&&pvpOK(o)):o.name+mk;
-  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${o.d.n} · ${o.lvl}`:isB?`${o.name}${o.tag?' <'+o.tag+'>':''} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?(pvpOK(o)?' boss':inParty(o.id)?' pc pt':' pc'):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
+  const isM=o.kind==='mon',mk=isM||isB?'':npcMark(o.id),key=isM?o.d.n+o.lvl+(P.target===o)+markOf(o):isB?o.name+o.cls+o.lvl+(isPC&&inParty(o.id))+(o.tag||'')+(isPC&&pvpOK(o)):o.name+mk;
+  if(p.k!==key){p.k=key;p.m.textContent=mk?mk[1]:'';p.m.className='qm '+(mk[0]==='g'?'gold':'silver');p.s.textContent=isM?`${MARKS[markOf(o)]?MARKS[markOf(o)]+' ':''}${o.d.n} · ${o.lvl}`:isB?`${o.name}${o.tag?' <'+o.tag+'>':''} · ${CLASSES[o.cls].n} ${o.lvl}`:o.name;p.e.className='np'+(isM?(o.d.boss||o.d.elite?' boss':'')+(P.target===o?' tg':''):isPC?(pvpOK(o)?' boss':inParty(o.id)?' pc pt':' pc'):isB?' bot':' npc');p.b.style.display=isM?'':'none'}
   if(isM)p.i.style.width=(o.hp/o.max*100)+'%'});
  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const s=proj(f.x+f.dx*f.t,f.y+f.t*1.6,f.z);
   if(f.t>1.1||!s){f.e.remove();FT.splice(i,1);continue}f.e.style.transform=`translate(${s[0]}px,${s[1]}px) translate(-50%,-50%)`;f.e.style.opacity=1-Math.max(0,f.t-.7)/.4}
@@ -2314,7 +2439,7 @@ setInterval(()=>{if(state!=='play'||!S||typeof S.tut!=='number'||CS)return;if(!t
  if(st.go(tutB)){sfx('click');if(S.tut+1>=TUT.length){S.tut='done';tutEl.hidden=true;save();return}tutStart(S.tut+1);save()}},400);
 function buffsUI(){const el=$('#buffs');if(!el)return;const b=[];const t=v=>Math.ceil(v)+'s';
  if(P.might>0)b.push(['💪','Elixir of might: +20% damage',t(P.might)]);if(P.stone>0)b.push(['🪨','Stoneskin: +50% armour',t(P.stone)]);if(P.wall>0)b.push(['🛡','Shield Wall: half damage',t(P.wall)]);
- if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
+ if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.hot)b.push(['💚','Renew: healing over time',t(P.hot.t)]);for(const k in P.deb||{})b.push([DEBN[k][0],DEBN[k][1]+' (cure: Purify or a healing draught)',t(P.deb[k].t)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
  if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
  el.innerHTML=b.map(x=>`<div class="bf" title="${x[1]}" aria-label="${x[1]}">${x[0]}<i>${x[2]}</i></div>`).join('')}
 let hpRT=null,hpCam=null,hpBuf=null,hpImg=null,hpFig=null,hpKey='';
@@ -2429,19 +2554,22 @@ const CL=()=>CLASSES[S.cls],isMelee=()=>!!CL().melee,mr=()=>CL().range+.4;
 function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit,t){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001)+critAdd(),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1)*dmgMul(t),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.004:0)+critDmgAdd();return{d:Math.round(d*(c?cm:1)),c}}
 function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
-function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;const eff=Math.max(0,Math.min(d,m.hp));m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(eff,split||CL().split);
- if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25});if(m.hp<=0)m.hp=.5;return}
+function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;const eff=Math.max(0,Math.min(d,m.hp));METER.d+=eff;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(eff,split||CL().split);
+ if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25,b:m.d.boss?1:0,k:thrK()});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
+/* v0.10.0 threat: warriors are the tanks (double threat, more in Shield Wall); summons give their owner half */
+let HITK=1;const thrK=()=>+(HITK*(S.cls==='warrior'?2:1)*(S.cls==='warrior'&&P.wall>0?1.5:1)).toFixed(2);
 function hitMon(m,mult,o={}){if(m.dead)return;const r=roll(mult,o.crit,m);if(P.stealth>0)breakStealth();dealDmg(m,r.d,r.c);sfx(r.c?'crit':'hit');if(S.cls==='warrior')P.res=Math.min(100,P.res+4);if(o.drain)healPlayer(r.d*o.drain);return r}
 function addDot(m,total,dur,split,col,key){m.dots=m.dots||[];const old=key&&m.dots.find(d=>d.key===key);if(old){old.dps=total/dur;old.t=dur}else m.dots.push({dps:total/dur,t:dur,acc:0,split,col,key});if(m.state!=='return')m.state='chase';P.combatT=0}
 function tickDots(m,dt){if(!m.dots||!m.dots.length)return;for(const d of m.dots){d.t-=dt;d.acc+=dt;if(d.acc>=1){d.acc-=1;dealDmg(m,Math.max(1,Math.round(d.dps)),false,d.split,d.col);if(m.dead)return}}m.dots=m.dots.filter(d=>d.t>0)}
+function selfHeal(h){h=Math.round(h);const real=Math.min(h,maxHP()-P.hp);healAck(myId(),real,h-real,0);healPlayer(h,1)}
 function healPlayer(h,faith){h=Math.round(h);if(h>=10)sfx('heal');const real=Math.min(h,maxHP()-P.hp);if(real>0&&P.combatT<8)partNote(0,real);P.hp=Math.min(maxHP(),P.hp+h);floatText(P.x,P.y+2.2,P.z,'+'+h,'heal');if(faith&&real>0)addXP('s','faith',real*.5,1)}
 const STEALTH_M=new THREE.MeshStandardMaterial({color:0x6a5a8a,transparent:true,opacity:.35,flatShading:true});
 function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om)o.userData.om=o.material;o.material=STEALTH_M}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}})}
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m)}
+function bossDown(m){if(!m.d.boss)return;S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
    Only players who really took part are credited with the kill, its XP, loot, quest progress, statistics and achievements. */
@@ -2479,15 +2607,46 @@ function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)*(spec()==='guardian'?1.2:1)*(tal('iron')?1.1:1)}
 function hurtPlayer(dmg){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;d=Math.max(1,Math.round(d));partNote(d,0);
- if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
- if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard*(spec()==='beast'?1.6:1));d-=g}P.hp-=d;if(tal('wind')&&windT<=0&&P.hp>0&&P.hp<maxHP()*.3){windT=60;healPlayer(maxHP()*.15);msg('Second wind!','#7fd36a')}P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
+ if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;healAck(P.absorbFrom,0,0,a);floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
+ if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard*(spec()==='beast'?1.6:1));d-=g}P.hp-=d;METER.tk+=d;if(tal('wind')&&windT<=0&&P.hp>0&&P.hp<maxHP()*.3){windT=60;healPlayer(maxHP()*.15);msg('Second wind!','#7fd36a')}P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
-function die(){sfx('death');if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;$('#dead').hidden=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
+function die(){sfx('death');METER.dd++;if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;P.deb={};P.hot=null;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
+ const helper=PARTY.m.some(p=>{const r=MPL[p.id];return p.id!==myId()&&r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<80});
+ const el=$('#dead');el.hidden=false;
+ if(helper&&mpOn){P.waitRez=true;el.innerHTML=`<div>You have fallen<br><small style="font-size:.42em;display:block;margin:8px 0 14px">A priest in your party can resurrect you here.<br>Otherwise you return to the Ember Shrine in 2 minutes.</small><button class="btn" id="relBtn" style="font-size:16px">Release to the Ember Shrine</button></div>`;$('#relBtn').onclick=releaseSpirit;P.relT=setTimeout(releaseSpirit,120000);return}
+ el.innerHTML='You have fallen<br><small style="font-size:.45em">Returning to Ashford…</small>';
  setTimeout(()=>{P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()},3000)}
 function inRange(t,r){return Math.hypot(t.x-P.x,t.z-P.z)-t.rad<=r}
 function faceTarget(){if(P.target)P.face=Math.atan2(P.target.x-P.x,P.target.z-P.z)}
 function aoe(x,z,r,mult,fn){for(const m of mons.slice())if(!m.dead&&Math.hypot(m.x-x,m.z-z)-m.rad<=r){hitMon(m,mult);fn&&fn(m)}}
 function needT(r){const t=P.target;if(!t||t.dead){msg('You have no target.','#ff9a8a');return null}if(!inRange(t,r)){msg('Out of range.','#ff9a8a');return null}return t}
+/* v0.10.0 healing and support. A party member you select (click their party frame or their character) is your friendly
+   target: heals, shields, Renew and Purify go to them; with nobody selected they go to you (Heal picks the most hurt). */
+const HEALR=30;
+function ftgt(){const t=P.target;return t&&t.kind==='pc'&&inParty(t.id)&&MPL[t.id]===t?t:null}
+function supTarget(alive=true){const t=ftgt();if(!t)return {self:true};if(alive&&t.dead){msg(`${t.name} has fallen. Resurrect them from their party frame.`,'#ff9a8a');return null}
+ if(Math.hypot(t.x-P.x,t.z-P.z)>HEALR){msg(`${t.name} is out of range (${HEALR} m).`,'#ff9a8a');return null}return {r:t}}
+const DEBN={poison:['🟢','Poison','#7ad04a'],bleed:['🩸','Bleeding','#d8463b'],burn:['🔥','Burning','#ff8a3d']};
+const MDEB={spider:['poison',.3],widow:['poison',.45],bandit:['bleed',.25],wraith:['burn',.3],warden:['burn',.35]};
+function addDeb(k,dps,t){if(!DEBN[k]||P.dead)return;P.deb=P.deb||{};const o=P.deb[k];P.deb[k]={dps:Math.max(dps,o?o.dps:0),t:Math.max(t,o?o.t:0)};msg(`You are ${DEBN[k][1].toLowerCase()}! A priest's Purify or a healing draught cures it.`,DEBN[k][2])}
+function monDeb(m){const e=MDEB[m.type];return e&&Math.random()<e[1]?e[0]:''}
+function debN(){return P.deb?Object.keys(P.deb).length:0}
+function cleanse(by){if(!debN())return false;P.deb={};floatText(P.x,P.y+2.4,P.z,'cleansed','heal');msg(by?`${by} cleanses you.`:'You are cleansed.','#9aff9a');return true}
+function tickSupport(dt){
+ if(P.deb&&!P.dead)for(const k in P.deb){const e=P.deb[k];e.t-=dt;e.acc=(e.acc||0)+e.dps*dt;if(e.acc>=1){const d=Math.floor(e.acc);e.acc-=d;P.hp-=d;METER.tk+=d;P.combatT=0;floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.hp<=0){P.hp=0;die();return}}if(e.t<=0)delete P.deb[k]}
+ if(P.hot&&!P.dead){const h=P.hot,st=Math.min(dt,h.t);h.t-=dt;h.acc=(h.acc||0)+h.per*st;if(h.acc>=1){const v=Math.floor(h.acc);h.acc-=v;const real=Math.min(v,maxHP()-P.hp);P.hp=Math.min(maxHP(),P.hp+v);if(real>0)partNote(0,real);healAck(h.from,real,v-real,0)}if(h.t<=0)P.hot=null}
+ hackT+=dt;if(hackT>2){hackT=0;flushHack()}}
+/* effective healing: the player who receives a heal works out how much of it was needed and reports back to the healer */
+const HST={eff:0,over:0,abs:0,dmg:0,since:0};let HACKQ={},hackT=0;
+function healAck(from,e,o,a){if(!from)return;if(from===myId()){HST.eff+=e;HST.over+=o;HST.abs+=a;return}const q=HACKQ[from]||(HACKQ[from]={e:0,o:0,a:0});q.e+=e;q.o+=o;q.a+=a}
+function flushHack(){if(mpOn)for(const id in HACKQ){const q=HACKQ[id];if(q.e||q.o||q.a)mpSend({t:'hack',to:id,e:Math.round(q.e),o:Math.round(q.o),a:Math.round(q.a)})}HACKQ={}}
+function healStatsTxt(){const t=HST.eff+HST.over;return t?`Healing ${Math.round(HST.eff).toLocaleString()} · overheal ${Math.round(HST.over/t*100)}%${HST.abs?` · shields absorbed ${Math.round(HST.abs).toLocaleString()}`:''}`:''}
+function supSend(r,k,v){mpSend({t:'sup',id:r.id,k,v:Math.round(v||0)})}
+function resurrect(id){const r=MPL[id];if(S.cls!=='priest'||!r||!r.dead||!inParty(id))return;if(P.dead)return;
+ if((P.rezT||0)>T){msg(`Resurrect is ready in ${Math.ceil(P.rezT-T)} s.`,'#ff9a8a');return}if(Math.hypot(r.x-P.x,r.z-P.z)>HEALR){msg(`${r.name} is out of range (${HEALR} m).`,'#ff9a8a');return}
+ if(P.res<40){msg('Not enough mana (40).','#ff9a8a');return}P.res-=40;P.rezT=T+(P.combatT<5?60:20);supSend(r,'rez');fxRing(r.x,r.z,3,0xffe08a,.8);msg(`You call ${r.name} back to life.`,'#ffe08a')}
+function rezMe(by){if(!P.dead||!P.waitRez)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;P.hp=Math.round(maxHP()*.35);P.res=S.cls==='warrior'?0:Math.max(P.res,30);P.combatT=0;fxRing(P.x,P.z,3,0xffe08a,.8);msg(`${by} resurrects you.`,'#ffe08a')}
+function releaseSpirit(){if(!P.dead)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()}
 const ABIL={
  warrior:[
   {n:'Strike',cd:0,cost:20,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,2.45)}},
@@ -2498,25 +2657,31 @@ const ABIL={
   {n:'Firebolt',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xff6a1a,m=>{hitMon(m,1.85*AB('Firebolt'));if(spec()==='pyro'&&!m.dead)addDot(m,basePow()*.35,4,{magic:1},'dot','burn')})}},
   {n:'Frost Nova',cd:10,cost:20,fn(){fxRing(P.x,P.z,7,0x9ad8ff,.5);aoe(P.x,P.z,7,.8,m=>ccMon(m,'root',spec()==='frost'?6:4))}},
   {n:'Arcane Blast',cd:6,cost:30,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xc07cff,m=>hitMon(m,3.2),.4)}},
-  {n:'Blink',cd:12,cost:10,self:1,fn(){fxRing(P.x,P.z,2,0xc07cff,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<20;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0xc07cff,.4)}}],
+  {n:'Blink',cd:12,cost:10,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});fxRing(P.x,P.z,2,0xc07cff,.4);const dx=Math.sin(P.face),dz=Math.cos(P.face);for(let i=0;i<20;i++)tryMove(P,dx*.5,dz*.5,.6);pushOut(P,.6);fxRing(P.x,P.z,2,0xc07cff,.4)}}],
  ranger:[
   {n:'Quick Shot',cd:0,cost:15,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.5*AB('Quick Shot')),.15)}},
   {n:'Multishot',cd:7,cost:30,fn(){const t=needT(24);if(!t)return 0;faceTarget();P.swing=.3;mons.filter(m=>!m.dead&&Math.hypot(m.x-t.x,m.z-t.z)<9).slice(0,4).forEach(m=>shoot(P,m,0xffe08a,q=>hitMon(q,1.1),.15))}},
   {n:'Snare Trap',cd:14,cost:20,fn(){const t=needT(24);if(!t)return 0;ccMon(t,'root',5);fxRing(t.x,t.z,2,0x9adf6a,.6);hitMon(t,.6)}},
-  {n:'Disengage',cd:10,cost:0,self:1,fn(){P.dash={back:true,k:0,dx:-Math.sin(P.face),dz:-Math.cos(P.face)};P.res=Math.min(100,P.res+20)}}],
+  {n:'Disengage',cd:10,cost:0,self:1,fn(){if(mpOn)mpSend({t:'mthrdrop',f:.5});P.dash={back:true,k:0,dx:-Math.sin(P.face),dz:-Math.cos(P.face)};P.res=Math.min(100,P.res+20)}}],
  priest:[
   {n:'Smite',cd:0,cost:12,fn(){const t=needT(18);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0xffe08a,m=>hitMon(m,1.4*AB('Smite')),.25)}},
-  {n:'Heal',cd:6,cost:25,self:1,fn(){const amt=(maxHP()*.25+skLvl('faith')*4)*AB('Heal');let best=null,bf=P.hp/maxHP();for(const p of PARTY.m){const r=MPL[p.id];if(r&&!r.dead&&r.mh>1&&Math.hypot(r.x-P.x,r.z-P.z)<30&&r.hp/r.mh<bf){best=r;bf=r.hp/r.mh}}
-   if(best){const real=Math.max(0,Math.min(amt,best.mh-best.hp));mpSend({t:'heal',id:best.id,h:Math.round(real)});fxRing(best.x,best.z,2.5,0x9aff9a,.6);floatText(best.x,gy(best.x,best.z)+2.4,best.z,'+'+Math.round(amt),'heal');if(real>0)addXP('s','faith',real*.5,1);return}
-   if(P.hp>=maxHP()){msg('Everyone nearby is at full health.');return 0}healPlayer(amt,1);fxRing(P.x,P.z,2.5,0x9aff9a,.6)}},
-  {n:'Holy Nova',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);const h=(maxHP()*.1+skLvl('faith')*2)*AB('Nova');healPlayer(h,1);for(const p of PARTY.m){const r=MPL[p.id];if(r&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<8)mpSend({t:'heal',id:r.id,h:Math.round(h)})}}},
-  {n:'Divine Shield',cd:30,cost:20,self:1,fn(){P.absorb=Math.round(maxHP()*.3+skLvl('faith')*5);P.absorbT=10;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`Divine Shield absorbs the next ${P.absorb} damage.`)}}],
+  {n:'Heal',cd:6,cost:25,self:1,heal:1,fn(){const amt=(maxHP()*.25+skLvl('faith')*4)*AB('Heal');const st=supTarget();if(!st)return 0;let best=st.r||null,bf=P.hp/maxHP();if(!best)for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&r.mh>1&&Math.hypot(r.x-P.x,r.z-P.z)<30&&r.hp/r.mh<bf){best=r;bf=r.hp/r.mh}}
+   if(best){const real=Math.max(0,Math.min(amt,best.mh-best.hp));mpSend({t:'heal',id:best.id,h:Math.round(amt)});fxRing(best.x,best.z,2.5,0x9aff9a,.6);floatText(best.x,gy(best.x,best.z)+2.4,best.z,'+'+Math.round(amt),'heal');if(real>0)addXP('s','faith',real*.5,1);return}
+   if(P.hp>=maxHP()){msg('Everyone nearby is at full health.');return 0}selfHeal(amt);fxRing(P.x,P.z,2.5,0x9aff9a,.6)}},
+  {n:'Holy Nova',cd:10,cost:30,fn(){fxRing(P.x,P.z,7,0xffe08a,.5);aoe(P.x,P.z,7,1);const h=(maxHP()*.1+skLvl('faith')*2)*AB('Nova');selfHeal(h);for(const p of PARTY.m){const r=MPL[p.id];if(r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<8)mpSend({t:'heal',id:r.id,h:Math.round(h)})}}},
+  {n:'Divine Shield',cd:30,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=Math.round(maxHP()*.3+skLvl('faith')*5);
+   if(st.r){supSend(st.r,'sh',v);fxRing(st.r.x,st.r.z,2.2,0x9ad0ff,.6);msg(`Divine Shield on ${st.r.name}: absorbs ${v} damage.`);return}P.absorb=v;P.absorbFrom=myId();P.absorbT=10;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`Divine Shield absorbs the next ${P.absorb} damage.`)}},
+  {n:'Renew',cd:8,cost:20,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;const v=(maxHP()*.3+skLvl('faith')*4)*AB('Heal');
+   if(st.r){supSend(st.r,'hot',v);fxRing(st.r.x,st.r.z,2,0x6affb0,.6);return}P.hot={per:v/12,t:12,from:myId()};fxRing(P.x,P.z,2,0x6affb0,.6);msg(`Renew: ${Math.round(v)} health over 12 seconds.`)}},
+  {n:'Purify',cd:6,cost:15,self:1,heal:1,fn(){const st=supTarget();if(!st)return 0;
+   if(st.r){if(!st.r.sdb){msg(`${st.r.name} has nothing to cleanse.`);return 0}supSend(st.r,'cl');fxRing(st.r.x,st.r.z,2,0x9ad8ff,.6);addXP('s','faith',30,1);return}
+   if(!cleanse()){msg('You have nothing to cleanse.');return 0}fxRing(P.x,P.z,2,0x9ad8ff,.6);addXP('s','faith',30,1)}}],
  assassin:[
   {n:'Backstab',cd:0,cost:30,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;const st=P.stealth>0;hitMon(t,(st||t.stun>0?2.6:1.4)*AB('Backstab'),{crit:st})}},
   {n:'Poison Blade',cd:4,cost:25,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,.7);if(!t.dead){addDot(t,basePow()*1.7*AB('Poison')*(1+skLvl('assassination')*.008),8,{assassination:1},'dot','poison');fxRing(t.x,t.z,1.5,0x6ad04a,.4)}}},
   {n:'Shadowstep',cd:14,cost:15,fn(){const t=needT(22);if(!t)return 0;fxRing(P.x,P.z,1.5,0x8a6aff,.4);const bx=t.x-Math.sin(t.face)*(t.rad+1.2),bz=t.z-Math.cos(t.face)*(t.rad+1.2);
    if(walkable(bx,bz,.6)){P.x=bx;P.z=bz}else{P.x=t.x+(P.x-t.x)*.2;P.z=t.z+(P.z-t.z)*.2}faceTarget();ccMon(t,'stun',1.2);fxRing(P.x,P.z,1.5,0x8a6aff,.4)}},
-  {n:'Vanish',cd:25,cost:0,self:1,fn(){P.stealth=10;stealthLook(true);P.attacking=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});fxRing(P.x,P.z,2.5,0x6a5a8a,.6);msg('You vanish. Monsters lose track of you, and your next strike always lands a critical hit.')}}],
+  {n:'Vanish',cd:25,cost:0,self:1,fn(){P.stealth=10;if(mpOn)mpSend({t:'mthrdrop',f:0});stealthLook(true);P.attacking=false;mons.forEach(m=>{if(m.state==='chase')m.state='return'});fxRing(P.x,P.z,2.5,0x6a5a8a,.6);msg('You vanish. Monsters lose track of you, and your next strike always lands a critical hit.')}}],
  necromancer:[
   {n:'Shadow Bolt',cd:0,cost:12,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;shoot(P,t,0x9a5aff,m=>hitMon(m,1.5))}},
   {n:'Curse of Decay',cd:3,cost:20,fn(){const t=needT(20);if(!t)return 0;faceTarget();P.swing=.3;addDot(t,basePow()*2.5*AB('Curse')*(1+skLvl('summoning')*.01),10,{magic:.5,summoning:.5},'shadow');fxRing(t.x,t.z,1.6,0x9adf3a,.5)}},
@@ -2540,7 +2705,7 @@ function abilCd(a){let c=a.cd;const sp=spec();if(a.n==='Shield Wall'&&sp==='guar
 function abilCost(a){return a.n==='Strike'&&spec()==='berserker'?15:a.cost}
 let windT=0;
 function useAbility(i){if(P.mount)dismount();
- if(state!=='play'||P.dead)return;const a=ABIL[S.cls][i];
+ if(state!=='play'||P.dead)return;const a=ABIL[S.cls][i];if(!a)return;
  if(P.cds[i]>0||(a.cd===0&&P.gcd>0))return;if(P.gcd>0&&!a.self)return;
  if(P.res<abilCost(a)){msg(`Not enough ${CLASSES[S.cls].res.toLowerCase()}.`,'#ff9a8a');return}
  if(P.gather)stopGather();
@@ -2567,7 +2732,7 @@ function updatePet(dt){if(petWanted()){if(!pet||pet.type!==S.pet)spawnPet()}else
  const tx=t?t.x:P.x-Math.sin(P.face)*2+Math.cos(P.face)*1.2,tz=t?t.z:P.z-Math.cos(P.face)*2-Math.sin(P.face)*1.2,reach=t?t.rad+1.3:.8;
  const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let walk=0;
  if(d>25||(d>5&&roomOf(P.x,P.z)!==roomOf(m.x,m.z))){if(walkable(tx,tz,.4)&&roomOf(tx,tz)===roomOf(P.x,P.z)){m.x=tx;m.z=tz}else{m.x=P.x+.6;m.z=P.z+.6}}else if(d>reach){const sp=Math.min(d-reach+.01,(P.mount?14:9)*dt);tryMove(m,dx/d*sp,dz/d*sp,.4);m.face=Math.atan2(dx,dz);walk=1}
- else if(t&&m.atkT<=0){m.atkT=1.6;m.swing=.4;m.face=Math.atan2(dx,dz);dealDmg(t,Math.round((3+clsLvl()*.9+skLvl('summoning')*1.1)*m.d.mult*rnd(.85,1.15)*(spec()==='beast'?1.5:1)),false,{summoning:.6,ranged:.4},'shadow')}
+ else if(t&&m.atkT<=0){m.atkT=1.6;m.swing=.4;m.face=Math.atan2(dx,dz);HITK=.5;dealDmg(t,Math.round((3+clsLvl()*.9+skLvl('summoning')*1.1)*m.d.mult*rnd(.85,1.15)*(spec()==='beast'?1.5:1)),false,{summoning:.6,ranged:.4},'shadow');HITK=1}
  m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*12):0;if(m.U.legs)m.U.legs.forEach((l,j)=>{l.rotation.x=(j%2?w:-w)*.6});if(m.U.bob)m.U.bob.scale.y=.75+Math.sin(m.ph*(walk?9:4))*.08}
 /* necromancer minion */
 const MINION_DEF=Object.assign({},MON.skeleton,{look:{skin:0xb8e0b0,shirt:0x5a7a5a,pants:0x3a4a3a,hair:0xb8e0b0,eye:0x7aff8a},sc:.9});
@@ -2581,7 +2746,7 @@ function updateMinion(dt){const m=minion;if(!m)return;m.t-=dt;if(m.t<=0||P.dead|
  const tx=t?t.x:P.x-Math.sin(P.face)*2,tz=t?t.z:P.z-Math.cos(P.face)*2,reach=t?t.rad+1.4:1;
  const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let walk=0;
  if(d>reach){const sp=Math.min(d-reach+.01,7*dt);tryMove(m,dx/d*sp,dz/d*sp,.5);m.face=Math.atan2(dx,dz);walk=1}
- else if(t&&m.atkT<=0){m.atkT=1.5;m.swing=.4;m.face=Math.atan2(dx,dz);dealDmg(t,Math.round((4+skLvl('summoning')*1.2+clsLvl()*.5)*rnd(.85,1.15)*(spec()==='bone'?1.6:1)),false,{summoning:1},'shadow')}
+ else if(t&&m.atkT<=0){m.atkT=1.5;m.swing=.4;m.face=Math.atan2(dx,dz);HITK=.5;dealDmg(t,Math.round((4+skLvl('summoning')*1.2+clsLvl()*.5)*rnd(.85,1.15)*(spec()==='bone'?1.6:1)),false,{summoning:1},'shadow');HITK=1}
  m.g.position.set(m.x,gy(m.x,m.z),m.z);m.g.rotation.y=m.face;const w=walk?Math.sin(m.ph*10):0,u=m.U.fig;u.legL.rotation.x=w*.7;u.legR.rotation.x=-w*.7;u.armR.rotation.x=m.swing>0?-Math.sin(m.swing/.4*Math.PI)*1.8:w*.5}
 
 /* ===== bot players: computer-controlled characters that share the world ===== */
@@ -2708,10 +2873,10 @@ const ownedBy=(t,f)=>Object.keys(ITEMS).filter(k=>ITEMS[k].t===t&&have(k)&&(!f||
 function eatBest(){const f=ownedBy('food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);if(!f.length){msg('You have no cooked food. Fish, hunt or farm, then cook at the fire.','#ff9a8a');return}
  const miss=maxHP()-P.hp;eat(f.find(id=>ITEMS[id].heal>=miss)||f[f.length-1])}
 function drinkBest(){const p=ownedBy('potion',it=>it.heal).sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);if(!p.length){msg('You have no healing draughts. Brew them at the alchemy table.','#ff9a8a');return}
- if(P.hp>=maxHP()){msg('You are already at full health.');return}const miss=maxHP()-P.hp;useItem(p.find(id=>ITEMS[id].heal>=miss)||p[p.length-1])}
+ if(P.hp>=maxHP()&&!debN()){msg('You are already at full health.');return}const miss=maxHP()-P.hp;useItem(p.find(id=>ITEMS[id].heal>=miss)||p[p.length-1])}
 function useItem(id){const it=ITEMS[id];if(!it||!have(id))return;if(it.t!=='food'&&txHold(id))return;
  if(it.t==='food')return eat(id);
- if(it.t==='potion'){invAdd(id,-1);if(it.heal)healPlayer(it.heal);if(it.res){P.res=Math.min(100,P.res+it.res);floatText(P.x,P.y+2,P.z,`+${it.res} ${CL().res.toLowerCase()}`,'xp')}
+ if(it.t==='potion'){invAdd(id,-1);if(it.heal){healPlayer(it.heal);cleanse()}if(it.res){P.res=Math.min(100,P.res+it.res);floatText(P.x,P.y+2,P.z,`+${it.res} ${CL().res.toLowerCase()}`,'xp')}
   if(it.buff==='might'){P.might=90;msg('Elixir of might: +20% damage for 90 seconds.','#ffd166')}if(it.buff==='stone'){P.stone=90;msg('Stoneskin: +50% armour for 90 seconds.','#ffd166')}refreshPanel();return}
  if(it.t==='rune'){const tgt=S.eq[it.ench];if(!tgt){msg(`Equip ${it.ench==='weapon'?'a weapon':'body armour'} first.`,'#ff9a8a');return}
   if((S.ench[tgt]||0)>=it.val){msg('That item already carries an equal or stronger enchantment.','#ff9a8a');return}
@@ -2740,7 +2905,7 @@ function switchClass(c){if(c===S.cls)return;if(P.combatT<4){msg('You cannot attu
  if(!S.eq.weapon){const best=Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].t==='weapon'&&gearOk(k,c)).sort((a,b)=>ITEMS[b].pow-ITEMS[a].pow)[0];
   if(best){invAdd(best,-1);S.eq.weapon=best}else if(!S.got[CLASSES[c].starter]){S.got[CLASSES[c].starter]=1;S.eq.weapon=CLASSES[c].starter;msg(`The shrine grants you a ${ITEMS[CLASSES[c].starter].n}.`,'#ffd166')}}
  if(off.length)msg(`Not usable by a level ${clsLvl(c)} ${CLASSES[c].n}, so moved to your bag or bank: ${off.join(', ')}.`,'#ffb36b');
- P.res=c==='warrior'?0:100;P.cds=[0,0,0,0];P.hp=maxHP();buildPlayer();updateLook&&updateLook();actionBar();skillTab();toast(`Attuned: ${CLASSES[c].n}`);fxRing(P.x,P.z,4,0xff8a3d,.8);save();refreshPanel()}
+ P.res=c==='warrior'?0:100;P.cds=[0,0,0,0,0,0];P.hp=maxHP();buildPlayer();updateLook&&updateLook();actionBar();skillTab();toast(`Attuned: ${CLASSES[c].n}`);fxRing(P.x,P.z,4,0xff8a3d,.8);save();refreshPanel()}
 
 /* house & farm */
 const hasAll=(inp,n=1)=>Object.entries(inp).every(([k,v])=>have(k)>=v*n);
@@ -2798,6 +2963,19 @@ function recipeRows(st){return RECIPES.filter(r=>r.st===st).map(r=>{const mx=max
 const xbar=(x,l)=>`<div class="bar"><i style="width:${l>=99||l>=LVCAP?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100}%"></i></div>`;
 const totalSkill=()=>Object.keys(SKILLS).reduce((a,k)=>a+skLvl(k),0);
 const render={
+ finder(){const q=LFGQ,inP=PARTY.m.length>1,lead=PARTY.leader===myId(),tog=(k,on,lab,dis,why)=>`<button class="btn alt tg${on?' on':''}" data-act="${k}"${dis?' disabled':''}${why?` title="${esc(why)}"`:''}>${on?'☑':'☐'} ${lab}</button>`;
+  let h='';
+  if(q&&q.q){const t=Math.floor((Date.now()-q.since)/1000);h+=`<div class="lfgq"><b>${q.prop?'A group is ready - see the dialog.':'In the queue'}</b><p class="m">${q.ds.map(esc).join(', ')}${q.hx?' · Heroic':''} · waiting ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</p><button class="btn alt" data-act="lfgleave">Leave the queue</button></div>`}
+  else{
+   if(inP&&!lead)h+=`<p class="m">Your party leader queues the whole party.</p>`;
+   h+=`<h3>Dungeons</h3>`+tog('lfgd:random',!!LFGF.ds.random,'Random dungeon (any you can enter)')+LFGD.map(d=>{const why=lfgReason(d);return tog('lfgd:'+d[0],!LFGF.ds.random&&!!LFGF.ds[d[0]]&&!why,`${d[0]} <small class="m">level ${d[1]}+${d[6]?' · normal or heroic':''}</small>`,!!why||!!LFGF.ds.random,why)+(why?`<small class="m lfgwhy">${esc(why)}</small>`:'')}).join('');
+   h+=`<h3>Difficulty</h3><div class="rolep">${tog('lfghx:0',!LFGF.hx,'Normal')}${tog('lfghx:1',!!LFGF.hx,'Heroic',!flag('heroic'),flag('heroic')?'':'Needs Cinderbane')}</div>`;
+   h+=`<h3>Your role${inP?' (party members use the roles they chose in the party)':'s'}</h3><div class="rolep">${Object.keys(ROLE).map(k=>tog('lfgr:'+k,!!LFGF.roles[k],ROLE[k][0]+' '+ROLE[k][1])).join('')}</div>`;
+   h+=`<p class="m">Groups are three players: one tank, one healer and one damage dealer.${inP?` Your party of ${PARTY.m.length} queues together and the finder fills the rest.`:''}</p>`;
+   h+=(!inP||lead)?`<button class="btn" data-act="lfgjoin">${inP?'Queue the party':'Join the queue'}</button>`:'';
+   if(inP&&lead&&dunKey()&&PARTY.m.length<3)h+=` <button class="btn alt" data-act="lfgrepl">Find a replacement for this dungeon</button>`}
+  if(S.lfgRet)h+=`<hr><p class="m">The finder can take you back to where you were before the dungeon.</p><button class="btn alt" data-act="lfgback">Teleport back</button>`;
+  return['Dungeon finder',h]},
  bank(){const near=nearBank(),q=(BQ||'').toLowerCase(),srt=o=>Object.keys(o).filter(k=>o[k]>0&&ITEMS[k]&&(!q||ITEMS[k].n.toLowerCase().includes(q))).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n)),inv=srt(S.inv),bk=srt(S.bank);
   const row=(id,n,btns)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id].n)}</span>${btns}</div>`;
   return['Bank',`${near?'':'<p class="m" style="color:#ff9a8a">Walk to the bank chest inside the Bank in Ashford to deposit or withdraw. You can look from anywhere.</p>'}
@@ -2922,7 +3100,7 @@ const render={
   const sellH=inv.length?inv.map(k=>`<div class="row">${icon(k)}<div class="grow">${qn(k)} × ${S.inv[k]}<small>${price(k)} gold each${(MK.f[k]||1)<.95?' · price falling from oversupply':''}</small></div><button class="btn" data-act="sell" data-id="${k}" data-n="1">Sell 1</button><button class="btn alt" data-act="sell" data-id="${k}" data-n="9999">Sell all</button></div>`).join(''):'<p class="m">Nothing to sell.</p>';
   const buyH=MK.stock.length?MK.stock.map((x,i)=>`<div class="row">${icon(x.id)}<div class="grow">${qn(x.id)}<small>${x.n} listed by ${esc(x.by)} · ${esc(itemDesc(x.id).split(' · ')[0])}</small></div><button class="btn" data-act="buy" data-id="${i}" ${S.gold<x.p?'disabled':''}>Buy · ${x.p}g</button></div>`).join(''):'<p class="m">Sold out. New listings arrive soon.</p>';
   const supH=SHOP.map(id=>{const it=ITEMS[id],onBelt=(it.tool&&S.tools[it.tool])||(it.t==='mount'&&S.mounts[id]);return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${esc(itemDesc(id).split(' · ').slice(0,2).join(' · '))}</small></div>${onBelt?'<span class="m">On your belt</span>':`<button class="btn" data-act="buysup" data-id="${id}" ${S.gold<it.v?'disabled':''}>Buy · ${it.v}g</button>`}</div>`}).join('');
-  return['Ember Exchange',`<p class="m">You have <b style="color:#ffd166">${S.gold} gold</b>. Prices move with supply: flood the market and they fall, then slowly recover. Listings come from other players (computer-controlled bots in this prototype). Pell keeps tools and seeds in stock at fixed prices.</p>
+  return['Ember Exchange',`<p class="m">You have <b style="color:#ffd166">${S.gold} gold</b>. Prices move with supply: flood the market and they fall, then slowly recover. Listings on the player market come from other players. Pell keeps tools and seeds in stock at fixed prices.</p>
   <div class="tabs"><button class="btn ${mkTab==='sell'?'':'alt'}" data-act="tab" data-id="sell">Sell</button><button class="btn ${mkTab==='buy'?'':'alt'}" data-act="tab" data-id="buy">Buy</button><button class="btn ${mkTab==='sup'?'':'alt'}" data-act="tab" data-id="sup">Tools &amp; seeds</button><button class="btn ${mkTab==='pl'?'':'alt'}" data-act="tab" data-id="pl">Players</button></div>${mkTab==='sell'?sellH:mkTab==='buy'?buyH:mkTab==='pl'?mkPlayersH():supH}`]},
  skill(k){if(CLASSES[k])return classGuide(k);const x=Math.floor(S.sx[k]),l=lvlOf(x),tk=TOOLFOR[k];
   const head=`<div style="display:flex;gap:14px;align-items:center">${skillSVG(k).replace('class="si"','class="si" style="width:56px;height:56px"')}<div style="flex:1"><div style="font:800 26px 'Nunito Sans';color:var(--gold)">${l} <span style="font-size:15px;color:var(--mute)">/ 99</span></div><div class="m">${x.toLocaleString()} xp${l<99&&l<LVCAP?` · ${(XPT[l+1]-x).toLocaleString()} xp to level ${l+1}`:l>=99?' · maxed':capNote(x,l)}</div>${xbar(x,l)}</div></div><p>${esc(SKDESC[k])}</p>${tk?`<p class="m">Tool: <b style="color:${S.tools[tk]?'#7fd36a':'#ff9a8a'}">${S.tools[tk]?esc(ITEMS[S.tools[tk]].n):esc(TOOLN[tk])+' (missing)'}</b></p>`:''}`;
@@ -2949,7 +3127,7 @@ const render={
   <label>Music <input type="range" id="aum" min="0" max="1" step="0.05" value="${AU.vol.m}" style="vertical-align:middle"></label><label>Effects <input type="range" id="aus" min="0" max="1" step="0.05" value="${AU.vol.s}" style="vertical-align:middle"></label></div>
   <p class="m">Music changes with where you are: Ashford, the meadows, the dungeons, each Outlands zone and the arena.</p>
   <h3>Bank, mounts, companions, guilds and PvP</h3><p>Your bag holds 28 different items; store the rest in the bank chest east of the market stall. Pell sells horses from class level 10: press <kbd>R</kbd> to ride (you dismount when you fight or are hit). Rangers can call an animal companion with <kbd>P</kbd>. Press <kbd>G</kbd> for your guild (founding one costs 1,000 gold). Click a player to challenge them to a duel, or step into the Ember Arena west of the slimes, where everyone inside can fight. PvP never costs anything.</p>
-  <p class="m">Blue names are computer-controlled bots. Group content: Frostforge Halls (group dungeon, level 55+, entrance on the tundra–badlands border in the Outlands) and the Void Throne raid (level 85+, southwest Voidmarch). Bosses there aim their attacks at everyone nearby; priests' Heal goes to the most hurt party member. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
+  <p class="m">Group up with the party menu (⋯ on the party panel) or the dungeon finder (J). Group content: Frostforge Halls (group dungeon, level 55+, entrance on the tundra–badlands border in the Outlands) and the Void Throne raid (level 85+, southwest Voidmarch). Bosses there aim their attacks at everyone nearby; priests' Heal goes to the most hurt party member. Boss mechanics (circles on the ground) only target the player the boss is fighting.</p>
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
 };
 function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NODES[t].req>l)o.push([NODES[t].req,NODES[t].n]);for(const r of RECIPES)if(r.sk===k&&r.lvl>l)o.push([r.lvl,ITEMS[r.id].n]);
@@ -3045,6 +3223,8 @@ function classGuide(c){const C=CLASSES[c],x=Math.floor(S.cx[c]),l=lvlOf(x);
  return[C.n,head+`<h3>Abilities</h3>${ab}<h3>Equipment unlocked by ${C.n} level</h3><p class="m">Weapons shown are the ones a ${C.n} can use; armour and jewellery work for every class.</p>${gear}`]}
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A')e.preventDefault();const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
+ if(a.startsWith('lfg')){const [k,v]=a.split(':');if(k==='lfgd'){if(v==='random'){LFGF.ds={random:!LFGF.ds.random}}else{delete LFGF.ds.random;LFGF.ds[v]=!LFGF.ds[v]}}else if(k==='lfghx'){LFGF.hx=+v;if(LFGF.hx)for(const d of LFGD)if(!d[6])delete LFGF.ds[d[0]]}else if(k==='lfgr')LFGF.roles[v]=!LFGF.roles[v];
+  else if(k==='lfgjoin')lfgJoin();else if(k==='lfgleave')mpSend({t:'lfgleave'});else if(k==='lfgrepl')lfgReplace();else if(k==='lfgback')lfgBack();refreshPanel();return}
  if(a==='sel'){invSel=invSel===id?null:id;refreshPanel()}else if(a==='bsort')bagSort();else if(a==='lock'){S.lock=S.lock||{};if(S.lock[id])delete S.lock[id];else S.lock[id]=1;save();refreshPanel()}
  else if(a==='split'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}if(!bankFits(id)){msg(`Your bank is full (${BANK_SLOTS} slots).`,'#ff9a8a');return}const c=clamp(Math.floor(+$('#splitn').value||0),1,have(id));invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c;msg(`${c} ${ITEMS[id].n} put in your bank.`);save();refreshPanel()}else if(a==='equip')equip(id);else if(a==='use')useItem(id);else if(a==='uneq')unequip(id);
  else if(a==='accept')acceptQuest(id);else if(a==='qstep')npcStep(id);else if(a==='pick')claim(id,b.dataset.s);else if(a==='craft')craft(id,n);else if(a==='sell')sell(id,n);else if(a==='buy')buy(+id);else if(a==='buysup')buySupply(id);
@@ -3124,6 +3304,7 @@ function drawMini(){const W=mini.width,s=W/90*(OPT.mmz||1);mc.save();mc.fillStyl
  if(!inDungeon(P.x)&&P.x>-400)for(const b of BLD){const ic=ICONS[b.id];if(!ic)continue;const[x,y]=R((b.x-P.x)*s,(b.z-P.z)*s);if(Math.hypot(x,y)<W/2-6)mapIcon(mc,x,y,ic[0],ic[1],Math.max(6,W/26))}
  for(const m of mons)if(!m.dead){const[x,y]=R((m.x-P.x)*s,(m.z-P.z)*s);if(Math.hypot(x,y)<W/2){mc.fillStyle=m.d.boss?'#ff9a3c':'#e8463b';mc.beginPath();mc.arc(x,y,m.d.boss?4:2.2,0,TAU);mc.fill()}}
  for(const b of BOTS)if(!b.dead){mc.fillStyle='#8fd0ff';mc.beginPath();mc.arc(...R((b.x-P.x)*s,(b.z-P.z)*s),2.2,0,TAU);mc.fill()}
+ for(const pg of pingsLive()){const[x,y]=R((pg.x-P.x)*s,(pg.z-P.z)*s);if(Math.hypot(x,y)<W/2){mc.strokeStyle='#ffd166';mc.lineWidth=2;mc.beginPath();mc.arc(x,y,4+((performance.now()-pg.t)%1000)/1000*8,0,TAU);mc.stroke()}}
  for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead){mc.fillStyle=inParty(r.id)?'#d0a8ff':'#9fe0a0';mc.beginPath();mc.arc(...R((r.x-P.x)*s,(r.z-P.z)*s),3,0,TAU);mc.fill();mc.strokeStyle='#000';mc.lineWidth=1;mc.stroke()}}
  for(const L of LOOT){mc.fillStyle=QB[L.q];const[x,y]=R((L.x-P.x)*s,(L.z-P.z)*s);mc.fillRect(x-2,y-2,4,4)}
  for(const k in npcs){const n=npcs[k],mk=npcMark(k),[x,y]=R((n.x-P.x)*s,(n.z-P.z)*s);if(mk){mc.font='bold 13px Nunito Sans';mc.textAlign='center';mc.lineWidth=3;mc.strokeStyle='#000';mc.fillStyle=mk[0]==='g'?'#ffd23a':'#cfd4dc';mc.strokeText(mk[1],x,y+4);mc.fillText(mk[1],x,y+4)}else{mc.fillStyle='#ffd166';mc.beginPath();mc.arc(x,y,2.6,0,TAU);mc.fill()}}
@@ -3152,7 +3333,8 @@ function drawMap(){const c=$('#bigmap');if(!c)return;const x=c.getContext('2d'),
   if(L.dungeons){const e=inter.find(e=>e.id==='dun2'),r=inter.find(e=>e.id==='raid');[e,r].filter(Boolean).forEach(g=>{icon(SX(g.x),SY(g.z),'⛩','#8a8090',9);place(g.name+(LVCAP<72?' (sealed)':''),SX(g.x),SY(g.z)-15,'#a8a0b0','bold 12px Nunito Sans',3)})}}
  if(L.stations)inter.filter(e=>inW(e.x)&&STN_ICON[e.id]).forEach(e=>{icon(SX(e.x),SY(e.z),STN_ICON[e.id][0],'#c8b48a',7);if(MAPV.z>=2)place(e.name,SX(e.x),SY(e.z)+14,'#e8dcc0','11px Nunito Sans',4)});
  if(L.npc||L.quest)for(const id in npcs){const n=npcs[id];if(!inW(n.x))continue;const mk=npcMark(id);if(mk&&L.quest){icon(SX(n.x),SY(n.z),mk[1],mk[0]==='g'?'#ffd23a':'#cfd4dc',9);place(n.name,SX(n.x),SY(n.z)+16,'#ffe9b0','bold 12px Nunito Sans',2)}else if(L.npc){icon(SX(n.x),SY(n.z),'•','#ffd166',6);if(MAPV.z>=1.5)place(n.name,SX(n.x),SY(n.z)+13,'#ffe9b0','11px Nunito Sans',5)}}
- if(L.players){for(const id in MPL){const r=MPL[id];if(!r.g||!inW(r.x))continue;x.fillStyle=inParty(id)?'#d0a8ff':'#9fe0a0';x.beginPath();x.arc(SX(r.x),SY(r.z),4,0,TAU);x.fill()}}
+ if(L.players){for(const id in MPL){const r=MPL[id];if(!r.g||!inW(r.x))continue;x.fillStyle=inParty(id)?'#d0a8ff':'#9fe0a0';x.beginPath();x.arc(SX(r.x),SY(r.z),4,0,TAU);x.fill();if(inParty(id))place(r.name,SX(r.x),SY(r.z)-12,'#d0a8ff','bold 12px Nunito Sans',0)}}
+ for(const pg of pingsLive()){if(!inW(pg.x))continue;const a=(performance.now()-pg.t)/6000;x.save();x.strokeStyle='#ffd166';x.lineWidth=3;x.globalAlpha=1-a;x.beginPath();x.arc(SX(pg.x),SY(pg.z),8+((performance.now()-pg.t)%1000)/1000*16,0,TAU);x.stroke();x.restore();place(pg.n,SX(pg.x),SY(pg.z)+20,'#ffd166','bold 12px Nunito Sans',0)}
  if(L.quest){const t=qLoc();if(t&&inW(t.x))mapMark(x,SX(t.x),SY(t.z),'');if(PIN&&inW(PIN.x))mapMark(x,SX(PIN.x),SY(PIN.z),'')}
  // labels: highest priority first, skip any that would overlap one already drawn
  labels.sort((a,b)=>a.pri-b.pri);const done=[];x.textAlign='center';x.textBaseline='middle';
@@ -3166,10 +3348,11 @@ function mapBind(){const c=$('#bigmap');if(!c||c.dataset.b)return;c.dataset.b=1;
  c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),sc=c.width/r.width;mapZoom(e.deltaY<0?1.25:.8,(e.clientX-r.left)*sc,(e.clientY-r.top)*sc)},{passive:false});
  c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',e=>{if(!drag)return;const r=c.getBoundingClientRect(),w=mapWorld(),k=c.width/w.size*MAPV.z*(r.width/c.width);MAPV.cx-=(e.clientX-drag.x)/k;MAPV.cz-=(e.clientY-drag.y)/k;drag={x:e.clientX,y:e.clientY};mapClamp();drawMap()});
- c.addEventListener('pointerup',()=>{drag=null})}
+ c.addEventListener('pointerup',()=>{drag=null});
+ c.addEventListener('dblclick',e=>{const r=c.getBoundingClientRect(),sc=c.width/r.width,w=mapWorld(),k=c.width/w.size*MAPV.z;mapPing(((e.clientX-r.left)*sc-c.width/2)/k+MAPV.cx,((e.clientY-r.top)*sc-c.height/2)/k+MAPV.cz);drawMap()})}
 
 /* ================= HUD ================= */
-const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$('#pRes'),pResT:$('#pResT'),tf:$('#tf'),tName:$('#tName'),tLvl:$('#tLvl'),tHp:$('#tHp'),tHpT:$('#tHpT'),zone:$('#zone'),gold:$('#gold'),xpb:$('#xpb i'),xpt:$('#xpb span'),plv:$('#plv'),prompt:$('#prompt')};
+const E={pName:$('#pName'),pLvl:$('#pLvl'),pHp:$('#pHp'),pHpT:$('#pHpT'),pRes:$('#pRes'),pResT:$('#pResT'),tf:$('#tf'),tName:$('#tName'),tLvl:$('#tLvl'),tHp:$('#tHp'),tHpT:$('#tHpT'),tThr:$('#tThr'),zone:$('#zone'),gold:$('#gold'),xpb:$('#xpb i'),xpt:$('#xpb span'),plv:$('#plv'),prompt:$('#prompt')};
 // v0.9.12: hovering an ability shows what it does, its cost, cooldown and key; it updates while the cooldown runs
 let abTipB=null,abTT=0;
 function abTipHTML(k){const C=CLASSES[S.cls],key=n=>`<kbd>${keyLabel(KEYS[n])}</kbd>`;
@@ -3191,10 +3374,15 @@ let near=null;
 function hud(){
  const mh=maxHP(),c=CLASSES[S.cls];E.pName.textContent=S.name;E.pLvl.textContent=c.n;E.plv.textContent=clsLvl();
  E.pHp.style.width=(P.hp/mh*100)+'%';E.pHpT.textContent=`${Math.ceil(P.hp)} / ${mh}`;E.pRes.style.width=P.res+'%';E.pRes.style.background=c.resC;E.pResT.textContent=`${c.res} ${Math.floor(P.res)}`;
- const t=P.target;E.tf.hidden=!t;if(t){E.tName.textContent=t.d.n;E.tLvl.textContent='Level '+t.lvl;E.tHp.style.width=(t.hp/t.max*100)+'%';E.tHpT.textContent=`${Math.ceil(t.hp)} / ${t.max}`}
+ const t=P.target;E.tf.hidden=!t;if(t){E.tName.textContent=t.d.n;E.tLvl.textContent='Level '+t.lvl;E.tHp.style.width=(t.hp/t.max*100)+'%';E.tHpT.textContent=`${Math.ceil(t.hp)} / ${t.max}`;
+  const th=mpOn&&t.kind!=='pc'&&isSync(t)&&!t.dead&&(t.agg||t.thr)?t:null;E.tThr.hidden=!th;
+  const tm=$('#tMark'),showM=mpOn&&PARTY.m.length>1&&t.kind==='mon'&&!t.dead&&t.sid!=null;tm.hidden=!showM;
+  if(showM){const k=markOf(t)+'|'+t.sid;if(tm._k!==k){tm._k=k;tm.innerHTML=MARKS.map((c,i)=>i?`<button data-mk="${i}" class="${markOf(t)===i?'on':''}" title="Mark: ${MARKN[i]}">${c}</button>`:`<button data-mk="0" title="Clear mark">✕</button>`).join('');tm.onclick=e=>{const b=e.target.closest('[data-mk]');if(b)markSet(P.target,+b.dataset.mk)}}}
+  if(th){const mine=((th.thr||[]).find(x=>x[0]===myId())||[0,0])[1],who=th.agg===myId()?'<b class="me">attacking you</b>':th.agg&&MPL[th.agg]?'attacking '+esc(MPL[th.agg].name):'';const k=E.tThr.dataset.k=who+'|'+mine;
+   if(E.tThr._k!==k){E.tThr._k=k;E.tThr.innerHTML=`<span>${who}</span><span>your threat ${mine}%</span><i style="width:${mine}%"></i>`}}}
  const z=zoneOf(P.x,P.z);if(z!==P.zone){P.zone=z;E.zone.textContent=z}E.gold.textContent=S.gold+' gold';
  const l=clsLvl(),x=S.cx[S.cls];E.xpb.style.width=(l>=99||l>=LVCAP?100:(x-XPT[l])/(XPT[l+1]-XPT[l])*100)+'%';E.xpt.textContent=l>=99?'EXP  MAX':l>=LVCAP?`LEVEL ${LVCAP} CAP · ${Math.floor(x-XPT[l]).toLocaleString()} XP BANKED`:`EXP  ${Math.floor(x-XPT[l]).toLocaleString()} / ${(XPT[l+1]-XPT[l]).toLocaleString()}`;
- document.querySelectorAll('.ab[data-ab]').forEach(b=>{const i=b.dataset.ab;if(isNaN(i))return;const a=ABIL[S.cls][i],cd=Math.max(P.cds[i],a.cd===0||!a.self?P.gcd:0),tot=P.cds[i]>0?a.cd:1;b.querySelector('.cd').style.height=(cd>0?clamp(cd/tot,0,1)*100:0)+'%';b.classList.toggle('na',P.res<a.cost);const ct=b.querySelector('.cdt');if(ct)ct.textContent=P.cds[i]>1?Math.ceil(P.cds[i]):''});
+ document.querySelectorAll('.ab[data-ab]').forEach(b=>{const i=b.dataset.ab;if(isNaN(i))return;const a=ABIL[S.cls][i],cd=Math.max(P.cds[i],a.cd===0||!a.self?P.gcd:0),tot=P.cds[i]>0?a.cd:1;b.querySelector('.cd').style.height=(cd>0?clamp(cd/tot,0,1)*100:0)+'%';b.classList.toggle('na',P.res<a.cost);b.classList.toggle('oor',!!(a.heal&&ftgt()&&Math.hypot(ftgt().x-P.x,ftgt().z-P.z)>HEALR));const ct=b.querySelector('.cdt');if(ct)ct.textContent=P.cds[i]>1?Math.ceil(P.cds[i]):''});
  buffsUI();
  near=null;let best=1e9;for(const e of inter){if(e.cond&&!e.cond())continue;if(!canUse(e))continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<e.r&&d<best){best=d;near=e}}
  for(const n of nodes){if(!canUse(n))continue;const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<(n.def.sk==='fishing'?6:3)&&d<best){best=d;near=n}}
@@ -3231,8 +3419,8 @@ const K={};let state='menu';
 /* player options (this browser): interface scale, nameplates, key bindings */
 // the physical key (e.code), so bindings keep working when the keyboard language changes (Arabic, French, ...)
 function keyOf(e){const c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(/^(Digit|Numpad)[0-9]$/.test(c))return c.slice(-1);if(c==='Space')return ' ';return (e.key||'').toLowerCase()}
-const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',use:'e',ab1:'1',ab2:'2',ab3:'3',ab4:'4',eat:'5',potion:'6',bomb:'7',target:'tab',bag:'i',tools:'t',skills:'k',quests:'l',map:'m',social:'o',ride:'r',pet:'p',guild:'g',help:'h',mute:'n',settings:'f10'};
-const KNAME={up:'Move forward',down:'Move back',left:'Move left',right:'Move right',jump:'Jump',use:'Interact / talk',ab1:'Ability 1',ab2:'Ability 2',ab3:'Ability 3',ab4:'Ability 4',eat:'Eat',potion:'Healing draught',bomb:'Throw bomb',target:'Next target',bag:'Bag',tools:'Toolbelt',skills:'Skill grid',quests:'Quest journal',map:'World map',social:'Friends',ride:'Ride',pet:'Companion',guild:'Guild',help:'Help',mute:'Sound on/off',settings:'Settings'};
+const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',use:'e',ab1:'1',ab2:'2',ab3:'3',ab4:'4',ab5:'q',ab6:'f',finder:'j',eat:'5',potion:'6',bomb:'7',target:'tab',bag:'i',tools:'t',skills:'k',quests:'l',map:'m',social:'o',ride:'r',pet:'p',guild:'g',help:'h',mute:'n',settings:'f10'};
+const KNAME={up:'Move forward',down:'Move back',left:'Move left',right:'Move right',jump:'Jump',use:'Interact / talk',ab1:'Ability 1',ab2:'Ability 2',ab3:'Ability 3',ab4:'Ability 4',ab5:'Ability 5',ab6:'Ability 6',finder:'Dungeon finder',eat:'Eat',potion:'Healing draught',bomb:'Throw bomb',target:'Next target',bag:'Bag',tools:'Toolbelt',skills:'Skill grid',quests:'Quest journal',map:'World map',social:'Friends',ride:'Ride',pet:'Companion',guild:'Guild',help:'Help',mute:'Sound on/off',settings:'Settings'};
 const OPT=Object.assign({ui:1,plates:'all',roofs:'auto',mmrot:true,mmz:1,xpdrop:true,keys:{},gfx:'auto',chat:matchMedia('(pointer:coarse)').matches?'min':'open'},(()=>{try{return JSON.parse(localStorage.getItem('jtr-opts')||'{}')}catch(e){return{}}})());
 const KEYS=Object.assign({},KDEF,OPT.keys);let rebind=null;
 function optSave(){OPT.keys={};for(const a in KEYS)if(KEYS[a]!==KDEF[a])OPT.keys[a]=KEYS[a];try{localStorage.setItem('jtr-opts',JSON.stringify(OPT))}catch(e){}optApply()}
@@ -3249,7 +3437,7 @@ addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagN
  const A=Object.keys(KEYS).find(a=>KEYS[a]===k),tog=p=>panelKind===p?closePanel():openPanel(p);
  if(k==='escape'){if(panelKind)closePanel();else{P.target=null;P.attacking=false}return}
  if(!A)return;if(A==='jump'||A==='target'||A==='settings')e.preventDefault();
- ({jump:()=>jump(),target:()=>tabTarget(),ab1:()=>useAbility(0),ab2:()=>useAbility(1),ab3:()=>useAbility(2),ab4:()=>useAbility(3),eat:eatBest,potion:drinkBest,bomb:throwBomb,use:interact,ride:toggleMount,
+ ({jump:()=>jump(),target:()=>tabTarget(),ab1:()=>useAbility(0),ab2:()=>useAbility(1),ab3:()=>useAbility(2),ab4:()=>useAbility(3),ab5:()=>useAbility(4),ab6:()=>useAbility(5),finder:()=>panelKind==='finder'&&!$('#panel').hidden?closePanel():lfgOpen(),eat:eatBest,potion:drinkBest,bomb:throwBomb,use:interact,ride:toggleMount,
   mute:()=>{AU.vol.on=!AU.vol.on;auApply();toast(AU.vol.on?'Sound on':'Sound off')},guild:()=>tog('guild'),pet:()=>tog('pet'),skills:toggleSk,settings:()=>tog('settings'),bag:toggleBag,tools:()=>tog('tools'),quests:()=>tog('quests'),map:()=>tog('map'),help:()=>tog('help'),social:()=>tog('social')}[A]||(()=>{}))()});
 addEventListener('keyup',e=>{K[keyOf(e)]=false;K[e.key.toLowerCase()]=false;if(e.key===' '&&e.target.tagName!=='INPUT')e.preventDefault()});
 function jump(){if(state!=='play'||P.dead||P.dash||P.jy>0)return;sfx('jump');P.vy=8;P.jy=.001;if(P.gather)stopGather()}
@@ -3305,7 +3493,7 @@ function updatePlayer(dt){
  if(P.dead)return;
  if(P.jy>0){P.vy-=24*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0}}
  if(P.dash){const d=P.dash;d.k+=dt;
-  if(d.t){const t=d.t;if(t.dead){P.dash=null}else{const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz);if(l<t.rad+1.6||d.k>.6){P.dash=null;ccMon(t,'stun',2);hitMon(t,.8);fxRing(t.x,t.z,2.5,0xffd166)}else tryMove(P,dx/l*32*dt,dz/l*32*dt,.6)}}
+  if(d.t){const t=d.t;if(t.dead){P.dash=null}else{const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz);if(l<t.rad+1.6||d.k>.6){P.dash=null;ccMon(t,'stun',2);hitMon(t,.8);if(isSync(t)&&mpOn)mpSend({t:'mtaunt',id:wsid(t)});fxRing(t.x,t.z,2.5,0xffd166)}else tryMove(P,dx/l*32*dt,dz/l*32*dt,.6)}}
   else{tryMove(P,d.dx*36*dt,d.dz*36*dt,.6);if(d.k>.25)P.dash=null}
   P.y=gy(P.x,P.z)+P.jy;return}
  let ix=0,iz=0;if(K[KEYS.up])iz+=1;if(K[KEYS.down])iz-=1;if(K[KEYS.left])ix-=1;if(K[KEYS.right])ix+=1;if(JS.id!==null){ix+=JS.x;iz-=JS.y}if(DLG||CS){ix=0;iz=0}
@@ -3325,7 +3513,7 @@ function updatePlayer(dt){
 }
 function updateStats(dt){
  P.gcd=Math.max(0,P.gcd-dt);P.cds=P.cds.map(c=>Math.max(0,c-dt));P.wall=Math.max(0,P.wall-dt);P.swing=Math.max(0,P.swing-dt);P.combatT+=dt;
- P.might=Math.max(0,P.might-dt);P.stone=Math.max(0,P.stone-dt);if(P.absorbT>0){P.absorbT-=dt;if(P.absorbT<=0)P.absorb=0}
+ P.might=Math.max(0,P.might-dt);P.stone=Math.max(0,P.stone-dt);if(P.absorbT>0){P.absorbT-=dt;if(P.absorbT<=0)P.absorb=0}tickSupport(dt);pstatTick(dt);
  if(P.stealth>0){P.stealth-=dt;if(P.stealth<=0)breakStealth()}
  const c=S.cls,rg=tal('swift')?1.2:1;windT=Math.max(0,windT-dt);if(c==='mage'||c==='priest'||c==='necromancer')P.res=Math.min(100,P.res+6*rg*dt);else if(c==='ranger')P.res=Math.min(100,P.res+9*rg*dt);else if(c==='assassin')P.res=Math.min(100,P.res+12*rg*dt);else if(P.combatT>5)P.res=Math.max(0,P.res-3*dt);
  if(P.combatT>5&&!P.dead)P.hp=Math.min(maxHP(),P.hp+maxHP()*.03*(S.house>=4?2:1)*dt);
@@ -3352,9 +3540,14 @@ function updateMonsters(dt){
   }else if(m.state==='chase'&&m.tgt){const b=m.tgt;
    if(b.dead||Math.hypot(m.x-m.sx,m.z-m.sz)>42){m.tgt=null;m.state='return'}
    else{const db=Math.hypot(b.x-m.x,b.z-m.z),reach=monReach(m);if(db>reach){tx=b.x;tz=b.z;mv=1}else{m.face=Math.atan2(b.x-m.x,b.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=2;m.swing=.4;botHurt(b,d.dmg,m)}}}
+  }else if(m.state==='chase'&&isSync(m)&&m.agg&&m.agg!==myId()&&MPL[m.agg]&&MPL[m.agg].g&&!MPL[m.agg].dead){const r=MPL[m.agg];
+   // v0.10.0: the monster's target (top of its threat table) is another player: chase and hit them through the world server
+   if(Math.hypot(m.x-m.sx,m.z-m.sz)>(d.boss?32:42)){m.state='return'}
+   else{const db=Math.hypot(r.x-m.x,r.z-m.z),reach=monReach(m);if(db>reach){tx=r.x;tz=r.z;mv=1}else{m.face=Math.atan2(r.x-m.x,r.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=(d.boss?2.2:2)/(m.enr?1.4:1);m.swing=.4;mpSend({t:'mswing',id:wsid(m),u:m.agg,d:Math.round(d.dmg*(m.enr?1.4:1)*(m.hx||1)),n:d.n,x:monDeb(m)})}}
+    if(d.boss&&!m.stun)bossMech(m,dt)}
   }else if(m.state==='chase'){
    if(!alive||P.stealth>0||Math.hypot(m.x-m.sx,m.z-m.sz)>(d.boss?32:42)){m.state='return'}
-   else{P.combatT=0;const reach=monReach(m);if(dp>reach){tx=P.x;tz=P.z;mv=1}else{m.face=Math.atan2(P.x-m.x,P.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=(d.boss?2.2:2)/(m.enr?1.4:1);m.swing=.4;hurtPlayer(d.dmg*(m.enr?1.4:1)*(m.hx||1))}}
+   else{P.combatT=0;const reach=monReach(m);if(dp>reach){tx=P.x;tz=P.z;mv=1}else{m.face=Math.atan2(P.x-m.x,P.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=(d.boss?2.2:2)/(m.enr?1.4:1);m.swing=.4;hurtPlayer(d.dmg*(m.enr?1.4:1)*(m.hx||1));const db=monDeb(m);if(db)addDeb(db,d.dmg*.2*(m.hx||1),6)}}
     if(d.boss&&!m.stun)bossMech(m,dt)}
   }else if(m.state==='return'){m.tgt=null;tx=m.sx;tz=m.sz;mv=1;sp=d.spd*1.6;m.hp=Math.min(m.max,m.hp+m.max*.5*dt);if(Math.hypot(m.x-m.sx,m.z-m.sz)<1){m.state='idle';m.hp=m.max}}
   if(mv&&!m.stun&&!(m.root&&m.state!=='return')){const dx=tx-m.x,dz=tz-m.z,l=Math.hypot(dx,dz);if(l>.05){const st=Math.min(l,sp*dt);tryMove(m,dx/l*st,dz/l*st,m.rad*.6);pushOut(m,m.rad*.6);m.face=Math.atan2(dx,dz);m.walk=1}}else m.walk=0;
@@ -3371,7 +3564,7 @@ function updateMonsters(dt){
 }
 /* aggression: the higher a monster is above you, the further away it notices you; far weaker monsters ignore you unless attacked */
 function aggroRange(m){if(m.add)return 40;if(m.d.elite)return m.d.ag;const diff=m.lvl-clsLvl(),base=m.d.ag;if(m.d.boss)return base;if(diff<=-8)return 0;return clamp(base*(1+diff*.12),3,base*2.2)}
-function bossTargets(m){const t=[{x:P.x,z:P.z}];for(const id in MPL){const r=MPL[id];if(!r.dead&&inDungeon(r.x)===inDungeon(m.x)&&Math.hypot(r.x-m.x,r.z-m.z)<45)t.push({x:r.x,z:r.z})}return t}
+function bossTargets(m){const t=[{x:P.x,z:P.z}];for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead&&inDungeon(r.x)===inDungeon(m.x)&&Math.hypot(r.x-m.x,r.z-m.z)<45)t.push({x:r.x,z:r.z})}return t}
 function safeZone(x,z,r,delay,dmg,color=0x7fd36a){const g=new THREE.Group();g.position.set(x,gy(x,z)+.14,z);
  const ring=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.scale.setScalar(r);
  const disc=new THREE.Mesh(GDisc,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.scale.setScalar(r);g.add(ring,disc);scene.add(g);
