@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.11.1` (from v0.11.0). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.11.2` (from v0.11.1). Nothing on this branch is published, merged or deployed.
 Last updated: 16 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -10,13 +10,24 @@ Last updated: 16 Dec 2026 (Bahrain time).
 | 1. Critical fixes (v0.9.14) | Released | 100% | 618/618 | None open |
 | 2. Multiplayer infrastructure (v0.10.0) | Released | 100% | all suites | None open |
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
-| 4. Skills and economy (v0.11.1) | Built on `dev-0.11.1`; awaiting release approval | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
-| 5. Inventory and banking | Not started | 0% | – | reward inbox |
+| 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
+| 5. Inventory, banking and rewards (v0.11.2) | Built on `dev-0.11.2`; awaiting release approval | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Not started | 0% | – | |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 5 — what was done
+
+- Patch script: `p51_client.py` (client). Server: reward inbox (`ibx:<uid>`, messages `ibx`, `iput`, `iclaim`, `tack` with
+  `ovf`, moderator `comp`), sent on login.
+- Bank tabs (`S.btabs`, `S.btab`), placeholders (`S.bph`, `S.bphOn`), filters/sorting (`BF`, `S.bsort`), X amount (`BXN`),
+  deposit worn equipment, presets (`S.presets`, `S.presetN`, keys `cls|n`), comparisons (`gstat`, `gearCmp`).
+- Reward inbox: `addItem` overflow → `ibxAdd` (local `S.ibxL`, uploaded after a cloud save); delivery overflow →
+  `S.ovf[tid]` → `tack` with `ovf` → server inbox in one write. Claims become deliveries (signed only for server-paid
+  entries). Market purchases no longer require bag room (`tradeCheck(..., mk)`). Save version 14.
+- Tests: `test_p29_bank.py` 26/26, `test_p30_inbox_mp.py` 19/19.
 
 ## Phase 4 — what was done
 

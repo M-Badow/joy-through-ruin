@@ -191,6 +191,28 @@ export class World extends DurableObject {
     this.to(uid, Object.assign({ t: "tdone" }, d));
   }
 
+  // ----- v0.11.2 reward inbox: rewards that fit neither the bag nor the bank wait here, on the server, until claimed -----
+  // Entries: { iid, src, n, items, gold, ts, sv }. sv = 1 when the server itself paid the reward (trade, market,
+  // compensation); only those carry a signed receipt when claimed. Claiming moves an entry into the delivery queue in
+  // one storage write, so a reward is never lost or paid twice.
+  ibxItems(v, cap) {
+    const o = {}; let k = 0;
+    for (const [id, n] of Object.entries(v && typeof v === "object" ? v : {})) {
+      const i = itemId(id), c = int(n, 0, cap); if (!i || !c) continue; o[i] = c; if (++k >= 30) break;
+    }
+    return o;
+  }
+  async ibxSend(uid, init, nw) {
+    const l = (await this.ctx.storage.get("ibx:" + uid)) || [];
+    this.to(uid, { t: "ibx", init: init ? 1 : 0, nw: nw ? 1 : 0, l: l.map(e => ({ iid: e.iid, src: e.src, n: e.n || "", items: e.items, gold: e.gold || 0, ts: e.ts })) });
+  }
+  async ibxPut(uid, e) {   // used for compensation; trade and market overflow goes through "tack"
+    const k = "ibx:" + uid, l = (await this.ctx.storage.get(k)) || [];
+    if (l.some(x => x.iid === e.iid)) return true;
+    if (l.length >= 300) return false;
+    l.push(e); await this.ctx.storage.put(k, l); return true;
+  }
+
   // ----- player market: every change of hands goes through deliver(), so it survives disconnects and reaches offline sellers -----
   async mkLoad() { if (!this.mkt) this.mkt = Object.assign({ ls: [], os: [] }, (await this.ctx.storage.get("mkt")) || {}); return this.mkt; }
   async mkSave() { await this.ctx.storage.put("mkt", this.mkt); this.all({ t: "mchg" }); }
@@ -480,6 +502,7 @@ export class World extends DurableObject {
       this.soSend(u.id); await this.presence(u.id, name, true);
       { const pid = this.pof.get(u.id); if (pid && this.parties.has(pid)) this.partySend(pid); }   // party kept across a server restart
       for (const d of (await this.ctx.storage.get("pend:" + u.id)) || []) ws.send(JSON.stringify(Object.assign({ t: "tdone" }, d)));
+      await this.ibxSend(u.id, true);
       if (this.isMod(u.id)) ws.send(JSON.stringify({ t: "mod" }));
       return;
     }
@@ -968,8 +991,48 @@ export class World extends DurableObject {
       }
       case "tcfail": { const tid = this.tof.get(me); if (tid) { clearTimeout(this.commits.get(tid)); this.commits.delete(tid); } this.tradeEnd(me, `The trade could not finish: ${txt(m.why, 120) || "something changed"}. Nothing changed hands.`); return; }
       case "tack": {
-        const k = "pend:" + me, l = (await this.ctx.storage.get(k)) || [], left = l.filter(x => x.tid !== m.tid);
+        const k = "pend:" + me, l = (await this.ctx.storage.get(k)) || [], d = l.find(x => x.tid === m.tid), left = l.filter(x => x.tid !== m.tid);
+        const ov = m.ovf ? this.ibxItems(m.ovf, 1e9) : null;
+        if (d && ov && Object.keys(ov).length) {
+          // v0.11.2 what did not fit goes to the reward inbox in the same write that clears the delivery (never more than it brought)
+          const got = (d.get && d.get.items) || {}, items = {};
+          for (const id in ov) { const n = Math.min(ov[id], int(got[id], 0, 1e9)); if (n > 0) items[id] = n; }
+          const bk = "ibx:" + me, b = (await this.ctx.storage.get(bk)) || [];
+          if (Object.keys(items).length && !b.some(e => e.iid === "d:" + d.tid))
+            b.push({ iid: "d:" + d.tid, src: d.mk === "inbox" ? "Reward inbox" : d.mk ? "Market" : "Trade", n: d.n || "", items, gold: 0, ts: Date.now(), sv: 1, mk: d.mk || "trade" });
+          await this.ctx.storage.put({ [k]: left, [bk]: b });
+          this.to(me, { t: "tackd", tid: m.tid }); await this.ibxSend(me, false, true);
+          return;
+        }
         if (left.length !== l.length) { if (left.length) await this.ctx.storage.put(k, left); else await this.ctx.storage.delete(k); }
+        if (m.ovf) this.to(me, { t: "tackd", tid: str(m.tid, 80) });
+        return;
+      }
+
+      // ----- v0.11.2 reward inbox -----
+      case "ibx": await this.ibxSend(me); return;
+      case "iput": {   // a reward the game gave (quest, dungeon) that did not fit: kept on the server until claimed
+        const iid = str(m.iid, 40), items = this.ibxItems(m.items, 1e6);
+        if (!/^c[a-z0-9]{6,39}$/.test(iid) || !Object.keys(items).length) return;
+        const ok = await this.ibxPut(me, { iid, src: str(m.src, 24) || "Reward", n: "", items, gold: 0, ts: Date.now(), sv: 0 });
+        if (ok) { this.to(me, { t: "iputd", iid }); await this.ibxSend(me, false, true); }
+        else this.sys(me, "Your reward inbox is full (300 rewards). Claim some first; this one stays in your save meanwhile.");
+        return;
+      }
+      case "iclaim": {
+        const iid = str(m.iid, 48), bk = "ibx:" + me, b = (await this.ctx.storage.get(bk)) || [], e = b.find(x => x.iid === iid);
+        if (!e) { await this.ibxSend(me); return; }
+        const tid = "ib:" + iid, k = "pend:" + me, l = (await this.ctx.storage.get(k)) || [];
+        if (l.some(x => x.tid === tid)) return;
+        const d = { tid, give: EMPTY(), get: { items: e.items || {}, gold: int(e.gold, 0, 1e9) }, n: "Reward inbox", mk: "inbox" };
+        if (e.sv && this.env.RCPT_KEY) {
+          const g = d.get.gold, i = Object.values(d.get.items).reduce((a, x) => a + int(x, 0, 1e9), 0), ts = Date.now();
+          if (g > 0 || i > 0) d.rc = { t: tid, g, i, ts, s: await this.sign(`${me}|${tid}|${g}|${i}|${ts}`) };
+        }
+        l.push(d);
+        await this.ctx.storage.put({ [k]: l, [bk]: b.filter(x => x !== e) });
+        await this.logPush("tx", { t: Date.now(), u: me, tid, n: "Reward inbox", mk: "inbox", give: d.give, get: d.get }, 2000);
+        this.to(me, Object.assign({ t: "tdone" }, d)); await this.ibxSend(me);
         return;
       }
 
@@ -1082,7 +1145,15 @@ export class World extends DurableObject {
         else if (cmd === "tx") { const l = (await this.ctx.storage.get("tx")) || []; this.to(me, { t: "modlist", kind: "tx", l: l.slice(-25).reverse() }); }
         else if (cmd === "reports" || cmd === "bugs") { const l = (await this.ctx.storage.get(cmd)) || []; this.to(me, { t: "modlist", kind: cmd, l: l.slice(-25).reverse() }); }
         else if (cmd === "addmod" && tid) { this.mods[tid] = this.att(w).n; await this.ctx.storage.put("mods", this.mods); this.to(tid, { t: "mod" }); this.sys(me, `${this.att(w).n} is now a moderator.`); }
-        else this.sys(me, "Moderator commands: /mute name minutes, /unmute name, /remove name, /reports, /bugs, /addmod name");
+        else if (cmd === "comp" && tid) {   // v0.11.2 compensation goes to the player's reward inbox
+          const items = this.ibxItems(m.items, 1e5), gold = int(m.gold, 0, 1e7);
+          if (!Object.keys(items).length && !gold) return this.sys(me, "Nothing to send.");
+          const ok = await this.ibxPut(tid, { iid: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), src: "Compensation", n: str(m.why, 60), items, gold, ts: Date.now(), sv: 1 });
+          await this.logPush("tx", { t: Date.now(), u: tid, tid: "comp", n: "Compensation by " + (a.n || "a moderator"), mk: "comp", give: EMPTY(), get: { items, gold } }, 2000);
+          if (ok) { this.sys(me, `Compensation sent to ${this.att(w).n}'s reward inbox.`); await this.ibxSend(tid, false, true); this.sys(tid, "A moderator sent you compensation. It is waiting in your reward inbox."); }
+          else this.sys(me, "That player's reward inbox is full.");
+        }
+        else this.sys(me, "Moderator commands: /mute name minutes, /unmute name, /remove name, /reports, /bugs, /addmod name, /compensate name item amount [gold] [reason]");
         return;
       }
 

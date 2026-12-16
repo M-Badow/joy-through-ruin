@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.11.1**
+**Current version: v0.11.2**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.11.2 | [versions/v0.11.2](versions/v0.11.2/) | Inventory, banking and rewards: bank tabs, placeholders, filters, sorting, presets, item comparisons, reward inbox |
 | v0.11.1 | [versions/v0.11.1](versions/v0.11.1/) | Skills and economy: rare finds, endgame crafting, +10 enhancement, reforging, feasts, elixirs, skill capes, bank expansion |
 | v0.11.0 | [versions/v0.11.0](versions/v0.11.0/) | Reworked classes and action bars, individual equipment records, rarity |
 | v0.10.0 | [versions/v0.10.0](versions/v0.10.0/) | Private dungeons, threat and tanking, healing and support, party tools, dungeon finder |
@@ -42,9 +43,19 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`).
 
 ## Changelog
+
+### v0.11.2
+- **Bank tabs:** up to eight tabs that you can add, rename and remove. Items you deposit while a tab is open go into it, and any item can be moved to another tab. "All" shows everything.
+- **Placeholders:** with placeholders on, taking the last one of an item out leaves a greyed placeholder that keeps its place in its tab and uses no bank slot. You can release them one at a time or all at once.
+- **Search, filters and sorting:** search the bag and bank, show one category (gear, materials, food and potions, runes and bombs, seeds, other) and sort by name, type, value, amount or level.
+- **Deposit and withdraw 1, 5, 10, X or All.** X is an amount you set. Locked items stay in the bag. "Deposit worn equipment" stores everything you are wearing.
+- **Equipment presets:** four named presets per class. "Equip" puts a preset back on, taking missing pieces from the bag or, at the chest, from the bank.
+- **Item comparisons:** every gear tooltip shows the copy's real power, armour and health (enhancement, gem and enchantment included) and the difference from what you are wearing in that slot.
+- **Reward inbox:** rewards that fit neither the bag nor the bank now go to a reward inbox instead of over-filling the bank or being left behind. This covers market purchases, refunds and expired listings, trades, quest rewards, dungeon chests and moderator compensation (`/compensate`). When you are logged in, the inbox is kept on the world server. Overflow from a delivery is moved there in the same server write that completes the delivery, and a claim is paid exactly once. A badge on the bag button shows how many rewards are waiting. Market purchases no longer need bag room.
+- Saves move to version 14 automatically; nothing is removed.
 
 ### v0.11.1
 - **Rare finds:** mining, woodcutting, fishing, herbalism and hunting can turn up a rare material from level 18, a better one from 33 and an endgame one from 48 (Ascendant shards, Elderheart wood, Abyssal roe, Starbloom, Wyrm sinew). Harvests can give honeycomb from Farming 18.

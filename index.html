@@ -19,6 +19,8 @@ h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#ibxn{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#d8463b;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;padding:0 4px;pointer-events:none;box-shadow:0 0 0 2px #10182c}#bagb{position:relative}
+.btabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.btabs .btn{padding:4px 9px}.bph{opacity:.45}
 </style>
 </head>
 <body>
@@ -249,7 +251,7 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
   <div id="prompt" hidden></div>
   <div id="bar"></div><div id="abtip" role="tooltip" hidden></div>
   <div id="xpb"><i></i><span></span></div>
-  <div id="menu"><button class="ib" id="bagb" title="Bag (I)" aria-label="Bag"><svg viewBox="0 0 32 32"><path d="M11 9c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#e3c27a" stroke-width="2"/><path d="M7 11h18l2 15c0 2-1 3-3 3H8c-2 0-3-1-3-3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6"/><path d="M11 15h10" stroke="#e3c27a" stroke-width="1.6"/></svg><kbd>I</kbd></button><button class="ib" id="skb" title="Skills (K)" aria-label="Skills"><svg viewBox="0 0 32 32"><path d="M16 3l3.6 8.2 8.9.8-6.8 5.9 2 8.7L16 22l-7.7 4.6 2-8.7-6.8-5.9 8.9-.8z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/></svg><kbd>K</kbd></button><button class="ib" data-open="quests" title="Quest log (L)" aria-label="Quest log"><svg viewBox="0 0 32 32"><path d="M6 6h9c1 0 1 1 1 1v20s0-1-1-1H6z M26 6h-9c-1 0-1 1-1 1v20s0-1 1-1h9z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 11h4M9 15h4M19 11h4M19 15h4" stroke="#e3c27a" stroke-width="1.3"/></svg><kbd>L</kbd></button><button class="ib" data-open="map" title="World map (M)" aria-label="Map"><svg viewBox="0 0 32 32"><path d="M4 8l7-3 10 3 7-3v19l-7 3-10-3-7 3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 5v19M21 8v19" stroke="#e3c27a" stroke-width="1.3"/><path d="M13 15l3 3m0-3l-3 3" stroke="#ff8a3d" stroke-width="1.6"/></svg><kbd>M</kbd></button><button class="ib" id="moreb" title="More" aria-label="More"><svg viewBox="0 0 32 32"><circle cx="8" cy="16" r="2.6" fill="#e3c27a"/><circle cx="16" cy="16" r="2.6" fill="#e3c27a"/><circle cx="24" cy="16" r="2.6" fill="#e3c27a"/></svg><kbd>···</kbd></button>
+  <div id="menu"><button class="ib" id="bagb" title="Bag (I)" aria-label="Bag"><svg viewBox="0 0 32 32"><path d="M11 9c0-3 2-5 5-5s5 2 5 5" fill="none" stroke="#e3c27a" stroke-width="2"/><path d="M7 11h18l2 15c0 2-1 3-3 3H8c-2 0-3-1-3-3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6"/><path d="M11 15h10" stroke="#e3c27a" stroke-width="1.6"/></svg><kbd>I</kbd><span id="ibxn" hidden></span></button><button class="ib" id="skb" title="Skills (K)" aria-label="Skills"><svg viewBox="0 0 32 32"><path d="M16 3l3.6 8.2 8.9.8-6.8 5.9 2 8.7L16 22l-7.7 4.6 2-8.7-6.8-5.9 8.9-.8z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/></svg><kbd>K</kbd></button><button class="ib" data-open="quests" title="Quest log (L)" aria-label="Quest log"><svg viewBox="0 0 32 32"><path d="M6 6h9c1 0 1 1 1 1v20s0-1-1-1H6z M26 6h-9c-1 0-1 1-1 1v20s0-1 1-1h9z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 11h4M9 15h4M19 11h4M19 15h4" stroke="#e3c27a" stroke-width="1.3"/></svg><kbd>L</kbd></button><button class="ib" data-open="map" title="World map (M)" aria-label="Map"><svg viewBox="0 0 32 32"><path d="M4 8l7-3 10 3 7-3v19l-7 3-10-3-7 3z" fill="#7a5532" stroke="#e3c27a" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 5v19M21 8v19" stroke="#e3c27a" stroke-width="1.3"/><path d="M13 15l3 3m0-3l-3 3" stroke="#ff8a3d" stroke-width="1.6"/></svg><kbd>M</kbd></button><button class="ib" id="moreb" title="More" aria-label="More"><svg viewBox="0 0 32 32"><circle cx="8" cy="16" r="2.6" fill="#e3c27a"/><circle cx="16" cy="16" r="2.6" fill="#e3c27a"/><circle cx="24" cy="16" r="2.6" fill="#e3c27a"/></svg><kbd>···</kbd></button>
     <div id="more" class="orn" hidden><button data-open="tools">Tools<kbd>T</kbd></button><button id="mountb">Ride<kbd>R</kbd></button><button data-open="guild">Guild<kbd>G</kbd></button><button data-open="social">Friends<kbd>O</kbd></button><button data-open="settings">Settings<kbd>F10</kbd></button><button data-open="help">Help<kbd>H</kbd></button><button data-open="skills">Skill guide</button></div></div>
   <div id="sktab" hidden title="Open skills"></div>
   <div id="bagtab" hidden aria-label="Bag"></div>
@@ -924,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=13,GAME_V='0.11.1';
+const SAVE_V=14,GAME_V='0.11.2';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -945,6 +947,7 @@ const MIGRATIONS=[
   if(Object.values(s.cx||{}).some(v=>v>0))s.abOld=1;
   s.mods11={enh:E,sock:G,ench:N};s.enh={};s.sock={};s.ench={};if(moved)s._inst=moved}],
  [13,s=>{s.capes=s.capes||{};s.cape=s.cape||null;s.bankX=s.bankX||0;s.bf=s.bf||{}}], // v0.11.1: skill capes, bank expansion, long buffs
+ [14,s=>{s.btabs=s.btabs||[{n:'Main'}];s.btab=s.btab||{};s.bph=s.bph||{};s.ibxL=s.ibxL||[];s.ovf=s.ovf||{};s.presets=s.presets||{};s.presetN=s.presetN||{}}], // v0.11.2: bank tabs, placeholders, reward inbox, presets
 ]; // v0.9.6: achievements, boss kills, collections, heroic toggle // v0.9.6: enhancements, sockets, commissions (existing enchantments untouched)
 function migrate(s){s.got=s.got||{};s.cx=s.cx||{};s.sx=s.sx||{};s.inv=s.inv||{};for(const c in CLASSES)s.cx[c]=+s.cx[c]||0;for(const k in SKILLS)s.sx[k]=+s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
@@ -989,7 +992,7 @@ let cloudQ=Promise.resolve(true);
 function cloudPut(force,now){if(KICKED||!ONLINE||!TOKEN||!USER||!S)return Promise.resolve(false);
  if(cloudBusy&&!now){cloudDirty=true;if(!force)return Promise.resolve(false);return cloudQ.then(()=>cloudPut(true))}
  cloudDirty=false;let snap=JSON.stringify(S);if(snap===lastUp&&!force)return Promise.resolve(true);
- S.sq=(S.sq||0)+1;snap=JSON.stringify(S);const trdSnap=(S.trd||[]).slice();cloudBusy=true;
+ S.sq=(S.sq||0)+1;snap=JSON.stringify(S);const trdSnap=(S.trd||[]).slice();IBXSNAP=(S.ibxL||[]).map(e=>e.iid);cloudBusy=true;
  SV.busy=true;const claimed=CLAIM,body=JSON.stringify({id:USER.id,username:USER.user_metadata.username,data:claimed?Object.assign({},S,{claim:'1'}):S,updated_at:new Date().toISOString()});
  return cloudQ=fetch(SB_URL+'/rest/v1/players?on_conflict=id',{method:'POST',keepalive:!!now&&body.length<60000,headers:{apikey:SB_KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body})
   .then(async r=>{if(r.ok){SV.ok=Date.now();SV.err='';SV.tries=0}if(!r.ok){const tx=await r.text().catch(()=>'');const mm=tx.match(/jtr_rejected: ([^"]+)/);if(mm&&/signed in elsewhere/.test(mm[1])){kicked();return false}
@@ -1206,12 +1209,12 @@ function partyUI(){const el=$('#party');if(!PARTY.m.length){el.hidden=true;el.in
  el.querySelectorAll('[data-mm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();memberMenu(b.dataset.mm,r.right+6,r.top)});
  el.querySelectorAll('[data-pf]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-rez],[data-mm]'))return;const id=e.dataset.pf;if(id==='me'){P.target=null;P.attacking=false}else{const r=MPL[id];if(r&&r.g){P.target=r;P.attacking=false}}partyUI()});
  el.querySelectorAll('[data-rez]').forEach(b=>b.onclick=()=>resurrect(b.dataset.rez))}
-function tradeCheck(give,get){give=give||{items:{},gold:0};get=get||{items:{},gold:0};
+function tradeCheck(give,get,mk){give=give||{items:{},gold:0};get=get||{items:{},gold:0};
  for(const id in give.items){if(!ITEMS[id])return 'an offered item is unknown';if(have(id)<give.items[id])return `you no longer have ${give.items[id]} ${ITEMS[id].n} in your bag`}
  if((give.gold||0)>S.gold)return 'you no longer have that much gold';
  for(const id in Object.assign({},give.items,get.items))if(giftOnly(id))return `${ITEMS[id].n} is a quest reward and cannot change hands`;
  const after={...S.inv};for(const id in give.items)after[id]=(after[id]||0)-give.items[id];for(const id in get.items)if(ITEMS[id])after[id]=(after[id]||0)+get.items[id];
- if(slotsOf(after)>Math.max(BAG,bagUsed()))return 'your bag is too full for what you would receive';return ''}
+ if(!mk&&slotsOf(after)>Math.max(BAG,bagUsed()))return 'your bag is too full for what you would receive';return ''}
 function tradeOk(){if(!TR)return;const w=tradeCheck(TR.mine,TR.theirs);if(w){msg(`You can't accept yet: ${w}.`,'#ff9a8a');return}mpSend({t:'tok'})}
 /* v0.9.14: what a player offers is set aside from the moment they confirm until the delivery arrives (or 15 s pass),
    so it cannot be eaten, sold, crafted, equipped or spent in between (no duplication) */
@@ -1223,12 +1226,14 @@ function txHold(id,n,gold){if(!RESV)return false;if(Date.now()>RESV.until){RESV=
 const txHoldAll=inp=>Object.entries(inp||{}).some(([k,v])=>txHold(k,v));
 function tradeCommit(m){const w=tradeCheck(m.give,m.get);if(w){mpSend({t:'tcfail',tid:m.tid,why:/bag is too full/.test(w)?`${S.name}'s bag is too full`:`${S.name} no longer has everything they offered`});msg(`The trade could not finish: ${w}.`,'#ff9a8a');return}resvSet(m.give);mpSend({t:'tcok',tid:m.tid})}
 const PENDACK=new Set();let SAVEDTRD=new Set();
-function ackWhenSaved(tid){if(!tid)return;if(SAVEDTRD.has(tid)||!ONLINE){mpSend({t:'tack',tid});return}PENDACK.add(tid);save();cloudPut(true)}
-function flushAcks(saved){SAVEDTRD=new Set(saved);for(const t of[...PENDACK])if(SAVEDTRD.has(t)){mpSend({t:'tack',tid:t});PENDACK.delete(t)}}
+function tackSend(tid){const o=S&&S.ovf&&S.ovf[tid];mpSend(o?{t:'tack',tid,ovf:o}:{t:'tack',tid})}
+function ackWhenSaved(tid){if(!tid)return;if(SAVEDTRD.has(tid)||!ONLINE){tackSend(tid);return}PENDACK.add(tid);save();cloudPut(true)}
+function flushAcks(saved){SAVEDTRD=new Set(saved);for(const t of[...PENDACK])if(SAVEDTRD.has(t)){tackSend(t);PENDACK.delete(t)}ibxUpload(false)}
 function tradeDone(m){S.trd=S.trd||[];if(m.tid&&S.trd.includes(m.tid)){ackWhenSaved(m.tid);return}RESV=null;
  const g=m.give||{items:{},gold:0},r=m.get||{items:{},gold:0};if(!m.mk||Object.keys(g.items).length||g.gold>500)backupSave(S,m.mk?'before market '+m.mk:'before trade with '+m.n);
  for(const id in g.items)if(ITEMS[id])takeItem(id,Math.min(haveAll(id),g.items[id]));S.gold=Math.max(0,S.gold-Math.min(S.gold,g.gold||0));
- for(const id in r.items)if(ITEMS[id])addItem(id,r.items[id]);S.gold+=r.gold||0;
+ const ov={};for(const id in r.items)if(ITEMS[id]){const n=r.items[id],room=ITEMS[id].t==='mount'?n:Math.min(n,bagRoom(id)+(bankFits(id)?1e9:0));if(room>0)addItem(id,room);if(n-room>0)ov[id]=n-room}S.gold+=r.gold||0;
+ if(Object.keys(ov).length&&m.tid){S.ovf=S.ovf||{};S.ovf[m.tid]=ov;toast('Reward inbox');msg(`Your bag and bank are full, so ${ibxWhat({items:ov})} went to your reward inbox.`,'#ffb36b')}
  if(m.rc&&m.rc.s){S.rcpt=(S.rcpt||[]).filter(x=>x.t!==m.rc.t);S.rcpt.push(m.rc);while(S.rcpt.length>100)S.rcpt.shift()}
  if(m.tid){S.trd.push(m.tid);while(S.trd.length>100)S.trd.shift()}
  const got=[...Object.keys(r.items).filter(id=>ITEMS[id]).map(id=>`${r.items[id]>1?r.items[id]+' ':''}${ITEMS[id].n}`),r.gold?r.gold+' gold':''].filter(Boolean).join(', ');
@@ -1239,9 +1244,9 @@ let MKP=null,MKT=0,MKF={id:'',n:1,p:0,o:''};
 const mkTradeable=id=>!!ITEMS[id]&&!isBound(id)&&!HIDE.has(id)&&ITEMS[id].t!=='quest'&&ITEMS[id].t!=='mount'&&!ITEMS[id].u&&!giftOnly(id);
 function mkAsk(){if(!mpOn)return;const t=performance.now();if(t-MKT<400)return;MKT=t;mpSend({t:'mopen'})}
 function mkCommit(m){let w='';if(!mkTradeable(m.id))w='that item cannot be traded';else if((m.k==='list'||m.k==='fill')&&isLocked(m.id))w=`${ITEMS[m.id].n} is locked in your bag`;
- w=w||tradeCheck(m.give,m.get);if(w){mpSend({t:'mcfail',cid:m.cid,why:w});msg(`The market action could not finish: ${w}.`,'#ff9a8a');return}resvSet(m.give);mpSend({t:'mcok',cid:m.cid})}
+ w=w||tradeCheck(m.give,m.get,1);if(w){mpSend({t:'mcfail',cid:m.cid,why:w});msg(`The market action could not finish: ${w}.`,'#ff9a8a');return}resvSet(m.give);mpSend({t:'mcok',cid:m.cid})}
 function mkNote(m,got){const it=ITEMS[m.id]?ITEMS[m.id].n:'items',q=m.q>1?m.q+' × ':'';return({list:`Listed ${q}${it} on the Ember Exchange.`,ord:`Buy order placed for ${q}${it}. The gold is held until it fills or you cancel.`,buy:`Bought ${q}${it} from ${m.n}.`,sold:`${m.n} bought ${q}${it} from your listing. You received ${got}.`,
- fill:`Sold ${q}${it} to ${m.n}'s buy order for ${got}.`,ofilled:`${m.n} filled your buy order: ${q}${it}.`,cancel:`Listing cancelled. ${got} returned to you.`,ocancel:`Buy order cancelled. ${got} returned to you.`,expired:`Your listing expired. ${got} returned to you.`,oexpired:`Your buy order expired. ${got} returned to you.`}[m.mk]||`Market: ${got}.`)}
+ fill:`Sold ${q}${it} to ${m.n}'s buy order for ${got}.`,ofilled:`${m.n} filled your buy order: ${q}${it}.`,cancel:`Listing cancelled. ${got} returned to you.`,ocancel:`Buy order cancelled. ${got} returned to you.`,expired:`Your listing expired. ${got} returned to you.`,oexpired:`Your buy order expired. ${got} returned to you.`,inbox:`Claimed from your reward inbox: ${got}.`}[m.mk]||`Market: ${got}.`)}
 function mkSend(t,o){if(!mpOn){msg('The player market needs you to be online.','#ff9a8a');return}mpSend(Object.assign({t},o))}
 function mkPlayersH(){if(!mpOn)return'<p class="m">The player market works when you are signed in and online. Offline, the bot market on the Buy tab is still open.</p>';
  if(!MKP){mkAsk();return'<p class="m">Loading the market…</p>'}const ago=t=>{const h=Math.max(0,(MKP.life-(Date.now()-t))/36e5);return h>=1?Math.floor(h)+' h left':'under 1 h left'},tx=Math.round(MKP.tax*100),q=BQ.toLowerCase();
@@ -1339,6 +1344,9 @@ function mpMsg(m){
  else if(m.t==='tclose'){RESV=null;if(TR){TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}msg(m.why||'Trade closed.','#ff9a8a')}
  else if(m.t==='daily'){if(m.k==='bty'){if(m.ok)payBounty(m.day,m.now);else{S.bty=m.day;dialog([['kaela','You have had today’s bounty. Hrimnir needs time to grow a new heart.']])}}}
  else if(m.t==='tdone')tradeDone(m)
+ else if(m.t==='ibx'){IBX=Array.isArray(m.l)?m.l:[];IBXC.clear();ibxBadge();if(panelKind==='inbox'||panelKind==='bank')refreshPanel();if(m.init){for(const t in (S&&S.ovf)||{})if(!PENDACK.has(t))tackSend(t);ibxUpload(true)}if(m.nw)toast('Reward inbox')}
+ else if(m.t==='tackd'){if(S&&S.ovf&&S.ovf[m.tid]){delete S.ovf[m.tid];save()}}
+ else if(m.t==='iputd'){if(S){S.ibxL=(S.ibxL||[]).filter(e=>e.iid!==m.iid);save();ibxBadge();if(panelKind==='inbox')refreshPanel()}}
  else if(m.t==='tcommit')tradeCommit(m)
  else if(m.t==='mcommit')mkCommit(m)
  else if(m.t==='mstate'){MKP=m;if(panelKind==='market'&&mkTab==='pl')refreshPanel()}
@@ -1397,6 +1405,8 @@ function chatCmd(t){const m=t.match(/^\/(\w+)\s*(.*)$/);if(!m)return mpSend({t:'
  if(c==='unblock'){const b=SOC.bl.find(x=>x.n.toLowerCase()===rest.toLowerCase());return b?mpSend({t:'brem',id:b.id}):msg('Nobody with that name is on your block list.','#ff9a8a')}
  if(c==='report')return rest?openPanel('report',{to:rest,n:rest}):msg('Use /report name','#ff9a8a');
  if(c==='bug')return openPanel('bug');
+ if(c==='compensate'&&SOC.mod){const mm=rest.match(/^(\S+)\s+(\S+)\s*(\d+)?\s*(\d+)?\s*(.*)$/);if(!mm||(!ITEMS[mm[2]]&&mm[2]!=='gold'))return msg('Use /compensate name item_id amount [gold] [reason], or /compensate name gold amount','#ff9a8a');
+   return mpSend(mm[2]==='gold'?{t:'mod',cmd:'comp',to:mm[1],items:{},gold:+mm[3]||0,why:mm[5]||''}:{t:'mod',cmd:'comp',to:mm[1],items:{[mm[2]]:+mm[3]||1},gold:+mm[4]||0,why:mm[5]||''})}
  if(['mute','unmute','remove','reports','bugs','addmod','mod'].includes(c)&&SOC.mod){const mm=rest.match(/^(\S+)?\s*(\d+)?/);return mpSend({t:'mod',cmd:c==='remove'?'kick':c,to:mm[1]||'',mins:+mm[2]||30})}
  if(c==='who'){const n=Object.values(MPL).map(r=>r.name);return msg(n.length?'Online: '+n.join(', '):'No other real players online.','#9fe0a0')}
  msg('Chat commands: /p party · /g guild · /w name whisper · /r reply · /invite name · /leave · /kick name · /trade name · /duel name · /ginvite name · /gleave · /who','#9fe0a0')}
@@ -2375,10 +2385,10 @@ const bagRoom=id=>freeSlot(id)?1e9:stacks(id)?(have(id)>0||bagUsed()<BAG?1e9:0):
 const bagFree=(id,n=1)=>bagRoom(id)>=n;
 // the bank holds bankSlots() different items; each stack takes one slot however large it is
 const BANK_BASE=120,bankSlots=()=>BANK_BASE+((S&&S.bankX)||0)*20+(S&&S.house>=7?40:0),bankUsed=()=>Object.keys(S.bank).filter(k=>S.bank[k]>0).length,bankFits=id=>(S.bank[id]||0)>0||bankUsed()<bankSlots();
-function addItem(id,n=1){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};S.col[id]=1}if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
+function addItem(id,n=1,src){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};S.col[id]=1}if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
  const fit=Math.min(n,bagRoom(id));if(fit<n){const rest=n-fit;
   if(bankFits(id)){S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to your bank.`,'#ffb36b')}
-  else{S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full and your bank is over its ${bankSlots()} slots, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to the bank anyway. Make room there before depositing anything new.`,'#ffb36b')}
+  else ibxAdd(src===true?'Quest reward':src||'Item',{[id]:rest});
   if(!fit){qEvent('get',id,n);refreshPanel();return}n=fit}
  invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
 const have=id=>S.inv[id]||0;
@@ -2412,11 +2422,11 @@ function stepText(q,st){const s=S.q[q.id],n=st.n||1;let t=st.txt;if(st.t==='get'
 function rewardText(q){const r=q.rw,p=[];if(r.g)p.push(`${r.g} gold`);for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat':SKILLS[k]} xp`);(r.it||[]).forEach(([i])=>p.push(qn(i)));
  if(r.choice)p.push(`your choice of ${r.choice.length} unique ${r.choice.every(i=>ITEMS[i].t==='weapon')?'weapons':'items'}`);(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p.join(' · ')}
 function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.q[id]={st:'active',step:0,p:0};S.trk=id;sfx('quest');toast(`Quest started: ${q.n}`);msg(`Quest started: ${q.n}`,'#ffd166');msg(q.steps[0].txt);checkGoto();setTimeout(qCarry,0);tracker();save();refreshPanel()}
-function advance(q){const s=S.q[q.id],st=q.steps[s.step];(st.give||[]).forEach(([i,n])=>addItem(i,n));(st.unlock||[]).forEach(f=>{if(!S.flags[f]){S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')}});if(st.unlock)updateFlagsWorld();if(st.cs)setTimeout(()=>playCS(st.cs),50);s.step++;s.p=0;
+function advance(q){const s=S.q[q.id],st=q.steps[s.step];(st.give||[]).forEach(([i,n])=>addItem(i,n,true));(st.unlock||[]).forEach(f=>{if(!S.flags[f]){S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')}});if(st.unlock)updateFlagsWorld();if(st.cs)setTimeout(()=>playCS(st.cs),50);s.step++;s.p=0;
  if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
  else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto();setTimeout(qCarry,0)}tracker();save();refreshPanel()}
 function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
- for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n,true));if(rw.cls&&rw.cls[S.cls])addItem(rw.cls[S.cls],1,true);if(pick)addItem(pick,1);
+ for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n,true));if(rw.cls&&rw.cls[S.cls])addItem(rw.cls[S.cls],1,true);if(pick)addItem(pick,1,true);
  (rw.unlock||[]).forEach(f=>{if(!S.flags[f])msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a');S.flags[f]=1});updateFlagsWorld();
  toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n} (+${q.qp} quest point${q.qp>1?'s':''})`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');setTimeout(()=>{if(!CS&&!DLG)openPanel('qdone',q.id)},CS?100:300);
  tracker();save();if(panelKind==='reward')openPanel('quests');else refreshPanel()}
@@ -2563,7 +2573,7 @@ setInterval(()=>{if(state!=='play'||!S||typeof S.tut!=='number'||CS)return;if(!t
 function buffsUI(){const el=$('#buffs');if(!el)return;const b=[];const t=v=>Math.ceil(v)+'s';
  if(P.might>0)b.push(['💪','Elixir of might: +20% damage',t(P.might)]);if(P.stone>0)b.push(['🪨','Stoneskin: +50% armour',t(P.stone)]);if(P.wall>0)b.push(['🛡','Shield Wall: half damage',t(P.wall)]);
  if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.hot)b.push(['💚','Renew: healing over time',t(P.hot.t)]);if(P.avT>T)b.push(['⚔','Avatar of War: +30% damage, -30% damage taken',t(P.avT-T)]);if(P.fadeT>T)b.push(['👻','Fade: -30% damage taken',t(P.fadeT-T)]);if(P.wrathT>T)b.push(['🐗','Bestial Wrath: companion deals double damage',t(P.wrathT-T)]);if(P.crits>0)b.push(['🗡','Shadow Dance: '+P.crits+' critical strikes','']);for(const k in P.deb||{})b.push([DEBN[k][0],DEBN[k][1]+' (cure: Purify or a healing draught)',t(P.deb[k].t)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
- if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);for(const k in BFD)if(bfOn(k)){const l=bfLeft(k);b.push([BFD[k][0],BFD[k][1],l>90?Math.ceil(l/60)+'m':t(l)])}const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
+ ibxBadge();if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);for(const k in BFD)if(bfOn(k)){const l=bfLeft(k);b.push([BFD[k][0],BFD[k][1],l>90?Math.ceil(l/60)+'m':t(l)])}const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
  el.innerHTML=b.map(x=>`<div class="bf" title="${x[1]}" aria-label="${x[1]}">${x[0]}<i>${x[2]}</i></div>`).join('')}
 let hpRT=null,hpCam=null,hpBuf=null,hpImg=null,hpFig=null,hpKey='';
 function heroPreview(){const cv=$('#hpv');if(!cv||!S)return;const ctx=cv.getContext('2d'),W=150,H=190,key=S.cls+lkStr(S.look)+Object.values(S.eq).join();
@@ -2982,6 +2992,7 @@ function dropLoot(x,z,items,gold){
  const L={kind:'loot',x,z,r:2.6,items,gold,g,beam,t:120,q};L.label=`Loot ${lootList(L)}`;L.act=()=>lootPile(L);LOOT.push(L);pickable(g,L);
 }
 function lootPile(L){if(!LOOT.includes(L)||P.dead)return;sfx('loot');const left=[];for(const[id,n]of L.items){const f=Math.min(n,bagRoom(id));if(f>0)addItem(id,f);if(n-f>0)left.push([id,n-f])}
+ if(left.length&&inDungeon(L.x)){ibxAdd('Dungeon reward',Object.fromEntries(left));left.length=0}
  if(left.length){if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot');L.gold=0}L.items=left;msg(`Your bag is full (${BAG} slots). Visit the bank chest in Ashford, or drop something, to pick up the rest.`,'#ff9a8a');save();refreshPanel();return}
  if(L.gold){S.gold+=L.gold;floatText(L.x,gy(L.x,L.z)+1.2,L.z,`+${L.gold} gold`,'loot')}
  msg(`Looted ${lootList(L)}.`,'#ffd166');fxRing(L.x,L.z,1.2,0xffd166,.35);removeLoot(L);save();refreshPanel()}
@@ -3116,10 +3127,10 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster','52% faster','60% faster'][it.tier]}`:''}`);
  if(it.t==='mount')s.push(`Mount · ${Math.round((it.spd-1)*100)}% faster travel · needs level ${it.req} · press R to ride · kept in your stable, not your bag`);
  if(it.t==='seed')s.push(`Plant at the farm east of the village · Farming ${it.req} · grows in ${it.grow} seconds`);
- if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);return s.join(' · ')}
+ if(it.t==='quest')s.push('Quest item');if(it.u)s.push('Unique');if(it.xpb)s.push(`+10% ${SKILLS[it.xpb]} experience`);if(it.t==='mat')s.push('Crafting material');if(it.t==='junk')s.push('Sell it at the Ember Exchange');if(it.leg)s.push('Legendary');s.push(`Trader value ${price(id)} gold`);const cmp=gearCmp(id);if(cmp)s.push(cmp);return s.join(' · ')}
 function openPanel(k,a){sfx('click');{const m=$('#more');if(m&&!m.hidden){m.hidden=true;$('#moreb').classList.remove('on')}}panelKind=k;panelArg=a;$('#panel').hidden=false;refreshPanel()}
 function closePanel(){if(panelKind==='trade'&&TR)mpSend({t:'tcancel'});panelKind=null;$('#panel').hidden=true}
-function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;{const bq=$('#bq');if(bq){bq.oninput=e=>{BQ=e.target.value;const p0=bq.selectionStart;refreshPanel();const n=$('#bq');n.focus();n.setSelectionRange(p0,p0)}}}{const mi=$('#mkid');if(mi){const keep=()=>{MKF.id=mi.value;MKF.n=+$('#mkn').value||1;MKF.p=+$('#mkp').value||0;MKF.o=$('#mko').value};mi.onchange=()=>{keep();if(mi.value&&!MKF.p){$('#mkp').value=ITEMS[mi.value].v;MKF.p=ITEMS[mi.value].v}};['#mkn','#mkp','#mko'].forEach(q=>$(q).onchange=keep)}}if(panelKind==='hero')heroPreview();
+function refreshPanel(){if(!panelKind||!S)return;const[t,h]=render[panelKind](panelArg);$('#ptitle').textContent=t;const pc=$('#pc'),st=pc.scrollTop;pc.innerHTML=h;pc.scrollTop=st;{const bq=$('#bq');if(bq){bq.oninput=e=>{BQ=e.target.value;const p0=bq.selectionStart;refreshPanel();const n=$('#bq');n.focus();n.setSelectionRange(p0,p0)}}}{const bx=$('#bxn');if(bx)bx.onchange=()=>{BXN=Math.max(1,Math.min(100000,Math.floor(+bx.value)||1));refreshPanel()};pc.querySelectorAll('select.btmv').forEach(el=>el.onchange=()=>{const t=+el.value;if(t>0)S.btab[el.dataset.id]=t;else delete S.btab[el.dataset.id];save();refreshPanel()})}{const mi=$('#mkid');if(mi){const keep=()=>{MKF.id=mi.value;MKF.n=+$('#mkn').value||1;MKF.p=+$('#mkp').value||0;MKF.o=$('#mko').value};mi.onchange=()=>{keep();if(mi.value&&!MKF.p){$('#mkp').value=ITEMS[mi.value].v;MKF.p=ITEMS[mi.value].v}};['#mkn','#mkp','#mko'].forEach(q=>$(q).onchange=keep)}}if(panelKind==='hero')heroPreview();
  if(panelKind==='map'){mapBind();drawMap();document.querySelectorAll('[data-lay]').forEach(cb=>cb.onchange=()=>{MAPV.lay[cb.dataset.lay]=cb.checked?1:0;drawMap()})}
  const ou=$('#opui');if(ou){ou.oninput=e=>{OPT.ui=+e.target.value;$('#opuiv').textContent=Math.round(OPT.ui*100)+'%';optSave()};$('#oppl').onchange=e=>{OPT.plates=e.target.value;optSave()};$('#opch').onchange=e=>{OPT.chat=e.target.value;optSave()};$('#oprf').onchange=e=>{OPT.roofs=e.target.value;optSave();fadeTick()};$('#opmm').onchange=e=>{OPT.mmrot=e.target.value==='1';optSave()};$('#opxp').onchange=e=>{OPT.xpdrop=e.target.value==='1';optSave()};$('#opgx').onchange=e=>{OPT.gfx=e.target.value;optSave();gfxApply()};$('#opperf').onchange=e=>{OPT.perf=e.target.checked;optSave();if(!OPT.perf)$('#perf').hidden=true}}
  const ao=$('#auon');if(ao){ao.onchange=()=>{AU.vol.on=ao.checked;auWake();auApply()};$('#aum').oninput=e=>{AU.vol.m=+e.target.value;auWake();auApply()};$('#aus').oninput=e=>{AU.vol.s=+e.target.value;auWake();auApply();sfx('click')}}}
@@ -3150,15 +3161,28 @@ const render={
    if(inP&&lead&&dunKey()&&PARTY.m.length<3)h+=` <button class="btn alt" data-act="lfgrepl">Find a replacement for this dungeon</button>`}
   if(S.lfgRet)h+=`<hr><p class="m">The finder can take you back to where you were before the dungeon.</p><button class="btn alt" data-act="lfgback">Teleport back</button>`;
   return['Dungeon finder',h]},
- bank(){const near=nearBank(),q=(BQ||'').toLowerCase(),srt=o=>Object.keys(o).filter(k=>o[k]>0&&ITEMS[k]&&(!q||ITEMS[k].n.toLowerCase().includes(q))).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n)),inv=srt(S.inv),bk=srt(S.bank);
-  const row=(id,n,btns)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id].n)}</span>${btns}</div>`;
+ bank(){const near=nearBank(),q=(BQ||'').toLowerCase(),inv=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]&&(!q||ITEMS[k].n.toLowerCase().includes(q))).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n)),bk=bankList();
+  S.btabs=S.btabs&&S.btabs.length?S.btabs:[{n:'Main'}];S.btab=S.btab||{};if(BT>=S.btabs.length)BT=-1;
+  const row=(id,n,btns,cls)=>`<div class="trow${cls?' '+cls:''}">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}" title="${esc(itemDesc(id))}">${n>1?n+' × ':''}${esc(ITEMS[id].n)}${isLocked(id)?' 🔒':''}</span>${btns}</div>`;
+  const tabCnt=t=>Object.keys(S.bank).filter(k=>S.bank[k]>0&&(S.btab[k]||0)===t).length,ibn=ibxCount();
+  const tabSel=id=>S.btabs.length>1?`<select class="btmv" data-id="${id}" aria-label="Bank tab for ${esc(ITEMS[id].n)}">${S.btabs.map((t,i)=>`<option value="${i}" ${(S.btab[id]||0)===i?'selected':''}>${esc(t.n)}</option>`).join('')}</select>`:'';
   return['Bank',`${near?'':'<p class="m" style="color:#ff9a8a">Walk to the bank chest inside the Bank in Ashford to deposit or withdraw. You can look from anywhere.</p>'}
-  <p class="m">Your bag has ${BAG} slots. Seeds, runes, bombs, nails and quest items stack in one slot; everything else takes one slot each. The bank holds ${bankSlots()} different items, and each kind stacks in one bank slot however many you store. Tools ride on your toolbelt and horses wait in your stable, so neither uses space.</p>
+  ${ibn?`<p class="m" style="color:#ffd166">📬 ${ibn} reward${ibn>1?'s':''} waiting in your inbox. <button class="btn alt sm" data-act="open" data-id="inbox">Open the inbox</button></p>`:''}
+  <p class="m">Your bag has ${BAG} slots. The bank holds ${bankSlots()} different items, and each kind stacks in one bank slot however many you store. Placeholders keep an item's place in its tab after you take the last one out and use no slot.</p>
   <p><input id="bq" placeholder="Search bag and bank" value="${esc(BQ||'')}" aria-label="Search bag and bank" style="width:100%"></p>
-  <div class="trow"><b>Bag ${bagUsed()} / ${BAG}</b><span style="flex:1"></span>${near&&inv.length?'<button class="btn alt" data-act="bdepall">Deposit all (keeps locked items)</button>':''}</div>
-  ${inv.map(id=>row(id,S.inv[id],near?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="1">1</button>${S.inv[id]>1?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="${S.inv[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Your bag is empty.</p>'}
+  <div class="trow"><span class="m">X amount</span><input id="bxn" type="number" min="1" max="100000" value="${BXN}" aria-label="X amount" style="width:80px"><span style="flex:1"></span>${near?`<button class="btn alt sm" data-act="bdepeq">Deposit worn equipment</button>`:''}</div>
+  <div class="trow"><b>Bag ${bagUsed()} / ${BAG}</b><span style="flex:1"></span>${near&&inv.length?'<button class="btn alt sm" data-act="bdepall">Deposit all (keeps locked items)</button>':''}</div>
+  ${inv.map(id=>row(id,S.inv[id],near&&!isLocked(id)?amtB('bdep',id,S.inv[id]):'')).join('')||'<p class="m">Your bag is empty.</p>'}
   <h3 style="margin-top:12px">Bank · ${bankUsed()} / ${bankSlots()} slots</h3>${(S.bankX||0)<BANKX_COST.length?`<p class="m">Pell can add 20 bank slots for ${BANKX_COST[S.bankX||0].toLocaleString()} gold (${BANKX_COST.length-(S.bankX||0)} expansions left). <button class="btn alt" data-act="bankx" ${S.gold>=BANKX_COST[S.bankX||0]?'':'disabled'}>Expand the bank</button></p>`:'<p class="m">Your bank is fully expanded.</p>'}
-  ${bk.map(id=>row(id,S.bank[id],near?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="1">1</button>${S.bank[id]>1?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="${S.bank[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Nothing stored yet.</p>'}
+  <div class="btabs" role="tablist" aria-label="Bank tabs">${['All',...S.btabs.map(t=>t.n)].map((n,i)=>`<button class="btn ${BT===i-1?'':'alt'} sm" role="tab" aria-selected="${BT===i-1}" data-act="btab" data-n="${i-1}">${esc(n)}${i?` <small>${tabCnt(i-1)}</small>`:''}</button>`).join('')}${S.btabs.length<8?'<button class="btn alt sm" data-act="btadd" title="Add a bank tab">+ Tab</button>':''}</div>
+  ${BT>=0?`<div class="trow"><input id="btname" maxlength="16" value="${esc(S.btabs[BT].n)}" aria-label="Tab name" style="flex:1"><button class="btn alt sm" data-act="btren">Rename</button>${BT>0?'<button class="btn alt sm" data-act="btdel">Remove tab</button>':''}</div><p class="m">Items you deposit while this tab is open are stored in it.</p>`:''}
+  <div class="btabs"><span class="m">Show</span>${Object.entries(BCAT).map(([k,n])=>`<button class="btn ${(BF||'all')===k?'':'alt'} sm" data-act="bflt" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="btabs"><span class="m">Sort by</span>${Object.entries(BSORT).map(([k,n])=>`<button class="btn ${(S.bsort||'name')===k?'':'alt'} sm" data-act="bsrt" data-id="${k}">${n}</button>`).join('')}
+   <span style="flex:1"></span><button class="btn alt sm" data-act="bphtog" aria-pressed="${!!S.bphOn}">Placeholders: ${S.bphOn?'on':'off'}</button>${Object.keys(S.bph||{}).length?'<button class="btn alt sm" data-act="bphclr">Release all placeholders</button>':''}</div>
+  ${bk.map(id=>(S.bank[id]||0)>0?row(id,S.bank[id],(near?amtB('bwd',id,S.bank[id]):'')+tabSel(id)):row(id,0,`<small class="m">placeholder</small>${tabSel(id)}<button class="btn alt sm" data-act="bphrel" data-id="${id}">Release</button>`,'bph')).join('')||`<p class="m">${BT>=0||BF&&BF!=='all'||q?'Nothing here matches.':'Nothing stored yet.'}</p>`}
+  <h3 style="margin-top:12px">Equipment presets · ${CLASSES[S.cls].n}</h3><p class="m">Save what you are wearing, then put it all back on in one click. Missing pieces are taken from your bag, or from the bank when you stand at the chest.</p>
+  ${[0,1,2,3].map(i=>{const k=S.cls+'|'+i,p=(S.presets||{})[k],nm=(S.presetN||{})[k]||'Preset '+(i+1);return `<div class="trow"><span class="pn" style="flex:1;min-width:0">${esc(nm)}${p?`<br><small class="m">${Object.values(p).filter(x=>ITEMS[x]).map(x=>esc(ITEMS[x].n)).join(', ')||'empty'}</small>`:'<br><small class="m">not saved</small>'}</span><button class="btn alt sm" data-act="pset" data-n="${i}">Save current</button>${p?`<button class="btn sm" data-act="pload" data-n="${i}">Equip</button><button class="btn alt sm" data-act="pdel" data-n="${i}">Clear</button>`:''}</div>`}).join('')}
+  <div class="trow"><input id="pnm" maxlength="20" placeholder="Name for the next preset you save" aria-label="Preset name" style="flex:1"></div>
   <h3 style="margin-top:12px">Stable</h3>${Object.keys(S.mounts).length?Object.keys(S.mounts).map(id=>row(id,1,`<span class="m">${clsLvl()>=ITEMS[id].req?'Press R to ride':'Needs level '+ITEMS[id].req}</span>`)).join(''):'<p class="m">No horses yet. Pell the Trader sells them.</p>'}`]},
  pet(){if(S.cls!=='ranger')return['Companion','<p class="m">Animal companions fight beside Rangers and train Summoning. Attune to the Ranger class at the Ember Shrine to call one.</p>'];
   const L=clsLvl();return['Companion',`<p class="m">Your companion follows you everywhere, attacks whatever you attack, and trains your Summoning skill. It cannot be killed. Damage grows with your Ranger level and Summoning level.</p>
@@ -3199,7 +3223,7 @@ const render={
   return[esc(S.name),`<div class="herotop"><canvas id="hpv" width="150" height="190" aria-label="Your character"></canvas><div class="stats"><div><b>${clsLvl()}</b>${CLASSES[S.cls].n}${spec()?' · '+SPECS[S.cls].find(x=>x[0]===spec())[1]:''}</div><div><b>${maxHP()}</b>Health</div><div><b>${Math.round(basePow())}</b>Power</div><div><b>${Math.round(def)}</b>Armour</div><div><b>${red}%</b>Damage taken reduced</div><div><b>${S.gold}</b>Gold</div><div><b>${totalSkill()}</b>Total level</div><div><b>${qPoints()}</b>Quest points</div></div></div>${S.title?`<p class="m">Title: <b style="color:var(--gold)">${esc(S.title)}</b></p>`:''}<p><button class="btn alt" data-act="open" data-id="ach">Achievements (${ACH.filter(a=>(S.ach||{})[a[0]]).length}/${ACH.length})</button></p>${buffs.length?`<p class="m">Active: ${buffs.join(' · ')}</p>`:''}
   <h3>Equipment</h3><div class="slots">${eqs.map(([s,l])=>`<div class="slot"><b>${l}</b>${S.eq[s]?`<span style="display:flex;align-items:center;gap:8px" data-item="${S.eq[s]}">${icon(S.eq[s])}${qn(S.eq[s])}</span><button class="btn alt" style="min-height:30px;padding:3px 8px;float:right" data-act="uneq" data-id="${s}">Remove</button>`:'<span class="m">Empty</span>'}</div>`).join('')}</div>
   <h3>Toolbelt <button class="btn alt" style="min-height:30px;padding:3px 10px;font-size:12px;margin-left:6px" data-act="open" data-id="tools">Open</button></h3><div class="belt">${Object.keys(TOOLN).map(t=>S.tools[t]?`<span data-item="${S.tools[t]}">${icon(S.tools[t])}</span>`:`<span class="ic empty" title="${esc(TOOLN[t])}: missing"></span>`).join('')}</div>
-  <h3>Bag <span class="m">${bagUsed()} / ${BAG} slots</span> <button class="btn alt sm" data-act="bsort">Sort</button> <button class="btn alt sm" data-act="open" data-id="bank">Bank</button>${S.cls==='ranger'?` <button class="btn alt sm" data-act="open" data-id="pet">Companion</button>`:''}</h3>
+  <h3>Bag <span class="m">${bagUsed()} / ${BAG} slots</span> <button class="btn alt sm" data-act="bsort">Sort</button> <button class="btn alt sm" data-act="open" data-id="bank">Bank</button> <button class="btn alt sm" data-act="open" data-id="inbox">Inbox${ibxCount()?` (${ibxCount()})`:''}</button>${S.cls==='ranger'?` <button class="btn alt sm" data-act="open" data-id="pet">Companion</button>`:''}</h3>
   <div class="bag7">${cells.join('')}</div>${extra.length?`<p class="m">Quest items beyond the 28 slots: ${extra.map(k=>qn(k)).join(', ')}</p>`:''}<div id="det">${det}</div>`]},
  tools(){return['Toolbelt',`<p class="m">Tools hang on your belt, not in your bag. Every gathering and crafting skill except Cooking needs its tool. Better pickaxes, hatchets, sickles and rods gather faster. Pell the Trader sells the basic tools; better ones are crafted. Crafting or buying a better tool puts it on the belt automatically.</p>
   ${Object.keys(TOOLN).map(t=>{const id=S.tools[t],rs=RECIPES.filter(r=>ITEMS[r.id].tool===t).map(r=>`${ITEMS[r.id].n} (${SKILLS[r.sk]} ${r.lvl})`),src=[SHOP.some(k=>ITEMS[k].tool===t)?'Pell sells the basic one':'',rs.length?'Craft: '+rs.join(', '):''].filter(Boolean).join(' · ');
@@ -3396,6 +3420,46 @@ function classGuide(c){const C=CLASSES[c],x=Math.floor(S.cx[c]),l=lvlOf(x);
  const L={};Object.keys(ITEMS).forEach(i=>{const it=ITEMS[i];if(SLOT[it.t]&&it.req!=null&&(it.t!=='weapon'&&it.t!=='off'?true:usableBy(it,c)))(L[it.req]=L[it.req]||[]).push(i)});
  const gear=Object.keys(L).map(Number).sort((a,b)=>a-b).map(lv=>`<div class="gl${lv>l?' lock':''}"><span class="lv">${lv<=l?'✓ ':''}${lv}</span><div>${L[lv].map(i=>`<span style="display:inline-flex;align-items:center;margin:2px 8px 2px 0">${icon(i)}${qn(i)}</span>`).join('')}</div></div>`).join('');
  return[C.n,head+`<h3>Abilities</h3>${ab}<h3>Equipment unlocked by ${C.n} level</h3><p class="m">Weapons shown are the ones a ${C.n} can use; armour and jewellery work for every class.</p>${gear}`]}
+/* ===== v0.11.2 Phase 5: bank tools, presets, comparisons and the reward inbox ===== */
+let BT=-1,BF='all',BXN=25,IBX=[],IBXSNAP=[];const IBXC=new Set();
+const n_=b=>Math.max(0,Math.min(3,+b.dataset.n||0));
+const BCAT={all:'All',gear:'Gear',mat:'Materials',food:'Food & potions',cons:'Runes & bombs',seed:'Seeds',other:'Other'};
+const bcat=id=>{const t=ITEMS[id].t;return SLOT[t]?'gear':t==='mat'?'mat':t==='food'||t==='potion'?'food':t==='rune'||t==='bomb'?'cons':t==='seed'?'seed':'other'};
+const BSORT={name:'Name',type:'Type',value:'Value',qty:'Amount',lvl:'Level'};
+function bankList(){const q=(BQ||'').toLowerCase(),f=BF||'all',so=S.bsort||'name',tab=S.btab||{};
+ const ids=[...new Set([...Object.keys(S.bank).filter(k=>S.bank[k]>0),...Object.keys(S.bph||{})])].filter(k=>ITEMS[k]&&(BT<0||(tab[k]||0)===BT)&&(f==='all'||bcat(k)===f)&&(!q||ITEMS[k].n.toLowerCase().includes(q)));
+ const v=k=>so==='type'?ITEMS[k].t:so==='value'?-(ITEMS[k].v||0):so==='qty'?-(S.bank[k]||0):so==='lvl'?-(ITEMS[k].req||0):0;
+ return ids.sort((a,b)=>{const x=v(a),y=v(b);return x<y?-1:x>y?1:ITEMS[a].n.localeCompare(ITEMS[b].n)})}
+function bankIn(id,c){const had=(S.bank[id]||0)>0||(S.bph&&S.bph[id]);S.bank[id]=(S.bank[id]||0)+c;if(S.bph)delete S.bph[id];S.btab=S.btab||{};if(!had&&BT>0)S.btab[id]=BT}
+const amtB=(act,id,max)=>[1,5,10].filter(x=>x===1||x<max).map(x=>`<button class="btn alt sm" data-act="${act}" data-id="${id}" data-n="${x}">${x}</button>`).join('')+(BXN>1&&BXN<max&&![5,10].includes(BXN)?`<button class="btn alt sm" data-act="${act}" data-id="${id}" data-n="${BXN}" title="Your X amount">${BXN}</button>`:'')+(max>1?`<button class="btn alt sm" data-act="${act}" data-id="${id}" data-n="${max}">All</button>`:'');
+function presetLoad(i){const k=S.cls+'|'+i,p=(S.presets||{})[k];if(!p)return;const near=nearBank(),miss=[];let put=0;
+ for(const sl in p){const x=p[sl];if(!ITEMS[x]||S.eq[sl]===x)continue;
+  if(!have(x)&&near&&(S.bank[x]||0)>0&&bagRoom(x)>0){S.bank[x]--;if(S.bank[x]<=0){delete S.bank[x];if(S.bphOn){S.bph=S.bph||{};S.bph[x]=1}}invAdd(x,1)}
+  if(!have(x)){miss.push(ITEMS[x].n);continue}const before=S.eq[sl];equip(x);if(S.eq[sl]===x){put++;if(before&&near&&!isLocked(before)&&bankFits(before)&&have(before)>0){invAdd(before,-1);bankIn(before,1)}}else miss.push(ITEMS[x].n)}
+ msg(`${(S.presetN||{})[k]||'Preset '+(i+1)}: ${put} piece${put===1?'':'s'} equipped${miss.length?'. Not found or not usable: '+miss.join(', '):''}.`,miss.length?'#ffb36b':'#9fe0a0');updateLook();save();refreshPanel()}
+function gstat(id){const it=ITEMS[id];if(!it||!SLOT[it.t])return null;const e=enhF(id),g=gemOf(id);
+ return{pow:(it.t==='weapon'?Math.round(it.pow*e)+enchOf(id):Math.round((it.pow||0)*e))+(g.pow||0),def:['head','body','off'].includes(it.t)?Math.round((it.def||0)*e)+enchOf(id):0,hp:Math.round((it.hp||0)*e)+(g.hp||0)}}
+function gearCmp(id){const st=gstat(id);if(!st||!S||!S.eq)return '';const sl=SLOT[ITEMS[id].t],cur=S.eq[sl],lab={pow:'power',def:'armour',hp:'health'};
+ const own=`This copy: ${Object.keys(lab).filter(k=>st[k]).map(k=>st[k]+' '+lab[k]).join(', ')||'no bonuses'}`;
+ if(cur===id)return own+' (equipped)';if(!cur||!ITEMS[cur])return own+' · nothing equipped in that slot';
+ const c=gstat(cur),d=Object.keys(lab).map(k=>[k,st[k]-c[k]]).filter(x=>x[1]);
+ return own+` · compared with your ${ITEMS[cur].n}: ${d.length?d.map(([k,v])=>`${v>0?'+':'−'}${Math.abs(v)} ${lab[k]}`).join(', '):'the same'}`}
+/* reward inbox: online, entries live on the world server; offline (no account), in the save until claimed */
+const ibxCount=()=>(IBX||[]).length+((S&&S.ibxL)||[]).length;
+const ibxWhat=e=>[...Object.keys(e.items||{}).filter(k=>ITEMS[k]).map(k=>`${e.items[k]>1?e.items[k]+' × ':''}${ITEMS[k].n}`),e.gold?e.gold+' gold':''].filter(Boolean).join(', ')||'nothing';
+function ibxBadge(){const b=$('#ibxn');if(!b)return;const n=ibxCount(),t=n>99?'99+':String(n);if(b.textContent!==t)b.textContent=t;if(b.hidden!==!n)b.hidden=!n}
+function ibxAdd(src,items,gold){if(!S)return;S.ibxL=S.ibxL||[];const e={iid:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),src:String(src||'Reward').slice(0,24),items,gold:gold||0,ts:Date.now()};S.ibxL.push(e);
+ toast('Reward inbox');msg(`No room in your bag or bank: ${ibxWhat(e)} went to your reward inbox (${e.src}). Open it from your bag or the bank.`,'#ffb36b');ibxBadge();save();if(ONLINE&&typeof cloudPut==='function')cloudPut(true)}
+function ibxUpload(all){if(!ONLINE||!mpOn||!S)return;for(const e of S.ibxL||[])if(all||IBXSNAP.includes(e.iid))mpSend({t:'iput',iid:e.iid,src:e.src,items:e.items})}
+function ibxFits(items){for(const id in items){if(!ITEMS[id]||ITEMS[id].t==='mount')continue;if(bagRoom(id)>=items[id])continue;if(!bankFits(id))return false}return true}
+function ibxClaim(iid,quiet){const l=S.ibxL||[],e=l.find(x=>x.iid===iid);
+ if(e){if(ONLINE)return;if(!ibxFits(e.items)){if(!quiet)msg('Make room in your bag or bank first.','#ff9a8a');return}S.ibxL=l.filter(x=>x!==e);for(const k in e.items)if(ITEMS[k])addItem(k,e.items[k],e.src);S.gold+=e.gold||0;
+  msg(`Claimed from your reward inbox: ${ibxWhat(e)}.`,'#ffd166');save();ibxBadge();refreshPanel();return}
+ const v=(IBX||[]).find(x=>x.iid===iid);if(!v||!mpOn||IBXC.has(iid))return;if(!ibxFits(v.items||{})){if(!quiet)msg('Make room in your bag or bank first.','#ff9a8a');return}IBXC.add(iid);mpSend({t:'iclaim',iid})}
+render.inbox=()=>{const L=[...((S.ibxL)||[]).map(e=>Object.assign({loc:1},e)),...(IBX||[])];
+ return['Reward inbox',`<p class="m">Rewards that did not fit in your bag or bank wait here${ONLINE?', stored safely on the world server':' in your save'}: quest and dungeon rewards, market purchases, refunds and expired listings, trades and compensation. Nothing here expires. Make room, then claim them.</p>
+ ${L.some(e=>!(e.loc&&ONLINE))?'<p><button class="btn" data-act="iclaimall">Claim everything that fits</button></p>':''}
+ ${L.map(e=>`<div class="trow">${Object.keys(e.items||{}).filter(k=>ITEMS[k]).slice(0,4).map(k=>icon(k)).join('')}<span class="nm">${esc(ibxWhat(e))}<br><small class="m">${esc(e.src||'Reward')}${e.n?' · '+esc(e.n):''} · ${new Date(e.ts||Date.now()).toLocaleDateString()}</small></span>${e.loc&&ONLINE?'<small class="m">Sending to the server…</small>':IBXC.has(e.iid)?'<small class="m">Claiming…</small>':`<button class="btn alt sm" data-act="iclaim" data-id="${esc(e.iid)}" ${ibxFits(e.items||{})?'':'disabled title="No room in your bag or bank"'}>Claim</button>`}</div>`).join('')||'<p class="m">Your inbox is empty.</p>'}`]};
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A')e.preventDefault();const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
  if(a==='sbpick'){PICK=id;$('#bar').classList.add('picking');toast(TOUCH?'Now tap a slot on your action bar':'Now click a slot on your action bar');return}
@@ -3441,10 +3505,23 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
  else if(a==='tadd'||a==='trem'||a==='tgold'){if(!TR)return;const o={items:Object.assign({},TR.mine.items),gold:TR.mine.gold||0};
   if(a==='tadd'&&isBound(id)){msg(`${ITEMS[id].n} is soulbound and cannot be traded.`,'#ff9a8a');return}if(a==='tadd'&&isLocked(id)){msg(`${ITEMS[id].n} is locked. Unlock it in your bag to trade it.`,'#ff9a8a');return}if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
  else if(a==='tok')tradeOk();else if(a==='tcancel')closePanel();
+ else if(a==='btab'){BT=Math.max(-1,Math.min(+b.dataset.n,S.btabs.length-1));refreshPanel();return}
+ else if(a==='btadd'){if(S.btabs.length>=8)return;S.btabs.push({n:'Tab '+(S.btabs.length+1)});BT=S.btabs.length-1;save();refreshPanel();return}
+ else if(a==='btren'){const v=($('#btname').value||'').replace(/[<>]/g,'').trim().slice(0,16);if(v&&BT>=0){S.btabs[BT].n=v;save();refreshPanel()}return}
+ else if(a==='btdel'){if(BT<=0)return;for(const k in S.btab){if(S.btab[k]===BT)delete S.btab[k];else if(S.btab[k]>BT)S.btab[k]--}S.btabs.splice(BT,1);BT=0;save();refreshPanel();return}
+ else if(a==='bflt'){BF=id;refreshPanel();return}else if(a==='bsrt'){S.bsort=id;save();refreshPanel();return}
+ else if(a==='bphtog'){S.bphOn=!S.bphOn;save();refreshPanel();return}else if(a==='bphrel'){delete S.bph[id];if(!(S.bank[id]>0))delete S.btab[id];save();refreshPanel();return}
+ else if(a==='bphclr'){for(const k in S.bph||{})if(!(S.bank[k]>0))delete S.btab[k];S.bph={};save();refreshPanel();return}
+ else if(a==='bdepeq'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}let k=0,f=0;for(const sl in S.eq){const x=S.eq[sl];if(!x)continue;if(txHold(x))continue;if(!bankFits(x)){f++;continue}bankIn(x,1);S.eq[sl]=null;k++}
+  if(k){P.hp=Math.min(P.hp,maxHP());updateLook();msg(`Deposited ${k} worn item${k>1?'s':''}.`,'#9fe0a0')}if(f)msg(`Your bank is full (${bankSlots()} slots), so ${f} item${f>1?'s stay':' stays'} equipped.`,'#ff9a8a');save();refreshPanel();return}
+ else if(a==='pset'){const k=S.cls+'|'+n_(b);S.presets=S.presets||{};S.presetN=S.presetN||{};const p={};for(const sl in S.eq)if(S.eq[sl])p[sl]=S.eq[sl];S.presets[k]=p;const nm=($('#pnm')&&$('#pnm').value||'').replace(/[<>]/g,'').trim().slice(0,20);if(nm)S.presetN[k]=nm;msg(`Saved ${S.presetN[k]||'Preset '+(n_(b)+1)}.`,'#9fe0a0');save();refreshPanel();return}
+ else if(a==='pdel'){const k=S.cls+'|'+n_(b);delete S.presets[k];delete S.presetN[k];save();refreshPanel();return}
+ else if(a==='pload'){presetLoad(n_(b));return}
+ else if(a==='iclaim'){ibxClaim(id);return}else if(a==='iclaimall'){for(const e of[...(S.ibxL||[]),...(IBX||[])])ibxClaim(e.iid,1);refreshPanel();return}
  else if(a==='bdep'||a==='bwd'||a==='bdepall'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}
-  if(a==='bdepall'){let kept=0;for(const k of Object.keys(S.inv))if(S.inv[k]>0&&!isLocked(k)&&ITEMS[k].t!=='quest'){if(!bankFits(k)){kept++;continue}S.bank[k]=(S.bank[k]||0)+S.inv[k];delete S.inv[k]}if(kept)msg(`Your bank is full (${bankSlots()} slots), so ${kept} kind${kept>1?'s':''} of item stayed in your bag.`,'#ff9a8a')}
-  else if(a==='bdep'){if(!bankFits(id)){msg(`Your bank is full (${bankSlots()} slots). Sell or withdraw something to make room.`,'#ff9a8a');return}const c=Math.min(n,have(id));if(c>0){invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c}}
-  else{const c=Math.min(n,S.bank[id]||0,bagRoom(id));if(c<=0){msg(`Your bag is full (${BAG} slots).`,'#ff9a8a');return}S.bank[id]-=c;if(S.bank[id]<=0)delete S.bank[id];invAdd(id,c);if(c<n&&c<(S.bank[id]||0)+c)msg(`Only ${c} fit in your bag.`,'#ffb36b')}
+  if(a==='bdepall'){let kept=0;for(const k of Object.keys(S.inv))if(S.inv[k]>0&&!isLocked(k)&&ITEMS[k].t!=='quest'){if(!bankFits(k)){kept++;continue}bankIn(k,S.inv[k]);delete S.inv[k]}if(kept)msg(`Your bank is full (${bankSlots()} slots), so ${kept} kind${kept>1?'s':''} of item stayed in your bag.`,'#ff9a8a')}
+  else if(a==='bdep'){if(!bankFits(id)){msg(`Your bank is full (${bankSlots()} slots). Sell or withdraw something to make room.`,'#ff9a8a');return}if(isLocked(id))return;const c=Math.min(n,have(id));if(c>0){invAdd(id,-c);bankIn(id,c)}}
+  else{const c=Math.min(n,S.bank[id]||0,bagRoom(id));if(c<=0){msg(`Your bag is full (${BAG} slots).`,'#ff9a8a');return}S.bank[id]-=c;if(S.bank[id]<=0){delete S.bank[id];if(S.bphOn){S.bph=S.bph||{};S.bph[id]=1}}invAdd(id,c);if(c<n&&c<(S.bank[id]||0)+c)msg(`Only ${c} fit in your bag.`,'#ffb36b')}
   save();refreshPanel()}
  else if(a==='petpick'){S.pet=id;S.petOff=false;save();refreshPanel();msg(`${PETS[id].n} will fight beside you.`,'#9fe0a0')}
  else if(a==='pettog'){S.petOff=!S.petOff;save();refreshPanel()}
