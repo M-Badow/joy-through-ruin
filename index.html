@@ -924,7 +924,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=12,GAME_V='0.11.0';
+const SAVE_V=13,GAME_V='0.11.1';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -944,6 +944,7 @@ const MIGRATIONS=[
    for(const box of [s.inv,s.bank]){const c=box[id]||0;if(!c)continue;delete box[id];for(let i=0;i<c;i++){box[imake(id,mods(id))]=1;moved++}}}
   if(Object.values(s.cx||{}).some(v=>v>0))s.abOld=1;
   s.mods11={enh:E,sock:G,ench:N};s.enh={};s.sock={};s.ench={};if(moved)s._inst=moved}],
+ [13,s=>{s.capes=s.capes||{};s.cape=s.cape||null;s.bankX=s.bankX||0;s.bf=s.bf||{}}], // v0.11.1: skill capes, bank expansion, long buffs
 ]; // v0.9.6: achievements, boss kills, collections, heroic toggle // v0.9.6: enhancements, sockets, commissions (existing enchantments untouched)
 function migrate(s){s.got=s.got||{};s.cx=s.cx||{};s.sx=s.sx||{};s.inv=s.inv||{};for(const c in CLASSES)s.cx[c]=+s.cx[c]||0;for(const k in SKILLS)s.sx[k]=+s.sx[k]||0;
  s.eq=Object.assign({weapon:null,head:null,body:null,off:null,ring:null,neck:null},s.eq);
@@ -1303,6 +1304,7 @@ function mpMsg(m){
  else if(m.t==='phit')pvpHurt(m);
  else if(m.t==='rb'){if(m.why==='move'&&isFinite(m.x)){P.x=m.x;P.z=m.z;P.path=null;P.goal=null;mpLast='';if(!rbWarn||performance.now()-rbWarn>8000){rbWarn=performance.now();msg('The server moved you back: that movement was not possible.','#ff9a8a')}}}
  else if(m.t==='bm'){if(Math.hypot(P.x-m.x,P.z-m.z)<80&&inDungeon(P.x)===inDungeon(m.x)){if(m.k==='safe')safeZone(m.x,m.z,m.r,m.delay,m.dmg,m.col);else tele(m.x,m.z,m.r,m.delay,m.dmg,m.col)}}
+ else if(m.t==='feast'){if(!P.dead)feastBuff(m.k,m.n||'A party member')}
  else if(m.t==='sup'){const n=esc(m.n||'A party member');if(m.k==='rez')rezMe(n);else if(P.dead)return;else if(m.k==='sh'){P.absorb=Math.max(P.absorb||0,m.v);P.absorbT=10;P.absorbFrom=m.from;fxRing(P.x,P.z,2.2,0x9ad0ff,.6);msg(`${n} shields you (${m.v}).`,'#9ad0ff')}
   else if(m.k==='hot'){P.hot={per:m.v/12,t:12,from:m.from};msg(`${n} casts Renew on you.`,'#9aff9a')}else if(m.k==='cl')cleanse(n)}
  else if(m.t==='hack'){HST.eff+=m.e||0;HST.over+=m.o||0;HST.abs+=m.a||0}
@@ -1414,10 +1416,10 @@ const enhF=id=>(1+(iinfo(id).e||0)*.06)*irf(id),enchOf=id=>iinfo(id).n||0,GEMS={
 /* v0.9.14: an item's real stats, as the game uses them: enhancement (+6% a level on every stat), enchantment and socketed gem */
 function effStats(id){const it=ITEMS[id]||{},f=enhF(id),g=gemOf(id),e=enchOf(id);
  return{pow:(it.pow?Math.round(it.pow*f):0)+(it.t==='weapon'?e:0)+(g.pow||0),def:(it.def!=null&&['head','body','off'].includes(it.t)?Math.round(it.def*f)+e:0),hp:(it.hp?Math.round(it.hp*f):0)+(g.hp||0)}}
-const armorDef=()=>['head','body','off'].reduce((a,k)=>a+(S.eq[k]?Math.round(ITEMS[S.eq[k]].def*enhF(S.eq[k]))+enchOf(S.eq[k]):0),0);
+const armorDef=()=>Math.round(['head','body','off'].reduce((a,k)=>a+(S.eq[k]?Math.round(ITEMS[S.eq[k]].def*enhF(S.eq[k]))+enchOf(S.eq[k]):0),0)*(1+capeP('def')));
 const wPow=()=>(S.eq.weapon?Math.round(ITEMS[S.eq.weapon].pow*enhF(S.eq.weapon))+enchOf(S.eq.weapon):1)+['ring','neck'].reduce((a,k)=>a+(S.eq[k]?Math.round((ITEMS[S.eq[k]].pow||0)*enhF(S.eq[k])):0),0)+Object.values(S.eq).reduce((a,id)=>a+(id&&gemOf(id).pow||0),0);
 const eqHP=()=>Object.values(S.eq).reduce((a,id)=>a+(id?Math.round((ITEMS[id].hp||0)*enhF(id))+(gemOf(id).hp||0):0),0);
-const maxHP=()=>Math.round((60+clsLvl()*6+skLvl('vitality')*6+armorDef()*3+eqHP())*(spec()==='guardian'?1.1:1)*(tal('tough')?1.08:1));
+const maxHP=()=>Math.round((60+clsLvl()*6+skLvl('vitality')*6+armorDef()*3+eqHP())*(spec()==='guardian'?1.1:1)*(tal('tough')?1.08:1)*(1+(bfOn('bastion')?.12:0)+fedV()+capeP('hp')));
 
 /* ================= three setup ================= */
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -2052,7 +2054,7 @@ Object.assign(NODES,{
   snow_fur:I('Snow-hare fur','mat',40,'#f0f4f8'),lizard_scale:I('Lava lizard scale','mat',65,'#ff7a3a'),moth_wing:I('Void moth wing','mat',100,'#b88aff'),
   raw_icechar:I('Raw ice char','mat',35,'#cfe0f0'),raw_magmaeel:I('Raw magma eel','mat',60,'#ff8a5a'),raw_voideel:I('Raw void eel','mat',100,'#9a7aff'),
   icechar:I('Cooked ice char','food',70,'#f0d0a0',{heal:260}),magmaeel:I('Cooked magma eel','food',120,'#ff9a5a',{heal:340}),voideel:I('Cooked void eel','food',200,'#c8a0ff',{heal:450}),
-  frostberry_seed:I('Frostberry seed','seed',30,'#a0c8ff',{crop:'frostberry',req:40,grow:200,xp:70,hx:110}),sunfruit_seed:I('Sunfruit seed','seed',60,'#ffc83a',{crop:'sunfruit',req:65,grow:260,xp:130,hx:200}),
+  frostberry_seed:I('Frostberry seed','seed',30,'#a0c8ff',{crop:'frostberry',req:40,grow:200,xp:70,hx:110}),sunfruit_seed:I('Sunfruit seed','seed',60,'#ffc83a',{crop:'sunfruit',req:55,grow:260,xp:130,hx:200}),
   frostberry:I('Frostberry','mat',35,'#8ab8ff'),sunfruit:I('Sunfruit','mat',70,'#ffc83a'),frostberry_pie:I('Frostberry pie','food',110,'#c890d0',{heal:320}),
   superior_healing:I('Superior healing draught','potion',140,'#ff2a6a',{heal:420}),restoring_elixir:I('Restoring elixir','potion',160,'#4ab0ff',{res:100}),
   rune_ward2:I('Rune of frost warding','rune',300,'#bfe8ff',{ench:'body',val:8}),rune_might3:I('Rune of fire','rune',500,'#ff5a1a',{ench:'weapon',val:9}),rune_might4:I('Rune of the void','rune',900,'#a06aff',{ench:'weapon',val:14}),
@@ -2191,6 +2193,69 @@ const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
    never share a monster's health, owner or kill (until dungeons get private instances) */
 const HXID=50000,wsid=m=>m.sid+(m.hx>1?HXID:0);
 function msid(id){id=+id;const hx=id>=HXID,q=MSID[hx?id-HXID:id];if(!q)return null;return((q.hx>1)===hx)?q:null}
+/* ===== v0.11.1 Phase 4: skills and economy ===== */
+Object.assign(ITEMS,{
+ geode:I('Geode','mat',30,'#9a8fb0'),star_iron:I('Star iron','mat',90,'#c8d8ff'),ascendant_shard:I('Ascendant shard','mat',450,'#ffe08a'),
+ amber_sap:I('Amber sap','mat',25,'#ffb03a'),heartwood:I('Heartwood','mat',80,'#a0522d'),elderheart:I('Elderheart wood','mat',380,'#8a4ab0'),
+ pearl:I('Pearl','mat',35,'#f0f0ff'),deep_scale:I('Deep-sea scale','mat',85,'#3a8ab0'),abyssal_roe:I('Abyssal roe','mat',360,'#c03a5a'),
+ bloodroot:I('Bloodroot','mat',25,'#b02a3a'),dewcap:I('Dewcap','mat',80,'#7ad0c0'),starbloom:I('Starbloom','mat',360,'#e0d0ff'),
+ prime_hide:I('Prime hide','mat',30,'#c08a5a'),spirit_fang:I('Spirit fang','mat',90,'#d8f0ff'),wyrm_sinew:I('Wyrm sinew','mat',380,'#d05a3a'),
+ honeycomb:I('Honeycomb','mat',20,'#ffc83a'),
+ glowroot_seed:I('Glowroot seed','seed',18,'#7affc0',{crop:'glowroot',req:33,grow:180,xp:55,hx:85}),glowroot:I('Glowroot','mat',28,'#7affc0'),
+ goldgrain_seed:I('Goldgrain seed','seed',30,'#e8c050',{crop:'goldgrain',req:47,grow:230,xp:90,hx:150}),goldgrain:I('Goldgrain','mat',50,'#e8c050'),
+ tempered_ingot:I('Tempered ingot','mat',300,'#e0e8ff'),spirit_thread:I('Spirit thread','mat',300,'#c8f0ff'),elder_string:I('Elder bowstring','mat',300,'#d0a0ff'),
+ prismatic_gem:I('Prismatic gem','mat',900,'#ff9aff'),
+ honey_cake:I('Honey cake','food',40,'#ffc83a',{heal:140}),hearth_feast:I('Hearth feast','food',150,'#d08a4a',{heal:300,feast:1}),abyssal_feast:I('Abyssal feast','food',420,'#c03a5a',{heal:500,feast:2}),
+ bloodroot_tonic:I('Bloodroot tonic','potion',45,'#d03a4a',{heal:180,res:30}),
+ fury_elixir:I('Elixir of fury','potion',320,'#ff6a3a',{buff:'fury'}),bastion_elixir:I('Elixir of the bastion','potion',360,'#8ac8ff',{buff:'bastion'}),
+ pearl_ring:I('Pearl ring','ring',260,'#f0f0ff',{hp:70,pow:4,req:34}),spirit_amulet:I('Spirit-fang amulet','neck',1400,'#d8f0ff',{hp:220,pow:13,req:58}),
+ prime_cap:I('Prime leather cap','head',90,'#c08a5a',{def:5,req:20}),
+ spirit_hood:I('Spiritweave hood','head',700,'#c8f0ff',{def:19,req:52}),spirit_robe:I('Spiritweave robe','body',1100,'#c8f0ff',{def:30,req:55}),
+ amber_bow:I('Amber-bound bow','weapon',40,'#ffb03a',{cls:'ranger',pow:7,req:6,w:'bow'}),elder_bow:I('Elderheart bow','weapon',1600,'#8a4ab0',{cls:'ranger',pow:50,req:58,w:'bow'}),
+ rune_minor_ward:I('Rune of minor warding','rune',18,'#bfe0ff',{ench:'body',val:2}),rune_bastion:I('Rune of the bastion','rune',900,'#8ac8ff',{ench:'body',val:14}),
+ rune_ascendant:I('Rune of ascendance','rune',1500,'#ffe08a',{ench:'weapon',val:16}),
+ thunder_grenade:I('Thunder grenade','bomb',380,'#c8d8ff',{dmg:400}),ascendant_charge:I('Ascendant charge','bomb',700,'#ffe08a',{dmg:600}),
+ varnished_chair:I('Varnished chair','junk',70,'#ffb03a'),heartwood_chest:I('Heartwood chest','junk',320,'#a0522d'),
+});
+GEMS.prismatic_gem={pow:6,hp:60,n:'+6 power, +60 health'};
+RECIPES.push(...[
+ ['sapphire','jewel','jewelcrafting',18,40,{geode:1}],['pearl_ring','jewel','jewelcrafting',34,120,{pearl:2,emberite_bar:1}],
+ ['prismatic_gem','jewel','jewelcrafting',52,320,{sapphire:1,ruby:1,emberheart:1,ascendant_shard:1}],['spirit_amulet','jewel','jewelcrafting',58,420,{spirit_fang:3,adamant_bar:2,pearl:2}],
+ ['tempered_ingot','forge','smithing',50,260,{star_iron:2,mithril_bar:1,adamant_bar:1}],
+ ['prime_cap','loom','tailoring',20,70,{prime_hide:2,leather:1}],['spirit_thread','loom','tailoring',50,260,{wyrm_sinew:1,deep_scale:1,frostweave:1}],
+ ['spirit_hood','loom','tailoring',52,300,{spirit_thread:1,frostweave:2}],['spirit_robe','loom','tailoring',55,360,{spirit_thread:2,frostweave:3}],
+ ['elder_string','bench','fletching',50,260,{elderheart:1,wyrm_sinew:1}],['elder_bow','bench','fletching',59,420,{elderheart:2,elder_string:1,molten_core:1}],
+ ['amber_bow','bench','fletching',7,30,{pine_log:3,amber_sap:1}],
+ ['honey_cake','fire','cooking',20,60,{honeycomb:1,potato:1}],['hearth_feast','fire','cooking',33,140,{cooked_meat:2,glowroot:1,potato:2}],
+ ['abyssal_feast','fire','cooking',50,300,{abyssal_roe:1,goldgrain:2,icechar:2}],
+ ['bloodroot_tonic','lab','alchemy',20,60,{bloodroot:1,sunleaf:2}],['fury_elixir','lab','alchemy',50,280,{dewcap:1,glowroot:2,firethorn:1}],
+ ['bastion_elixir','lab','alchemy',56,340,{starbloom:1,dewcap:1,frostbloom:2}],
+ ['rune_minor_ward','altar','enchanting',6,20,{sunleaf:2,slime_gel:1}],['rune_bastion','altar','enchanting',52,330,{dewcap:2,frost_essence:1,star_iron:1}],
+ ['rune_ascendant','altar','enchanting',58,450,{ascendant_shard:1,starbloom:1,molten_core:1}],
+ ['thunder_grenade','eng','engineering',48,260,{mithril_bar:1,blast_powder:4,star_iron:1}],['ascendant_charge','eng','engineering',57,380,{adamant_bar:2,blast_powder:6,ascendant_shard:1}],
+ ['varnished_chair','house','construction',20,50,{oak_plank:2,amber_sap:1,nails:4}],['heartwood_chest','house','construction',35,160,{heartwood:2,ash_plank:2,nails:10}],
+].map(([id,st,sk,lvl,xp,inp,out])=>({id,st,sk,lvl,xp,inp,out:out||1})));
+HOUSE.push({n:'Workshop',lvl:40,inp:{frostpine_plank:8,heartwood:3,nails:40},gold:5000,xp:1500,b:'Workshop: +5% experience in production skills.'},
+ {n:'Vault',lvl:50,inp:{ash_plank:10,star_iron:4,nails:50},gold:15000,xp:2500,b:'Vault: +40 bank slots.'},
+ {n:'Feast hall',lvl:58,inp:{charwood_plank:8,elderheart:3,nails:60},gold:40000,xp:4000,b:'Feast hall: feasts you eat last twice as long.'});
+SHOP.push('glowroot_seed','goldgrain_seed');
+/* rare finds: each gather (or harvest) can turn up one rare material once the skill is high enough */
+const RARE={mining:[[18,'geode',.03],[33,'star_iron',.02],[48,'ascendant_shard',.012]],woodcutting:[[18,'amber_sap',.03],[33,'heartwood',.02],[48,'elderheart',.012]],
+ fishing:[[18,'pearl',.03],[33,'deep_scale',.02],[48,'abyssal_roe',.012]],herbalism:[[18,'bloodroot',.03],[33,'dewcap',.02],[48,'starbloom',.012]],
+ hunting:[[18,'prime_hide',.03],[33,'spirit_fang',.02],[48,'wyrm_sinew',.012]],farming:[[18,'honeycomb',.2]]};
+function rareRoll(sk){const t=RARE[sk];if(!t||!S)return null;const l=skLvl(sk),m=1+capeP('rare',sk);
+ for(let i=t.length-1;i>=0;i--){const[lv,id,ch]=t[i];if(l>=lv&&Math.random()<ch*m){addItem(id,1);msg(`Rare find: ${ITEMS[id].n}!`,'#d0a8ff');return id}}return null}
+/* long buffs (feasts, elixirs) keep a real-time expiry in the save */
+const BFD={fury:['🔥','Elixir of fury: +10% damage',900],bastion:['🏰','Elixir of the bastion: +12% health',900],fed:['🍖','Well fed: +4% damage and health (+8% from an abyssal feast)',0]};
+const bfLeft=k=>S&&S.bf&&S.bf[k]?Math.max(0,(S.bf[k]-Date.now())/1000):0,bfOn=k=>bfLeft(k)>0,fedV=()=>bfOn('fed')?(S.bf.fedv||1)*.04:0;
+function feastBuff(id,from){const it=ITEMS[id];if(!it||!it.feast)return;S.bf=S.bf||{};const mins=(it.feast===2?20:10)*(S.house>=8?2:1),until=Date.now()+mins*6e4;
+ if(!(bfOn('fed')&&(S.bf.fedv||1)>it.feast))S.bf.fedv=it.feast;S.bf.fed=Math.max(S.bf.fed||0,until);msg(`${from?esc(from)+' shares a feast: ':''}Well fed for ${mins} minutes.`,'#ffd166')}
+/* skill capes: every skill at level 60; one worn cape gives a small perk */
+const CAPE_COST=20000,GATHER=['mining','woodcutting','fishing','herbalism','hunting','farming'];
+const CAPEP=k=>({attack:['dmg',.03],strength:['dmg',.03],ranged:['dmg',.03],magic:['dmg',.03],assassination:['dmg',.03],summoning:['dmg',.03],faith:['hp',.04],vitality:['hp',.05],defence:['def',.05]}[k]||(GATHER.includes(k)?['rare',.5]:['extra',.1]));
+const CAPED={dmg:v=>`+${v*100}% damage`,hp:v=>`+${v*100}% health`,def:v=>`+${v*100}% armour`,rare:v=>`+${v*100}% rare find chance in this skill`,extra:v=>`${v*100}% chance to make one extra item in this skill`};
+function capeP(kind,sk){const c=S&&S.cape&&S.capes&&S.capes[S.cape]?S.cape:null;if(!c)return 0;if(sk&&c!==sk)return 0;const p=CAPEP(c);return p[0]===kind?p[1]:0}
+const BANKX_COST=[5000,10000,20000,40000,80000];
 /* level cap: prune hidden gathering, recipes, quests and items */
 const HIDE=new Set(['wrens_lure']);{
  const live=new Set(RECIPES.filter(r=>r.lvl<=LVCAP).map(r=>r.id));for(const n of nodes){const d=n.def;live.add(d.item);if(d.extra)live.add(d.extra[0])}for(const m of mons)if(!m.off&&m.d.drop)live.add(m.d.drop[0]);
@@ -2281,7 +2346,7 @@ function xpCard(kind,key,amt,lvUp){const host=$('#xpdrop');if(!host||!S)return;c
  el.querySelector('.xs').textContent=cap?`Level cap ${LVCAP} reached · ${Math.floor(xp-lo).toLocaleString()} xp banked`:`${Math.floor(b)}% of level ${l+1} · ${Math.ceil(hi-xp).toLocaleString()} xp to go`;
  clearTimeout(c.t1);clearTimeout(c.t2);c.t1=setTimeout(()=>el.classList.add('out'),lvUp?6000:3500);c.t2=setTimeout(()=>{el.remove();if(XPC[id]&&XPC[id].el===el)delete XPC[id]},lvUp?6600:4100)}
 function addXP(kind,key,amt,quiet){
- if(!(amt>0))return;if(flag('shrine2'))amt*=1.05;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
+ if(!(amt>0))return;if(flag('shrine2'))amt*=1.05;if(kind==='s'&&S.house>=3)amt*=1.05;if(kind==='s'&&S.house>=6&&SKG[2]&&SKG[2][1].includes(key))amt*=1.05;if(kind==='s'&&S.tools&&S.tools.hammer&&ITEMS[S.tools.hammer].xpb===key)amt*=1.1;const bag=kind==='c'?S.cx:S.sx,before=lvlOf(bag[key]);bag[key]+=amt;const after=lvlOf(bag[key]);
  const name=kind==='c'?CLASSES[key].n:SKILLS[key];
  if(OPT.xpdrop!==false)try{xpCard(kind,key,amt,after>before)}catch(e){}
  if(!quiet)floatText(P.x,P.y+2.6,P.z,`+${Math.round(amt)} ${name} xp`,'xp');
@@ -2308,12 +2373,12 @@ const bagUsed=()=>slotsOf(S.inv);
 // how many of an item still fit in the bag
 const bagRoom=id=>freeSlot(id)?1e9:stacks(id)?(have(id)>0||bagUsed()<BAG?1e9:0):Math.max(0,BAG-bagUsed());
 const bagFree=(id,n=1)=>bagRoom(id)>=n;
-// the bank holds BANK_SLOTS different items; each stack takes one slot however large it is
-const BANK_SLOTS=120,bankUsed=()=>Object.keys(S.bank).filter(k=>S.bank[k]>0).length,bankFits=id=>(S.bank[id]||0)>0||bankUsed()<BANK_SLOTS;
+// the bank holds bankSlots() different items; each stack takes one slot however large it is
+const BANK_BASE=120,bankSlots=()=>BANK_BASE+((S&&S.bankX)||0)*20+(S&&S.house>=7?40:0),bankUsed=()=>Object.keys(S.bank).filter(k=>S.bank[k]>0).length,bankFits=id=>(S.bank[id]||0)>0||bankUsed()<bankSlots();
 function addItem(id,n=1){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};S.col[id]=1}if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
  const fit=Math.min(n,bagRoom(id));if(fit<n){const rest=n-fit;
   if(bankFits(id)){S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to your bank.`,'#ffb36b')}
-  else{S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full and your bank is over its ${BANK_SLOTS} slots, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to the bank anyway. Make room there before depositing anything new.`,'#ffb36b')}
+  else{S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full and your bank is over its ${bankSlots()} slots, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to the bank anyway. Make room there before depositing anything new.`,'#ffb36b')}
   if(!fit){qEvent('get',id,n);refreshPanel();return}n=fit}
  invAdd(id,n);if(ITEMS[id].t==='tool')belt(id);qEvent('get',id,n);floatText(P.x,P.y+2.2,P.z,`+${n} ${ITEMS[id].n}`,'loot');refreshPanel()}
 const have=id=>S.inv[id]||0;
@@ -2498,7 +2563,7 @@ setInterval(()=>{if(state!=='play'||!S||typeof S.tut!=='number'||CS)return;if(!t
 function buffsUI(){const el=$('#buffs');if(!el)return;const b=[];const t=v=>Math.ceil(v)+'s';
  if(P.might>0)b.push(['💪','Elixir of might: +20% damage',t(P.might)]);if(P.stone>0)b.push(['🪨','Stoneskin: +50% armour',t(P.stone)]);if(P.wall>0)b.push(['🛡','Shield Wall: half damage',t(P.wall)]);
  if(P.absorb>0)b.push(['✨','Divine Shield',''+Math.round(P.absorb)]);if(P.hot)b.push(['💚','Renew: healing over time',t(P.hot.t)]);if(P.avT>T)b.push(['⚔','Avatar of War: +30% damage, -30% damage taken',t(P.avT-T)]);if(P.fadeT>T)b.push(['👻','Fade: -30% damage taken',t(P.fadeT-T)]);if(P.wrathT>T)b.push(['🐗','Bestial Wrath: companion deals double damage',t(P.wrathT-T)]);if(P.crits>0)b.push(['🗡','Shadow Dance: '+P.crits+' critical strikes','']);for(const k in P.deb||{})b.push([DEBN[k][0],DEBN[k][1]+' (cure: Purify or a healing draught)',t(P.deb[k].t)]);if(P.stealth>0)b.push(['🌑','Stealth',t(P.stealth)]);if(P.mount)b.push(['🐎','Riding','']);
- if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
+ if(S.house>=3)b.push(['🏠','Well rested: +5% skill XP','']);for(const k in BFD)if(bfOn(k)){const l=bfLeft(k);b.push([BFD[k][0],BFD[k][1],l>90?Math.ceil(l/60)+'m':t(l)])}const k=b.map(x=>x[0]+x[2]).join();if(el.dataset.k===k)return;el.dataset.k=k;
  el.innerHTML=b.map(x=>`<div class="bf" title="${x[1]}" aria-label="${x[1]}">${x[0]}<i>${x[2]}</i></div>`).join('')}
 let hpRT=null,hpCam=null,hpBuf=null,hpImg=null,hpFig=null,hpKey='';
 function heroPreview(){const cv=$('#hpv');if(!cv||!S)return;const ctx=cv.getContext('2d'),W=150,H=190,key=S.cls+lkStr(S.look)+Object.values(S.eq).join();
@@ -2508,7 +2573,11 @@ function heroPreview(){const cv=$('#hpv');if(!cv||!S)return;const ctx=cv.getCont
    hpFig.position.set(40,-300,0);hpFig.rotation.y=.5;scene.add(hpFig);hpKey=key}
   hpCam.position.set(40,-298.6,6.2);hpCam.lookAt(40,-298.85,0);const fog=scene.fog,bg=scene.background;scene.fog=null;scene.background=null;renderer.setClearColor(0,0);renderer.setRenderTarget(hpRT);renderer.clear();renderer.render(scene,hpCam);renderer.readRenderTargetPixels(hpRT,0,0,W,H,hpBuf);renderer.setRenderTarget(null);scene.fog=fog;scene.background=bg;
   for(let y=0;y<H;y++)hpImg.data.set(hpBuf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);ctx.clearRect(0,0,W,H);ctx.putImageData(hpImg,0,0)}catch(e){}}
-function enhCost(id){const lv=(iinfo(id).e||0)+1,it=ITEMS[id],r=RECIPES.find(x=>x.id===ibase(id)),bar=(r&&Object.keys(r.inp).find(k=>/_bar$|_plank$|_log$|cloth|leather|linen|silk/.test(k)))||'iron_bar';return{bar,bars:lv*2,gold:Math.round(it.v*.4*lv)+20}}
+function enhCost(id){const lv=(iinfo(id).e||0)+1,it=ITEMS[id],r=RECIPES.find(x=>x.id===ibase(id)),bar=(r&&Object.keys(r.inp).find(k=>/_bar$|_plank$|_log$|cloth|leather|linen|silk|frostweave|spirit_thread|elderheart/.test(k)))||'iron_bar';
+ if(lv<=5)return{bar,bars:lv*2,gold:Math.round(it.v*.4*lv)+20,lv,shard:0};
+ const sk=/_bar$|tempered/.test(bar)?'smithing':/_plank$|_log$|elder/.test(bar)?'fletching':'tailoring';return{bar:{smithing:'tempered_ingot',fletching:'elder_string',tailoring:'spirit_thread'}[sk],bars:lv-5,shard:lv-5,sk,gold:Math.round(it.v*.8*lv)+400*(lv-5),lv}}
+const enhOK=c=>(!c.sk||skLvl(c.sk)>=50)&&have(c.bar)>=c.bars&&have('ascendant_shard')>=c.shard&&S.gold>=c.gold;
+const refCost=id=>{const r=rarOf(id);return r>=5?null:{shard:Math.max(1,r-1),gold:1500*(r+1),r}},refOK=c=>c&&skLvl('smithing')>=50&&have('ascendant_shard')>=c.shard&&S.gold>=c.gold;
 function commRoll(){const day=gameDay();if(S.comm&&!S.comm.v&&Math.abs(S.comm.day-day)<=1){S.comm.day=day;S.comm.v=2}if(S.comm&&S.comm.day===day)return;let sd=day*7+S.name.length;const rnd2=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const who={smithing:'Torvald',cooking:'Old Wren',alchemy:'Sela',tailoring:'Elder Maren',jewelcrafting:'Pell',enchanting:'Brother Aldous',fletching:'Warden Ilsa',engineering:'Warden Ilsa',construction:'Torvald'};
  const pool=RECIPES.filter(r=>who[r.sk]&&skLvl(r.sk)>=r.lvl&&skLvl(r.sk)-r.lvl<=20&&!r.unlock&&ITEMS[r.id].t!=='quest'),o=[],used=new Set();
@@ -2795,7 +2864,7 @@ const abKnown=a=>!!a&&(!a.spec||spec()===a.spec)&&(clsLvl()>=(a.lvl||1)||(a.old&
 let LATER=[];const later=(d,f)=>LATER.push({t:T+d,f});
 function tickLater(){if(!LATER.length)return;const now=LATER.filter(l=>l.t<=T);LATER=LATER.filter(l=>l.t>T);for(const l of now)try{if(!P.dead)l.f()}catch(e){}}
 const AB=n=>(mast()&&S.cls==='priest'&&(n==='Heal'||n==='Nova')?1.1:1)*({Firebolt:spec()==='pyro'?1.1:1,'Quick Shot':spec()==='marks'?1.12:1,Smite:spec()==='zealot'?1.25:1,Backstab:spec()==='shadow'?1.2:1,Poison:spec()==='venom'?1.35:1,Curse:spec()==='plague'?1.3:1,Heal:spec()==='light'?1.3:1,Nova:spec()==='light'?1.5:1}[n]||1);
-function dmgMul(t){let m=1;const sp=spec();if(mast())m*=1.06;if(P.avT>T)m*=1.3;if(t&&t.markT>T)m*=1.15;if(sp==='berserker')m*=1.12;if(sp==='zealot')m*=1.08;if(sp==='frost'&&t&&t.root>0)m*=1.15;if(tal('exec')&&t&&t.max&&t.hp/t.max<.3)m*=1.2;return m}
+function dmgMul(t){let m=1+(bfOn('fury')?.1:0)+fedV()+capeP('dmg');const sp=spec();if(mast())m*=1.06;if(P.avT>T)m*=1.3;if(t&&t.markT>T)m*=1.15;if(sp==='berserker')m*=1.12;if(sp==='zealot')m*=1.08;if(sp==='frost'&&t&&t.root>0)m*=1.15;if(tal('exec')&&t&&t.max&&t.hp/t.max<.3)m*=1.2;return m}
 const critAdd=()=>(tal('prec')?.03:0)+(spec()==='marks'?.05:0)+(mast()&&S.cls==='ranger'?.04:0),critDmgAdd=()=>(tal('fero')?.15:0)+(mast()&&S.cls==='assassin'?.2:0);
 function abilCd(a){let c=a.cd;const sp=spec();if(a.n==='Shield Wall'&&sp==='guardian')c=20;if(a.n==='Frost Nova'&&sp==='frost')c=7;if(a.n==='Vanish'&&sp==='shadow')c=17;return c*(tal('focus')?.9:1)}
 function abilCost(a){const c=a.n==='Strike'&&spec()==='berserker'?15:a.cost;return mast()&&(S.cls==='mage'||S.cls==='priest')?Math.round(c*.9):c}
@@ -2937,14 +3006,14 @@ function updateGather(dt){
  if(g.t>=g.dur){if(!bagFree(d.item)){msg(`Your bag is full (${BAG} slots). Bank items at the chest in Ashford.`,'#ff9a8a');stopGather();return}addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
   for(const[q,st]of activeSteps())if(st.t==='get'&&st.from===d.sk&&!have(st.item)&&Math.random()<.25){msg(`You hook something shiny: ${ITEMS[st.item].n}!`,'#ffd166');addItem(st.item,1)}
   if(d.gems)for(const[gid,ch]of d.gems)if(Math.random()<ch*(S.tools.pickaxe==='master_pickaxe'?2:1)){addItem(gid,1);msg(`You find a ${ITEMS[gid].n.toLowerCase()}!`,'#7fd0ff')}
-  addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
+  rareRoll(d.sk);addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
 }
 function maxCraft(r){return skLvl(r.sk)<r.lvl||!toolOK(r.sk)||(r.unlock&&!flag(r.unlock))?0:Math.min(...Object.entries(r.inp).map(([k,v])=>Math.floor(have(k)/v)))}
 function craft(id,n){const r=RECIPES.find(x=>x.id===id);P.swing=.35;sfx(r&&r.st==='forge'?'forge':'craft');if(!toolOK(r.sk)){needTool(r.sk);return}if(r.unlock&&!flag(r.unlock)){msg(`You have not learned this yet. It is taught in the quest ${qById[UNLOCKS[r.unlock][0]].n}.`,'#ff9a8a');return}n=Math.min(n,maxCraft(r));if(n<=0)return;if(txHoldAll(Object.fromEntries(Object.entries(r.inp).map(([k,v])=>[k,v*n]))))return;let made=0,burnt=0;const out=r.out||1;
  let full=false;for(let i=0;i<n;i++){const after={...S.inv};for(const[k,v]of Object.entries(r.inp))after[k]=(after[k]||0)-v;after[r.id]=(after[r.id]||0)+out;if(r.sk==='cooking')after.burnt_fish=(after.burnt_fish||0)+1;if(slotsOf(after)>BAG&&ITEMS[r.id].t!=='tool'){full=true;break}
   for(const[k,v]of Object.entries(r.inp))invAdd(k,-v);
   if(r.sk==='cooking'&&Math.random()<Math.max(0,.45-(skLvl('cooking')-r.lvl)*.04)){invAdd('burnt_fish',1);burnt++;addXP('s',r.sk,Math.round(r.xp*.3),1);continue}
-  if(isGear(r.id)&&out===1){const g=rollGear(r.id,{craft:1,margin:skLvl(r.sk)-r.lvl});invAdd(g,1);if(g!==r.id)msg(`You crafted a ${QNAME[rarOf(g)].toLowerCase()} ${ITEMS[g].n}!`,QCOL[rarOf(g)])}else invAdd(r.id,out);made+=out;addXP('s',r.sk,r.xp,1)}
+  if(isGear(r.id)&&out===1){const g=rollGear(r.id,{craft:1,margin:skLvl(r.sk)-r.lvl});invAdd(g,1);if(g!==r.id)msg(`You crafted a ${QNAME[rarOf(g)].toLowerCase()} ${ITEMS[g].n}!`,QCOL[rarOf(g)])}else{invAdd(r.id,out);if(capeP('extra',r.sk)&&Math.random()<capeP('extra',r.sk)){invAdd(r.id,out);made+=out}}made+=out;addXP('s',r.sk,r.xp,1)}
  if(ITEMS[r.id].t==='tool')belt(r.id);
  if(made){qEvent('craft',r.id,made);qEvent('get',r.id,made);if(ITEMS[r.id].leg)toast(`Legendary forged: ${ITEMS[r.id].n}`)}
  floatText(P.x,P.y+2.6,P.z,`+${Math.round(r.xp*n)} ${SKILLS[r.sk]} xp`,'xp');
@@ -2964,8 +3033,8 @@ function equip(id){const it=ITEMS[id];if(!it||!SLOT[it.t])return;if(txHold(id))r
  if(clsLvl()<it.req){msg(`You need ${CLASSES[S.cls].n} level ${it.req}.`,'#ff9a8a');return}
  const s=SLOT[it.t];if(S.eq[s])invAdd(S.eq[s],1);invAdd(id,-1);S.eq[s]=id;P.hp=Math.min(P.hp,maxHP());updateLook();save();refreshPanel()}
 function unequip(s){if(!S.eq[s])return;if(!bagFree(S.eq[s])){msg(`Your bag is full (${BAG} slots), so there is nowhere to put the ${ITEMS[S.eq[s]].n}.`,'#ff9a8a');return}invAdd(S.eq[s],1);S.eq[s]=null;P.hp=Math.min(P.hp,maxHP());updateLook();save();refreshPanel()}
-function eat(id){const it=ITEMS[id];if(!it||it.t!=='food'||!have(id))return;if(txHold(id))return;if(P.hp>=maxHP()){msg('You are already at full health.');return}
- invAdd(id,-1);P.hp=Math.min(maxHP(),P.hp+it.heal);floatText(P.x,P.y+2,P.z,'+'+it.heal,'heal');refreshPanel()}
+function eat(id){const it=ITEMS[id];if(!it||it.t!=='food'||!have(id))return;if(txHold(id))return;if(P.hp>=maxHP()&&!it.feast){msg('You are already at full health.');return}
+ invAdd(id,-1);if(it.feast){feastBuff(id);if(typeof inParty==='function'&&PARTY&&PARTY.m&&PARTY.m.length>1)mpSend({t:'feast',k:id})}P.hp=Math.min(maxHP(),P.hp+it.heal);floatText(P.x,P.y+2,P.z,'+'+it.heal,'heal');refreshPanel()}
 const ownedBy=(t,f)=>Object.keys(S.inv).filter(k=>ITEMS[k]&&ITEMS[k].t===t&&have(k)&&(!f||f(ITEMS[k])));
 function eatBest(){const f=ownedBy('food').sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);if(!f.length){msg('You have no cooked food. Fish, hunt or farm, then cook at the fire.','#ff9a8a');return}
  const miss=maxHP()-P.hp;eat(f.find(id=>ITEMS[id].heal>=miss)||f[f.length-1])}
@@ -2974,7 +3043,7 @@ function drinkBest(){const p=ownedBy('potion',it=>it.heal).sort((a,b)=>ITEMS[a].
 function useItem(id){const it=ITEMS[id];if(!it||!have(id))return;if(it.t!=='food'&&txHold(id))return;
  if(it.t==='food')return eat(id);
  if(it.t==='potion'){invAdd(id,-1);if(it.heal){healPlayer(it.heal);cleanse()}if(it.res){P.res=Math.min(100,P.res+it.res);floatText(P.x,P.y+2,P.z,`+${it.res} ${CL().res.toLowerCase()}`,'xp')}
-  if(it.buff==='might'){P.might=90;msg('Elixir of might: +20% damage for 90 seconds.','#ffd166')}if(it.buff==='stone'){P.stone=90;msg('Stoneskin: +50% armour for 90 seconds.','#ffd166')}refreshPanel();return}
+  if(it.buff==='might'){P.might=90;msg('Elixir of might: +20% damage for 90 seconds.','#ffd166')}if(it.buff==='stone'){P.stone=90;msg('Stoneskin: +50% armour for 90 seconds.','#ffd166')}if(BFD[it.buff]&&BFD[it.buff][2]){S.bf=S.bf||{};S.bf[it.buff]=Date.now()+BFD[it.buff][2]*1000;msg(`${BFD[it.buff][1]} for ${BFD[it.buff][2]/60} minutes.`,'#ffd166');save()}refreshPanel();return}
  if(it.t==='rune'){const tgt=S.eq[it.ench];if(!tgt){msg(`Equip ${it.ench==='weapon'?'a weapon':'body armour'} first.`,'#ff9a8a');return}
   if(enchOf(tgt)>=it.val){msg('That item already carries an equal or stronger enchantment.','#ff9a8a');return}
   invAdd(id,-1);replaceItem(tgt,imod(tgt,{n:it.val}));msg(`${ITEMS[tgt].n} is enchanted: +${it.val} ${it.ench==='weapon'?'power':'armour'}.`,'#c07cff');fxRing(P.x,P.z,2,0xc07cff,.6);save();refreshPanel();return}
@@ -3006,13 +3075,13 @@ function switchClass(c){if(c===S.cls)return;if(P.combatT<4){msg('You cannot attu
 
 /* house & farm */
 const hasAll=(inp,n=1)=>Object.entries(inp).every(([k,v])=>have(k)>=v*n);
-function canBuild(){const h=HOUSE[S.house];return !!h&&skLvl('construction')>=h.lvl&&toolOK('construction')&&hasAll(h.inp)}
-function build(){if(!canBuild())return;const h=HOUSE[S.house];if(txHoldAll(h.inp))return;for(const[k,v]of Object.entries(h.inp))invAdd(k,-v);S.house++;addXP('s','construction',h.xp);updateHouse();
+function canBuild(){const h=HOUSE[S.house];return !!h&&skLvl('construction')>=h.lvl&&toolOK('construction')&&hasAll(h.inp)&&S.gold>=(h.gold||0)}
+function build(){if(!canBuild())return;const h=HOUSE[S.house];if(txHoldAll(h.inp))return;for(const[k,v]of Object.entries(h.inp))invAdd(k,-v);S.gold-=(h.gold||0);S.house++;addXP('s','construction',h.xp);updateHouse();
  toast(`House: ${h.n} built`);msg(`${h.n} built. ${h.b}`,'#ffd166');save();refreshPanel()}
 function plant(i,sd){const it=ITEMS[sd];if(S.farm[i]||!have(sd))return;if(txHold(sd))return;if(!needTool('farming'))return;if(skLvl('farming')<it.req){msg(`You need Farming level ${it.req}.`,'#ff9a8a');return}
  invAdd(sd,-1);S.farm[i]={s:sd,t:Date.now()};addXP('s','farming',it.xp);updateFarmLook();save();refreshPanel()}
 function harvest(i){const p=S.farm[i];if(!p)return;const sd=ITEMS[p.s];if(Date.now()-p.t<sd.grow*1000)return;if(!needTool('farming'))return;
- const n=3+Math.floor(Math.random()*3)+Math.floor(skLvl('farming')/20);S.farm[i]=null;addItem(sd.crop,n);addXP('s','farming',sd.hx*n);updateFarmLook();msg(`Harvested ${n} ${ITEMS[sd.crop].n.toLowerCase()}.`);save();refreshPanel()}
+ const n=3+Math.floor(Math.random()*3)+Math.floor(skLvl('farming')/20);S.farm[i]=null;addItem(sd.crop,n);rareRoll('farming');addXP('s','farming',sd.hx*n);updateFarmLook();msg(`Harvested ${n} ${ITEMS[sd.crop].n.toLowerCase()}.`);save();refreshPanel()}
 
 /* simulated market */
 const MK={f:{},stock:[],t:0};
@@ -3040,8 +3109,8 @@ function itemDesc(id){const it=ITEMS[id];let s=[];
  if(it.t==='weapon')s.push(`${clsNames(it)} weapon · power ${it.pow}${enchOf(id)?` (+${enchOf(id)} enchanted)`:''} · needs level ${it.req}`);
  if(['head','body','off'].includes(it.t))s.push(`Armour ${it.def}${enchOf(id)?` (+${enchOf(id)} enchanted)`:''}${it.hp?` · +${it.hp} health`:''} · needs level ${it.req}${it.cls?' · Warrior only':''}`);
  if(it.t==='ring'||it.t==='neck')s.push(`${it.t==='ring'?'Ring':'Amulet'} · +${it.hp} health${it.pow?` · +${it.pow} power`:''} · needs level ${it.req}`);
- if(it.t==='food')s.push(`Heals ${it.heal} health`);
- if(it.t==='potion')s.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
+ if(it.t==='food')s.push(`Heals ${it.heal} health`+(it.feast?` · Feast: Well fed (+${it.feast*4}% damage and health) for ${it.feast===2?20:10} minutes, shared with party members within 35 m`:''));
+ if(it.t==='potion')s.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':BFD[it.buff]&&BFD[it.buff][2]?`${BFD[it.buff][1].split(': ')[1]} for ${BFD[it.buff][2]/60} minutes`:'+50% armour for 90 seconds');
  if(it.t==='rune')s.push(`Permanently adds +${it.val} ${it.ench==='weapon'?'power to your equipped weapon':'armour to your equipped body armour'}`);
  if(it.t==='bomb')s.push(`Throw at your target (key 7): ${it.dmg} damage to everything nearby`);
  if(it.t==='tool')s.push(`Tool for ${skillsForTool(it.tool)}${['pickaxe','hatchet','rod','sickle'].includes(it.tool)?` · ${['','normal speed','20% faster','35% faster','45% faster','52% faster','60% faster'][it.tier]}`:''}`);
@@ -3084,11 +3153,11 @@ const render={
  bank(){const near=nearBank(),q=(BQ||'').toLowerCase(),srt=o=>Object.keys(o).filter(k=>o[k]>0&&ITEMS[k]&&(!q||ITEMS[k].n.toLowerCase().includes(q))).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n)),inv=srt(S.inv),bk=srt(S.bank);
   const row=(id,n,btns)=>`<div class="trow">${icon(id)}<span class="nm" style="color:${QCOL[quality(id)]}">${n>1?n+' × ':''}${esc(ITEMS[id].n)}</span>${btns}</div>`;
   return['Bank',`${near?'':'<p class="m" style="color:#ff9a8a">Walk to the bank chest inside the Bank in Ashford to deposit or withdraw. You can look from anywhere.</p>'}
-  <p class="m">Your bag has ${BAG} slots. Seeds, runes, bombs, nails and quest items stack in one slot; everything else takes one slot each. The bank holds ${BANK_SLOTS} different items, and each kind stacks in one bank slot however many you store. Tools ride on your toolbelt and horses wait in your stable, so neither uses space.</p>
+  <p class="m">Your bag has ${BAG} slots. Seeds, runes, bombs, nails and quest items stack in one slot; everything else takes one slot each. The bank holds ${bankSlots()} different items, and each kind stacks in one bank slot however many you store. Tools ride on your toolbelt and horses wait in your stable, so neither uses space.</p>
   <p><input id="bq" placeholder="Search bag and bank" value="${esc(BQ||'')}" aria-label="Search bag and bank" style="width:100%"></p>
   <div class="trow"><b>Bag ${bagUsed()} / ${BAG}</b><span style="flex:1"></span>${near&&inv.length?'<button class="btn alt" data-act="bdepall">Deposit all (keeps locked items)</button>':''}</div>
   ${inv.map(id=>row(id,S.inv[id],near?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="1">1</button>${S.inv[id]>1?`<button class="btn alt" data-act="bdep" data-id="${id}" data-n="${S.inv[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Your bag is empty.</p>'}
-  <h3 style="margin-top:12px">Bank · ${bankUsed()} / ${BANK_SLOTS} slots</h3>
+  <h3 style="margin-top:12px">Bank · ${bankUsed()} / ${bankSlots()} slots</h3>${(S.bankX||0)<BANKX_COST.length?`<p class="m">Pell can add 20 bank slots for ${BANKX_COST[S.bankX||0].toLocaleString()} gold (${BANKX_COST.length-(S.bankX||0)} expansions left). <button class="btn alt" data-act="bankx" ${S.gold>=BANKX_COST[S.bankX||0]?'':'disabled'}>Expand the bank</button></p>`:'<p class="m">Your bank is fully expanded.</p>'}
   ${bk.map(id=>row(id,S.bank[id],near?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="1">1</button>${S.bank[id]>1?`<button class="btn alt" data-act="bwd" data-id="${id}" data-n="${S.bank[id]}">All</button>`:''}`:'')).join('')||'<p class="m">Nothing stored yet.</p>'}
   <h3 style="margin-top:12px">Stable</h3>${Object.keys(S.mounts).length?Object.keys(S.mounts).map(id=>row(id,1,`<span class="m">${clsLvl()>=ITEMS[id].req?'Press R to ride':'Needs level '+ITEMS[id].req}</span>`)).join(''):'<p class="m">No horses yet. Pell the Trader sells them.</p>'}`]},
  pet(){if(S.cls!=='ranger')return['Companion','<p class="m">Animal companions fight beside Rangers and train Summoning. Attune to the Ranger class at the Ember Shrine to call one.</p>'];
@@ -3186,8 +3255,8 @@ const render={
  reward(id){const q=qById[id];if(!q||!S.q[id]||S.q[id].st!=='choose')return['Reward','<p class="m">Nothing to choose.</p>'];return[`Reward: ${q.n}`,`${q.done?`<p>${esc(q.done)}</p>`:''}<p class="m">Choose one:</p>${q.rw.choice.map(i=>`<div class="row">${icon(i)}<div class="grow">${qn(i)}<small>${esc(itemDesc(i).split(' · ').slice(0,2).join(' · '))}</small></div><button class="btn" data-act="pick" data-id="${id}" data-s="${i}">Take</button></div>`).join('')}`]},
  lore(a){return[a.t,`<p style="font-size:17px;line-height:1.6"><i>${esc(a.txt)}</i></p>`]},
 
- enhance(){const eq=Object.entries(S.eq).filter(([s,id])=>id);return['Improve your gear',`<p class="m">Enhancing raises an item’s power, armour and health by 6% per level, up to +5. Socketing sets one gem into an item for a flat bonus; a new gem replaces the old one. Each change applies to this item only; other copies of it keep their own upgrades. Enchantment runes work the same way.</p>
-  ${eq.map(([sl,id])=>{const lv=iinfo(id).e||0,c=enhCost(id),g=iinfo(id).g;return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${g?`Socket: ${esc(ITEMS[g].n)} (${GEMS[g].n})`:'Empty socket'}</small>${lv<5?`<small>Next level: ${c.bars} ${esc(ITEMS[c.bar].n)} and ${c.gold} gold</small>`:'<small>Fully enhanced</small>'}</div>${lv<5?`<button class="btn alt" data-act="enh" data-id="${id}" ${have(c.bar)>=c.bars&&S.gold>=c.gold?'':'disabled'}>Enhance</button>`:''}${Object.keys(GEMS).filter(k=>have(k)).map(k=>`<button class="btn alt" data-act="sock" data-id="${id}" data-s="${k}" title="${GEMS[k].n}">Set ${esc(ITEMS[k].n)}</button>`).join('')}</div>`}).join('')||'<p class="m">Equip something first.</p>'}`]},
+ enhance(){const eq=Object.entries(S.eq).filter(([s,id])=>id);return['Improve your gear',`<p class="m">Enhancing raises an item’s power, armour and health by 6% per level, up to +5 with bars, planks or cloth, and on to +10 with master materials (Tempered ingots, Elder bowstrings or Spirit thread, made at level 50) and Ascendant shards. Reforging (Smithing 50) raises an item’s quality one step, up to Legendary. Socketing sets one gem into an item for a flat bonus; a new gem replaces the old one. Each change applies to this item only; other copies of it keep their own upgrades. Enchantment runes work the same way.</p>
+  ${eq.map(([sl,id])=>{const lv=iinfo(id).e||0,c=enhCost(id),g=iinfo(id).g;return `<div class="row">${icon(id)}<div class="grow">${qn(id)}<small>${g?`Socket: ${esc(ITEMS[g].n)} (${GEMS[g].n})`:'Empty socket'}</small>${lv<10?`<small>Next level (+${lv+1}): ${c.bars} ${esc(ITEMS[c.bar].n)}${c.shard?`, ${c.shard} Ascendant shard${c.shard>1?'s':''}`:''} and ${c.gold.toLocaleString()} gold${c.sk?` · needs ${SKILLS[c.sk]} 50`:''}</small>`:'<small>Fully enhanced (+10)</small>'}${refCost(id)?`<small>Reforge to ${QNAME[rarOf(id)+1]}: ${refCost(id).shard} Ascendant shard${refCost(id).shard>1?'s':''} and ${refCost(id).gold.toLocaleString()} gold · needs Smithing 50</small>`:''}</div>${lv<10?`<button class="btn alt" data-act="enh" data-id="${id}" ${enhOK(c)?'':'disabled'}>Enhance</button>`:''}${refCost(id)?`<button class="btn alt" data-act="refo" data-id="${id}" ${refOK(refCost(id))?'':'disabled'}>Reforge</button>`:''}${Object.keys(GEMS).filter(k=>have(k)).map(k=>`<button class="btn alt" data-act="sock" data-id="${id}" data-s="${k}" title="${GEMS[k].n}">Set ${esc(ITEMS[k].n)}</button>`).join('')}</div>`}).join('')||'<p class="m">Equip something first.</p>'}`]},
  ach(){S.ach=S.ach||{};const n=ACH.filter(a=>S.ach[a[0]]).length,ts=ACH.filter(a=>a[4]&&S.ach[a[0]]);return['Achievements',`<p class="m">${n} of ${ACH.length} earned. Some award a title you can show on your character.</p>
   <h3>Title</h3><div class="row"><select id="tsel"><option value="">No title</option>${ts.map(a=>`<option ${S.title===a[4]?'selected':''}>${esc(a[4])}</option>`).join('')}</select><button class="btn alt" data-act="title">Use title</button></div>
   ${ACH.map(([id,nm,d,t,ti])=>`<div class="gl${S.ach[id]?'':' lock'}"><span class="lv">${S.ach[id]?'★':'☆'}</span><div><b>${esc(nm)}</b> <small>· ${esc(d)}${ti?` · title “${esc(ti)}”`:''}${S.ach[id]?' · '+new Date(S.ach[id]).toLocaleDateString():''}</small></div></div>`).join('')}`]},
@@ -3195,7 +3264,7 @@ const render={
   ${c.o.map((o,i)=>`<div class="row">${icon(o.item)}<div class="grow"><b>${esc(o.who)}</b> wants ${o.n} × ${qn(o.item)}<small>${SKILLS[o.sk]} · reward ${o.gold} gold and ${o.xp.toLocaleString()} ${SKILLS[o.sk]} XP · you have ${have(o.item)}</small></div>${o.done?'<span class="rok">Done</span>':`<button class="btn" data-act="comm" data-id="${i}" ${have(o.item)>=o.n?'':'disabled'}>Deliver</button>`}</div>`).join('')}`]},
  craft(st){return[STN[st],`<p class="m">${st==='fire'?'Low cooking levels burn more food. Cooking needs no tool.':'Recipes unlock as your skill grows. Some need materials from monsters, bosses or other skills.'}</p>${st==='forge'||st==='jewel'?'<p><button class="btn alt" data-act="open" data-id="enhance">Enhance and socket your gear</button></p>':''}${recipeRows(st)}`]},
  house(){const n=S.house||0;return['Your house',`<p class="m">Build a home on the Ashford plot one stage at a time. Each stage needs Construction, a carpenter’s saw and materials, and finished stages give lasting bonuses. Cut planks here; nails come from the forge.</p>
-  <h3>Stages</h3>${HOUSE.map((h,i)=>`<div class="row"><div class="grow"><b style="color:${i<n?'#7fd36a':'inherit'}">${i<n?'✓ ':''}${h.n}</b><small>Construction ${h.lvl} · ${h.xp} xp · ${esc(h.b)}</small>${i===n?`<small>${inputsHTML(h.inp)}</small>`:''}</div>${i===n?`<button class="btn" data-act="build" ${canBuild()?'':'disabled'}>Build</button>`:''}</div>`).join('')}
+  <h3>Stages</h3>${HOUSE.map((h,i)=>`<div class="row"><div class="grow"><b style="color:${i<n?'#7fd36a':'inherit'}">${i<n?'✓ ':''}${h.n}</b><small>Construction ${h.lvl} · ${h.xp} xp · ${esc(h.b)}</small>${i===n?`<small>${inputsHTML(h.inp)}${h.gold?` and ${h.gold.toLocaleString()} gold`:''}</small>`:''}</div>${i===n?`<button class="btn" data-act="build" ${canBuild()?'':'disabled'}>Build</button>`:''}</div>`).join('')}
   <h3>Carpentry</h3>${recipeRows('house')}`]},
  farm(){const seeds=Object.keys(ITEMS).filter(k=>ITEMS[k].t==='seed');return['Farm patches',`<p class="m">Plant seeds, wait, then harvest. Crops keep growing while you are away. Seeds come from Pell or, sometimes, from Herbalism. Needs a gardening trowel${S.tools.trowel?'':' <b style="color:#ff9a8a">(missing: Pell sells one)</b>'}.</p>
   ${S.farm.map((p,i)=>{let body;if(!p)body=`<small>Empty</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${seeds.map(sd=>`<button class="btn alt" data-act="plant" data-id="${i}" data-s="${sd}" ${have(sd)&&skLvl('farming')>=ITEMS[sd].req&&S.tools.trowel?'':'disabled'}>${esc(ITEMS[sd].n)} (${have(sd)}) · Farming ${ITEMS[sd].req}</button>`).join('')}</div>`;
@@ -3211,7 +3280,7 @@ const render={
   const head=`<div style="display:flex;gap:14px;align-items:center">${skillSVG(k).replace('class="si"','class="si" style="width:56px;height:56px"')}<div style="flex:1"><div style="font:800 26px 'Nunito Sans';color:var(--gold)">${l} <span style="font-size:15px;color:var(--mute)">/ 99</span></div><div class="m">${x.toLocaleString()} xp${l<99&&l<LVCAP?` · ${(XPT[l+1]-x).toLocaleString()} xp to level ${l+1}`:l>=99?' · maxed':capNote(x,l)}</div>${xbar(x,l)}</div></div><p>${esc(SKDESC[k])}</p>${tk?`<p class="m">Tool: <b style="color:${S.tools[tk]?'#7fd36a':'#ff9a8a'}">${S.tools[tk]?esc(ITEMS[S.tools[tk]].n):esc(TOOLN[tk])+' (missing)'}</b></p>`:''}`;
   const tr=trainList(k),un=unlockList(k);
   const qx=QUESTS.filter(q=>q.rw.xp&&q.rw.xp[k]).map(q=>`<div class="gl${qDoneId(q.id)?' lock':''}"><span class="lv">${qDoneId(q.id)?'✓':'!'}</span><div><b>${esc(q.n)}</b> <small>· ${q.rw.xp[k].toLocaleString()} xp · from ${esc(npcs[q.npc].name)}</small></div></div>`).join('');
-  return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}`]},
+  return[SKILLS[k],head+`<h3>How to train</h3>${tr||'<p class="m">No training methods yet.</p>'}${qx?`<h3>Quests that reward ${SKILLS[k]} xp</h3>${qx}`:''}<h3>Level unlocks</h3>${un||'<p class="m">This skill has no level unlocks yet.</p>'}${(()=>{const has=S.capes&&S.capes[k],on=S.cape===k,p=CAPEP(k);return `<h3>Skill cape</h3><p class="m">At level 60 you can buy the ${SKILLS[k]} cape for ${CAPE_COST.toLocaleString()} gold. Worn: ${CAPED[p[0]](p[1])}. Only one cape is worn at a time.</p>${has?`<p><button class="btn alt" data-act="cape" data-id="${k}">${on?'Take off the cape':'Wear the cape'}</button></p>`:skLvl(k)>=60?`<p><button class="btn" data-act="cape" data-id="${k}" ${S.gold>=CAPE_COST?'':'disabled'}>Buy the cape</button></p>`:''}`})()}`]},
  shrine(){const L=clsLvl(),sp=spec(),tl=S.tal[S.cls]||[];
   const specH=`<h3>${CLASSES[S.cls].n} specialisation</h3>${L<15&&!sp?`<p class="m">Reach ${CLASSES[S.cls].n} level 15 to choose a specialisation (you are ${L}).</p>`:`<div class="specs">${SPECS[S.cls].map(([k,n,d])=>`<button class="spc${sp===k?' on':''}" data-act="spec" data-id="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="m">Free to change here at any time. Your four abilities stay the same; the specialisation sharpens them.</p>`}
   <h3>Talents</h3><div class="tals">${TALENTS.map(([lv,a,b],i)=>`<div class="talr${L<lv?' lockd':''}"><span class="tl">Level ${lv}</span>${[a,b].map(([k,n,d])=>`<button class="spc${tl[i]===k?' on':''}" data-act="tal" data-id="${i}" data-s="${k}" ${L<lv?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>`).join('')}</div>`;
@@ -3236,11 +3305,11 @@ const render={
   ${ONLINE?`<p class="m">Signed in as <b>${esc(uname())}</b>. Your progress saves to your account every few seconds and when you close the game.</p><button class="btn" data-act="logout">Save and log out</button> `:''}<button class="btn alt" data-act="reset">Delete this character…</button>`]},
 };
 function nextUnlock(k,l){const o=[];for(const t in NODES)if(NODES[t].sk===k&&NODES[t].req>l)o.push([NODES[t].req,NODES[t].n]);for(const r of RECIPES)if(r.sk===k&&r.lvl>l)o.push([r.lvl,ITEMS[r.id].n]);
- if(k==='construction')HOUSE.forEach(h=>{if(h.lvl>l)o.push([h.lvl,'House: '+h.n])});if(k==='farming')Object.keys(ITEMS).forEach(i=>{const it=ITEMS[i];if(it.t==='seed'&&it.req>l)o.push([it.req,it.n])});
+ if(k==='construction')HOUSE.forEach(h=>{if(h.lvl>l)o.push([h.lvl,'House: '+h.n])});if(RARE[k])RARE[k].forEach(([lv,id])=>{if(lv>l)o.push([lv,'Rare find: '+ITEMS[id].n])});if(l<60)o.push([60,SKILLS[k]+' cape']);if(k==='farming')Object.keys(ITEMS).forEach(i=>{const it=ITEMS[i];if(it.t==='seed'&&it.req>l)o.push([it.req,it.n])});
  o.sort((a,b)=>a[0]-b[0]);return o[0]?`${o[0][1]} at ${o[0][0]}`:''}
 /* item tooltips: stats, use and source */
 let ISRC=null;
-function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(id)]||[]).push(t)};
+function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(id)]||[]).push(t)};for(const sk in RARE)for(const[l,id]of RARE[sk])add(id,`Rare find (${SKILLS[sk]} ${l}+)`);
  for(const k in MON){const d=MON[k];if(d.lvl<=LVCAP&&d.drop&&d.drop[0]&&!d.elite)add(d.drop[0],`Dropped by ${d.n} (level ${d.lvl}${d.boss?', boss':''}) · ${Math.round(d.drop[1]*100)}%`)}
  for(const k in NODES){const d=NODES[k];add(d.item,`Gathered from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.extra)add(d.extra[0],`Sometimes from ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.seed)add(d.seed[0],`Sometimes found at ${d.n} · ${SKILLS[d.sk]} ${d.req}`);if(d.gems)d.gems.forEach(([g,c])=>add(g,`Rare find while mining a ${d.n.toLowerCase()} (${Math.round(c*100)}%)`))}
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
@@ -3265,7 +3334,7 @@ function itemTip(id){if(!ISRC)buildSources();const it=ITEMS[id],q=quality(id),L=
  if(ef&&S&&S.eq){const sl=SLOT[it.t],cur=S.eq[sl];if(cur&&cur!==id&&ITEMS[cur]){const c=effStats(cur),d=[['power','pow'],['armour','def'],['health','hp']].map(([n,k])=>[n,ef[k]-c[k]]).filter(x=>x[1]);
   st.push(`<span class="use">Compared with your ${esc(ITEMS[cur].n)}: ${d.length?d.map(([n,v])=>`<span style="color:${v>0?'#7fd36a':'#ff9a8a'}">${v>0?'+':''}${v} ${n}</span>`).join(', '):'the same'}</span>`)}}
  if(it.t==='food')st.push(`Heals ${it.heal} health`);
- if(it.t==='potion')st.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':'+50% armour for 90 seconds');
+ if(it.t==='potion')st.push(it.heal?`Restores ${it.heal} health`:it.res?`Restores ${it.res} mana, energy, focus or rage`:it.buff==='might'?'+20% damage for 90 seconds':BFD[it.buff]&&BFD[it.buff][2]?`${BFD[it.buff][1].split(': ')[1]} for ${BFD[it.buff][2]/60} minutes`:'+50% armour for 90 seconds');
  if(it.t==='bomb')st.push(`${it.dmg} damage to every monster within 4 m of the target`);
  if(it.t==='rune')st.push(`+${it.val} ${it.ench==='weapon'?'power':'armour'}, permanently`);
  if(it.tool&&it.tier&&['pickaxe','hatchet','rod','sickle'].includes(it.tool))st.push(['','Normal gathering speed','20% faster gathering','35% faster gathering','45% faster gathering'][it.tier]);
@@ -3311,6 +3380,7 @@ function unlockList(k){const L={},add=(l,t)=>{(L[l]=L[l]||[]).push(t)};
   for(const r of RECIPES)if(r.sk===k)add(r.lvl,`Make ${ITEMS[r.id].n}`);if(k==='construction')HOUSE.forEach(h=>add(h.lvl,`Build the ${h.n.toLowerCase()} of your house`));
   if(k==='farming')Object.keys(ITEMS).filter(i=>ITEMS[i].t==='seed').forEach(i=>add(ITEMS[i].req,`Plant ${ITEMS[i].n.toLowerCase()}s`));
   add(99,`${SKILLS[k]} mastery`)}
+ if(RARE[k])RARE[k].forEach(([l,id])=>add(l,`Rare find: ${ITEMS[id].n}`));add(60,`${SKILLS[k]} cape (${CAPED[CAPEP(k)[0]](CAPEP(k)[1])})`);
  const cur=skLvl(k),lv=Object.keys(L).map(Number).sort((a,b)=>a-b),nowL=lv.filter(l=>l<=cur).pop();
  return lv.map(l=>`<div class="gl${l>cur?' lock':''}${l===nowL?' now':''}"><span class="lv">${l<=cur?'✓ ':''}${l}</span><div>${L[l].map(esc).join('<br>')}</div></div>`).join('')}
 const ABDESC={'Strike':'A heavy blow for 190% weapon damage.','Cleave':'Hits every enemy within 5 m for 130% damage.','Charge':'Rush to a target 4–22 m away, stun it for 2 s and gain rage.','Shield Wall':'Halves all damage you take for 6 s.',
@@ -3334,7 +3404,7 @@ $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a.startsWith('lfg')){const [k,v]=a.split(':');if(k==='lfgd'){if(v==='random'){LFGF.ds={random:!LFGF.ds.random}}else{delete LFGF.ds.random;LFGF.ds[v]=!LFGF.ds[v]}}else if(k==='lfghx'){LFGF.hx=+v;if(LFGF.hx)for(const d of LFGD)if(!d[6])delete LFGF.ds[d[0]]}else if(k==='lfgr')LFGF.roles[v]=!LFGF.roles[v];
   else if(k==='lfgjoin')lfgJoin();else if(k==='lfgleave')mpSend({t:'lfgleave'});else if(k==='lfgrepl')lfgReplace();else if(k==='lfgback')lfgBack();refreshPanel();return}
  if(a==='sel'){invSel=invSel===id?null:id;refreshPanel()}else if(a==='bsort')bagSort();else if(a==='lock'){S.lock=S.lock||{};if(S.lock[id])delete S.lock[id];else S.lock[id]=1;save();refreshPanel()}
- else if(a==='split'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}if(!bankFits(id)){msg(`Your bank is full (${BANK_SLOTS} slots).`,'#ff9a8a');return}const c=clamp(Math.floor(+$('#splitn').value||0),1,have(id));invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c;msg(`${c} ${ITEMS[id].n} put in your bank.`);save();refreshPanel()}else if(a==='equip')equip(id);else if(a==='use')useItem(id);else if(a==='uneq')unequip(id);
+ else if(a==='split'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}if(!bankFits(id)){msg(`Your bank is full (${bankSlots()} slots).`,'#ff9a8a');return}const c=clamp(Math.floor(+$('#splitn').value||0),1,have(id));invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c;msg(`${c} ${ITEMS[id].n} put in your bank.`);save();refreshPanel()}else if(a==='equip')equip(id);else if(a==='use')useItem(id);else if(a==='uneq')unequip(id);
  else if(a==='accept')acceptQuest(id);else if(a==='qstep')npcStep(id);else if(a==='pick')claim(id,b.dataset.s);else if(a==='craft')craft(id,n);else if(a==='sell')sell(id,n);else if(a==='buy')buy(+id);else if(a==='buysup')buySupply(id);
  else if(a==='tab'){mkTab=id;if(id==='pl')mkAsk();refreshPanel()}
  else if(a==='mbuy'||a==='mfill')mkSend(a,{ref:id,n:+b.dataset.n||1});else if(a==='mcancel')mkSend('mcancel',{ref:id});
@@ -3354,7 +3424,10 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
   else if(a==='mz'){mapZoom(+id)}else if(a==='mme'){MAPV.z=Math.max(MAPV.z,2.5);MAPV.cx=inDungeon(P.x)?0:P.x;MAPV.cz=inDungeon(P.x)?-128:P.z;mapClamp();drawMap()}else if(a==='mreset'){MAPV.cx=null;drawMap()}
   else if(a==='spec'){if(clsLvl()<15&&!spec())return;S.spec[S.cls]=S.spec[S.cls]===id?'':id;P.hp=Math.min(P.hp,maxHP());save();refreshPanel();sfx('level')}
   else if(a==='tal'){const i=+id,lv=TALENTS[i][0];if(clsLvl()<lv)return;const t=S.tal[S.cls]=S.tal[S.cls]||[];t[i]=t[i]===b.dataset.s?null:b.dataset.s;P.hp=Math.min(P.hp,maxHP());save();refreshPanel();sfx('click')}
-  else if(a==='enh'){const c=enhCost(id);if(have(c.bar)<c.bars||S.gold<c.gold)return;if(txHold(c.bar,c.bars,c.gold))return;invAdd(c.bar,-c.bars);S.gold-=c.gold;const nid=imod(id,{e:(iinfo(id).e||0)+1});replaceItem(id,nid);sfx('forge');msg(`${ITEMS[nid].n} enhanced to +${iinfo(nid).e}. Only this ${ITEMS[nid].n} changes.`,'#7fd36a');P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
+  else if(a==='refo'){const c=refCost(id);if(!refOK(c))return;if(txHold('ascendant_shard',c.shard,c.gold))return;invAdd('ascendant_shard',-c.shard);S.gold-=c.gold;const nid=imod(id,{r:c.r+1});replaceItem(id,nid);sfx('forge');msg(`${ITEMS[nid].n} reforged to ${QNAME[c.r+1]}.`,QCOL[c.r+1]);P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
+  else if(a==='bankx'){const k=S.bankX||0,c=BANKX_COST[k];if(c==null||S.gold<c)return;if(txHold(null,0,c))return;S.gold-=c;S.bankX=k+1;sfx('coin');msg(`Your bank now holds ${bankSlots()} kinds of item.`,'#ffd166');save();refreshPanel()}
+  else if(a==='cape'){S.capes=S.capes||{};if(!S.capes[id]){if(skLvl(id)<60||S.gold<CAPE_COST)return;if(txHold(null,0,CAPE_COST))return;S.gold-=CAPE_COST;S.capes[id]=1;toast(`${SKILLS[id]} cape`);msg(`You buy the ${SKILLS[id]} cape. Wear it from this guide.`,'#ffd166')}S.cape=S.cape===id?null:id;P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
+  else if(a==='enh'){const c=enhCost(id);if(c.lv>10||!enhOK(c))return;if(txHold(c.bar,c.bars,c.gold))return;if(c.shard&&txHold('ascendant_shard',c.shard))return;invAdd(c.bar,-c.bars);if(c.shard)invAdd('ascendant_shard',-c.shard);S.gold-=c.gold;const nid=imod(id,{e:(iinfo(id).e||0)+1});replaceItem(id,nid);sfx('forge');msg(`${ITEMS[nid].n} enhanced to +${iinfo(nid).e}. Only this ${ITEMS[nid].n} changes.`,'#7fd36a');P.hp=Math.min(P.hp,maxHP());save();refreshPanel()}
   else if(a==='sock'){const g=b.dataset.s;if(!have(g))return;if(txHold(g))return;invAdd(g,-1);replaceItem(id,imod(id,{g}));sfx('craft');msg(`${ITEMS[g].n} set into ${ITEMS[id].n}.`,'#7fd36a');save();refreshPanel()}
   else if(a==='comm'){const o=S.comm.o[+id];if(!o||o.done||have(o.item)<o.n)return;if(txHold(o.item,o.n))return;takeItem(o.item,o.n);o.done=true;S.commN=(S.commN||0)+1;S.gold+=o.gold;addXP('s',o.sk,o.xp);sfx('coin');msg(`${o.who} pays ${o.gold} gold for the ${ITEMS[o.item].n}.`,'#ffd166');save();refreshPanel()}
   else if(a==='title'){const v=$('#tsel').value;S.title=ACH.some(x=>x[4]===v&&S.ach[x[0]])?v:'';msg(S.title?`You are now known as ${S.name} ${S.title.startsWith('the')||S.title.startsWith('of')?S.title:'· '+S.title}.`:'Title removed.','#ffd166');save();refreshPanel()}
@@ -3369,8 +3442,8 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
   if(a==='tadd'&&isBound(id)){msg(`${ITEMS[id].n} is soulbound and cannot be traded.`,'#ff9a8a');return}if(a==='tadd'&&isLocked(id)){msg(`${ITEMS[id].n} is locked. Unlock it in your bag to trade it.`,'#ff9a8a');return}if(a==='tadd')o.items[id]=Math.min(have(id),(o.items[id]||0)+n);else if(a==='trem')delete o.items[id];else o.gold=clamp(Math.floor(+$('#tgold').value||0),0,S.gold);TR.mine=o;mpSend({t:'toffer',o})}
  else if(a==='tok')tradeOk();else if(a==='tcancel')closePanel();
  else if(a==='bdep'||a==='bwd'||a==='bdepall'){if(!nearBank()){msg('Walk to the bank chest first.','#ff9a8a');return}
-  if(a==='bdepall'){let kept=0;for(const k of Object.keys(S.inv))if(S.inv[k]>0&&!isLocked(k)&&ITEMS[k].t!=='quest'){if(!bankFits(k)){kept++;continue}S.bank[k]=(S.bank[k]||0)+S.inv[k];delete S.inv[k]}if(kept)msg(`Your bank is full (${BANK_SLOTS} slots), so ${kept} kind${kept>1?'s':''} of item stayed in your bag.`,'#ff9a8a')}
-  else if(a==='bdep'){if(!bankFits(id)){msg(`Your bank is full (${BANK_SLOTS} slots). Sell or withdraw something to make room.`,'#ff9a8a');return}const c=Math.min(n,have(id));if(c>0){invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c}}
+  if(a==='bdepall'){let kept=0;for(const k of Object.keys(S.inv))if(S.inv[k]>0&&!isLocked(k)&&ITEMS[k].t!=='quest'){if(!bankFits(k)){kept++;continue}S.bank[k]=(S.bank[k]||0)+S.inv[k];delete S.inv[k]}if(kept)msg(`Your bank is full (${bankSlots()} slots), so ${kept} kind${kept>1?'s':''} of item stayed in your bag.`,'#ff9a8a')}
+  else if(a==='bdep'){if(!bankFits(id)){msg(`Your bank is full (${bankSlots()} slots). Sell or withdraw something to make room.`,'#ff9a8a');return}const c=Math.min(n,have(id));if(c>0){invAdd(id,-c);S.bank[id]=(S.bank[id]||0)+c}}
   else{const c=Math.min(n,S.bank[id]||0,bagRoom(id));if(c<=0){msg(`Your bag is full (${BAG} slots).`,'#ff9a8a');return}S.bank[id]-=c;if(S.bank[id]<=0)delete S.bank[id];invAdd(id,c);if(c<n&&c<(S.bank[id]||0)+c)msg(`Only ${c} fit in your bag.`,'#ffb36b')}
   save();refreshPanel()}
  else if(a==='petpick'){S.pet=id;S.petOff=false;save();refreshPanel();msg(`${PETS[id].n} will fight beside you.`,'#9fe0a0')}

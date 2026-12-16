@@ -1,22 +1,33 @@
 # JTR development checkpoint
 
-Branch: `dev-0.9.14` (from v0.9.13). Nothing on this branch is published, merged or deployed.
-Last updated: 13 Dec 2026 (Bahrain time).
+Branch: `dev-0.11.1` (from v0.11.0). Nothing on this branch is published, merged or deployed.
+Last updated: 16 Dec 2026 (Bahrain time).
 
 ## Progress
 
 | Phase | Status | Completion | Tests passed | Outstanding issues |
 |---|---|---:|---:|---|
-| 1. Critical fixes (v0.9.14) | Built and verified on the dev branch; awaiting release approval | 100% | 618/618 (all suites) | production setup needs approval (below) |
-| 2. Multiplayer infrastructure (v0.10.0) | Not started | 0% | – | private instances, threat, healing, party, dungeon finder |
-| 3. Combat and equipment (v0.11.0) | Not started | 0% | – | |
-| 4. Skills and economy | Not started | 0% | – | |
+| 1. Critical fixes (v0.9.14) | Released | 100% | 618/618 | None open |
+| 2. Multiplayer infrastructure (v0.10.0) | Released | 100% | all suites | None open |
+| 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
+| 4. Skills and economy (v0.11.1) | Built on `dev-0.11.1`; awaiting release approval | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory and banking | Not started | 0% | – | reward inbox |
 | 6. Combat content (v0.12.0) | Not started | 0% | – | |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 4 — what was done
+
+- Patch script: `p41_client.py` (client); server: new `feast` message (party members within 35 m, only real feasts, 5 s limit).
+- Audit: unlock gaps were up to 15 levels in gathering (40→55), tailoring (45→60), and Sunfruit needed Farming 65 (above
+  the cap). Now every skill has an unlock at least every 11 levels and a cape at 60; every gathering and production skill
+  has two or more unlocks from 50 to 60.
+- Rare finds (`RARE`, `rareRoll`), 30 new items, 27 new recipes, house stages 6–8 with gold costs, bank expansions
+  (`S.bankX`, `bankSlots()`), skill capes (`S.capes`, `S.cape`, `capeP`), long buffs with real-time expiry (`S.bf`),
+  enhancement +6..+10 (`enhCost`, `enhOK`), reforging (`refCost`, `refOK`). Save version 13.
+- Tests: `test_p27_skills.py` 30/30, `test_p28_feast_mp.py` 8/8; older tests updated for `bankSlots()` and save v13.
 
 ## Phase 1 — what was done (all verified by tests)
 
@@ -104,6 +115,6 @@ keys s1..s10, t1..t6 (old ab1..ab6/eat/potion/bomb bindings migrate). Patch scri
 
 ## Exact next step
 
-v0.11.0 approved for release on 15 Dec 2026 20:40 (Bahrain). After it is pushed, tagged and checked live,
-start Phase 4 (skills and economy) on a new dev branch. Release: versions/v0.11.0, README row/tag, push main (deploys
+v0.11.0 released 15 Dec 2026 20:44 (Bahrain): main pushed and tagged; site serves 0.11.0; world server build
+6ab9facf active. Next: Phase 4 (skills and economy) on a new dev branch. Release: versions/v0.11.0, README row/tag, push main (deploys
 the world server), tag v0.11.0. No database change is needed.

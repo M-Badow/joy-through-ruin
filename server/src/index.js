@@ -562,6 +562,21 @@ export class World extends DurableObject {
         }
         return;
       }
+      case "feast": {
+        // v0.11.1 a cooked feast is shared with party members within 35 m in the same place (Well fed buff)
+        const k = str(m.k, 24), p = this.partyOf(me);
+        if (!["hearth_feast", "abyssal_feast"].includes(k) || !p) return;
+        const now = Date.now(); if (now - (a.feastT || 0) < 5000) return;
+        if (a.s && a.s.d) return;
+        a.feastT = now; ws.serializeAttachment(a);
+        for (const tid of p.m) {
+          if (tid === me) continue;
+          const tw = this.sock(tid), tb = tw && this.att(tw);
+          if (!tb || (tb.inst || null) !== (a.inst || null) || this.dist(this.pos(me), this.pos(tid)) > 35) continue;
+          this.to(tid, { t: "feast", from: me, n: a.n, k });
+        }
+        return;
+      }
       case "hack": {
         // the receiver of a heal or shield reports how much was needed (effective), wasted (overheal) and absorbed
         const to = str(m.to, 64), p = this.partyOf(me);

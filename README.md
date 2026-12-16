@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.11.0**
+**Current version: v0.11.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.11.1 | [versions/v0.11.1](versions/v0.11.1/) | Skills and economy: rare finds, endgame crafting, +10 enhancement, reforging, feasts, elixirs, skill capes, bank expansion |
 | v0.11.0 | [versions/v0.11.0](versions/v0.11.0/) | Reworked classes and action bars, individual equipment records, rarity |
 | v0.10.0 | [versions/v0.10.0](versions/v0.10.0/) | Private dungeons, threat and tanking, healing and support, party tools, dungeon finder |
 | v0.9.14 | [versions/v0.9.14](versions/v0.9.14/) | Safe trades and market, fair boss credit, gear checks on class change, loot and quest fixes |
@@ -41,9 +42,19 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`).
 
 ## Changelog
+
+### v0.11.1
+- **Rare finds:** mining, woodcutting, fishing, herbalism and hunting can turn up a rare material from level 18, a better one from 33 and an endgame one from 48 (Ascendant shards, Elderheart wood, Abyssal roe, Starbloom, Wyrm sinew). Harvests can give honeycomb from Farming 18.
+- **Endgame crafting for every profession:** Tempered ingots (Smithing 50), Spirit thread and Spiritweave armour (Tailoring 50–55), Elder bowstrings and the Elderheart bow (Fletching 50–59), Prismatic gems and the Spirit-fang amulet (Jewelcrafting 52–58), Runes of the bastion and of ascendance (Enchanting 52–58), Elixirs of fury and of the bastion (Alchemy 50–56), Thunder grenades and Ascendant charges (Engineering 48–57), group feasts (Cooking 33 and 50), and three new house stages (Construction 40–58). New low-level recipes fill the early gaps.
+- **Best-in-slot path:** boss gear → rare materials → enhancement to +10 (+6 to +10 need the master material of the item's craft and Ascendant shards) → reforging one quality step at a time up to Legendary (Smithing 50) → enchantment → Prismatic gem. Every material can be traded.
+- **Group feasts:** a feast gives Well fed (+4% or +8% damage and health) for 10 or 20 minutes to you and party members within 35 m. Elixirs last 15 minutes and survive reloading.
+- **Farming fixed:** Sunfruit needed Farming 65, above the level cap; it now needs 55. New Glowroot (33) and Goldgrain (47) seeds are sold by Pell.
+- **Skill capes:** every skill, combat included, has a cape at level 60 (20,000 gold). One worn cape gives a small perk: +3% damage, +4–5% health, +5% armour, +50% rare finds or a 10% chance of an extra crafted item.
+- **Gold sinks:** five bank expansions (+20 slots each, 5,000 to 80,000 gold), house stages that cost gold (Workshop +5% production XP, Vault +40 bank slots, Feast hall doubles feast time), enhancement past +5, reforging and capes. Normal play costs are unchanged.
+- Saves move to version 13 automatically; nothing is removed.
 
 ### v0.11.0
 - **Six reworked classes:** every class now has 8 to 10 abilities that unlock as it levels: basic attacks at 1, a defensive ability at 5, mobility at 10, the specialisation at 15 (chosen specialisations are kept), talents at 20/30/40/50, a new combat ability at 25, a specialisation ability at 35, a utility ability at 45, an ultimate at 55 and a mastery passive at 60. Characters made before this version keep every ability they already had, at any level.
