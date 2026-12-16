@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.11.2**
+**Current version: v0.12.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.0 | [versions/v0.12.0](versions/v0.12.0/) | Combat content, part 1: the Sunken Temple (level 32–38), dungeon checkpoints, completion rewards, weekly dungeon objectives, group achievement |
 | v0.11.2 | [versions/v0.11.2](versions/v0.11.2/) | Inventory, banking and rewards: bank tabs, placeholders, filters, sorting, presets, item comparisons, reward inbox |
 | v0.11.1 | [versions/v0.11.1](versions/v0.11.1/) | Skills and economy: rare finds, endgame crafting, +10 enhancement, reforging, feasts, elixirs, skill capes, bank expansion |
 | v0.11.0 | [versions/v0.11.0](versions/v0.11.0/) | Reworked classes and action bars, individual equipment records, rarity |
@@ -43,9 +44,19 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`).
 
 ## Changelog
+
+### v0.12.0
+- **The Sunken Temple** (level 32–38, for 3 to 5 players, also in the dungeon finder). It fills the long gap between the Cinder Hollow and the level-55 dungeons. The tide-cult of the Drowned Oracle sank its temple beneath the Outlands marsh; the portal is just east of the Ashford Waygate. Four halls, three kinds of enemy and three bosses:
+  - **Coralback, the Reef Golem.** Get away from his Reef Slam. Below half health he shakes loose tide-crabs.
+  - **Sister Nerith, the Drowned Choir.** Stun her during the 3.5-second Drowning Hymn, or it floods the whole hall. Acolytes rise to join her.
+  - **The Drowned Oracle.** For Tidal Surge, the whole group must stand on the one glowing dais. Below half health the Eye of the Deep fills the centre; below 30% it enrages. Eels join the fight.
+- **Rewards:** Tidecaller weapons for every class, the Tidecaller Helm and Oracle's Pearl. Coral shards are a crafting material for the new Coral amulet (Jewelcrafting 36). The rare Pearl of the Deep (4%) earns the title "of the Deep".
+- **Checkpoints:** after a boss falls, dying in that dungeon wakes you at the checkpoint instead of in Ashford. This works in every dungeon that has checkpoints; the Sunken Temple has four.
+- **Completion rewards and weekly objectives:** every dungeon clear pays gold, and the first clear of each dungeon each week (weeks start Monday 00:00 UTC) pays triple gold plus bonus experience.
+- **New achievements:** Into the Deep, Tide Together (a group clear with three or more players), Pearl of the Deep, and Weekly Delver (three weekly objectives, title "the Delver").
 
 ### v0.11.2
 - **Bank tabs:** up to eight tabs that you can add, rename and remove. Items you deposit while a tab is open go into it, and any item can be moved to another tab. "All" shows everything.

@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.11.2` (from v0.11.1). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.12.0` (from v0.11.2). Nothing on this branch is published, merged or deployed.
 Last updated: 16 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -11,12 +11,26 @@ Last updated: 16 Dec 2026 (Bahrain time).
 | 2. Multiplayer infrastructure (v0.10.0) | Released | 100% | all suites | None open |
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
-| 5. Inventory, banking and rewards (v0.11.2) | Built on `dev-0.11.2`; awaiting release approval | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Not started | 0% | – | |
+| 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
+| 6. Combat content (v0.12.0) | Part 1 built on `dev-0.12.0`; awaiting release approval | 25% | 935/935 (41 suites and 2 unit tests, including 23 new checks) | 7 more dungeons, raid, world/guild bosses, survival, 5v5, group gathering/crafting to follow |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — what was done (part 1)
+
+- Patch script: `p61_client.py`. Server: `LFG` adds "Sunken Temple" (level 32); `TP` adds the temple door, its four
+  checkpoints and its exit.
+- The Sunken Temple: `DUNS[4]` (dx 1400, `cp` checkpoints), `TEMPLE_DAIS`, monsters tide_crab / drowned_acolyte /
+  temple_eel, group bosses coralback / nerith / drowned_oracle (`templeMech`; interruptible casts via `m.chan`, broken
+  by a stun), gear (Tidecaller set, Oracle's Pearl), coral_shard, coral_amulet, deep_pearl (rare title).
+- Checkpoints (`DCP`, `dunCP`, `wakeAfterDeath`), completion and weekly objectives (`dunComplete`, `S.wk`, `S.wkN`,
+  `DUNREW`), group clears (`S.gach`), four achievements. `__bmLog` is a test hook on `bmCast`.
+- Tests: `test_p31_temple.py` 16/16, `test_p32_temple_mp.py` 7/7.
+- Still to do in Phase 6: Goblin Underground, Copperback Depths, Heroic Cinder Hollow (40–45), Whisperpine Stronghold,
+  Emberfall Fortress, the Shattered Crown raid (10 players), more world bosses, guild bosses, group gathering and
+  crafting, wave survival, 5v5 battlegrounds.
 
 ## Phase 5 — what was done
 

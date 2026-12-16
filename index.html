@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.11.2';
+const SAVE_V=14,GAME_V='0.12.0';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1115,7 +1115,7 @@ let PINGS=[],PMET={},METERON=false,RUN=null,RCSHOW=null;
 const METER={d:0,h:0,tk:0,dd:0},meterH0={v:0};
 /* v0.10.0 dungeon finder: queue alone or as a party for a group of three (tank, healer, damage); everyone accepts, then
    the group is teleported in, and can teleport back to where they were. A short party can queue for a replacement. */
-const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Rimeheart Caves',55,()=>true,'',1200,6,0],
+const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Sunken Temple',32,()=>true,'',1400,6,0],['Rimeheart Caves',55,()=>true,'',1200,6,0],
  ['Frostforge Halls',55,()=>LVCAP>=72,'Sealed until the level cap rises',800,6,0],['The Void Throne',85,()=>LVCAP>=99,'Sealed until the level cap rises',1000,6,0]];
 let LFGQ=null,LFGF={ds:{},hx:0,roles:{}},LFGPROP=null,LFGT=null;
 function lfgReason(d){const [n,lvl,ok,why]=d;if(!ok())return why;if(clsLvl()<lvl)return `Level ${lvl}+ (you are ${clsLvl()})`;return ''}
@@ -1153,7 +1153,7 @@ function inspect(id){const r=MPL[id];if(!r){msg('That player is too far away to 
   ${slot('Weapon',eq.w)}${slot('Off hand',eq.o)}${slot('Head',eq.h)}${slot('Body',eq.b)}<p class="m">Gear score ${gs}</p>`;el.hidden=false;$('#inspX').onclick=()=>el.hidden=true}
 /* dungeon run summary when the last boss of a dungeon falls in your instance */
 function runCheck(m){if(!MYINST||!RUN||RUN.done||RUN.id!==MYINST||!m.d.boss)return;const dn=dunAt(m.x);
- if(mons.some(q=>q.d.boss&&!q.dead&&!q.off&&q.x>dn.dx-150&&dunAt(q.x)===dn))return;RUN.done=true;
+ if(mons.some(q=>q.d.boss&&!q.dead&&!q.off&&q.x>dn.dx-150&&dunAt(q.x)===dn))return;RUN.done=true;dunComplete(dn,meterRows().length,RUN.hx);
  const t=Math.round((performance.now()-RUN.t0)/1000),rows=meterRows().sort((a,b)=>b.d-a.d),el=$('#dsum');
  el.innerHTML=`<h3>${esc(dn.n)} cleared${RUN.hx?' · Heroic':''}</h3><p class="m">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · ${rows.length} player${rows.length>1?'s':''} · ${rows.reduce((a,r)=>a+r.dd,0)} deaths</p>
   <table><tr><th>Player</th><th>Damage</th><th>Healing</th><th>Taken</th><th>Deaths</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${Math.round(r.d).toLocaleString()}</td><td>${Math.round(r.h).toLocaleString()}</td><td>${Math.round(r.tk).toLocaleString()}</td><td>${r.dd}</td></tr>`).join('')}</table>
@@ -1810,7 +1810,7 @@ const DR=[ // walkable rects (local x, z)
  {x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-46,z1:-10},{x0:-17,x1:17,z0:-78,z1:-44},
  {x0:-4,x1:4,z0:-112,z1:-76,gate:'gravelmaw'},{x0:-17,x1:17,z0:-144,z1:-110},{x0:-4,x1:4,z0:-172,z1:-142,gate:'widow'},{x0:-20,x1:20,z0:-210,z1:-170}];
 const gateOpen={gravelmaw:false,widow:false};const gateMesh={};
-const DUNS=[{dx:600,R:DR,n:'The Cinder Hollow'}];const dunAt=x=>x>1100?DUNS[3]:x>900?DUNS[2]:x>700?DUNS[1]:DUNS[0];
+const DUNS=[{dx:600,R:DR,n:'The Cinder Hollow'}];const dunAt=x=>x>1300&&DUNS[4]?DUNS[4]:x>1100?DUNS[3]:x>900?DUNS[2]:x>700?DUNS[1]:DUNS[0];
 {
  const floorM=0x3a2e2c,wallC=0x5a4a44;
  const rooms=[[-12,12,-12,12,0,1],[-17,17,-78,-44,1,1],[-17,17,-144,-110,1,1],[-20,20,-210,-170,1,0]];
@@ -2198,6 +2198,34 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]];
+/* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
+   temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
+{const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
+ DUNS.push({dx:1400,R:DR5,n:'The Sunken Temple',exit:[OXC+40,-128],cp:[[1400,6],[1400,-56],[1400,-118],[1400,-176]]});
+ buildDun(1400,[[-12,12,-12,12,1,0],[-16,16,-76,-42,1,1],[-16,16,-138,-104,1,1],[-22,22,-210,-166,0,1]],[[-4,4,-42,-12],[-4,4,-104,-76],[-4,4,-166,-138]],0x23413f,0x3e6e68,0x5affd0,[OXC+40,-128],'Leave the Sunken Temple');
+ // flooded floor, coral and the four daises of the Oracle's sanctum (safe from the Tidal Surge)
+ for(const[x0,x1,z0,z1]of[[-16,16,-76,-42],[-16,16,-138,-104],[-22,22,-210,-166]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0-1,z1-z0-1),new THREE.MeshBasicMaterial({color:0x2a9a8a,transparent:true,opacity:.28}));w.rotation.x=-Math.PI/2;w.position.set(1400+(x0+x1)/2,.06,(z0+z1)/2);scene.add(w);anim.push(t=>{w.material.opacity=.22+Math.sin(t*1.3)*.06})}
+ for(const[x,z]of[[-12,-50],[12,-68],[-12,-112],[12,-130]])scene.add(part(GCy,0xd07a6a,1.2,2.2,1.2,1400+x,1.1,z));
+ for(const[x,z]of TEMPLE_DAIS){const d=part(GCy,0x6a9a92,5,.5,5,1400+x,.25,z);scene.add(d);const r=part(GCy,0x9affe0,.6,3.2,.6,1400+x,1.6,z,{emissive:0x5affd0,emissiveIntensity:.6});scene.add(r)}
+ Object.assign(MON,{tide_crab:{n:'Temple tide-crab',lvl:33,hp:360,dmg:30,spd:4.2,shape:'spider',c:0xd0705a,sc:1,drop:['pearl',.08],ag:11},
+  drowned_acolyte:{n:'Drowned acolyte',lvl:35,hp:430,dmg:34,spd:4,shape:'ghost',c:0x6ab0a8,sc:1.1,drop:['deep_scale',.12],ag:12},
+  temple_eel:{n:'Temple eel',lvl:36,hp:470,dmg:36,spd:5,shape:'quad',c:0x3a8a8a,sc:1.15,drop:['coral_shard',.5],ag:12},
+  coralback:{n:'Coralback, the Reef Golem',lvl:34,hp:4200,dmg:36,spd:3.6,shape:'golem',c:0xd07a6a,sc:2.1,boss:1,group:1,drop:['coral_shard',1],ag:14,xp:1600,loot:['tidecaller_helm'],dloot:['coral_shard',3]},
+  nerith:{n:'Sister Nerith, the Drowned Choir',lvl:36,hp:5200,dmg:40,spd:4,shape:'ghost',c:0x7ae0d0,sc:1.9,boss:1,group:1,drop:['deep_scale',1],ag:14,xp:2000,loot:['oracle_pearl']},
+  drowned_oracle:{n:'The Drowned Oracle',lvl:38,hp:7600,dmg:46,spd:3.4,shape:'ghost',c:0x5affd0,sc:2.8,boss:1,group:1,drop:['coral_shard',1],ag:16,xp:3200,loot:['tide_blade','tide_staff','tide_bow','tide_mace','tide_fang'],lootCls:1}});
+ Object.assign(ITEMS,{coral_shard:I('Coral shard','mat',40,'#ff8a7a'),deep_pearl:U('Pearl of the Deep','junk',1500,'#bfffee'),
+  tide_blade:U('Tidecaller Blade','weapon',900,'#5affd0',{cls:'warrior',pow:35,req:36,w:'sword'}),tide_staff:U('Tidecaller Staff','weapon',900,'#5affd0',{cls:['mage','necromancer'],pow:35,req:36,w:'staff'}),
+  tide_bow:U('Tidecaller Bow','weapon',900,'#5affd0',{cls:'ranger',pow:35,req:36,w:'bow'}),tide_mace:U('Tidecaller Mace','weapon',900,'#5affd0',{cls:'priest',pow:35,req:36,w:'mace'}),tide_fang:U('Tidecaller Fang','weapon',900,'#5affd0',{cls:'assassin',pow:35,req:36,w:'dagger'}),
+  tidecaller_helm:U('Tidecaller Helm','head',700,'#5affd0',{def:12,hp:40,req:35}),oracle_pearl:U('Oracle\'s Pearl','ring',800,'#bfffee',{hp:80,pow:6,req:36}),
+  coral_amulet:I('Coral amulet','neck',260,'#ff8a7a',{hp:90,pow:5,req:36})});
+ RECIPES.push({id:'coral_amulet',st:'jewel',sk:'jewelcrafting',lvl:36,xp:130,inp:{coral_shard:3,pearl:1,emberite_bar:1},out:1});
+ const sp=(t,x,z)=>spawnMonster(t,1400+x,z);
+ [[-3,-26],[3,-34]].forEach(([x,z])=>sp('tide_crab',x,z));[[-10,-48],[10,-50]].forEach(([x,z])=>sp('drowned_acolyte',x,z));sp('coralback',0,-64);
+ [[0,-88],[0,-96]].forEach(([x,z])=>sp('temple_eel',x,z));[[-10,-110],[10,-112],[-6,-120]].forEach(([x,z],i)=>sp(i%2?'tide_crab':'drowned_acolyte',x,z));sp('nerith',0,-128);
+ [[0,-150],[0,-158]].forEach(([x,z])=>sp('temple_eel',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('drowned_acolyte',x,z));sp('drowned_oracle',0,-192);
+ const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x3e6e68,1,5.6,1,a,2.8,0)));g.add(part(GB,0x3e6e68,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x5affd0,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
+ station('dun5','The Sunken Temple',OXC+40,-134,4,g,()=>clsLvl()>=32?travel(1400,6,'You enter the Sunken Temple. Built for 3 to 5 players at level 32 to 38.'):msg(`The Sunken Temple is for level 32 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Sunken Temple (level 32–38, 3–5 players)',1.4)}
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
    never share a monster's health, owner or kill (until dungeons get private instances) */
@@ -2706,7 +2734,7 @@ function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
+function bossDown(m){if(!m.d.boss)return;if(m.d.dloot&&!m.add)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
    Only players who really took part are credited with the kill, its XP, loot, quest progress, statistics and achievements. */
@@ -2752,7 +2780,7 @@ function die(){sfx('death');METER.dd++;if(P.mount)dismount();P.dead=true;removeM
  const el=$('#dead');el.hidden=false;
  if(helper&&mpOn){P.waitRez=true;el.innerHTML=`<div>You have fallen<br><small style="font-size:.42em;display:block;margin:8px 0 14px">A priest in your party can resurrect you here.<br>Otherwise you return to the Ember Shrine in 2 minutes.</small><button class="btn" id="relBtn" style="font-size:16px">Release to the Ember Shrine</button></div>`;$('#relBtn').onclick=releaseSpirit;P.relT=setTimeout(releaseSpirit,120000);return}
  el.innerHTML='You have fallen<br><small style="font-size:.45em">Returning to Ashford…</small>';
- setTimeout(()=>{P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()},3000)}
+ setTimeout(()=>{P.dead=false;$('#dead').hidden=true;wakeAfterDeath();P.hp=maxHP()},3000)}
 function inRange(t,r){return Math.hypot(t.x-P.x,t.z-P.z)-t.rad<=r}
 function faceTarget(){if(P.target)P.face=Math.atan2(P.target.x-P.x,P.target.z-P.z)}
 function aoe(x,z,r,mult,fn){for(const m of mons.slice())if(!m.dead&&Math.hypot(m.x-x,m.z-z)-m.rad<=r){hitMon(m,mult);fn&&fn(m)}}
@@ -2783,7 +2811,7 @@ function resurrect(id){const r=MPL[id];if(S.cls!=='priest'||!r||!r.dead||!inPart
  if((P.rezT||0)>T){msg(`Resurrect is ready in ${Math.ceil(P.rezT-T)} s.`,'#ff9a8a');return}if(Math.hypot(r.x-P.x,r.z-P.z)>HEALR){msg(`${r.name} is out of range (${HEALR} m).`,'#ff9a8a');return}
  if(P.res<40){msg('Not enough mana (40).','#ff9a8a');return}P.res-=40;P.rezT=T+(P.combatT<5?60:20);supSend(r,'rez');fxRing(r.x,r.z,3,0xffe08a,.8);msg(`You call ${r.name} back to life.`,'#ffe08a')}
 function rezMe(by){if(!P.dead||!P.waitRez)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;P.hp=Math.round(maxHP()*.35);P.res=S.cls==='warrior'?0:Math.max(P.res,30);P.combatT=0;fxRing(P.x,P.z,3,0xffe08a,.8);msg(`${by} resurrects you.`,'#ffe08a')}
-function releaseSpirit(){if(!P.dead)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;travel(0,6,'You wake beside the Ember Shrine.');P.hp=maxHP()}
+function releaseSpirit(){if(!P.dead)return;clearTimeout(P.relT);P.waitRez=false;P.dead=false;$('#dead').hidden=true;wakeAfterDeath();P.hp=maxHP()}
 const ABIL={
  warrior:[
   {n:'Strike',lvl:1,old:1,d:'A heavy blow: 245% weapon damage. Builds rage.',cd:0,cost:20,fn(){const t=needT(mr());if(!t)return 0;faceTarget();P.swing=.35;hitMon(t,2.45)}},
@@ -3460,6 +3488,22 @@ render.inbox=()=>{const L=[...((S.ibxL)||[]).map(e=>Object.assign({loc:1},e)),..
  return['Reward inbox',`<p class="m">Rewards that did not fit in your bag or bank wait here${ONLINE?', stored safely on the world server':' in your save'}: quest and dungeon rewards, market purchases, refunds and expired listings, trades and compensation. Nothing here expires. Make room, then claim them.</p>
  ${L.some(e=>!(e.loc&&ONLINE))?'<p><button class="btn" data-act="iclaimall">Claim everything that fits</button></p>':''}
  ${L.map(e=>`<div class="trow">${Object.keys(e.items||{}).filter(k=>ITEMS[k]).slice(0,4).map(k=>icon(k)).join('')}<span class="nm">${esc(ibxWhat(e))}<br><small class="m">${esc(e.src||'Reward')}${e.n?' · '+esc(e.n):''} · ${new Date(e.ts||Date.now()).toLocaleDateString()}</small></span>${e.loc&&ONLINE?'<small class="m">Sending to the server…</small>':IBXC.has(e.iid)?'<small class="m">Claiming…</small>':`<button class="btn alt sm" data-act="iclaim" data-id="${esc(e.iid)}" ${ibxFits(e.items||{})?'':'disabled title="No room in your bag or bank"'}>Claim</button>`}</div>`).join('')||'<p class="m">Your inbox is empty.</p>'}`]};
+
+/* v0.12.0: dungeon checkpoints, completion rewards, weekly dungeon objectives */
+let DCP=null;
+function dunCP(m){const D=dunAt(m.x);if(!D||!D.cp)return;let best=null;for(const c of D.cp)if(c[1]>=m.z-14&&(!best||c[1]<best[1]))best=c;if(best){DCP={dx:D.dx,x:best[0],z:best[1]};msg('Checkpoint reached: if you fall, you will wake here.','#9fe0a0')}}
+function wakeAfterDeath(){if(DCP&&inDungeon(P.x)&&dunAt(P.x).dx===DCP.dx){travel(DCP.x,DCP.z,`You wake at the last checkpoint in ${dunAt(P.x).n}.`);return}DCP=null;travel(0,6,'You wake beside the Ember Shrine.')}
+const weekId=()=>Math.floor((Date.now()-345600000)/604800000);   // weeks start on Monday 00:00 UTC
+const DUNREW={'The Cinder Hollow':[150,600],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
+function dunComplete(dn,np,hx){S.wk=S.wk&&S.wk.id===weekId()?S.wk:{id:weekId(),done:{}};const [g,xp]=DUNREW[dn.n]||[200,800],first=!S.wk.done[dn.n];
+ S.gold+=g;if(dn.n==='The Sunken Temple')addItem('coral_shard',2,'Dungeon reward');S.dclr=S.dclr||{};S.dclr[dn.n]=(S.dclr[dn.n]||0)+1;
+ if(np>=3){S.gach=S.gach||{};S.gach[dn.n]=1}
+ if(first){S.wk.done[dn.n]=1;S.wkN=(S.wkN||0)+1;S.gold+=g*2;addXP('c',S.cls,xp);toast('Weekly objective complete');msg(`Weekly objective: first clear of ${dn.n} this week. +${g*2} gold and ${xp} experience on top of the ${g} gold completion reward.`,'#ffd166')}
+ else msg(`Completion reward: ${g} gold.`,'#ffd166');save()}
+ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).drowned_oracle||0)>0],
+ ['st_party','Tide Together','Clear the Sunken Temple with three or more players',()=>!!(S.gach&&S.gach['The Sunken Temple'])],
+ ['st_pearl','Pearl of the Deep','Find the Pearl of the Deep in the Sunken Temple',()=>haveAll('deep_pearl')>0||!!(S.col&&S.col.deep_pearl),'of the Deep'],
+ ['wk3','Weekly Delver','Complete three weekly dungeon objectives',()=>(S.wkN||0)>=3,'the Delver']);
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A')e.preventDefault();const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
  if(a==='sbpick'){PICK=id;$('#bar').classList.add('picking');toast(TOUCH?'Now tap a slot on your action bar':'Now click a slot on your action bar');return}
@@ -3876,8 +3920,19 @@ function safeZone(x,z,r,delay,dmg,color=0x7fd36a){const g=new THREE.Group();g.po
  const ring=new THREE.Mesh(GRing,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.scale.setScalar(r);
  const disc=new THREE.Mesh(GDisc,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.scale.setScalar(r);g.add(ring,disc);scene.add(g);
  FX.push({m:g,t:0,dur:delay,up:k=>{ring.material.opacity=.6+Math.sin(k*30)*.35},end:()=>{fxRing(P.x,P.z,3,0xb07aff,.4);if(!P.dead&&Math.hypot(P.x-x,P.z-z)>r)hurtPlayer(dmg)}})}
-function bmCast(m,k,x,z,r,delay,dmg,col){if(k==='safe')safeZone(x,z,r,delay,dmg,col);else tele(x,z,r,delay,dmg,col);if(mpOn)mpSend({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col})}
+function templeMech(m,T,cx,cz){const f=m.hp/m.max,addN=()=>mons.filter(a=>a.add&&!a.dead&&Math.hypot(a.x-m.x,a.z-m.z)<40).length,adds=(t,n,l,h)=>{if(addN()>=4)return;for(let i=0;i<n;i++)spawnMonster(t,m.x+rnd(-5,5),m.z+rnd(-5,5),{add:true,state:'chase',lvl:l,max:h,hp:h})};
+ if(m.type==='coralback'){m.mech=6.5;T.forEach(t=>bmCast(m,'c',t.x,t.z,3.6,1.6,170,0xff8a7a));if(m.cast%3===0){bmCast(m,'c',m.x,m.z,8.5,2.2,300,0xff5a4a);msg('Coralback raises its fists for a Reef Slam. Get away from him!','#ff9a8a')}
+  if(f<.5&&!m.addsDone){m.addsDone=1;adds('tide_crab',3,33,300);msg('Coralback shakes loose a swarm of tide-crabs!','#ff9a8a')}return true}
+ if(m.type==='nerith'){m.mech=7;T.forEach(t=>bmCast(m,'c',t.x,t.z,3.8,1.6,190,0x7ae0d0));if(m.cast%3===0){m.chan=3.5;m.chanN='Drowning Hymn';m.chanD=420;toast('Interrupt the Drowning Hymn!');msg('Sister Nerith begins the Drowning Hymn. Stun or interrupt her within 3 seconds!','#ff9a8a')}
+  if(f<.6&&!m.addsDone){m.addsDone=1;adds('drowned_acolyte',2,35,360);msg('Drowned acolytes rise to join the choir!','#ff9a8a')}return true}
+ if(m.type==='drowned_oracle'){m.mech=f<.3?4.8:6;if(!m.enr&&f<.3){m.enr=true;msg('The Drowned Oracle opens its eye fully!','#ff9a8a')}T.forEach(t=>bmCast(m,'c',t.x,t.z,4,1.5,210,0x5affd0));
+  if(m.cast%4===0){const[x,z]=TEMPLE_DAIS[Math.floor(Math.random()*4)];bmCast(m,'safe',1400+x,z,3.2,4.5,520,0x9aff9a);msg('Tidal Surge! Everyone get onto the glowing dais!','#ff9a8a')}
+  else if(f<.5&&m.cast%2===0){bmCast(m,'c',1400,-188,9,2.4,380,0x2a9aff);msg('The Eye of the Deep opens in the centre of the sanctum. Get to the edges!','#ff9a8a')}
+  if(f<.7&&!m.addsDone){m.addsDone=1;adds('temple_eel',2,36,380);msg('Temple eels answer the Oracle!','#ff9a8a')}return true}
+ return false}
+function bmCast(m,k,x,z,r,delay,dmg,col){if(window.__bmLog)window.__bmLog.push([m.type,k,Math.round(x),Math.round(z),r,dmg]);if(k==='safe')safeZone(x,z,r,delay,dmg,col);else tele(x,z,r,delay,dmg,col);if(mpOn)mpSend({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col})}
 function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,R),cz+rnd(-R,R)];m.cast=(m.cast||0)+1;
+ if(templeMech(m,T,cx,cz))return;
  if(m.type==='brann'){m.mech=7;T.forEach(t=>bmCast(m,'c',t.x,t.z,3.6,1.6,260,0xff7a1a));if(m.cast%3===0){bmCast(m,'c',m.x,m.z,9,2.2,420,0xff4a1a);msg('Forgemaster Brann heats the forge floor around him. Get away from him!','#ff9a8a')}}
  else if(m.type==='ysolde'){m.mech=m.enr?4.8:6.5;T.forEach(t=>bmCast(m,'c',t.x,t.z,4,1.5,320,0x7ac8ff));for(let i=0;i<4;i++){const[x,z]=rp(16);bmCast(m,'c',x,z,3.4,1.8,280,0x7ac8ff)}
   if(m.cast%4===0){const[x,z]=rp(14);bmCast(m,'safe',x,z,5,4.2,620,0x9aff9a);msg('Glacial Nova! Everyone get inside the green circle!','#ff9a8a')}}
@@ -3886,6 +3941,7 @@ function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,
   if(f<.3&&m.cast%3===0){const[x,z]=rp(22);bmCast(m,'safe',x,z,5,4.5,900,0x9aff9a);msg('Nyx begins the Unmaking. Get inside the green circle!','#ff9a8a')}}}
 function bossMech(m,dt){
  m.mech-=dt;
+ if(m.chan>0){m.chan-=dt;if(m.stun>0){m.chan=0;toast('Interrupted!');msg(`${m.d.n}'s ${m.chanN} is interrupted.`,'#9fe0a0')}else if(m.chan<=0){bmCast(m,'c',m.x,m.z,30,.2,m.chanD,0x2a9aff);msg(`${m.chanN} crashes over the hall!`,'#ff9a8a')}return}
  if(m.d.group){if(m.type==='ysolde'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Queen Ysolde enrages!','#ff9a8a')}if(m.type==='nyx'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Nyx, the Unmaker, enrages!','#ff9a8a')}if(m.mech<=0)groupMech(m);return}
  if(m.type==='warden'&&!m.enr&&m.hp<m.max*.3){m.enr=true;toast('The Ashen Warden erupts in fury!');msg('The Ashen Warden enrages: faster, harder attacks.','#ff9a8a')}
  if(m.mech>0)return;
