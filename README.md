@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.0**
+**Current version: v0.12.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.1 | [versions/v0.12.1](versions/v0.12.1/) | Combat content, part 2: Copperback Depths (level 22–28), shared boss-mechanic table |
 | v0.12.0 | [versions/v0.12.0](versions/v0.12.0/) | Combat content, part 1: the Sunken Temple (level 32–38), dungeon checkpoints, completion rewards, weekly dungeon objectives, group achievement |
 | v0.11.2 | [versions/v0.11.2](versions/v0.11.2/) | Inventory, banking and rewards: bank tabs, placeholders, filters, sorting, presets, item comparisons, reward inbox |
 | v0.11.1 | [versions/v0.11.1](versions/v0.11.1/) | Skills and economy: rare finds, endgame crafting, +10 enhancement, reforging, feasts, elixirs, skill capes, bank expansion |
@@ -44,9 +45,18 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`).
 
 ## Changelog
+
+### v0.12.1
+- **Copperback Depths** (level 22–28, for 3 to 5 players, also in the dungeon finder). Below the Copperback Mines, Grizzlemaw's goblin crew has broken into the old deep shafts where Foreman Haldric died guarding the lost iron seam. The way down is at the mines.
+  - **Grizzlemaw, the Tunnel Boss:** during a cave-in, the only safe spot is under the one glowing support beam. He calls sappers.
+  - **The Rust Golem:** stun it during its 3.5-second Overcharge or the hall is blasted. Move away from its slam; rust mites pour out.
+  - **Foreman Haldric's Shade:** when the lamps gutter, everyone must stand in the one lit lantern's light. Below half health the middle of the shaft collapses; below 30% he enrages. Lost miners rise.
+- **Rewards:** Deepdelver weapons for every class, the Deepdelver Helm, Haldric's Seal, iron ore, and rust cores for the new Rust-core bomb (Engineering 26). The rare Haldric's Lantern (4%) earns the title "the Lamplighter". Three new achievements, including a group clear.
+- Checkpoints, completion gold and the weekly first-clear bonus work here as in every dungeon.
+- Boss mechanics now come from one shared table, so new dungeons can be added faster; the Sunken Temple bosses behave as before.
 
 ### v0.12.0
 - **The Sunken Temple** (level 32–38, for 3 to 5 players, also in the dungeon finder). It fills the long gap between the Cinder Hollow and the level-55 dungeons. The tide-cult of the Drowned Oracle sank its temple beneath the Outlands marsh; the portal is just east of the Ashford Waygate. Four halls, three kinds of enemy and three bosses:

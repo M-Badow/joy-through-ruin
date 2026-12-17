@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.0` (from v0.11.2). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.12.1` (from v0.12.0). Nothing on this branch is published, merged or deployed.
 Last updated: 16 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -12,11 +12,21 @@ Last updated: 16 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 built on `dev-0.12.0`; awaiting release approval | 25% | 935/935 (41 suites and 2 unit tests, including 23 new checks) | 7 more dungeons, raid, world/guild bosses, survival, 5v5, group gathering/crafting to follow |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 built on `dev-0.12.1`, awaiting release approval | 35% | 951/951 (42 suites and 2 unit tests, including 16 new checks) | 7 more dungeons, raid, world/guild bosses, survival, 5v5, group gathering/crafting to follow |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — part 2 (v0.12.1)
+
+- Patch script: `p62_client.py`. Server: `LFG` adds "Copperback Depths" (22); `TP` adds its door, checkpoints, exit.
+- Copperback Depths: `DUNS[5]` (dx 1600), `DEPTH_BEAMS`, `DEPTH_LAMPS`, `DEPTH_DOOR`; monsters goblin_sapper /
+  rust_mite / lost_miner; bosses grizzlemaw / rust_golem / haldric; Deepdelver gear, Haldric's Seal, rust_core,
+  rustcore_bomb, haldric_lantern (title). `dunAt` now finds any number of dungeons by their x offset.
+- Boss mechanics table `DMECH` + `dunMech` (circles, big slam, interruptible channel, single safe circle, centre
+  danger zone, one add wave, enrage) replaces the temple-only function.
+- Tests: `test_p33_depths.py` 16/16; `test_p31_temple.py` now ignores the new dungeon's monsters.
 
 ## Phase 6 — what was done (part 1)
 
