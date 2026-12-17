@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.1';
+const SAVE_V=14,GAME_V='0.12.2';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1115,7 +1115,7 @@ let PINGS=[],PMET={},METERON=false,RUN=null,RCSHOW=null;
 const METER={d:0,h:0,tk:0,dd:0},meterH0={v:0};
 /* v0.10.0 dungeon finder: queue alone or as a party for a group of three (tank, healer, damage); everyone accepts, then
    the group is teleported in, and can teleport back to where they were. A short party can queue for a replacement. */
-const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Copperback Depths',22,()=>true,'',1600,6,0],['Sunken Temple',32,()=>true,'',1400,6,0],['Rimeheart Caves',55,()=>true,'',1200,6,0],
+const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Copperback Depths',22,()=>true,'',1600,6,0],['Sunken Temple',32,()=>true,'',1400,6,0],['Whisperpine Stronghold',42,()=>true,'',1800,6,0],['Rimeheart Caves',55,()=>true,'',1200,6,0],
  ['Frostforge Halls',55,()=>LVCAP>=72,'Sealed until the level cap rises',800,6,0],['The Void Throne',85,()=>LVCAP>=99,'Sealed until the level cap rises',1000,6,0]];
 let LFGQ=null,LFGF={ds:{},hx:0,roles:{}},LFGPROP=null,LFGT=null;
 function lfgReason(d){const [n,lvl,ok,why]=d;if(!ok())return why;if(clsLvl()<lvl)return `Level ${lvl}+ (you are ${clsLvl()})`;return ''}
@@ -2198,7 +2198,7 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
-const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90];
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102];
 /* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
    temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
 {const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
@@ -2254,6 +2254,38 @@ const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,
  [[0,-150],[0,-158]].forEach(([x,z])=>sp('lost_miner',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('lost_miner',x,z));sp('haldric',0,-192);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x7a5230,1,5.6,1,a,2.8,0)));g.add(part(GB,0x7a5230,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.6,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun6','Copperback Depths',DEPTH_DOOR[0],DEPTH_DOOR[1],4,g,()=>clsLvl()>=22?travel(1600,6,'You climb down into Copperback Depths. Built for 3 to 5 players at level 22 to 28.'):msg(`Copperback Depths is for level 22 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Copperback Depths (level 22–28, 3–5 players)',1.4)}
+/* v0.12.2: Whisperpine Stronghold, a level 42-48 dungeon for 3 to 5 players. Captain Thornwood's bandits hold the old
+   ranger fort deep in Whisperpine Forest, and their beastmaster has woken the Pine Warden that guards its heart. */
+{const DR7=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-18,x1:18,z0:-140,z1:-104},{x0:-4,x1:4,z0:-168,z1:-138},{x0:-22,x1:22,z0:-210,z1:-166}];
+ DUNS.push({dx:1800,R:DR7,n:'Whisperpine Stronghold',exit:WHIS_EXIT,cp:[[1800,6],[1800,-56],[1800,-120],[1800,-176]]});
+ buildDun(1800,[[-12,12,-12,12,1,0],[-16,16,-76,-42,1,1],[-18,18,-140,-104,1,1],[-22,22,-210,-166,0,1]],[[-4,4,-42,-12],[-4,4,-104,-76],[-4,4,-166,-140]],0x2c3a24,0x5a4a32,0x9aff6a,WHIS_EXIT,'Leave the stronghold for Whisperpine Forest');
+ // palisade posts, banners, kennels, and the four sunlit glades around the Warden's hall
+ for(const[x,z]of[[-15,-46],[15,-46],[-15,-72],[15,-72]]){scene.add(part(GCy,0x6a4a2a,.7,4.4,.7,1800+x,2.2,z));scene.add(part(GB,0x8a2a2a,.1,1.6,1.2,1800+x+(x<0?.4:-.4),3,z))}
+ for(const[x,z]of[[-16,-110],[16,-134]])scene.add(part(GB,0x5a4030,3,1.6,2.2,1800+x,.8,z));
+ for(const[x,z]of WHIS_GLADES){const c=new THREE.Mesh(new THREE.CircleGeometry(3.2,20),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.18}));c.rotation.x=-Math.PI/2;c.position.set(1800+x,.07,z);scene.add(c);scene.add(part(GCy,0x3a5a2a,.9,6,.9,1800+x+(x<0?-3.6:3.6),3,z))}
+ Object.assign(MON,{bandit_archer:{n:'Thornwood archer',lvl:42,hp:520,dmg:42,spd:4.2,shape:'humanoid',c:0x5a6a3a,sc:1,look:{skin:0xd8a878,shirt:0x3a4a2a,pants:0x2a2a1a,hair:0x3a2a1a},drop:['heartpine_resin',.25],ag:12},
+  stronghold_wolf:{n:'Stronghold wolf',lvl:43,hp:540,dmg:44,spd:5.2,shape:'quad',c:0x6a6a6a,sc:1.2,drop:['wolf_pelt',.3],ag:13},
+  thornling:{n:'Thornling',lvl:44,hp:560,dmg:45,spd:4.2,shape:'spider',c:0x6aa04a,sc:1.1,drop:['heartpine_resin',.4],ag:12},
+  thornwood:{n:'Captain Vessa Thornwood',lvl:43,hp:5800,dmg:44,spd:4.4,shape:'humanoid',c:0x5a6a3a,sc:1.5,look:{skin:0xd8a878,shirt:0x6a1a1a,pants:0x2a2a1a,hair:0xb04a1a},boss:1,group:1,drop:['heartpine_resin',2],ag:14,xp:2600,loot:['thornwood_helm'],dloot:['heartpine_resin',3]},
+  gorrak:{n:'Gorrak the Beastmaster',lvl:45,hp:6800,dmg:48,spd:4.6,shape:'quad',c:0x8a6a4a,sc:2.2,boss:1,group:1,drop:['wolf_pelt',2],ag:14,xp:3000,loot:['warden_band']},
+  pine_warden:{n:'The Pine Warden',lvl:47,hp:9500,dmg:52,spd:3.4,shape:'golem',c:0x4a7a3a,sc:2.8,boss:1,group:1,drop:['heartpine_resin',2],ag:16,xp:4200,loot:['warden_blade','warden_staff','warden_bow','warden_mace','warden_fang'],lootCls:1}});
+ Object.assign(ITEMS,{heartpine_resin:I('Heartpine resin','mat',60,'#e0b040'),warden_acorn:U('Golden Warden Acorn','junk',2000,'#ffd84a'),
+  warden_blade:U('Pinewarden Blade','weapon',1300,'#9aff6a',{cls:'warrior',pow:42,req:45,w:'sword'}),warden_staff:U('Pinewarden Staff','weapon',1300,'#9aff6a',{cls:['mage','necromancer'],pow:42,req:45,w:'staff'}),
+  warden_bow:U('Pinewarden Bow','weapon',1300,'#9aff6a',{cls:'ranger',pow:42,req:45,w:'bow'}),warden_mace:U('Pinewarden Mace','weapon',1300,'#9aff6a',{cls:'priest',pow:42,req:45,w:'mace'}),warden_fang:U('Pinewarden Fang','weapon',1300,'#9aff6a',{cls:'assassin',pow:42,req:45,w:'dagger'}),
+  thornwood_helm:U('Thornwood\'s Hood','head',1000,'#d0a040',{def:15,hp:55,req:44}),warden_band:U('Warden\'s Band','ring',1100,'#9aff6a',{hp:110,pow:8,req:45}),
+  resin_tonic:I('Heartpine tonic','potion',90,'#e0b040',{heal:480})});
+ RECIPES.push({id:'resin_tonic',st:'lab',sk:'alchemy',lvl:45,xp:120,inp:{heartpine_resin:2,sunleaf:2},out:2});
+ const sp=(t,x,z)=>spawnMonster(t,1800+x,z);
+ [[-3,-24],[3,-32]].forEach(([x,z])=>sp('bandit_archer',x,z));[[-9,-46],[9,-48]].forEach(([x,z])=>sp('bandit_archer',x,z));sp('thornwood',0,-62);
+ [[0,-86],[0,-96]].forEach(([x,z])=>sp('stronghold_wolf',x,z));[[-10,-110],[10,-112],[0,-118]].forEach(([x,z],i)=>sp(i%2?'stronghold_wolf':'bandit_archer',x,z));sp('gorrak',0,-128);
+ [[0,-150],[0,-158]].forEach(([x,z])=>sp('thornling',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('thornling',x,z));sp('pine_warden',0,-192);
+ const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GCy,0x6a4a2a,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a4a2a,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9aff6a,transparent:true,opacity:.55,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
+ station('dun7','Whisperpine Stronghold',WHIS_DOOR[0],WHIS_DOOR[1],4,g,()=>clsLvl()>=42?travel(1800,6,'You slip through the gate of Whisperpine Stronghold. Built for 3 to 5 players at level 42 to 48.'):msg(`Whisperpine Stronghold is for level 42 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Whisperpine Stronghold (level 42–48, 3–5 players)',1.4)}
+/* v0.12.2: each dungeon's walls, floors, lights and decor live in one group that is only in the scene while you are inside */
+{const mg=new Set(mons.map(m=>m.g));for(const D of DUNS){D.grp=new THREE.Group();D.grp.name='dun'+D.dx;D.grp.userData.dun=1}
+ for(const o of scene.children.slice()){if(mg.has(o)||o.position.x<450)continue;let best=null;for(const D of DUNS)if(o.position.x>D.dx-100&&(!best||D.dx>best.dx))best=D;if(best)best.grp.add(o)}
+ for(const D of DUNS)scene.add(D.grp)}
+let DCULL=0;function dunCull(dt){DCULL-=dt;if(DCULL>0)return;DCULL=.4;const here=inDungeon(P.x)?dunAt(P.x):null;for(const D of DUNS){if(!D.grp)continue;const want=D===here;if(want&&!D.grp.parent)scene.add(D.grp);else if(!want&&D.grp.parent)scene.remove(D.grp)}}
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
    never share a monster's health, owner or kill (until dungeons get private instances) */
@@ -2762,7 +2794,7 @@ function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;if(m.d.dloot&&!m.add)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
+function bossDown(m){if(!m.d.boss)return;if(m.d.dloot&&!m.add)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(m.type==='pine_warden'&&Math.random()<.04)addItem('warden_acorn',1,'Dungeon reward');if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
    Only players who really took part are credited with the kill, its XP, loot, quest progress, statistics and achievements. */
@@ -3522,9 +3554,9 @@ let DCP=null;
 function dunCP(m){const D=dunAt(m.x);if(!D||!D.cp)return;let best=null;for(const c of D.cp)if(c[1]>=m.z-14&&(!best||c[1]<best[1]))best=c;if(best){DCP={dx:D.dx,x:best[0],z:best[1]};msg('Checkpoint reached: if you fall, you will wake here.','#9fe0a0')}}
 function wakeAfterDeath(){if(DCP&&inDungeon(P.x)&&dunAt(P.x).dx===DCP.dx){travel(DCP.x,DCP.z,`You wake at the last checkpoint in ${dunAt(P.x).n}.`);return}DCP=null;travel(0,6,'You wake beside the Ember Shrine.')}
 const weekId=()=>Math.floor((Date.now()-345600000)/604800000);   // weeks start on Monday 00:00 UTC
-const DUNREW={'The Cinder Hollow':[150,600],'Copperback Depths':[250,1100],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
+const DUNREW={'The Cinder Hollow':[150,600],'Copperback Depths':[250,1100],'Whisperpine Stronghold':[500,2400],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
 function dunComplete(dn,np,hx){S.wk=S.wk&&S.wk.id===weekId()?S.wk:{id:weekId(),done:{}};const [g,xp]=DUNREW[dn.n]||[200,800],first=!S.wk.done[dn.n];
- S.gold+=g;if(dn.n==='The Sunken Temple')addItem('coral_shard',2,'Dungeon reward');if(dn.n==='Copperback Depths')addItem('rust_core',2,'Dungeon reward');S.dclr=S.dclr||{};S.dclr[dn.n]=(S.dclr[dn.n]||0)+1;
+ S.gold+=g;if(dn.n==='The Sunken Temple')addItem('coral_shard',2,'Dungeon reward');if(dn.n==='Copperback Depths')addItem('rust_core',2,'Dungeon reward');if(dn.n==='Whisperpine Stronghold')addItem('heartpine_resin',3,'Dungeon reward');S.dclr=S.dclr||{};S.dclr[dn.n]=(S.dclr[dn.n]||0)+1;
  if(np>=3){S.gach=S.gach||{};S.gach[dn.n]=1}
  if(first){S.wk.done[dn.n]=1;S.wkN=(S.wkN||0)+1;S.gold+=g*2;addXP('c',S.cls,xp);toast('Weekly objective complete');msg(`Weekly objective: first clear of ${dn.n} this week. +${g*2} gold and ${xp} experience on top of the ${g} gold completion reward.`,'#ffd166')}
  else msg(`Completion reward: ${g} gold.`,'#ffd166');save()}
@@ -3533,6 +3565,8 @@ ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).d
  ['st_pearl','Pearl of the Deep','Find the Pearl of the Deep in the Sunken Temple',()=>haveAll('deep_pearl')>0||!!(S.col&&S.col.deep_pearl),'of the Deep'],
  ['cd_clear','Below the Mines','Clear Copperback Depths',()=>((S.bk||{}).haldric||0)>0],['cd_party','Shift Change','Clear Copperback Depths with three or more players',()=>!!(S.gach&&S.gach['Copperback Depths'])],
  ['cd_lantern','Lamplighter','Find Haldric\'s Lantern in Copperback Depths',()=>haveAll('haldric_lantern')>0,'the Lamplighter'],
+ ['ws_clear','Heart of the Pines','Clear Whisperpine Stronghold',()=>((S.bk||{}).pine_warden||0)>0],['ws_party','Band of Rangers','Clear Whisperpine Stronghold with three or more players',()=>!!(S.gach&&S.gach['Whisperpine Stronghold'])],
+ ['ws_acorn','Pinewarden','Find the Golden Warden Acorn in Whisperpine Stronghold',()=>haveAll('warden_acorn')>0,'the Pinewarden'],
  ['wk3','Weekly Delver','Complete three weekly dungeon objectives',()=>(S.wkN||0)>=3,'the Delver']);
 let resetArm=false;
 $('#pc').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='A')e.preventDefault();const a=b.dataset.act,id=b.dataset.id,n=+b.dataset.n||1;
@@ -3907,9 +3941,10 @@ const monReach=m=>m.rad+Math.max(1.3,MELEE_REACH);
 // crowd control: applied here, and sent to whoever runs this monster when that is another player
 function ccMon(m,k,d){if(!m||m.dead)return;m[k]=Math.max(m[k]||0,d);if(isSync(m)&&m.owner&&m.owner!==myId())mpSend({t:'mcc',id:wsid(m),k,d:+d.toFixed(2)})}
 function updateMonsters(dt){
+ dunCull(dt);
  for(let i=mons.length-1;i>=0;i--){const m=mons[i],d=m.d;
   if(m.dead){if(m.rt>0){m.rt-=dt;if(m.rt<=0&&m.qid&&!qmonNeeded(m.qid))m.rt=2;else if(m.rt<=0){m.dead=false;m.hp=m.max;m.x=m.sx;m.z=m.sz;m.state='idle';m.g.visible=true;m.stun=m.root=0;m.enr=false}}continue}
-  tickDots(m,dt);if(m.dead)continue;m.stun=Math.max(0,m.stun-dt);m.root=Math.max(0,m.root-dt);m.atkT-=dt;m.ph+=dt;
+  tickDots(m,dt);if(m.dead)continue;if((Math.abs(P.x-m.x)>150||Math.abs(P.z-m.z)>150)&&!(isSync(m)&&m.owner===myId())&&m.state!=='chase'){if(m.g.visible)m.g.visible=false;m.farHid=1;continue}if(m.farHid){m.farHid=0;if(!m.off)m.g.visible=true}m.stun=Math.max(0,m.stun-dt);m.root=Math.max(0,m.root-dt);m.atkT-=dt;m.ph+=dt;
   const dp=Math.hypot(P.x-m.x,P.z-m.z),sameArea=inDungeon(P.x)===inDungeon(m.x),alive=state==='play'&&!P.dead&&sameArea;
   let mv=0,tx=m.x,tz=m.z,sp=d.spd;const rem=isSync(m)&&m.owner&&m.owner!==myId();
   if(rem){if(m.rx==null){m.rx=m.x;m.rz=m.z;m.rf=m.face}const dx=m.rx-m.x,dz=m.rz-m.z,l=Math.hypot(dx,dz);if(l>15){m.x=m.rx;m.z=m.rz}else{const k=Math.min(1,dt*8);m.x+=dx*k;m.z+=dz*k}
@@ -3960,6 +3995,10 @@ const DMECH={
   eye:{below:.5,every:2,x:1400,z:-188,r:9,dmg:380,col:0x2a9aff,msg:'The Eye of the Deep opens in the centre of the sanctum. Get to the edges!'},adds:{below:.7,t:'temple_eel',n:2,l:36,h:380,msg:'Temple eels answer the Oracle!'}},
  grizzlemaw:{mech:6.5,circ:[3.4,110,0xffa040,1.6],safe:{every:3,pts:()=>DEPTH_BEAMS.map(([x,z])=>[1600+x,z]),r:3,delay:4.2,dmg:300,msg:'Cave-in! Get under the glowing support beam!'},adds:{below:.55,t:'goblin_sapper',n:3,l:23,h:200,msg:'Grizzlemaw whistles for his sappers!'}},
  rust_golem:{mech:7,circ:[3.6,120,0xc0702a,1.6],chan:{every:3,t:3.5,dmg:280,n:'Overcharge',msg:'The Rust Golem starts to Overcharge. Stun it within 3 seconds!'},big:{every:4,r:8,dmg:200,col:0xc0502a,msg:'The Rust Golem slams the floor. Get away from it!'},adds:{below:.5,t:'rust_mite',n:3,l:24,h:180,msg:'Rust mites pour out of the golem!'}},
+ thornwood:{mech:6.5,circ:[3.8,230,0xd0a040,1.6],big:{every:3,r:8.5,dmg:380,col:0xff8a3a,msg:'Captain Thornwood spins into a Blade Whirl. Get away from her!'},adds:{below:.5,t:'bandit_archer',n:3,l:42,h:440,msg:'Thornwood calls her archers down from the walls!'}},
+ gorrak:{mech:7,circ:[4,250,0xc08a5a,1.6],chan:{every:3,t:3.5,dmg:520,n:'Rallying Howl',msg:'Gorrak throws back his head for a Rallying Howl. Stun him within 3 seconds!'},adds:{below:.6,t:'stronghold_wolf',n:2,l:43,h:460,msg:'Gorrak\'s wolves answer the call!'}},
+ pine_warden:{mech:6,mechE:4.8,enr:.3,enrMsg:'The Pine Warden roars and the whole stronghold shakes!',circ:[4,260,0x9aff6a,1.5],safe:{every:4,pts:()=>WHIS_GLADES.map(([x,z])=>[1800+x,z]),r:3.2,delay:4.5,dmg:640,msg:'Pinefall! Everyone get into the one glade still lit by sunlight!'},
+  eye:{below:.5,every:2,x:1800,z:-188,r:9,dmg:460,col:0x6aff3a,msg:'Roots burst up through the middle of the hall. Get to the edges!'},adds:{below:.7,t:'thornling',n:2,l:44,h:480,msg:'Thornlings crawl out of the Warden\'s bark!'}},
  haldric:{mech:6,mechE:4.8,enr:.3,enrMsg:'Foreman Haldric\'s shade howls: the mine is collapsing!',circ:[3.8,130,0x9ad0ff,1.5],safe:{every:4,pts:()=>DEPTH_LAMPS.map(([x,z])=>[1600+x,z]),r:3.2,delay:4.5,dmg:340,msg:'The lamps gutter! Everyone get into the one lit lantern\'s light!'},
   eye:{below:.5,every:2,x:1600,z:-188,r:8.5,dmg:240,col:0x7a7aff,msg:'The floor of the shaft gives way in the middle. Get to the edges!'},adds:{below:.7,t:'lost_miner',n:2,l:26,h:240,msg:'The lost miners answer their foreman!'}}};
 function dunMech(m,T){const D=DMECH[m.type];if(!D)return false;const f=m.hp/m.max;

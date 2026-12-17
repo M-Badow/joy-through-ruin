@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.1**
+**Current version: v0.12.2**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.2 | [versions/v0.12.2](versions/v0.12.2/) | Combat content, part 3: Whisperpine Stronghold (level 42–48); dungeon interiors and far monsters no longer slow every frame |
 | v0.12.1 | [versions/v0.12.1](versions/v0.12.1/) | Combat content, part 2: Copperback Depths (level 22–28), shared boss-mechanic table |
 | v0.12.0 | [versions/v0.12.0](versions/v0.12.0/) | Combat content, part 1: the Sunken Temple (level 32–38), dungeon checkpoints, completion rewards, weekly dungeon objectives, group achievement |
 | v0.11.2 | [versions/v0.11.2](versions/v0.11.2/) | Inventory, banking and rewards: bank tabs, placeholders, filters, sorting, presets, item comparisons, reward inbox |
@@ -45,9 +46,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`).
 
 ## Changelog
+
+### v0.12.2
+- **Whisperpine Stronghold** (level 42–48, for 3 to 5 players, also in the dungeon finder). It fills the gap between the Sunken Temple and the level-55 dungeons. Captain Thornwood's bandits hold the old ranger fort deep in Whisperpine Forest, and their beastmaster has woken the Pine Warden at its heart. The gate is in the forest, south-west of the sawmill.
+  - **Captain Vessa Thornwood:** get away from her Blade Whirl. Below half health she calls archers down from the walls.
+  - **Gorrak the Beastmaster:** stun him during the 3.5-second Rallying Howl or it hits the whole hall. His wolves join in.
+  - **The Pine Warden:** at Pinefall, everyone must stand in the one sunlit glade. Below half health roots burst up in the middle; below 30% it enrages. Thornlings crawl out of its bark.
+- **Faster everywhere:** each dungeon's interior is now only in the scene while you are inside it, and monsters more than 150 m away are hidden and paused. The exception is a monster you are fighting, or one your game moves for the other players. On the test machine the game runs about five times faster in Ashford (0.8 to 4 frames per second with software rendering); adding dungeons was slowing every frame everywhere.
+- **Rewards:** Pinewarden weapons for every class, Thornwood's Hood, the Warden's Band, and heartpine resin for the new Heartpine tonic (Alchemy 45). The rare Golden Warden Acorn (4%) earns the title "the Pinewarden". Three new achievements, including a group clear.
 
 ### v0.12.1
 - **Copperback Depths** (level 22–28, for 3 to 5 players, also in the dungeon finder). Below the Copperback Mines, Grizzlemaw's goblin crew has broken into the old deep shafts where Foreman Haldric died guarding the lost iron seam. The way down is at the mines.

@@ -6,12 +6,12 @@ const SB_URL = "https://vnnegkglkcsstjsugrdn.supabase.co";
 const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
 const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" };
 // v0.10.0 dungeon finder: groups of three (one tank, one healer, one damage) for the dungeons open at the level cap
-const LFG = { "Cinder Hollow": { lvl: 10, hx: true }, "Copperback Depths": { lvl: 22, hx: false }, "Sunken Temple": { lvl: 32, hx: false }, "Rimeheart Caves": { lvl: 55, hx: false } };
+const LFG = { "Cinder Hollow": { lvl: 10, hx: true }, "Copperback Depths": { lvl: 22, hx: false }, "Sunken Temple": { lvl: 32, hx: false }, "Whisperpine Stronghold": { lvl: 42, hx: false }, "Rimeheart Caves": { lvl: 55, hx: false } };
 const LFG_NEED = { tank: 1, heal: 1, dps: 1 }, LFG_SIZE = 3, LFG_ACCEPT = 30000;
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
