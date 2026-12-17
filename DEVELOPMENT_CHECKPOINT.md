@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.2` (from v0.12.1). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.12.3` (from v0.12.2). Nothing on this branch is published, merged or deployed.
 Last updated: 16 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -12,11 +12,19 @@ Last updated: 16 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 built on `dev-0.12.2`, awaiting release approval | 45% | 964/964 (43 suites and 2 unit tests, including 13 new checks) | 7 more dungeons, raid, world/guild bosses, survival, 5v5, group gathering/crafting to follow |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 built on `dev-0.12.3`, awaiting release approval | 55% | 977/977 (44 suites and 2 unit tests, including 13 new checks) | 7 more dungeons, raid, world/guild bosses, survival, 5v5, group gathering/crafting to follow |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — part 4 (v0.12.3)
+
+- Patch script: `p65_client.py`. Server: `LFG` adds "Emberfall Fortress" (58); `TP` adds its gate, checkpoints, exit.
+- Emberfall Fortress: dx 2000, `EMBER_WARDS`, `EMBER_DOOR` (-1060,-20), `EMBER_EXIT`; monsters ember_imp / ash_cultist /
+  ember_hound; bosses kael / seraphine / ignar (entries in `DMECH`); Ruinbreaker gear, Forgemaster's Helm, Ruin-King's
+  Signet, ember_heartstone, rune_cinder, crown_of_cinders (title).
+- Tests: `test_p35_fortress.py` 13/13; `test_p34_stronghold.py` now ignores the new dungeon's monsters.
 
 ## Phase 6 — part 3 (v0.12.2)
 

@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.2**
+**Current version: v0.12.3**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.3 | [versions/v0.12.3](versions/v0.12.3/) | Combat content, part 4: Emberfall Fortress (level 58–60) |
 | v0.12.2 | [versions/v0.12.2](versions/v0.12.2/) | Combat content, part 3: Whisperpine Stronghold (level 42–48); dungeon interiors and far monsters no longer slow every frame |
 | v0.12.1 | [versions/v0.12.1](versions/v0.12.1/) | Combat content, part 2: Copperback Depths (level 22–28), shared boss-mechanic table |
 | v0.12.0 | [versions/v0.12.0](versions/v0.12.0/) | Combat content, part 1: the Sunken Temple (level 32–38), dungeon checkpoints, completion rewards, weekly dungeon objectives, group achievement |
@@ -46,9 +47,16 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`).
 
 ## Changelog
+
+### v0.12.3
+- **Emberfall Fortress** (level 58–60, for 3 to 5 players, also in the dungeon finder). This is the end-game dungeon. Ignar, the Ruin-King, whose fire burned Ashford, holds a fortress of black stone in the Outlands; the gate is west of the Waygate.
+  - **Forgemaster Kael:** get away from his Molten Slam. Ember imps spill out of his forge.
+  - **Seraphine the Ash Witch:** stun her during the 3.5-second Cinderstorm or it hits the whole hall, and move out when ash erupts around her. Cultists rush to her side.
+  - **Ignar, the Ruin-King:** at Firefall, everyone must stand inside the one ward still glowing blue. Below half health the middle of the throne room erupts; below 30% he enrages. Ember hounds bound in.
+- **Rewards:** Ruinbreaker weapons for every class (power 57, level 60), the Forgemaster's Helm, the Ruin-King's Signet, and ember heartstones for the Rune of cinders (Enchanting 60). The rare Crown of Cinders (3%) earns the title "the Ruinbreaker". Three new achievements, including a group clear.
 
 ### v0.12.2
 - **Whisperpine Stronghold** (level 42–48, for 3 to 5 players, also in the dungeon finder). It fills the gap between the Sunken Temple and the level-55 dungeons. Captain Thornwood's bandits hold the old ranger fort deep in Whisperpine Forest, and their beastmaster has woken the Pine Warden at its heart. The gate is in the forest, south-west of the sawmill.
