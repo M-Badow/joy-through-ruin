@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.3';
+const SAVE_V=14,GAME_V='0.12.4';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1115,7 +1115,7 @@ let PINGS=[],PMET={},METERON=false,RUN=null,RCSHOW=null;
 const METER={d:0,h:0,tk:0,dd:0},meterH0={v:0};
 /* v0.10.0 dungeon finder: queue alone or as a party for a group of three (tank, healer, damage); everyone accepts, then
    the group is teleported in, and can teleport back to where they were. A short party can queue for a replacement. */
-const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Copperback Depths',22,()=>true,'',1600,6,0],['Sunken Temple',32,()=>true,'',1400,6,0],['Whisperpine Stronghold',42,()=>true,'',1800,6,0],['Emberfall Fortress',58,()=>true,'',2000,6,0],['Rimeheart Caves',55,()=>true,'',1200,6,0],
+const LFGD=[['Cinder Hollow',10,()=>flag('hollow'),'Unlock: Warden Ilsa\'s quest (the burning crown)',600,8,1],['Goblin Underground',10,()=>true,'',2200,6,0],['Copperback Depths',22,()=>true,'',1600,6,0],['Sunken Temple',32,()=>true,'',1400,6,0],['Whisperpine Stronghold',42,()=>true,'',1800,6,0],['Emberfall Fortress',58,()=>true,'',2000,6,0],['Rimeheart Caves',55,()=>true,'',1200,6,0],
  ['Frostforge Halls',55,()=>LVCAP>=72,'Sealed until the level cap rises',800,6,0],['The Void Throne',85,()=>LVCAP>=99,'Sealed until the level cap rises',1000,6,0]];
 let LFGQ=null,LFGF={ds:{},hx:0,roles:{}},LFGPROP=null,LFGT=null;
 function lfgReason(d){const [n,lvl,ok,why]=d;if(!ok())return why;if(clsLvl()<lvl)return `Level ${lvl}+ (you are ${clsLvl()})`;return ''}
@@ -1123,12 +1123,14 @@ function lfgOpen(){if(!mpOn){msg('The dungeon finder needs the online world.','#
 function lfgJoin(){const ds=LFGF.ds.random?LFGD.filter(d=>!lfgReason(d)).map(d=>d[0]):Object.keys(LFGF.ds).filter(k=>LFGF.ds[k]);
  if(!ds.length){msg('Choose at least one dungeon you can enter.','#ff9a8a');return}const roles=Object.keys(LFGF.roles).filter(k=>LFGF.roles[k]);if(!roles.length){msg('Choose at least one role.','#ff9a8a');return}
  if(LFGF.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}
+ if(LFGF.hx&&clsLvl()<HX_LVL){msg(`Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a');return}
  mpSend({t:'lfgq',ds,hx:LFGF.hx,roles})}
 function lfgReplace(){const d=dunKey();if(!d)return;mpSend({t:'lfgq',ds:[d],hx:PARTY.hx?1:0,roles:[myRole()]})}
 function lfgGo(d,hx){const D=LFGD.find(x=>x[0]===d);if(!D)return;$('#lfgbox').hidden=true;if(dunKey()===d){msg('Your group is complete.','#9fe0a0');return}
  if(!inDungeon(P.x))S.lfgRet={x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10};if(P.mount)dismount();travel(D[4],D[5],`The dungeon finder takes you into ${d==='Cinder Hollow'?'the Cinder Hollow':'the '+d}${hx?' (Heroic)':''}.`);save()}
 function lfgBack(){const r=S.lfgRet;if(!r){msg('There is nowhere to return to.');return}delete S.lfgRet;travel(r.x,r.z,'You return to where you were.');save();if(panelKind==='finder')refreshPanel()}
-function wantHx(){return PARTY.m.length>1?!!PARTY.hx:!!(S&&S.heroic&&flag('heroic'))}
+const HX_LVL=40;
+function wantHx(){return PARTY.m.length>1?!!PARTY.hx:!!(S&&S.heroic&&flag('heroic')&&clsLvl()>=HX_LVL)}
 function meterReset(){METER.d=METER.h=METER.tk=METER.dd=0;meterH0.v=HST.eff;PMET={};pstatLast=''}
 let pstatT=0,pstatLast='';
 function pstatTick(dt){METER.h=Math.max(0,HST.eff-meterH0.v);if(!mpOn||PARTY.m.length<2)return;pstatT+=dt;if(pstatT<2)return;pstatT=0;
@@ -1165,7 +1167,7 @@ function partyMenu(x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),r=myRole
  pm.hidden=false;pm.style.left=Math.min(x,innerWidth-200)+'px';pm.style.top=Math.min(y,innerHeight-260)+'px';
  pm.onclick=e=>{const b=e.target.closest('[data-pq]');if(!b)return;const k=b.dataset.pq;pm.hidden=true;
   if(k.startsWith('role:'))setRole(k.slice(5));else if(k==='ready')mpSend({t:'pready'});
-  else if(k==='diff'){if(!PARTY.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}mpSend({t:'pdiff',hx:PARTY.hx?0:1})}
+  else if(k==='diff'){if(!PARTY.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}if(!PARTY.hx&&clsLvl()<HX_LVL){msg(`Heroic Cinder Hollow is for level ${HX_LVL} and up.`,'#ff9a8a');return}mpSend({t:'pdiff',hx:PARTY.hx?0:1})}
   else if(k==='mreset')mpSend({t:'pmreset'});else if(k==='finder')lfgOpen();else if(k==='meter'){METERON=!METERON;partyUI()}}}
 function memberMenu(id,x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),p=PARTY.m.find(q=>q.id===id);if(!p)return;
  pm.innerHTML=`<b>${esc(p.n)}</b><button class="btn alt" data-mq="insp">Inspect</button><button class="btn alt" data-mq="wh">Whisper</button>${lead?`<button class="btn alt" data-mq="lead">Make party leader</button><button class="btn alt" data-mq="kick">Remove from party</button>`:''}`;
@@ -1640,7 +1642,7 @@ function hut(x,z){const g=new THREE.Group(),ang=Math.atan2(-x,-z);g.position.set
 {const g=new THREE.Group();[-3.2,3.2].forEach(a=>g.add(part(GB,0x6a645c,1.4,7,1.4,a,3.5,0)));g.add(part(GB,0x6a645c,8,1.4,1.6,0,7.3,0));
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(5,6.4),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.75,side:THREE.DoubleSide}));pm.position.set(0,3.3,0);g.add(pm);
  anim.push(t=>{pm.material.opacity=.55+Math.sin(t*2)*.15});
- station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>flag('hollow')?travel(DX,8,'You descend into the Cinder Hollow.'):msg('The gate is sealed with a burning crown. Warden Ilsa may know more.','#ff9a8a'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
+ station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>flag('hollow')?(PARTY.m.length>1&&PARTY.hx&&clsLvl()<HX_LVL?msg(`Your party chose Heroic. Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a'):travel(DX,8,wantHx()?'You descend into the Heroic Cinder Hollow (level 40 to 45, 3 to 5 players).':'You descend into the Cinder Hollow.')):msg('The gate is sealed with a burning crown. Warden Ilsa may know more.','#ff9a8a'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
 const LOOK=(shirt,hair,skin=0xf0c49a,pants=0x4a3a2c)=>({shirt,hair,skin,pants});
 const SKINS=[0xf6d2b0,0xf0c49a,0xd9a07a,0xa86e48,0x7a4a2e,0x4e2e1c],HAIRS=[0x2a1a10,0x5a3a22,0x8a5a2a,0xd8b060,0xb83a1a,0xe8e8e8,0x2a2a3a],PANTS=[0x4a3a2c,0x2a2a34,0x3a4a2a,0x5a2a2a,0x6a5a48],HSTY=['Short','Long','Shaved','Tail'];
 const lookOf=(cls,lk)=>{lk=lk||{};return Object.assign(LOOK(CLASSES[cls].shirt,HAIRS[lk.h]??0x5a3a22,SKINS[lk.s]??0xf0c49a,PANTS[lk.p]??0x4a3a2c),{belt:0x3a2a1a,hs:lk.y||0,beard:!!lk.b})};
@@ -1959,8 +1961,11 @@ function storyWorld(){if(!S)return;const lit=qDoneId('q1');
  if(isleLamp)isleLamp.visible=qDoneId('q3');if(hollowSeal)hollowSeal.visible=!flag('hollow');
  if(flag('shrine2')&&SHRINE.cr){SHRINE.cr.material=M(0xfff0b0,{emissive:0xffb030,emissiveIntensity:1.5});SHRINE.cr.scale.setScalar(1.6);SHRINE.light.intensity=2.6}heroicApply()}
 const HOLLOW=m=>m.x>450&&m.x<750;
-function heroicApply(){const on=wantHx();for(const m of mons){if(!HOLLOW(m)||m.off)continue;const hx=on?1.7:1;if((m.hx||1)===hx)continue;if(m.owner===myId()&&mpOn)mpSend({t:'mrel',id:wsid(m)});m.owner=null;m.rx=null;m.dead=false;m.g.visible=true;m.hx=hx;m.max=Math.round(m.d.hp*hx);m.lvl=m.d.lvl+(on?14:0);if(!m.dead)m.hp=m.max}}
-function heroicSet(on){if(inDungeon(P.x)&&HOLLOW(P)){msg('Leave the Hollow before changing its difficulty.','#ff9a8a');return}S.heroic=!!on;heroicApply();msg(on?'Heroic Cinder Hollow: monsters are 70% tougher and 14 levels higher. Better rewards, and bosses always drop an emberheart.':'The Cinder Hollow is back to normal.','#ffd166');save()}
+/* v0.12.4: Heroic Cinder Hollow is a level 40-45 dungeon for 3 to 5 players: every monster gets its own level, health and
+   damage (hx = the damage multiplier), and the three bosses use group mechanics (HXMECH). */
+const HXS={bat:[40,520,40],skeleton:[41,600,42],wraith:[42,640,44],gravelmaw:[41,5200,44],widow:[43,6400,47],warden:[45,8800,52]};
+function heroicApply(){const on=wantHx();if(typeof HX_RUNES==='object'&&HX_RUNES)HX_RUNES.visible=on;for(const m of mons){if(!HOLLOW(m)||m.off||m.add)continue;const st=HXS[m.type],hx=on?(st?st[2]/m.d.dmg:1.7):1;if((m.hx||1)===hx)continue;if(m.owner===myId()&&mpOn)mpSend({t:'mrel',id:wsid(m)});m.owner=null;m.rx=null;m.dead=false;m.g.visible=true;m.hx=hx;m.max=on?(st?st[1]:Math.round(m.d.hp*1.7)):m.d.hp;m.lvl=on?(st?st[0]:m.d.lvl+14):m.d.lvl;m.cast=0;m.enr=false;m.addsDone=0;if(!m.dead)m.hp=m.max}}
+function heroicSet(on){if(inDungeon(P.x)&&HOLLOW(P)){msg('Leave the Hollow before changing its difficulty.','#ff9a8a');return}if(on&&clsLvl()<HX_LVL){msg(`Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a');return}S.heroic=!!on;heroicApply();msg(on?'Heroic Cinder Hollow: a level 40 to 45 dungeon for 3 to 5 players. The bosses fight with new mechanics, drop heroic gear and always drop an emberheart.':'The Cinder Hollow is back to normal.','#ffd166');save()}
 function bounty(){const now=Date.now()+SRVDT,day=Math.floor(now/864e5);if(S.btyT&&now<S.btyT){dialog([['kaela','The heart can wait. Come back tomorrow.']]);return}if(S.bty===day){dialog([['kaela','You have had today’s bounty. Hrimnir needs time to grow a new heart.']]);return}if(!haveAll('frost_heart')){dialog([['kaela','Bring me Hrimnir’s frost heart and I will pay you for it. Once a day.']]);return}
  dialog([['kaela','Another heart. The village sleeps easier.']],()=>{if(!haveAll('frost_heart')||S.bty===day)return;
   // v0.9.14: signed-in players' daily claim is recorded by the world server, once per server day
@@ -2198,7 +2203,7 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
-const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14];
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
 /* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
    temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
 {const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
@@ -2314,6 +2319,44 @@ let DCULL=0;function dunCull(dt){DCULL-=dt;if(DCULL>0)return;DCULL=.4;const here
  [[0,-150],[0,-158]].forEach(([x,z])=>sp('ember_hound',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('ember_hound',x,z));sp('ignar',0,-192);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x2a1a18,1.2,6,1.2,a,3,0)));g.add(part(GB,0x2a1a18,6.4,1.2,1.3,0,6.2,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0xff6a2a,transparent:true,opacity:.6,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun8','Emberfall Fortress',EMBER_DOOR[0],EMBER_DOOR[1],4,g,()=>clsLvl()>=58?travel(2000,6,'You pass the black gate of Emberfall Fortress. Built for 3 to 5 players at level 58 to 60.'):msg(`Emberfall Fortress is for level 58 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter Emberfall Fortress (level 58–60, 3–5 players)',1.4)}
+/* v0.12.4: the Goblin Underground, a level 10 dungeon for 3 players. The goblins of the eastern lookout have been tunnelling
+   under the fields towards Ashford, carrying off tools, grain and anything that shines to their king. */
+{const DR9=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-18,x1:18,z0:-140,z1:-104},{x0:-4,x1:4,z0:-168,z1:-138},{x0:-22,x1:22,z0:-210,z1:-166}];
+ DUNS.push({dx:2200,R:DR9,n:'Goblin Underground',exit:GOB_EXIT,cp:[[2200,6],[2200,-56],[2200,-120],[2200,-176]]});
+ buildDun(2200,[[-12,12,-12,12,1,0],[-16,16,-76,-42,1,1],[-18,18,-140,-104,1,1],[-22,22,-210,-166,0,1]],[[-4,4,-42,-12],[-4,4,-104,-76],[-4,4,-166,-140]],0x3a3022,0x5a4a32,0xffb040,GOB_EXIT,'Leave the Goblin Underground');
+ // stolen crates and mine carts, the hexer's bone totems, and the green-lit nooks in the king's hoard hall
+ for(const[x,z]of[[-12,-48],[11,-70],[-13,-72],[12,-46]]){scene.add(part(GB,0x8a6a3a,1.4,1.2,1.4,2200+x,.6,z));scene.add(part(GB,0x6a4a2a,1.1,.9,1.1,2200+x+(x<0?1.6:-1.6),.45,z+1))}
+ for(const[x,z]of[[-15,-108],[15,-108],[-15,-136],[15,-136]]){scene.add(part(GCy,0xe8e2cf,.25,2.2,.25,2200+x,1.1,z));scene.add(part(GS,0x9adf3a,.5,.5,.5,2200+x,2.4,z,{emissive:0x6abf2a,emissiveIntensity:.8}))}
+ for(const[x,z]of[[-8,-196],[8,-196],[0,-204]]){scene.add(part(GS,0xffd166,1.6,.8,1.6,2200+x,.4,z,{emissive:0xc89a2a,emissiveIntensity:.5}))}
+ for(const[x,z]of GOB_NOOKS){const c=new THREE.Mesh(new THREE.CircleGeometry(3.2,20),new THREE.MeshBasicMaterial({color:0x9aff6a,transparent:true,opacity:.2}));c.rotation.x=-Math.PI/2;c.position.set(2200+x,.07,z);scene.add(c)}
+ const gl={skin:0x6fae3f,shirt:0x6b4a2e,pants:0x4a3a2c,hair:0x2a2a1a};
+ Object.assign(MON,{tunnel_goblin:{n:'Tunnel goblin',lvl:9,hp:150,dmg:11,spd:4.2,shape:'humanoid',c:0x6fae3f,sc:.8,look:gl,drop:['goblin_cog',.2],ag:11},
+  goblin_slinger:{n:'Goblin slinger',lvl:10,hp:130,dmg:12,spd:4.4,shape:'humanoid',c:0x7abe4a,sc:.75,look:Object.assign({},gl,{shirt:0x3a5a2a}),drop:['goblin_cog',.2],ag:12},
+  cave_rat:{n:'Tunnel rat',lvl:8,hp:110,dmg:9,spd:5,shape:'quad',c:0x6a5a4a,sc:.7,drop:['goblin_cog',.1],ag:10},
+  skrag:{n:'Grubnose the Digger Chief',lvl:10,hp:1500,dmg:14,spd:3.8,shape:'humanoid',c:0x5a9a3a,sc:1.5,look:Object.assign({},gl,{shirt:0x4a3a2a,hair:0x1a1a1a}),boss:1,group:1,drop:['goblin_cog',2],ag:13,xp:500,loot:['gob_cap'],dloot:['goblin_cog',2]},
+  grizzik:{n:'Grizzik the Hexer',lvl:11,hp:1700,dmg:15,spd:4,shape:'humanoid',c:0x5a9a6a,sc:1,look:Object.assign({},gl,{shirt:0x4a2a5a,hair:0xe8e2cf}),boss:1,group:1,drop:['goblin_cog',2],ag:13,xp:600,loot:['hex_charm']},
+  gutrot:{n:'Gutrot, the Goblin King',lvl:12,hp:2600,dmg:17,spd:3.6,shape:'humanoid',c:0x6fae3f,sc:1.9,look:Object.assign({},gl,{shirt:0xc89a2a,hair:0xffd166}),boss:1,group:1,drop:['goblin_cog',3],ag:14,xp:900,loot:['gob_cleaver','gob_staff','gob_bow','gob_mace','gob_shiv'],lootCls:1}});
+ Object.assign(ITEMS,{goblin_cog:I('Goblin cogwork','mat',14,'#c8a050'),gilded_goblin_crown:U('Gilded Goblin Crown','junk',600,'#ffd166'),
+  gob_cleaver:U('Goblin King\'s Cleaver','weapon',260,'#9adf3a',{cls:'warrior',pow:13,req:10,w:'sword'}),gob_staff:U('Hexbone Staff','weapon',260,'#9adf3a',{cls:['mage','necromancer'],pow:13,req:10,w:'staff'}),
+  gob_bow:U('Tunnel Slingbow','weapon',260,'#9adf3a',{cls:'ranger',pow:13,req:10,w:'bow'}),gob_mace:U('Gilded Gob-Mace','weapon',260,'#9adf3a',{cls:'priest',pow:13,req:10,w:'mace'}),gob_shiv:U('Goblin Shiv','weapon',260,'#9adf3a',{cls:'assassin',pow:13,req:10,w:'dagger'}),
+  gob_cap:U('Digger Chief\'s Cap','head',220,'#9adf3a',{def:7,hp:45,req:10}),hex_charm:U('Grizzik\'s Hex Charm','neck',240,'#9adf3a',{hp:40,pow:4,req:11}),
+  cog_bomb:I('Cogwork bomb','bomb',30,'#c8a050',{dmg:70})});
+ RECIPES.push({id:'cog_bomb',st:'eng',sk:'engineering',lvl:10,xp:45,inp:{goblin_cog:2,blast_powder:2,copper_bar:1},out:1});
+ const sp=(t,x,z)=>spawnMonster(t,2200+x,z);
+ [[-2,-22],[2,-30],[0,-38]].forEach(([x,z],i)=>sp(i===1?'cave_rat':'tunnel_goblin',x,z));[[-9,-50],[9,-52]].forEach(([x,z])=>sp('goblin_slinger',x,z));sp('skrag',0,-62);
+ [[0,-84],[0,-94]].forEach(([x,z])=>sp('cave_rat',x,z));[[-10,-112],[10,-114],[0,-118]].forEach(([x,z],i)=>sp(i===2?'goblin_slinger':'tunnel_goblin',x,z));sp('grizzik',0,-128);
+ [[0,-150],[0,-158]].forEach(([x,z])=>sp('tunnel_goblin',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('goblin_slinger',x,z));sp('gutrot',0,-190);
+ const g=new THREE.Group();[-2.2,2.2].forEach(a=>g.add(part(GB,0x5a4a32,1,4,1,a,2,0)));g.add(part(GB,0x6a4a2a,5.4,.8,1.1,0,4.2,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.6),new THREE.MeshBasicMaterial({color:0x1a140c,side:THREE.DoubleSide}));pm.position.set(0,1.8,0);g.add(pm);
+ station('dun9','Goblin Underground',GOB_DOOR[0],GOB_DOOR[1],4,g,()=>clsLvl()>=8?travel(2200,6,'You squeeze into the goblin tunnels. Built for 3 players around level 10.'):msg(`The Goblin Underground is for level 8 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Goblin Underground (level 10, 3 players)',1.2)}
+/* v0.12.4: heroic-only parts of the Cinder Hollow: four ward runes in the Warden's hall (shown only on Heroic) and heroic loot */
+var HX_RUNES=new THREE.Group();{for(const[x,z]of HOLLOW_RUNES){const c=new THREE.Mesh(new THREE.CircleGeometry(3.2,20),new THREE.MeshBasicMaterial({color:0xffc46a,transparent:true,opacity:.25}));c.rotation.x=-Math.PI/2;c.position.set(600+x,.07,z);HX_RUNES.add(c)}HX_RUNES.visible=false;scene.add(HX_RUNES)}
+Object.assign(ITEMS,{magma_helm:U('Magmaforged Helm','head',900,'#ff8a3d',{def:18,hp:70,req:40}),widowsilk_pendant:U('Widowsilk Pendant','neck',1000,'#9adf3a',{hp:90,pow:7,req:42}),
+ cinderbane_blade:U('Cinderbane Blade','weapon',1200,'#ff8a3d',{cls:'warrior',pow:41,req:44,w:'sword'}),cinderbane_staff:U('Cinderbane Staff','weapon',1200,'#ff8a3d',{cls:['mage','necromancer'],pow:41,req:44,w:'staff'}),
+ cinderbane_bow:U('Cinderbane Bow','weapon',1200,'#ff8a3d',{cls:'ranger',pow:41,req:44,w:'bow'}),cinderbane_mace:U('Cinderbane Mace','weapon',1200,'#ff8a3d',{cls:'priest',pow:41,req:44,w:'mace'}),cinderbane_fang:U('Cinderbane Fang','weapon',1200,'#ff8a3d',{cls:'assassin',pow:41,req:44,w:'dagger'}),
+ ashen_mask:U('Ashen Warden\'s Mask','junk',3000,'#c0b8b0'),cinder_tonic:I('Cinder tonic','potion',70,'#ff8a3d',{heal:420})});
+RECIPES.push({id:'cinder_tonic',st:'lab',sk:'alchemy',lvl:42,xp:110,inp:{emberheart:1,dewcap:2},out:1});
+const HXLOOT={gravelmaw:[['magma_helm',.5]],widow:[['widowsilk_pendant',.5]],warden:[['cinderbane_blade',1],['cinderbane_staff',1],['cinderbane_bow',1],['cinderbane_mace',1],['cinderbane_fang',1]]};
+function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weapon'&&!usableBy(ITEMS[id],S.cls))continue;if(Math.random()<ch)addItem(rollGear(id,{boss:1,hx:1}),1,'Heroic reward')}if(m.type==='warden'&&Math.random()<.03)addItem('ashen_mask',1,'Heroic reward')}
 const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
    never share a monster's health, owner or kill (until dungeons get private instances) */
@@ -2822,7 +2865,7 @@ function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on
 function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
-function bossDown(m){if(!m.d.boss)return;if(m.d.dloot&&!m.add)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(m.type==='pine_warden'&&Math.random()<.04)addItem('warden_acorn',1,'Dungeon reward');if(m.type==='ignar'&&Math.random()<.03)addItem('crown_of_cinders',1,'Dungeon reward');if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
+function bossDown(m){if(!m.d.boss)return;if(m.d.dloot&&!m.add)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(m.type==='pine_warden'&&Math.random()<.04)addItem('warden_acorn',1,'Dungeon reward');if(m.type==='ignar'&&Math.random()<.03)addItem('crown_of_cinders',1,'Dungeon reward');if(m.type==='gutrot'&&Math.random()<.04)addItem('gilded_goblin_crown',1,'Dungeon reward');if(m.hx>1)hxLoot(m);if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
    Only players who really took part are credited with the kill, its XP, loot, quest progress, statistics and achievements. */
@@ -2854,7 +2897,7 @@ function lootRoll(m){const pool=m.d.loot||[],me=id=>usableBy(ITEMS[id],S.cls),hx
  if(offW.length&&Math.random()<Math.min(1,P0.rare*hx))out.push(pick(offW));
  if(!out.length&&pool.length)out.push(pick(pool));
  return out}
-function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?1.6:1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
+function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?Math.max(1.6,m.max/m.d.hp):1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
  if(m.d.loot)for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
@@ -3269,8 +3312,8 @@ const render={
   if(q&&q.q){const t=Math.floor((Date.now()-q.since)/1000);h+=`<div class="lfgq"><b>${q.prop?'A group is ready - see the dialog.':'In the queue'}</b><p class="m">${q.ds.map(esc).join(', ')}${q.hx?' · Heroic':''} · waiting ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</p><button class="btn alt" data-act="lfgleave">Leave the queue</button></div>`}
   else{
    if(inP&&!lead)h+=`<p class="m">Your party leader queues the whole party.</p>`;
-   h+=`<h3>Dungeons</h3>`+tog('lfgd:random',!!LFGF.ds.random,'Random dungeon (any you can enter)')+LFGD.map(d=>{const why=lfgReason(d);return tog('lfgd:'+d[0],!LFGF.ds.random&&!!LFGF.ds[d[0]]&&!why,`${d[0]} <small class="m">level ${d[1]}+${d[6]?' · normal or heroic':''}</small>`,!!why||!!LFGF.ds.random,why)+(why?`<small class="m lfgwhy">${esc(why)}</small>`:'')}).join('');
-   h+=`<h3>Difficulty</h3><div class="rolep">${tog('lfghx:0',!LFGF.hx,'Normal')}${tog('lfghx:1',!!LFGF.hx,'Heroic',!flag('heroic'),flag('heroic')?'':'Needs Cinderbane')}</div>`;
+   h+=`<h3>Dungeons</h3>`+tog('lfgd:random',!!LFGF.ds.random,'Random dungeon (any you can enter)')+LFGD.map(d=>{const why=lfgReason(d);return tog('lfgd:'+d[0],!LFGF.ds.random&&!!LFGF.ds[d[0]]&&!why,`${d[0]} <small class="m">level ${d[1]}+${d[6]?' · heroic at '+HX_LVL+'+':''}</small>`,!!why||!!LFGF.ds.random,why)+(why?`<small class="m lfgwhy">${esc(why)}</small>`:'')}).join('');
+   h+=`<h3>Difficulty</h3><div class="rolep">${tog('lfghx:0',!LFGF.hx,'Normal')}${tog('lfghx:1',!!LFGF.hx,'Heroic',!flag('heroic')||clsLvl()<HX_LVL,!flag('heroic')?'Needs Cinderbane':clsLvl()<HX_LVL?'Level '+HX_LVL+'+':'')}</div>`;
    h+=`<h3>Your role${inP?' (party members use the roles they chose in the party)':'s'}</h3><div class="rolep">${Object.keys(ROLE).map(k=>tog('lfgr:'+k,!!LFGF.roles[k],ROLE[k][0]+' '+ROLE[k][1])).join('')}</div>`;
    h+=`<p class="m">Groups are three players: one tank, one healer and one damage dealer.${inP?` Your party of ${PARTY.m.length} queues together and the finder fills the rest.`:''}</p>`;
    h+=(!inP||lead)?`<button class="btn" data-act="lfgjoin">${inP?'Queue the party':'Join the queue'}</button>`:'';
@@ -3582,8 +3625,9 @@ let DCP=null;
 function dunCP(m){const D=dunAt(m.x);if(!D||!D.cp)return;let best=null;for(const c of D.cp)if(c[1]>=m.z-14&&(!best||c[1]<best[1]))best=c;if(best){DCP={dx:D.dx,x:best[0],z:best[1]};msg('Checkpoint reached: if you fall, you will wake here.','#9fe0a0')}}
 function wakeAfterDeath(){if(DCP&&inDungeon(P.x)&&dunAt(P.x).dx===DCP.dx){travel(DCP.x,DCP.z,`You wake at the last checkpoint in ${dunAt(P.x).n}.`);return}DCP=null;travel(0,6,'You wake beside the Ember Shrine.')}
 const weekId=()=>Math.floor((Date.now()-345600000)/604800000);   // weeks start on Monday 00:00 UTC
-const DUNREW={'The Cinder Hollow':[150,600],'Copperback Depths':[250,1100],'Whisperpine Stronghold':[500,2400],'Emberfall Fortress':[900,4800],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
-function dunComplete(dn,np,hx){S.wk=S.wk&&S.wk.id===weekId()?S.wk:{id:weekId(),done:{}};const [g,xp]=DUNREW[dn.n]||[200,800],first=!S.wk.done[dn.n];
+const DUNREW={'The Cinder Hollow':[150,600],'Copperback Depths':[250,1100],'Whisperpine Stronghold':[500,2400],'Emberfall Fortress':[900,4800],'Goblin Underground':[90,350],'Heroic Cinder Hollow':[450,2200],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
+function dunComplete(dn0,np,hx){const dn=hx&&dn0.dx===600?{n:'Heroic Cinder Hollow',dx:600}:dn0;S.wk=S.wk&&S.wk.id===weekId()?S.wk:{id:weekId(),done:{}};const [g,xp]=DUNREW[dn.n]||[200,800],first=!S.wk.done[dn.n];
+ if(dn.n==='Goblin Underground')addItem('goblin_cog',2,'Dungeon reward');if(dn.n==='Heroic Cinder Hollow')addItem('emberheart',1,'Dungeon reward');
  S.gold+=g;if(dn.n==='The Sunken Temple')addItem('coral_shard',2,'Dungeon reward');if(dn.n==='Copperback Depths')addItem('rust_core',2,'Dungeon reward');if(dn.n==='Whisperpine Stronghold')addItem('heartpine_resin',3,'Dungeon reward');if(dn.n==='Emberfall Fortress')addItem('ember_heartstone',2,'Dungeon reward');S.dclr=S.dclr||{};S.dclr[dn.n]=(S.dclr[dn.n]||0)+1;
  if(np>=3){S.gach=S.gach||{};S.gach[dn.n]=1}
  if(first){S.wk.done[dn.n]=1;S.wkN=(S.wkN||0)+1;S.gold+=g*2;addXP('c',S.cls,xp);toast('Weekly objective complete');msg(`Weekly objective: first clear of ${dn.n} this week. +${g*2} gold and ${xp} experience on top of the ${g} gold completion reward.`,'#ffd166')}
@@ -3595,6 +3639,10 @@ ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).d
  ['cd_lantern','Lamplighter','Find Haldric\'s Lantern in Copperback Depths',()=>haveAll('haldric_lantern')>0,'the Lamplighter'],
  ['ws_clear','Heart of the Pines','Clear Whisperpine Stronghold',()=>((S.bk||{}).pine_warden||0)>0],['ws_party','Band of Rangers','Clear Whisperpine Stronghold with three or more players',()=>!!(S.gach&&S.gach['Whisperpine Stronghold'])],
  ['ws_acorn','Pinewarden','Find the Golden Warden Acorn in Whisperpine Stronghold',()=>haveAll('warden_acorn')>0,'the Pinewarden'],
+ ['gu_clear','Down the Goblin Hole','Clear the Goblin Underground',()=>((S.bk||{}).gutrot||0)>0],['gu_party','Three\'s a Crowd','Clear the Goblin Underground with three or more players',()=>!!(S.gach&&S.gach['Goblin Underground'])],
+ ['gu_crown','Goblin King','Find the Gilded Goblin Crown in the Goblin Underground',()=>haveAll('gilded_goblin_crown')>0,'the Goblin King'],
+ ['hh_party','Heroes of the Hollow','Clear the Heroic Cinder Hollow with three or more players',()=>!!(S.gach&&S.gach['Heroic Cinder Hollow'])],['hh_all','Hollow, Heroic','Defeat all three Heroic Cinder Hollow bosses',()=>['gravelmaw','widow','warden'].every(k=>((S.bk||{})['h_'+k]||0)>0)],
+ ['hh_mask','The Unburnt','Find the Ashen Warden\'s Mask in the Heroic Cinder Hollow',()=>haveAll('ashen_mask')>0,'the Unburnt'],
  ['ef_clear','Ruin Undone','Clear Emberfall Fortress',()=>((S.bk||{}).ignar||0)>0],['ef_party','Embers Together','Clear Emberfall Fortress with three or more players',()=>!!(S.gach&&S.gach['Emberfall Fortress'])],
  ['ef_crown','Ruinbreaker','Find the Crown of Cinders in Emberfall Fortress',()=>haveAll('crown_of_cinders')>0,'the Ruinbreaker'],
  ['wk3','Weekly Delver','Complete three weekly dungeon objectives',()=>(S.wkN||0)>=3,'the Delver']);
@@ -4033,16 +4081,20 @@ const DMECH={
  seraphine:{mech:7,circ:[4,350,0xd06aff,1.6],chan:{every:3,t:3.5,dmg:760,n:'Cinderstorm',msg:'Seraphine begins to call a Cinderstorm. Stun her within 3 seconds!'},big:{every:4,r:8,dmg:420,col:0xb04aff,msg:'Ash erupts around Seraphine. Get away from her!'},adds:{below:.6,t:'ash_cultist',n:2,l:58,h:640,msg:'Ash cultists rush to their witch!'}},
  ignar:{mech:6,mechE:4.6,enr:.3,enrMsg:'Ignar, the Ruin-King, blazes with the fire that burned Ashford!',circ:[4.2,380,0xff5a1a,1.5],safe:{every:4,pts:()=>EMBER_WARDS.map(([x,z])=>[2000+x,z]),r:3.2,delay:4.5,dmg:900,msg:'Firefall! Everyone get inside the one ward still glowing blue!'},
   eye:{below:.5,every:2,x:2000,z:-188,r:9.5,dmg:640,col:0xff3a1a,msg:'The floor of the throne room erupts in the middle. Get to the edges!'},adds:{below:.7,t:'ember_hound',n:2,l:59,h:680,msg:'Ember hounds bound in from the gates!'}},
+ skrag:{mech:7,circ:[3.2,40,0x9adf3a,1.7],big:{every:3,r:7,dmg:70,col:0xc8a050,msg:'Grubnose winds up a Ground Pound. Get away from him!'},adds:{below:.5,t:'tunnel_goblin',n:2,l:9,h:150,msg:'Grubnose bellows for his diggers!'}},
+ grizzik:{mech:7.5,circ:[3.2,42,0x9adf3a,1.7],chan:{every:3,t:4,dmg:110,n:'Hex Storm',msg:'Grizzik starts chanting a Hex Storm. Stun him within 4 seconds!'},adds:{below:.6,t:'cave_rat',n:3,l:8,h:110,msg:'Grizzik calls the tunnel rats!'}},
+ gutrot:{mech:6.5,mechE:5,enr:.3,enrMsg:'Gutrot, the Goblin King, flies into a tantrum!',circ:[3.4,46,0xffd166,1.6],safe:{every:4,pts:()=>GOB_NOOKS.map(([x,z])=>[2200+x,z]),r:3.2,delay:5,dmg:150,msg:'Gutrot lights the powder kegs! Everyone get into the one nook still glowing green!'},
+  eye:{below:.5,every:2,x:2200,z:-190,r:8,dmg:80,col:0xffb040,msg:'Gutrot\'s hoard pile collapses in the middle of the hall. Get to the edges!'},adds:{below:.7,t:'goblin_slinger',n:2,l:10,h:130,msg:'Goblin slingers rush to defend their king!'}},
  haldric:{mech:6,mechE:4.8,enr:.3,enrMsg:'Foreman Haldric\'s shade howls: the mine is collapsing!',circ:[3.8,130,0x9ad0ff,1.5],safe:{every:4,pts:()=>DEPTH_LAMPS.map(([x,z])=>[1600+x,z]),r:3.2,delay:4.5,dmg:340,msg:'The lamps gutter! Everyone get into the one lit lantern\'s light!'},
   eye:{below:.5,every:2,x:1600,z:-188,r:8.5,dmg:240,col:0x7a7aff,msg:'The floor of the shaft gives way in the middle. Get to the edges!'},adds:{below:.7,t:'lost_miner',n:2,l:26,h:240,msg:'The lost miners answer their foreman!'}}};
-function dunMech(m,T){const D=DMECH[m.type];if(!D)return false;const f=m.hp/m.max;
+function dunMech(m,T){const D=(m.hx>1&&HXMECH[m.type])||DMECH[m.type];if(!D)return false;const f=m.hp/m.max;
  if(D.enr&&!m.enr&&f<D.enr){m.enr=true;msg(D.enrMsg,'#ff9a8a')}m.mech=m.enr&&D.mechE?D.mechE:D.mech;
  T.forEach(t=>bmCast(m,'c',t.x,t.z,D.circ[0],D.circ[3],D.circ[1],D.circ[2]));
  if(D.big&&m.cast%D.big.every===0){bmCast(m,'c',m.x,m.z,D.big.r,2.2,D.big.dmg,D.big.col);msg(D.big.msg,'#ff9a8a')}
  if(D.chan&&m.cast%D.chan.every===0){m.chan=D.chan.t;m.chanN=D.chan.n;m.chanD=D.chan.dmg;toast(`Interrupt the ${D.chan.n}!`);msg(D.chan.msg,'#ff9a8a')}
  if(D.safe&&m.cast%D.safe.every===0){const p=D.safe.pts(),[x,z]=p[Math.floor(Math.random()*p.length)];bmCast(m,'safe',x,z,D.safe.r,D.safe.delay,D.safe.dmg,0x9aff9a);msg(D.safe.msg,'#ff9a8a')}
  else if(D.eye&&f<D.eye.below&&m.cast%D.eye.every===0){bmCast(m,'c',D.eye.x,D.eye.z,D.eye.r,2.4,D.eye.dmg,D.eye.col);msg(D.eye.msg,'#ff9a8a')}
- if(D.adds&&f<D.adds.below&&!m.addsDone&&mons.filter(a=>a.add&&!a.dead&&Math.hypot(a.x-m.x,a.z-m.z)<40).length<4){m.addsDone=1;const A=D.adds;for(let i=0;i<A.n;i++)spawnMonster(A.t,m.x+rnd(-5,5),m.z+rnd(-5,5),{add:true,state:'chase',lvl:A.l,max:A.h,hp:A.h});msg(A.msg,'#ff9a8a')}
+ if(D.adds&&f<D.adds.below&&!m.addsDone&&mons.filter(a=>a.add&&!a.dead&&Math.hypot(a.x-m.x,a.z-m.z)<40).length<4){m.addsDone=1;const A=D.adds;for(let i=0;i<A.n;i++)spawnMonster(A.t,m.x+rnd(-5,5),m.z+rnd(-5,5),Object.assign({add:true,state:'chase',lvl:A.l,max:A.h,hp:A.h},A.dm?{hx:A.dm/MON[A.t].dmg}:{}));msg(A.msg,'#ff9a8a')}
  return true}
 function bmCast(m,k,x,z,r,delay,dmg,col){if(window.__bmLog)window.__bmLog.push([m.type,k,Math.round(x),Math.round(z),r,dmg]);if(k==='safe')safeZone(x,z,r,delay,dmg,col);else tele(x,z,r,delay,dmg,col);if(mpOn)mpSend({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col})}
 function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,R),cz+rnd(-R,R)];m.cast=(m.cast||0)+1;
@@ -4053,10 +4105,15 @@ function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,
  else if(m.type==='nyx'){const f=m.hp/m.max;m.mech=f<.3?5:6;T.forEach(t=>bmCast(m,'c',t.x,t.z,4,1.5,420,0xb07aff));
   if(f<.65&&m.cast%2===0){bmCast(m,'c',cx,cz,10,2.4,700,0x8a3aff);msg('A void rift opens in the middle of the hall. Spread out!','#ff9a8a')}
   if(f<.3&&m.cast%3===0){const[x,z]=rp(22);bmCast(m,'safe',x,z,5,4.5,900,0x9aff9a);msg('Nyx begins the Unmaking. Get inside the green circle!','#ff9a8a')}}}
+const HXMECH={
+ gravelmaw:{mech:6.5,circ:[3.6,190,0xc08a5a,1.6],big:{every:3,r:8.5,dmg:320,col:0xff8a3a,msg:'Gravelmaw raises both fists for a Rockfall. Get away from him!'},adds:{below:.5,t:'skeleton',n:3,l:40,h:520,dm:42,msg:'Hollow skeletons claw their way out of the rubble!'}},
+ widow:{mech:7,circ:[3.8,200,0x9adf3a,1.6],chan:{every:3,t:3.5,dmg:460,n:'Venom Nova',msg:'The Mother Widow swells with venom for a Venom Nova. Stun her within 3 seconds!'},adds:{below:.6,t:'spider',n:3,l:41,h:480,dm:42,msg:'The Mother Widow\'s brood pours out of the walls!'}},
+ warden:{mech:6,mechE:4.6,enr:.3,enrMsg:'The Ashen Warden erupts in fury: faster, harder attacks!',circ:[4,230,0xff7a1a,1.5],safe:{every:4,pts:()=>HOLLOW_RUNES.map(([x,z])=>[600+x,z]),r:3.2,delay:4.5,dmg:620,msg:'Ashfall! Everyone get into the one rune still glowing!'},
+  eye:{below:.5,every:2,x:600,z:-190,r:9,dmg:420,col:0xff4a1a,msg:'The floor of the Warden\'s hall cracks open in the middle. Get to the edges!'},adds:{below:.7,t:'wraith',n:2,l:43,h:560,dm:44,msg:'Ember wraiths rise to defend the Warden!'}}};
 function bossMech(m,dt){
  m.mech-=dt;
  if(m.chan>0){m.chan-=dt;if(m.stun>0){m.chan=0;toast('Interrupted!');msg(`${m.d.n}'s ${m.chanN} is interrupted.`,'#9fe0a0')}else if(m.chan<=0){bmCast(m,'c',m.x,m.z,30,.2,m.chanD,0x2a9aff);msg(`${m.chanN} crashes over the hall!`,'#ff9a8a')}return}
- if(m.d.group){if(m.type==='ysolde'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Queen Ysolde enrages!','#ff9a8a')}if(m.type==='nyx'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Nyx, the Unmaker, enrages!','#ff9a8a')}if(m.mech<=0)groupMech(m);return}
+ if(m.d.group||(m.hx>1&&HXMECH[m.type])){if(m.type==='ysolde'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Queen Ysolde enrages!','#ff9a8a')}if(m.type==='nyx'&&!m.enr&&m.hp<m.max*.3){m.enr=true;msg('Nyx, the Unmaker, enrages!','#ff9a8a')}if(m.mech<=0)groupMech(m);return}
  if(m.type==='warden'&&!m.enr&&m.hp<m.max*.3){m.enr=true;toast('The Ashen Warden erupts in fury!');msg('The Ashen Warden enrages: faster, harder attacks.','#ff9a8a')}
  if(m.mech>0)return;
  if(m.type==='gravelmaw'){m.mech=6.5;if(Math.random()<.5){tele(m.x,m.z,8,1.7,58);msg('Gravelmaw raises its fists. Get out of the circle!','#ff9a8a')}else for(let i=0;i<3;i++)setTimeout(()=>{if(!m.dead&&!P.dead)tele(P.x,P.z,3.6,1.4,46)},i*700)}

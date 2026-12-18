@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.3**
+**Current version: v0.12.4**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.4 | [versions/v0.12.4](versions/v0.12.4/) | Combat content, part 5: Goblin Underground (level 10) and Heroic Cinder Hollow (level 40–45) |
 | v0.12.3 | [versions/v0.12.3](versions/v0.12.3/) | Combat content, part 4: Emberfall Fortress (level 58–60) |
 | v0.12.2 | [versions/v0.12.2](versions/v0.12.2/) | Combat content, part 3: Whisperpine Stronghold (level 42–48); dungeon interiors and far monsters no longer slow every frame |
 | v0.12.1 | [versions/v0.12.1](versions/v0.12.1/) | Combat content, part 2: Copperback Depths (level 22–28), shared boss-mechanic table |
@@ -47,9 +48,22 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`).
 
 ## Changelog
+
+### v0.12.4
+- **Goblin Underground** (level 10, for 3 players, also in the dungeon finder). This is the first group dungeon for new players. The goblins of the eastern lookout have been tunnelling under the fields towards Ashford, carrying off tools, grain and anything that shines. The way in is a tunnel mouth east of the goblin camp.
+  - **Grubnose the Digger Chief:** get away from his Ground Pound. Below half health he calls his diggers.
+  - **Grizzik the Hexer:** stun him during the 4-second Hex Storm or it hits the whole hall. Tunnel rats join in.
+  - **Gutrot, the Goblin King:** when he lights the powder kegs, everyone must stand in the one nook still glowing green. Below half health his hoard collapses in the middle of the hall; below 30% he throws a tantrum. Slingers rush in.
+  - **Rewards:** goblin weapons for every class (power 13, level 10), the Digger Chief's Cap, Grizzik's Hex Charm, and goblin cogwork for the new Cogwork bomb (Engineering 10). The rare Gilded Goblin Crown (4%) earns the title "the Goblin King". Three new achievements, including a group clear.
+- **Heroic Cinder Hollow is now a level 40–45 dungeon** for 3 to 5 players. Heroic needs level 40, as well as the Cinderbane unlock. Every monster has its own level, health and damage, and the three bosses fight with group mechanics:
+  - **Gravelmaw:** get away from his Rockfall. Below half health, skeletons claw out of the rubble.
+  - **The Mother Widow:** stun her during the 3.5-second Venom Nova. Her brood pours out of the walls.
+  - **The Ashen Warden:** at Ashfall, everyone must stand in the one ward rune still glowing. The runes appear only on Heroic. Below half health the middle of the hall cracks open; below 30% she enrages. Ember wraiths rise.
+  - **Rewards:** a Cinderbane weapon for your class from every Heroic Ashen Warden (power 41, level 44). Gravelmaw can drop the Magmaforged Helm and the Mother Widow the Widowsilk Pendant. Emberhearts go into the new Cinder tonic (Alchemy 42). The rare Ashen Warden's Mask (3%) earns the title "the Unburnt". Heroic has its own weekly first clear and completion gold. Three new achievements.
+  - Normal Cinder Hollow is unchanged.
 
 ### v0.12.3
 - **Emberfall Fortress** (level 58–60, for 3 to 5 players, also in the dungeon finder). This is the end-game dungeon. Ignar, the Ruin-King, whose fire burned Ashford, holds a fortress of black stone in the Outlands; the gate is west of the Waygate.
