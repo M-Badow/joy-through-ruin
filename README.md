@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.4**
+**Current version: v0.12.5**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.5 | [versions/v0.12.5](versions/v0.12.5/) | Combat content, part 6: the Shattered Crown raid (level 60, 10 players) |
 | v0.12.4 | [versions/v0.12.4](versions/v0.12.4/) | Combat content, part 5: Goblin Underground (level 10) and Heroic Cinder Hollow (level 40–45) |
 | v0.12.3 | [versions/v0.12.3](versions/v0.12.3/) | Combat content, part 4: Emberfall Fortress (level 58–60) |
 | v0.12.2 | [versions/v0.12.2](versions/v0.12.2/) | Combat content, part 3: Whisperpine Stronghold (level 42–48); dungeon interiors and far monsters no longer slow every frame |
@@ -48,9 +49,23 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`).
 
 ## Changelog
+
+### v0.12.5
+- **Raid groups.** The party leader can turn a party into a raid of up to 10 players from the party menu (⋯ → Convert to raid). A raid with five or fewer players can be turned back into a party. Raid frames are compact and shown in two columns.
+- **The Shattered Crown** is the first raid, for 10 players at level 60. When Ignar fell, the crown that burned Ashford broke in four, and its shards are held in the vaults below the Outlands. The gate is west of Emberfall Fortress. Online, it needs a raid group. There are four bosses, each behind a gate that opens when the boss before it falls, and checkpoints between them:
+  - **Vorn, the Shardbound:** get away from his Shard Quake. Shard Burst marks every player, so spread out or take two hits. Below half health, sentinels tear free of the walls.
+  - **Lady Morwen, the Crownless:** stun her during the 3.5-second Crownless Lament. Her Grief Shard is a new *soak* circle: enough players must stand in it to share the impact (the circle shows how many are inside), or everyone nearby is hurt. Wraiths answer her.
+  - **Gorvath the Unbroken:** when the vault comes down, everyone must stand at the one pillar still glowing. Below half health the middle caves in, and below 30% he enrages. Knights march in.
+  - **The Shattered King:** Kingsfall, an interruptible Crown of Ruin and a gold soak circle. A wave of wraiths comes below 66% and a wave of sentinels below 33%, and he enrages below 25%.
+- **Weekly raid lockout.** Each raid boss gives loot once a week; the week resets on Monday at 00:00 UTC. The world server saves everyone who took part in a boss kill to that raid instance for the rest of the week. Coming back tells you how many bosses are down, and a saved player cannot enter a different Shattered Crown that week.
+- **Rewards:**
+  - Kingsbane weapons for every class (power 62, level 60), Crownshard Plate, Morwen's Veil and the Band of the Unbroken.
+  - Crown shards for the new Rune of the crown (Enchanting 60).
+  - The rare Shattered Crown (2%) earns the title "the Kingbreaker".
+  - A clear pays 1,500 gold, and the first clear each week also gives 3,000 bonus gold and experience. There are three new achievements, including one for clearing with eight or more players.
 
 ### v0.12.4
 - **Goblin Underground** (level 10, for 3 players, also in the dungeon finder). This is the first group dungeon for new players. The goblins of the eastern lookout have been tunnelling under the fields towards Ashford, carrying off tools, grain and anything that shines. The way in is a tunnel mouth east of the goblin camp.

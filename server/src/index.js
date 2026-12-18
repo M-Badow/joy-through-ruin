@@ -8,10 +8,13 @@ const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" }
 // v0.10.0 dungeon finder: groups of three (one tank, one healer, one damage) for the dungeons open at the level cap
 const LFG = { "Cinder Hollow": { lvl: 10, hx: true, hxLvl: 40 }, "Goblin Underground": { lvl: 10, hx: false }, "Copperback Depths": { lvl: 22, hx: false }, "Sunken Temple": { lvl: 32, hx: false }, "Whisperpine Stronghold": { lvl: 42, hx: false }, "Emberfall Fortress": { lvl: 58, hx: false }, "Rimeheart Caves": { lvl: 55, hx: false } };
 const LFG_NEED = { tank: 1, heal: 1, dps: 1 }, LFG_SIZE = 3, LFG_ACCEPT = 30000;
+// v0.12.5: a party can become a raid of up to 10; the Shattered Crown raid needs one, at level 60, with a weekly lockout
+const RAID_MAX = 10, RAID_D = "Shattered Crown", RAID_LVL = 60, weekNo = () => Math.floor((Date.now() - 345600000) / 604800000);
+const pmax = p => (p && p.raid ? RAID_MAX : PARTY_MAX);
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
@@ -74,6 +77,7 @@ export class World extends DurableObject {
     this.igrace = new Map();  // uid -> {id, until}: a player who drops out returns to the same instance
     this.isw = 0;
     this.parties = new Map(); // pid -> {leader, m:[uid]}
+    this.rlk = new Map(); // uid -> raid lockout {w: week, i: instance, b: [boss sids]}
     this.pof = new Map();     // uid -> pid
     this.inv = new Map();     // invitee uid -> inviter uid
     this.treq = new Map();    // target uid -> requester uid
@@ -344,11 +348,17 @@ export class World extends DurableObject {
   }
 
   // ---------- parties ----------
+  async rlGet(uid) {
+    let l = this.rlk.get(uid);
+    if (!l) l = (await this.ctx.storage.get("rlk:" + uid)) || null;
+    if (!l || l.w !== weekNo()) l = { w: weekNo(), i: null, b: [] };
+    this.rlk.set(uid, l); return l;
+  }
   partyOf(uid) { const p = this.pof.get(uid); return p ? this.parties.get(p) : null; }
   partySend(pid) {
     const p = this.parties.get(pid);
     if (!p) return;
-    const msg = { t: "party", id: pid, leader: p.leader, m: p.m.map(u => ({ id: u, n: this.name(u) })), roles: p.roles || {}, hx: p.hx ? 1 : 0, rc: p.rc ? { ans: p.rc.ans, left: Math.max(0, Math.round((p.rc.until - Date.now()) / 1000)) } : null };
+    const msg = { t: "party", id: pid, leader: p.leader, m: p.m.map(u => ({ id: u, n: this.name(u) })), roles: p.roles || {}, hx: p.hx ? 1 : 0, raid: p.raid ? 1 : 0, rc: p.rc ? { ans: p.rc.ans, left: Math.max(0, Math.round((p.rc.until - Date.now()) / 1000)) } : null };
     for (const u of p.m) this.to(u, msg);
   }
   // ---------- dungeon finder ----------
@@ -546,8 +556,8 @@ export class World extends DurableObject {
       }
       case "e": this.room(a.inst, { t: "e", id: me, n: a.n, e: txt(m.e, 80) }, ws); return;
       case "bm": {
-        const k = m.k === "safe" ? "safe" : "c";
-        this.room(a.inst, { t: "bm", k, x: num(m.x), z: num(m.z), r: Math.min(30, Math.max(1, num(m.r))), delay: Math.min(8, Math.max(.5, num(m.delay))), dmg: int(m.dmg, 0, 3000), col: int(m.col, 0, 0xffffff) }, ws);
+        const k = m.k === "safe" ? "safe" : m.k === "soak" ? "soak" : "c";
+        this.room(a.inst, Object.assign({ t: "bm", k, x: num(m.x), z: num(m.z), r: Math.min(30, Math.max(1, num(m.r))), delay: Math.min(8, Math.max(.5, num(m.delay))), dmg: int(m.dmg, 0, 3000), col: int(m.col, 0, 0xffffff) }, k === "soak" ? { need: int(m.need, 1, 10), fail: int(m.fail, 0, 3000) } : {}), ws);
         return;
       }
       case "heal": {
@@ -636,6 +646,9 @@ export class World extends DurableObject {
         const rt = keep ? 999999 : Math.max(int(m.rt, 5, 600), e.rtc || 0);
         e.until = keep ? Infinity : Date.now() + rt * 1000;
         if (keep) I.gate[sid] = 1;
+        if (keep && I.d === RAID_D) for (const u of new Set([...this.eligible(e, e.seen ? e : (this.pos(me) || e)), me])) {
+          const l = await this.rlGet(u); l.i = a.inst; if (!l.b.includes(sid)) l.b.push(sid); await this.ctx.storage.put("rlk:" + u, l);
+        }
         // v0.9.14: credit goes to real participants near the monster (not everyone near whoever landed the last hit);
         // gates also open for their party members, never for unrelated players
         const where = e.seen ? e : (this.pos(me) || e);
@@ -718,7 +731,7 @@ export class World extends DurableObject {
         this.isweep(true);
         const now = Date.now(); let id = null, how = "new";
         const g = this.igrace.get(me), gi = g && this.insts.get(g.id);
-        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx) { id = g.id; how = "back"; }
+        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx && (dn !== RAID_D || gi.key === (this.pof.get(me) ? "p" + this.pof.get(me) : "u" + me) + "|" + dn + "|" + hx)) { id = g.id; how = "back"; }   // a raider who changed raid group does not slip back into the old raid
         if (!id) {
           const pid = this.pof.get(me), key = (pid ? "p" + pid : "u" + me) + "|" + dn + "|" + hx, ex = this.ikey.get(key);
           // a party member who is already inside this dungeon (same difficulty) decides the party's instance
@@ -727,9 +740,18 @@ export class World extends DurableObject {
           else if (ex && this.insts.has(ex)) { id = ex; how = pid ? "party" : "back"; }
           else { id = "i" + (this.seq++) + "_" + now.toString(36); this.insts.set(id, { d: dn, hx, key, gate: {}, empty: 0, created: now }); this.ikey.set(key, id); }
         }
+        let rl = null;
+        if (dn === RAID_D) {
+          const deny = t => { if (how === "new") { this.insts.delete(id); for (const [k, v] of this.ikey) if (v === id) this.ikey.delete(k); } ws.send(JSON.stringify({ t: "ideny", d: dn, m: t })); };
+          if (((a.s && a.s.l) || 1) < RAID_LVL) { deny(`The Shattered Crown is a raid for level ${RAID_LVL}.`); return; }
+          if (!pp || !pp.raid) { deny("The Shattered Crown needs a raid group: form a party, then choose Convert to raid in the party menu."); return; }
+          const l = await this.rlGet(me);
+          if (l.b.length && l.i && l.i !== id && this.insts.has(l.i)) { deny(`You are saved to another Shattered Crown this week (${l.b.length} boss${l.b.length > 1 ? "es" : ""} down). Join that raid, or wait for the weekly reset on Monday 00:00 UTC.`); return; }
+          rl = l.b;
+        }
         const I = this.insts.get(id); I.empty = 0;
         this.setRoom(ws, a, id); this.igrace.set(me, { id, until: now + this.idle() });
-        ws.send(JSON.stringify({ t: "inst", id, d: dn, hx, how, mons: this.monList(id), gate: Object.keys(I.gate).map(Number), players: this.visList(id, ws) }));
+        ws.send(JSON.stringify({ t: "inst", id, d: dn, hx, how, rl, mons: this.monList(id), gate: Object.keys(I.gate).map(Number), players: this.visList(id, ws) }));
         return;
       }
       case "ileave": {
@@ -789,7 +811,7 @@ export class World extends DurableObject {
         if (this.pof.get(tid)) { this.sys(me, `${this.att(w).n} is already in a party.`); return; }
         const p = this.partyOf(me);
         if (p && p.leader !== me) { this.sys(me, "Only the party leader can invite."); return; }
-        if (p && p.m.length >= PARTY_MAX) { this.sys(me, `Parties hold up to ${PARTY_MAX} players.`); return; }
+        if (p && p.m.length >= pmax(p)) { this.sys(me, p.raid ? `Raids hold up to ${RAID_MAX} players.` : `Parties hold up to ${PARTY_MAX} players. Convert the party to a raid for up to ${RAID_MAX}.`); return; }
         this.inv.set(tid, me);
         this.to(tid, { t: "pinv", from: me, n: a.n });
         this.sys(me, `Party invite sent to ${this.att(w).n}.`);
@@ -803,7 +825,7 @@ export class World extends DurableObject {
         let pid = this.pof.get(from);
         if (!pid) { pid = "p" + this.seq++; this.parties.set(pid, { leader: from, m: [from], roles: {}, hx: 0 }); this.pof.set(from, pid); }
         const p = this.parties.get(pid);
-        if (p.m.length >= PARTY_MAX) { this.sys(me, "That party is full."); return; }
+        if (p.m.length >= pmax(p)) { this.sys(me, p.raid ? "That raid is full." : "That party is full."); return; }
         p.m.push(me); this.pof.set(me, pid);
         for (const u of p.m) if (u !== me) this.sys(u, `${a.n} joined the party.`);
         this.partySend(pid);
@@ -871,6 +893,14 @@ export class World extends DurableObject {
         if (!p || p.leader !== me || (p.hx ? 1 : 0) === hx) return;
         if (p.m.some(u => { const w = this.sock(u); return w && this.att(w).inst; })) { this.sys(me, "Everyone must leave the dungeon before the difficulty changes."); return; }
         p.hx = hx; this.pcast(p, { t: "sys", m: hx ? "Party difficulty: Heroic. The Cinder Hollow becomes a level 40-45 dungeon with new boss mechanics and heroic gear." : "Party difficulty: Normal." });
+        this.partySend(this.pof.get(me));
+        return;
+      }
+      case "praid": {
+        const p = this.partyOf(me), on = m.on ? 1 : 0;
+        if (!p || p.leader !== me || (p.raid ? 1 : 0) === on) return;
+        if (!on && p.m.length > PARTY_MAX) { this.sys(me, `A raid with more than ${PARTY_MAX} players cannot become a party.`); return; }
+        p.raid = on; this.pcast(p, { t: "sys", m: on ? `The party is now a raid (up to ${RAID_MAX} players).` : "The raid is now a party (up to 5 players)." });
         this.partySend(this.pof.get(me));
         return;
       }
