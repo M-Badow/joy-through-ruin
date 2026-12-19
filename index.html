@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.7';
+const SAVE_V=14,GAME_V='0.12.8';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1099,10 +1099,11 @@ const MP_URL='wss://jtr-server.mr-mohd-badow.workers.dev/ws';
 const SOC={fr:[],bl:[],mod:false,ml:null};const isBlocked=id=>SOC.bl.some(b=>b.id===id);
 let mpLvl=0,mpBurst=0;let mpWS=null,mpOn=false,mpRetry=0,mpSendT=0,mpBeat=0,mpLast='',mpK=0,mpPrevSw=0,mpPosT=0,mpPartyT=0,lastWh='';const MPL={};
 let PARTY={id:null,leader:null,m:[]},TR=null,GUILD=null,DUEL=null,rbWarn=0,saveRej='';
-const pvpOK=r=>r&&r.kind==='pc'&&!r.dead&&((DUEL&&DUEL.id===r.id&&performance.now()>=DUEL.start)||(!DUEL&&inArena(P.x,P.z)&&inArena(r.x,r.z)));
+const pvpOK=r=>r&&r.kind==='pc'&&!r.dead&&((DUEL&&DUEL.id===r.id&&performance.now()>=DUEL.start)||(!DUEL&&inArena(P.x,P.z)&&inArena(r.x,r.z))||(!DUEL&&typeof BGM!=='undefined'&&BGM&&bgIn()&&BGM.teams[r.id]&&BGM.teams[r.id]!==BGM.team));
 function pvpHurt(m){if(P.dead||state!=='play')return;if(P.mount)dismount();const def=effDef();let d=Math.max(1,Math.round(m.d*.5*(1-def/(def+40))));if(P.wall>0)d=Math.round(d*.5);
  P.hp-=d;P.combatT=0;floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
- if(P.hp<=0){if(DUEL&&DUEL.id===m.from){P.hp=1;mpSend({t:'pdown',by:m.from});P.target=null;P.attacking=false}else if(inArena(P.x,P.z)){P.hp=maxHP();mpSend({t:'pdown',by:m.from});travel(ARENA.x,ARENA.z-ARENA.r-3,`${m.n} defeated you in the arena. You get back up at the gate.`)}else P.hp=1}}
+ if(P.hp<=0){if(DUEL&&DUEL.id===m.from){P.hp=1;mpSend({t:'pdown',by:m.from});P.target=null;P.attacking=false}else if(typeof BGM!=='undefined'&&BGM&&bgIn()){P.hp=maxHP();mpSend({t:'pdown',by:m.from});P.target=null;P.attacking=false;const sp=BG_SPAWN[BGM.team];travel(sp[0],sp[1],`${m.n} defeated you. You rejoin the fight at your camp.`)}
+  else if(inArena(P.x,P.z)){P.hp=maxHP();mpSend({t:'pdown',by:m.from});travel(ARENA.x,ARENA.z-ARENA.r-3,`${m.n} defeated you in the arena. You get back up at the gate.`)}else P.hp=1}}
 const myId=()=>USER?USER.id:null,isSync=m=>mpOn&&m.sid!=null,inParty=id=>PARTY.m.some(p=>p.id===id);
 function mClaim(m){if(m.claimT&&T-m.claimT<2)return;m.claimT=T;if(!m.owner)m.owner=myId();mpSend({t:'mclaim',id:wsid(m),max:m.max})}
 /* v0.10.0: private dungeon instances. Entering a dungeon asks the world server for this party's (or this player's)
@@ -1323,6 +1324,7 @@ function mpMsg(m){
  else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;delete MARKD[m.id];const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
   if(cred){rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
   else if((m.gate||[]).includes(me))openGate(q)}
+ else if(m.t==='bgq'||m.t==='bgstart'||m.t==='bgst'||m.t==='bgev'||m.t==='bgend')bgNet(m);
  else if(m.t==='coop'){COOP[m.from]={k:m.k,x:m.x,z:m.z,t:performance.now()}}
  else if(m.t==='wv'){wvNet(m)}
  else if(m.t==='wbst'){for(const[b,c,hp,max,dead]of m.l||[])WBS[b]={c,hp,max,dead:!!dead};wbTick()}
@@ -2211,7 +2213,7 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
-const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],GUILD_DOOR=[-70,30],GUILD_EXIT=[-70,36],PIT_DOOR=[-52,40],PIT_EXIT=[-52,46],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],GUILD_DOOR=[-70,30],GUILD_EXIT=[-70,36],PIT_DOOR=[-52,40],PIT_EXIT=[-52,46],BG_DOOR=[-44,20],BG_EXIT=[-40,24],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
 /* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
    temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
 {const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
@@ -2436,6 +2438,21 @@ function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weap
  station('pit','The Ember Pit',PIT_DOOR[0],PIT_DOOR[1],4,g,()=>clsLvl()<10?msg(`The Ember Pit is for level 10 and up (you are ${clsLvl()}).`,'#ff9a8a'):travel(2800,6,'You climb down into the Ember Pit. 1 to 5 players: the group leader starts the trial at the brazier.'),'Enter the Ember Pit (wave survival, 1 to 5 players)',1.3);
  const br=new THREE.Group();br.add(part(GCy,0x3a2418,1.2,1.4,1.2,0,.7,0),part(GS,0xff7a1a,.9,.9,.9,0,1.8,0,{emissive:0xff5a1a,emissiveIntensity:1}));
  station('pit_go','Brazier of trials',2800,-34,3,br,()=>wvBegin(),'Start the trial (group leader)',1)}
+
+/* v0.12.8: the Cinder Fields, a battleground for two teams of up to 5 (online only). Three braziers stand across the
+   field: a team that holds one scores a point every second; defeating a player of the other team scores 10. The first
+   team to 600, or the higher score after 12 minutes, wins. */
+const BG_PTS=[[2974,-67],[3000,-67],[3026,-67]],BG_SPAWN={r:[3000,-104],b:[3000,-30]},BGF=[];
+{const DR13=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-26,z1:-10},{x0:-40,x1:40,z0:-110,z1:-24}];
+ DUNS.push({dx:3000,R:DR13,n:'The Cinder Fields',exit:BG_EXIT,cp:[[3000,-30]]});
+ buildDun(3000,[[-12,12,-12,12,1,0],[-40,40,-110,-24,0,1]],[[-4,4,-24,-12]],0x3a3022,0x4a3a2a,0xffb46a,BG_EXIT,'Leave the Cinder Fields (you leave the match)');
+ BG_PTS.forEach(([x,z],i)=>{scene.add(part(GCy,0x3a2a1a,1.6,1.8,1.6,x,.9,z));const f=part(GS,0xc8c0b0,1.2,1.2,1.2,x,2.4,z,{emissive:0x888070,emissiveIntensity:.8});f.material=f.material.clone();scene.add(f);BGF.push(f);
+  const c=new THREE.Mesh(new THREE.CircleGeometry(7,28),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.12}));c.rotation.x=-Math.PI/2;c.position.set(x,.06,z);scene.add(c)});
+ for(const[t,col]of[['r',0xc8302a],['b',0x2a6ac8]]){const[x,z]=BG_SPAWN[t];for(const dx of[-6,6]){scene.add(part(GCy,0x5a4a3a,.25,5,.25,x+dx,2.5,z));scene.add(part(GB,col,.1,2.2,1.6,x+dx+.7,3.8,z))}}
+ const g=new THREE.Group();g.add(part(GCy,0x5a4a3a,.3,5.4,.3,0,2.7,0),part(GB,0xc8302a,.1,2,1.4,.7,4.2,0),part(GB,0x2a6ac8,.1,2,1.4,-.7,4.2,0));
+ station('bgm','Battlemaster (Cinder Fields)',BG_DOOR[0],BG_DOOR[1],3,g,()=>bgQueue(),'Join or leave the Cinder Fields queue (5 v 5, level 10+)',1)}
+Object.assign(ITEMS,{valor_mark:I('Mark of valor','mat',50,'#ffd166'),valor_ring:U('Ring of Valor','ring',2000,'#ffd166',{hp:120,pow:9,req:40}),valor_banner:U('Valor banner','junk',400,'#ffd166')});
+RECIPES.push({id:'valor_ring',st:'jewel',sk:'jewelcrafting',lvl:40,xp:300,inp:{valor_mark:8,iron_bar:2},out:1},{id:'valor_banner',st:'loom',sk:'tailoring',lvl:20,xp:90,inp:{valor_mark:3},out:1});
 const MSID=mons.slice();
 /* v0.12.6: world bosses. Each wakes on a fixed schedule (every two hours, for 40 minutes) at a known place; online its
    health lives on the world server and is shared by everyone fighting it, and everyone who helped gets the kill. Loot once
@@ -2460,7 +2477,7 @@ function wbTick(){if(!S)return;const lines=[],now=wbNow();for(const b in WBOSS){
   const nx=wbStart(b,c+1);if(!live&&nx-now<600000&&W.soon!==c+1){W.soon=c+1;if(state==='play')msg(`World boss: ${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} minutes in ${W.where}.`,'#ffd166')}
   if(live)lines.push(`⚔ ${n} is awake in ${W.where} · ${Math.max(1,Math.round(q.hp/q.max*100))}% · ${Math.max(1,Math.round((st+WB_UP-now)/60000))} min left`);
   else if(nx-now<600000)lines.push(`${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} min in ${W.where}`)}
- const el=$('#wbbar');if(el&&!(WV&&WV.live)){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
+ const el=$('#wbbar');if(el&&!(WV&&WV.live)&&!BGM){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
 setInterval(wbTick,1000);
 /* Ember Pit runs. WV = the current run: {w: wave, L: level, live, next (time of the next wave), lead}. */
 let WV=null;const WVT=['pit_ghoul','pit_hound','pit_brute'];
@@ -2482,11 +2499,31 @@ function wvTick(){if(!WV||!WV.live)return;if(!inDungeon(P.x)||dunAt(P.x).dx!==28
   if(w>(S.wvb||0)){S.wvb=w}const wk=weekId();S.wvw=S.wvw&&S.wvw.wk===wk&&S.wvw.w>=w?S.wvw:{wk,w};achCheck();
   msg(`Wave ${w} cleared: +${gold} gold, +${xp} xp. Next wave in 8 seconds.`,'#9adf6a');WV.next=performance.now()+8000}
  if(WV.next&&performance.now()>WV.next&&WV.clr===WV.w){WV.next=0;if(wvLead()){if(mpOn&&MYINST)mpSend({t:'wv',k:'start',w:WV.w+1,l:WV.L});wvStart(WV.w+1,WV.L)}else WV.next=performance.now()+15000}
- const el=$('#wbbar');if(el&&WV.live){el.hidden=false;el.textContent=`Ember Pit · wave ${WV.w} · ${left} left · best ${S.wvb||0}`}}
+ const el=$('#wbbar');if(el&&WV.live&&!BGM){el.hidden=false;el.textContent=`Ember Pit · wave ${WV.w} · ${left} left · best ${S.wvb||0}`}}
 function wvClear(){for(const m of mons.filter(q=>q.wv)){mons.splice(mons.indexOf(m),1);scene.remove(m.g);unpick(m);if(P.target===m){P.target=null;P.attacking=false}}}
 function wvEnd(why){if(!WV)return;const w=WV.clr;WV.live=false;wvClear();
  msg(`${why} after clearing ${w} wave${w===1?'':'s'}. Your best: wave ${S.wvb||0}.`,'#ffd166');WV=null;save()}
 setInterval(wvTick,500);
+/* Cinder Fields matches. BGQ: queued; BGM: the current match {id, team, teams, names, s, own, cap, end}. */
+let BGQ=false,BGM=null;
+const bgIn=()=>inDungeon(P.x)&&dunAt(P.x).dx===3000,TEAMN={r:'Red',b:'Blue'};
+function bgQueue(){if(!mpOn){msg('The Cinder Fields need the online world. Log in to queue.','#ff9a8a');return}if(BGM){msg('You are already in a match.','#ff9a8a');return}if(clsLvl()<10){msg(`The Cinder Fields are for level 10 and up (you are ${clsLvl()}).`,'#ff9a8a');return}mpSend({t:'bgq',on:BGQ?0:1})}
+function bgNet(m){
+ if(m.t==='bgq'){BGQ=!!m.on;msg(BGQ?`You joined the Cinder Fields queue (${m.n} waiting). A match starts with 10 players, or after a minute with at least 6.`:'You left the Cinder Fields queue.','#ffd166');return}
+ if(m.t==='bgstart'){BGQ=false;BGM={id:m.id,team:m.team,teams:m.teams,names:m.names,s:{r:0,b:0},own:[null,null,null],cap:[null,null,null],end:m.end,win:m.win||600};toast('The Cinder Fields');
+  msg(`A Cinder Fields match is starting! You fight for the ${TEAMN[m.team]} team. Hold the braziers and defeat the other team; first to ${BGM.win} points wins.`,'#ffd166');if(P.dead){P.dead=false;P.hp=maxHP()}travel(m.x,m.z);return}
+ if(!BGM)return;
+ if(m.t==='bgst'){Object.assign(BGM,{s:m.s,own:m.own,cap:m.cap,end:m.end});BGM.own.forEach((o,i)=>{const f=BGF[i];if(!f)return;const c=o==='r'?0xc8302a:o==='b'?0x2a6ac8:0x888070;f.material.color.setHex(c);f.material.emissive.setHex(c)});return}
+ if(m.t==='bgev'){msg(m.m,'#ffd166');return}
+ if(m.t==='bgend'){const won=m.win===m.team,L=clsLvl();S.bgw=(S.bgw||0)+(won?1:0);S.bgl=(S.bgl||0)+(won?0:1);const marks=won?3:m.win?1:2,gold=won?200:60,xp=L*(won?120:40);
+  addItem('valor_mark',marks,'Cinder Fields');S.gold+=gold;addXP('c',S.cls,xp);achCheck();
+  msg(`${m.win?TEAMN[m.win]+' team wins':'The match is a draw'} (Red ${m.s.r} · Blue ${m.s.b})${m.why?'. '+m.why:''}. You get ${marks} marks of valor, ${gold} gold and ${xp} experience.`,won?'#9adf6a':'#ffd166');
+  BGM=null;save();setTimeout(()=>{if(bgIn())travel(BG_EXIT[0],BG_EXIT[1],'You leave the Cinder Fields.')},4000)}}
+function bgTick(){if(!BGM)return;if(mpOn&&performance.now()-(BGM.ping||0)>1000){BGM.ping=performance.now();mpSend({t:'bgp'})}const el=$('#wbbar');if(!el)return;const own=BGM.own.map((o,i)=>`${['W','C','E'][i]}:${o?TEAMN[o][0]:'–'}${BGM.cap[i]?` (${TEAMN[BGM.cap[i][0]][0]} ${Math.round(BGM.cap[i][1]*100)}%)`:''}`).join(' ');
+ const left=Math.max(0,Math.round((BGM.end-wbNow())/1000));el.hidden=false;el.textContent=`Cinder Fields · you are ${TEAMN[BGM.team]} · Red ${BGM.s.r} – Blue ${BGM.s.b} · ${own} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+ if(!bgIn()&&!P.dead&&CURDUN!=='Cinder Fields'&&performance.now()-(BGM.warn||0)>15000){BGM.warn=performance.now();msg('Your Cinder Fields match is on: talk to the Battlemaster or use the gate to rejoin.','#ffd166')}}
+setInterval(bgTick,500);
+
 
 MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
@@ -3653,7 +3690,7 @@ function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(i
   (d.loot||[]).forEach(i=>add(i,`Loot from ${d.n} (${w}, level ${d.lvl})${d.lootCls?' · one for your class':''}`));if(d.dloot)add(d.dloot[0],`Always from ${d.n} (${w})`);if(d.rare)add(d.rare,`Rare drop from ${d.n} (${w}, 3%)`)}
  for(const k in HXLOOT)HXLOOT[k].forEach(([i,c])=>add(i,`Loot from the Heroic ${MON[k].n} (Heroic Cinder Hollow)${c<1?` · ${Math.round(c*100)}%`:' · one for your class'}`));
  [['deep_pearl','drowned_oracle',4],['haldric_lantern','haldric',4],['warden_acorn','pine_warden',4],['crown_of_cinders','ignar',3],['gilded_goblin_crown','gutrot',4],['shattered_crown','shattered_king',2]].forEach(([i,k,p])=>add(i,`Rare drop from ${MON[k].n} (${p}%)`));
- add('ashen_mask','Rare drop from the Heroic Ashen Warden (3%)');add('pit_token','Ember Pit: every fifth wave you clear');add('emberheart','Heroic Cinder Hollow completion reward');
+ add('ashen_mask','Rare drop from the Heroic Ashen Warden (3%)');add('pit_token','Ember Pit: every fifth wave you clear');add('valor_mark','Cinder Fields battleground: 3 for a win, 1 for a loss');add('emberheart','Heroic Cinder Hollow completion reward');
  for(const k in ITEMS)if(!ISRC[k]&&(ITEMS[k].u||ITEMS[k].t==='quest'))add(k,HIDE.has(k)?'Not available yet (above the level 60 cap)':'Earned in an earlier version of the game; no longer obtainable');
  for(const k of HIDE)ISRC[k]=['Not available yet (above the level 60 cap)'];}
 const QNAME=['Poor','Common','Uncommon','Rare','Epic','Legendary','Mythic'];
@@ -3790,6 +3827,7 @@ ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).d
  ['cd_lantern','Lamplighter','Find Haldric\'s Lantern in Copperback Depths',()=>haveAll('haldric_lantern')>0,'the Lamplighter'],
  ['ws_clear','Heart of the Pines','Clear Whisperpine Stronghold',()=>((S.bk||{}).pine_warden||0)>0],['ws_party','Band of Rangers','Clear Whisperpine Stronghold with three or more players',()=>!!(S.gach&&S.gach['Whisperpine Stronghold'])],
  ['ws_acorn','Pinewarden','Find the Golden Warden Acorn in Whisperpine Stronghold',()=>haveAll('warden_acorn')>0,'the Pinewarden'],
+ ['bg_play','To the Fields','Fight a match in the Cinder Fields',()=>((S.bgw||0)+(S.bgl||0))>0],['bg_win','Field Victory','Win a match in the Cinder Fields',()=>(S.bgw||0)>0],['bg_10','The Valiant','Win 10 matches in the Cinder Fields',()=>(S.bgw||0)>=10,'the Valiant'],
  ['wv_10','Pit Fighter','Clear wave 10 in the Ember Pit',()=>(S.wvb||0)>=10],['wv_20','Pit Veteran','Clear wave 20 in the Ember Pit',()=>(S.wvb||0)>=20],['wv_30','The Undying','Clear wave 30 in the Ember Pit',()=>(S.wvb||0)>=30,'the Undying'],
  ['coop_g','Many Hands','Gather beside a party member',()=>!!S.coopG],['coop_c','Shared Workshop','Craft beside a party member',()=>!!S.coopC],
  ['wb_thornmaw','Felled the Ancient','Help defeat Thornmaw the Ancient, the world boss north of Ashford',()=>((S.bk||{}).thornmaw||0)>0],['wb_vael','Eye of the Storm','Help defeat Vael\'zhar, the world boss of the Outlands',()=>((S.bk||{}).vaelzhar||0)>0],

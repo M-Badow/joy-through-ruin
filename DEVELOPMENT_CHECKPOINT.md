@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.7` (from v0.12.6). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.12.8` (from v0.12.7). Nothing on this branch is published, merged or deployed.
 Last updated: 19 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -12,11 +12,25 @@ Last updated: 19 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 built on `dev-0.12.7`, awaiting release approval | 90% | 1078/1078 (52 suites and 2 unit tests, including 18 new checks) | 5v5 battlegrounds to follow |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 built on `dev-0.12.8`, awaiting release approval | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — part 9 (v0.12.8)
+
+- Patch scripts: `p70_client.py`, `p70_server.py`. Server: `BG_*` constants, `bgCfg` (BG_MIN / BG_WAIT / BG_WIN only for
+  local tests), queue `bgq`, matches `bgs` / `bgOf`; `bgMatch` (teams by level r b b r ...), `bgTick` (braziers within
+  7 m, 5 s to capture, 1 point a second each; driven by `bgp` pings and position updates), `bgEnd`, `bgLeave` (ileave,
+  disconnect); `ienter` "Cinder Fields" only for the player's match; `pvp` allowed between the teams of one match;
+  `pdown` in a match scores 10.
+- Client: the Cinder Fields dx 3000 (`BG_PTS`, `BG_SPAWN`, brazier meshes `BGF` with their own materials), the
+  Battlemaster `bgm` at `BG_DOOR` (-44,20); `BGQ` / `BGM`, `bgQueue`, `bgNet`, `bgTick` (banner, ping); `pvpOK` and
+  `pvpHurt` know the battleground; rewards in `bgend`; valor items and recipes; achievements bg_play / bg_win / bg_10.
+- Marks of valor have an item source (found by `test_p15_audit`).
+- Tests: `test_p44_bg.py`, `test_p45_bg_mp.py`; `test_p1_mp` and `test_p28_feast_mp` wait for the server instead of
+  fixed short delays (the test machine is slow).
 
 ## Phase 6 — part 8 (v0.12.7)
 

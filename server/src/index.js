@@ -17,10 +17,15 @@ const WB = { thornmaw: { x: -40, z: -115, off: 0, max: 40000, n: "Thornmaw the A
 const wbNow = () => Date.now() + (globalThis.__wbShift || 0);
 const wbCycle = b => Math.floor((wbNow() - WB[b].off * 3600000) / WB_EVERY), wbUp = (b, c) => wbNow() < c * WB_EVERY + WB[b].off * 3600000 + WB_UP;
 const GPG_D = "Guild Proving Grounds", PIT_D = "Ember Pit";
+// v0.12.8: the Cinder Fields battleground, 5 against 5. Three braziers: a team holding one scores 1 point a second; a kill
+// scores 10. First to BG_WIN, or the higher score after 12 minutes, wins. BG_MIN / BG_WAIT / BG_WIN can be lowered by
+// local test servers only.
+const BG_D = "Cinder Fields", BG_TEAM = 5, BG_TIME = 720000, BG_KILL = 10, BG_CAP = 5000;
+const BG_PTS = [[2974, -67], [3000, -67], [3026, -67]], BG_SPAWN = { r: [3000, -104], b: [3000, -30] }, BG_EXIT = [-40, 24];
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
@@ -83,7 +88,8 @@ export class World extends DurableObject {
     this.igrace = new Map();  // uid -> {id, until}: a player who drops out returns to the same instance
     this.isw = 0;
     this.parties = new Map(); // pid -> {leader, m:[uid]}
-    this.rlk = new Map(); this.wb = {}; globalThis.__wbShift = Number(env.WB_SHIFT) || 0; // uid -> raid lockout {w: week, i: instance, b: [boss sids]}
+    this.rlk = new Map(); this.wb = {}; globalThis.__wbShift = Number(env.WB_SHIFT) || 0;
+    this.bgq = []; this.bgs = new Map(); this.bgOf = new Map(); this.bgCfg = { min: Number(env.BG_MIN) || 3, wait: env.BG_WAIT != null ? Number(env.BG_WAIT) : 60000, win: Number(env.BG_WIN) || 600 }; // uid -> raid lockout {w: week, i: instance, b: [boss sids]}
     this.pof = new Map();     // uid -> pid
     this.inv = new Map();     // invitee uid -> inviter uid
     this.treq = new Map();    // target uid -> requester uid
@@ -364,6 +370,51 @@ export class World extends DurableObject {
   wbGet(b) { const c = wbCycle(b); let e = this.wb[b]; if (!e || e.c !== c) e = this.wb[b] = { c, hp: WB[b].max, max: WB[b].max, dead: false, dmg: {}, last: {}, bc: 0 }; return e; }
   wbSnap() { const o = {}; for (const b in this.wb) { const e = this.wb[b], st = e.max / 100; o[b] = { c: e.c, hp: e.dead ? 0 : Math.ceil(e.hp / st) * st, max: e.max, dead: e.dead, dmg: Object.fromEntries(Object.entries(e.dmg).map(([u, d]) => [u, Math.round(d / 250) * 250])) }; } return o; }
   wbList() { return Object.keys(WB).map(b => { const e = this.wbGet(b); return [b, e.c, Math.ceil(e.hp), e.max, e.dead ? 1 : 0]; }); }
+  // ----- the Cinder Fields battleground -----
+  bgMatch() {
+    const now = Date.now(), C = this.bgCfg;
+    this.bgq = this.bgq.filter(q => this.sock(q.u) && !this.bgOf.has(q.u));
+    if (this.bgq.length < 2 * C.min) return;
+    if (this.bgq.length < 2 * BG_TEAM && now - this.bgq[0].t < C.wait) return;
+    const n = Math.min(2 * BG_TEAM, this.bgq.length - (this.bgq.length % 2)), pick = this.bgq.splice(0, n).sort((x, y) => y.l - x.l);
+    const id = "bg" + (this.seq++) + "_" + now.toString(36), teams = {}, names = {};
+    pick.forEach((q, i) => { teams[q.u] = (i % 4 === 0 || i % 4 === 3) ? "r" : "b"; names[q.u] = this.name(q.u); });   // levels spread evenly: r b b r r b b r ...
+    this.insts.set(id, { d: BG_D, hx: 0, key: "bg|" + id, gate: {}, empty: 0, created: now });
+    const M = { id, teams, names, s: { r: 0, b: 0 }, own: [null, null, null], cap: [null, null, null], start: now, end: now + BG_TIME, last: now, k: {} };
+    this.bgs.set(id, M);
+    for (const u in teams) { this.bgOf.set(u, id); const sp = BG_SPAWN[teams[u]]; this.to(u, { t: "bgstart", id, team: teams[u], teams, names, x: sp[0], z: sp[1], end: M.end, win: C.win }); }
+  }
+  bgState(M) { return { t: "bgst", s: M.s, own: M.own, cap: M.cap.map(c => c ? [c.tm, Math.min(1, (Date.now() - c.t) / BG_CAP)] : null), end: M.end, n: { r: Object.values(M.teams).filter(x => x === "r").length, b: Object.values(M.teams).filter(x => x === "b").length } }; }
+  bgTick(id, force) {
+    const M = this.bgs.get(id); if (!M) return;
+    const now = Date.now(); if (!force && now - M.last < 1000) return;
+    const dt = (now - M.last) / 1000; M.last = now;
+    M.own.forEach(o => { if (o) M.s[o] += dt; });
+    BG_PTS.forEach(([x, z], i) => {
+      let r = 0, b = 0;
+      for (const u in M.teams) { const w = this.sock(u), a = w && this.att(w); if (!a || a.inst !== id || !a.s || a.s.dead) continue; if (Math.hypot(a.s.x - x, a.s.z - z) <= 7) { if (M.teams[u] === "r") r++; else b++; } }
+      const tm = r > b ? "r" : b > r ? "b" : null;
+      if (!tm || tm === M.own[i]) { M.cap[i] = null; return; }
+      if (!M.cap[i] || M.cap[i].tm !== tm) M.cap[i] = { tm, t: now };
+      else if (now - M.cap[i].t >= BG_CAP) { M.own[i] = tm; M.cap[i] = null; this.room(id, { t: "bgev", m: `${tm === "r" ? "Red" : "Blue"} team took the ${["west", "centre", "east"][i]} brazier!` }); }
+    });
+    M.s.r = Math.min(this.bgCfg.win, M.s.r); M.s.b = Math.min(this.bgCfg.win, M.s.b);
+    if (M.s.r >= this.bgCfg.win || M.s.b >= this.bgCfg.win || now >= M.end) { this.bgEnd(M); return; }
+    this.room(id, Object.assign(this.bgState(M), { s: { r: Math.floor(M.s.r), b: Math.floor(M.s.b) } }));
+  }
+  bgEnd(M, why) {
+    const win = M.s.r === M.s.b ? null : M.s.r > M.s.b ? "r" : "b", s = { r: Math.floor(M.s.r), b: Math.floor(M.s.b) };
+    for (const u in M.teams) { this.bgOf.delete(u); this.to(u, { t: "bgend", win, s, team: M.teams[u], why: why || "", k: M.k[u] || 0 }); }
+    this.bgs.delete(M.id);
+  }
+  bgLeave(uid, why) {
+    const id = this.bgOf.get(uid), M = id && this.bgs.get(id); this.bgq = this.bgq.filter(q => q.u !== uid);
+    if (!M) return; this.bgOf.delete(uid); const tm = M.teams[uid]; delete M.teams[uid];
+    this.room(id, { t: "bgev", m: `${M.names[uid] || "A player"} ${why}.` });
+    const left = Object.values(M.teams);
+    if (!left.includes("r") || !left.includes("b")) { if (left.length) { M.s[tm] = 0; this.bgEnd(M, "The other team has no players left."); } else this.bgs.delete(M.id); return; }
+    this.room(id, this.bgState(M));
+  }
   partyOf(uid) { const p = this.pof.get(uid); return p ? this.parties.get(p) : null; }
   partySend(pid) {
     const p = this.parties.get(pid);
@@ -553,6 +604,7 @@ export class World extends DurableObject {
         const d = this.duels.get(me);
         if (d && (this.dist(s, this.pos(d.o)) > DUEL_RANGE || Date.now() - d.start > DUEL_TIME)) this.duelEnd(me, `The duel between ${a.n} and ${this.name(d.o)} ended in a draw.`);
         this.room(a.inst, { t: "s", id: me, s }, ws);
+        { const bid = this.bgOf.get(me); if (bid) this.bgTick(bid); else if (this.bgq.length) this.bgMatch(); }
         this.isweep();
         return;
       }
@@ -760,6 +812,14 @@ export class World extends DurableObject {
       }
       case "ienter": {
         const dn = txt(m.d, 40); if (!dn) return;
+        if (dn === BG_D) {
+          const id = this.bgOf.get(me), M = id && this.bgs.get(id);
+          if (!M) { ws.send(JSON.stringify({ t: "ideny", d: dn, m: "You are not in a Cinder Fields match. Join the queue at the Battlemaster in west Ashford." })); return; }
+          this.insts.get(id).empty = 0; this.setRoom(ws, a, id);
+          ws.send(JSON.stringify({ t: "inst", id, d: dn, hx: 0, how: "new", mons: [], gate: [], players: this.visList(id, ws) }));
+          ws.send(JSON.stringify(Object.assign(this.bgState(M), { s: { r: Math.floor(M.s.r), b: Math.floor(M.s.b) } })));
+          return;
+        }
         const pp = this.partyOf(me), hx = pp ? (pp.hx && dn === "Cinder Hollow" ? 1 : 0) : (m.hx ? 1 : 0);
         this.isweep(true);
         const now = Date.now(); let id = null, how = "new";
@@ -791,6 +851,7 @@ export class World extends DurableObject {
       }
       case "ileave": {
         if (!a.inst) return;
+        if (this.bgs.has(a.inst)) this.bgLeave(me, "left the battle");
         this.igrace.set(me, { id: a.inst, until: Date.now() + this.idle() });
         this.setRoom(ws, a, null);
         ws.send(JSON.stringify({ t: "inst", id: null, mons: this.monList(null), players: this.visList(null, ws) }));
@@ -963,6 +1024,17 @@ export class World extends DurableObject {
         a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
         if (a.hc > MAX_HITS_PER_SEC) return;
         this.room(a.inst, { t: "wv", k: "hit", w, i: int(m.i, 0, 99), d: Math.min(int(m.d, 0, 100000), hitCap(lvl)) }, ws);
+        return;
+      }
+      case "bgp": { const bid = this.bgOf.get(me); if (bid) this.bgTick(bid); return; }   // players in a match ping once a second, so the score keeps time
+      case "bgq": {
+        if (m.on) {
+          if (this.bgOf.has(me)) { this.sys(me, "You are already in a Cinder Fields match."); return; }
+          if (((a.s && a.s.l) || 1) < 10) { this.sys(me, "The Cinder Fields are for level 10 and up."); return; }
+          if (!this.bgq.some(q => q.u === me)) this.bgq.push({ u: me, t: Date.now(), l: (a.s && a.s.l) || 1 });
+          this.to(me, { t: "bgq", on: 1, n: this.bgq.length });
+          this.bgMatch();
+        } else { this.bgq = this.bgq.filter(q => q.u !== me); this.to(me, { t: "bgq", on: 0, n: this.bgq.length }); }
         return;
       }
       case "pready": {
@@ -1279,7 +1351,8 @@ export class World extends DurableObject {
         const duel = this.duels.get(me), now = Date.now();
         const okDuel = duel && duel.o === tid && now >= duel.start;
         const okArena = inArena(this.pos(me)) && inArena(this.pos(tid)) && !this.duels.get(me) && !this.duels.get(tid);
-        if (!okDuel && !okArena) return;
+        const bid = this.bgOf.get(me), BM = bid && this.bgs.get(bid), okBg = BM && this.bgOf.get(tid) === bid && BM.teams[me] !== BM.teams[tid] && a.inst === bid && this.roomOf(tid) === bid;
+        if (!okDuel && !okArena && !okBg) return;
         if (this.dist(this.pos(me), this.pos(tid)) > 40) return;
         this.to(tid, { t: "phit", from: me, n: a.n, d });
         return;
@@ -1287,6 +1360,8 @@ export class World extends DurableObject {
       case "pdown": {
         const by = str(m.by, 64), duel = this.duels.get(me);
         if (duel && duel.o === by) { this.duelEnd(me, `${this.name(by)} won a duel against ${a.n}!`); return; }
+        { const bid = this.bgOf.get(me), BM = bid && this.bgs.get(bid);
+          if (BM && this.bgOf.get(by) === bid && BM.teams[by] !== BM.teams[me]) { BM.s[BM.teams[by]] += BG_KILL; BM.k[by] = (BM.k[by] || 0) + 1; this.room(bid, { t: "bgev", m: `${this.name(by)} defeated ${a.n} (+${BG_KILL} for ${BM.teams[by] === "r" ? "Red" : "Blue"}).` }); this.bgTick(bid, true); return; } }
         if (inArena(this.pos(me))) this.all({ t: "sys", m: `${this.name(by)} defeated ${a.n} in the Ember Arena.` });
         return;
       }
@@ -1390,6 +1465,7 @@ export class World extends DurableObject {
       { const cid = this.mcu.get(a.id); if (cid) this.mcEnd(cid); }
       this.inv.delete(a.id); this.treq.delete(a.id); this.dreq.delete(a.id); this.ginv.delete(a.id);
       this.duelEnd(a.id, `${a.n} left the game, so the duel was cancelled.`);
+      this.bgLeave(a.id, "left the game");
       const g = this.gidOf(a.id);
       if (g) setTimeout(() => this.gsend(g), 50);
       this.all({ t: "l", id: a.id }, ws);

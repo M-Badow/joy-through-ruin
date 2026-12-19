@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.7**
+**Current version: v0.12.8**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.8 | [versions/v0.12.8](versions/v0.12.8/) | Combat content, part 9: the Cinder Fields battleground (5 v 5) |
 | v0.12.7 | [versions/v0.12.7](versions/v0.12.7/) | Combat content, part 8: the Ember Pit (wave survival) and working together |
 | v0.12.6 | [versions/v0.12.6](versions/v0.12.6/) | Combat content, part 7: world bosses and a guild boss |
 | v0.12.5 | [versions/v0.12.5](versions/v0.12.5/) | Combat content, part 6: the Shattered Crown raid (level 60, 10 players) |
@@ -51,9 +52,20 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`).
 
 ## Changelog
+
+### v0.12.8
+- **The Cinder Fields** is a battleground for two teams of up to 5 players each (online, level 10+). This completes Phase 6.
+  - **Joining:** queue at the Battlemaster in west Ashford. A match starts when 10 players are waiting, or after a minute with at least 6. The world server splits the players into Red and Blue teams evenly by level.
+  - **Scoring:** three braziers stand across the field. Standing at one for 5 seconds with more of your team than the other captures it. Each brazier your team holds scores a point every second, and defeating a player of the other team scores 10. The first team to 600, or the higher score after 12 minutes, wins.
+  - **The match:** only players of the other team can be attacked, and only on the field. A defeated player returns to their camp at full health. The banner shows your team, the score, who holds each brazier (and any capture under way) and the time left.
+  - **Leaving:** leaving the field or the game takes you out of the match. If one team has no players left, the other wins.
+- **Rewards:**
+  - A win gives 3 marks of valor, 200 gold and experience. A loss gives 1 mark (a draw, 2), 60 gold and less experience.
+  - Marks make the Ring of Valor (Jewelcrafting 40) and a Valor banner (Tailoring 20).
+  - Three achievements, with the title "the Valiant" for 10 wins.
 
 ### v0.12.7
 - **The Ember Pit** (west Ashford, level 10+) is wave survival for 1 to 5 players.
