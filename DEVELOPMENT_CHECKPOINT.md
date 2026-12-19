@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.5` (from v0.12.4). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.12.6` (from v0.12.5). Nothing on this branch is published, merged or deployed.
 Last updated: 18 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -12,11 +12,25 @@ Last updated: 18 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 built on `dev-0.12.5`, awaiting release approval | 75% | 1035/1035 (48 suites and 2 unit tests, including 29 new checks) |  world/guild bosses, survival, 5v5, group gathering/crafting to follow |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 built on `dev-0.12.6`, awaiting release approval | 82% | 1060/1060 (50 suites and 2 unit tests, including 25 new checks) | survival, 5v5, group gathering/crafting to follow |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — part 7 (v0.12.6)
+
+- Patch scripts: `p68_client.py`, `p68_server.py`. Server: `WB` (thornmaw, vaelzhar; position, offset hour, health),
+  `wbNow` (+ `WB_SHIFT` for local tests only), `wbCycle` / `wbUp`, `wbGet` / `wbList` / `wbSnap` (kept in `pt` so it
+  survives hibernation); `wbhit` (hit cap, hits per second, within 60 m, awake), `wbhp` (at most every 0.4 s),
+  `wbdie` (helpers: 0.5% of health within 3 min), `wbst` at login; the Guild Proving Grounds instance key is the guild
+  (`GPG_D`), players without a guild get `ideny`; a Grimhorn kill updates `guild.gb` {w, k}, shown via `gview`.
+- Client: `WBOSS`, `WBM`, `WBS`, `wbTick` (each second: wake / sleep, warnings, `#wbbar`); world bosses are local copies
+  (`m.wb`) that target only this player (`bossTargets`), relay no mechanics, and send hits as `wbhit`; `rlocked` also
+  covers world bosses (daily, `S.wbd`) and the guild boss (weekly, `S.gbw`); offline kills recorded in `S.wbk`.
+  Guild Proving Grounds dx 2600, `GUILD_DOOR` (-70,30); `#gbrec` in the guild panel.
+- Tests: `test_p40_worldboss.py`, `test_p41_worldboss_mp.py`. The test helpers now wait up to two minutes per page action
+  (`set_default_timeout`) because the test machine became about three times slower after restarts.
 
 ## Phase 6 — part 6 (v0.12.5)
 

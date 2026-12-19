@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #party{position:static;width:200px;display:grid;gap:5px;z-index:4}#party.raid{width:310px;grid-template-columns:1fr 1fr;gap:3px}#party.raid>.ph,#party.raid>.hst,#party.raid>.meter,#party.raid>:not(.pm){grid-column:1/-1}#party.raid .pm{padding:2px 5px}#party.raid .pm .fn span{display:none}#party.raid .pm .fn b{font-size:11px}#party[hidden]{display:none}
 #party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
 #party .ph button{font-size:11px;min-height:24px;padding:2px 8px}#party .ph em.hx{color:#ff8a3d;font-style:normal}
-.soakn{position:fixed;transform:translate(-50%,-50%);font:800 16px system-ui;color:#ff9aff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}.soakn.ok{color:#9aff9a}.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
+#wbbar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;font:700 12px system-ui;color:#ffd166;background:rgba(10,14,30,.82);border:1px solid #c8a04a;border-radius:8px;padding:4px 10px;pointer-events:none;text-align:center;max-width:min(640px,90vw)}#wbbar[hidden]{display:none}.soakn{position:fixed;transform:translate(-50%,-50%);font:800 16px system-ui;color:#ff9aff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}.soakn.ok{color:#9aff9a}.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
 .meter{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 6px;font-size:11px}.meter .mh{display:grid;grid-template-columns:1fr 1fr;margin-left:60px;color:var(--mute)}.meter .mr{display:grid;grid-template-columns:56px 1fr 1fr;gap:4px;align-items:center;margin-top:2px}.meter .mr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6d4ff}
 .meter .mb{position:relative;height:13px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.meter .mb i{position:absolute;left:0;top:0;bottom:0;opacity:.75}.meter .mb em{position:relative;font-style:normal;padding-left:3px;text-shadow:0 1px 2px #000}
 .rolep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.rolep .btn{font-size:11px;padding:2px 4px;text-align:center!important}.rolep .btn.on{border-color:var(--gold,#e8c06a);color:var(--gold,#e8c06a)}
@@ -242,7 +242,7 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
   <div id="zban"><i class="dm"></i><span class="ln"></span><span id="zone"></span><span class="ln"></span><i class="dm"></i></div>
   <div id="mm"><div class="ring"><canvas id="mini" width="170" height="170"></canvas><b class="nmk">N</b><span id="mmz"><button id="mmzi" title="Zoom in" aria-label="Zoom the minimap in">+</button><button id="mmzo" title="Zoom out" aria-label="Zoom the minimap out">−</button></span><button id="mmleg" title="Map legend" aria-label="Map legend">?</button><div id="mmlegd" hidden><b style="color:#fff">▲</b> You · <b style="color:#9fe0a0">●</b> Players · <b style="color:#d0a8ff">●</b> Party · <b style="color:#8fd0ff">●</b> Bots<br><b style="color:#e8463b">●</b> Monsters · <b style="color:#ff9a3c">●</b> Bosses · <b style="color:#ffd166">●</b> Villagers<br><b style="color:#ffd23a">!</b> Quest to start · <b style="color:#ffd23a">?</b> Hand in · <b style="color:#e3c27a">◆</b> Current task</div></div><div class="mmi"><span id="gold"></span><span id="online"></span><span id="cloud"></span></div><div id="svst" title="Save and connection status"></div></div>
   <div id="tracker"></div>
-  <div id="leftcol"><div id="party" hidden></div></div>
+  <div id="wbbar" hidden aria-live="polite"></div><div id="leftcol"><div id="party" hidden></div></div>
   <div id="ask" hidden role="dialog"><p id="askT"></p><div class="row"><button class="btn" id="askY">Accept</button><button class="btn alt" id="askN">Decline</button></div></div>
   <div id="pmenu" hidden></div>
   <div id="chatp" class="orn"><div id="log"></div><button id="chatbtn" hidden title="Chat (Enter)">Enter to chat</button><form id="chatbox" hidden><input id="chatin" maxlength="160" autocomplete="off" placeholder="Say something to everyone online…" aria-label="Chat message"><button class="btn" type="submit">Send</button></form></div>
@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.5';
+const SAVE_V=14,GAME_V='0.12.6';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1323,6 +1323,10 @@ function mpMsg(m){
  else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;delete MARKD[m.id];const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
   if(cred){rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
   else if((m.gate||[]).includes(me))openGate(q)}
+ else if(m.t==='wbst'){for(const[b,c,hp,max,dead]of m.l||[])WBS[b]={c,hp,max,dead:!!dead};wbTick()}
+ else if(m.t==='wbhp'){const o=WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:m.hp,max:m.max,dead:false});const q=WBM[m.b];if(q&&!q.dead&&o.c===wbCycle(m.b)){q.max=m.max;q.hp=Math.max(.5,m.hp)}}
+ else if(m.t==='wbdie'){WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:0,dead:true});const q=WBM[m.b];msg(`World boss: ${MON[m.b].n} has been defeated by ${m.n} player${m.n>1?'s':''}!`,'#ffd166');
+  if(q&&!q.dead){if((m.by||[]).includes(myId()))killMon(q);else{q.dead=true;q.hp=0;q.g.visible=false;if(P.target===q){P.target=null;P.attacking=false}}}wbTick()}
  else if(m.t==='ideny'){msg(m.m,'#ff9a8a');CURDUN=null;if(inDungeon(P.x)){const D=dunAt(P.x);if(D&&D.exit)travel(D.exit[0],D.exit[1])}}
  else if(m.t==='party'){const hx0=wantHx(),was=PARTY.id;PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m,roles:m.roles||{},hx:m.hx||0,raid:m.raid||0,rc:m.rc||null}:{id:null,leader:null,m:[],roles:{},hx:0,raid:0,rc:null};
   if(PARTY.id&&!PARTY.roles[myId()]&&!m.rq){setRole(ROLEDEF[S.cls]||'dps')}if(!PARTY.id){PMET={};MARKD={};$('#rcbox').hidden=true}if(PARTY.id!==was)PMET={};
@@ -2205,7 +2209,7 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
-const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],GUILD_DOOR=[-70,30],GUILD_EXIT=[-70,36],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
 /* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
    temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
 {const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
@@ -2395,7 +2399,48 @@ function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weap
  const g=new THREE.Group();[-2.6,2.6].forEach(a=>g.add(part(GB,0x3a3450,1.2,5.2,1.2,a,2.6,0)));g.add(part(GB,0x3a3450,6.6,1,1.3,0,5.4,0));g.add(part(GO,0xc8a0ff,.8,1.3,.8,0,6.6,0,{emissive:0x8a5aff,emissiveIntensity:1}));
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(4,4.6),new THREE.MeshBasicMaterial({color:0x5a3aa0,transparent:true,opacity:.75,side:THREE.DoubleSide}));pm.position.set(0,2.4,0);g.add(pm);
  station('dun10','The Shattered Crown',RAID_DOOR[0],RAID_DOOR[1],4,g,()=>clsLvl()<60?msg(`The Shattered Crown is a raid for level 60 (you are ${clsLvl()}).`,'#ff9a8a'):mpOn&&!PARTY.raid?msg('The Shattered Crown needs a raid group. Form a party, then choose Convert to raid in the party menu (⋯).','#ff9a8a'):travel(2400,6,'You step into the vaults of the Shattered Crown. A raid for 10 players at level 60.'),'Enter the Shattered Crown (raid, 10 players, level 60)',1.4)}
-const MSID=mons.slice();MSID.forEach((m,i)=>m.sid=i);
+
+/* v0.12.6: the Guild Proving Grounds, a weekly guild boss. Online every member of a guild shares one instance, whatever their
+   party; the guild's record (kills, this week) is kept by the world server and shown in the guild panel. */
+{const DR11=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-42,z1:-10},{x0:-26,x1:26,z0:-84,z1:-40}];
+ DUNS.push({dx:2600,R:DR11,n:'Guild Proving Grounds',exit:GUILD_EXIT,cp:[[2600,6]]});
+ buildDun(2600,[[-12,12,-12,12,1,0],[-26,26,-84,-40,0,1]],[[-4,4,-40,-12]],0x2a2a22,0x5a5040,0xffc46a,GUILD_EXIT,'Leave the Guild Proving Grounds');
+ for(const[x,z]of[[-22,-44],[22,-44],[-22,-80],[22,-80]]){scene.add(part(GCy,0x5a5040,1,6,1,2600+x,3,z));scene.add(part(GB,0xc8302a,.1,3,1.6,2600+x+(x<0?.6:-.6),3.5,z))}
+ Object.assign(MON,{trial_hound:{n:'Trial hound',lvl:48,hp:900,dmg:56,spd:5.4,shape:'quad',c:0x6a5a4a,sc:1.3,drop:['trial_token',.2],ag:13},
+  grimhorn:{n:'Grimhorn the Trial-Beast',lvl:50,hp:36000,dmg:66,spd:3.8,shape:'quad',c:0x5a4a3a,sc:3.4,boss:1,group:1,gboss:1,drop:['trial_token',3],ag:16,xp:9000,loot:['grimhorn_helm','trial_band'],dloot:['trial_token',5]}});
+ Object.assign(ITEMS,{trial_token:I('Trial token','mat',60,'#ffc46a'),grimhorn_helm:U('Grimhorn Helm','head',2400,'#ffc46a',{def:22,hp:90,req:50}),trial_band:U('Band of the Proven','ring',2400,'#ffc46a',{hp:140,pow:11,req:50}),
+  guild_tabard:U('Guild tabard','junk',300,'#ffc46a')});
+ RECIPES.push({id:'guild_tabard',st:'loom',sk:'tailoring',lvl:30,xp:120,inp:{trial_token:5},out:1});
+ spawnMonster('grimhorn',2600,-64);
+ const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x5a5040,1,4.6,1,a,2.3,0)));g.add(part(GB,0x5a5040,6,.9,1.1,0,4.8,0));g.add(part(GB,0xc8302a,2.6,2.2,.12,0,3,0));
+ station('gpg','Guild Proving Grounds',GUILD_DOOR[0],GUILD_DOOR[1],4,g,()=>clsLvl()<40?msg(`The Guild Proving Grounds are for level 40 and up (you are ${clsLvl()}).`,'#ff9a8a'):mpOn&&!GUILD?msg('The Guild Proving Grounds are for guilds. Join or found a guild first (G).','#ff9a8a'):travel(2600,6,'You enter the Guild Proving Grounds. Your guild shares this pit: Grimhorn the Trial-Beast waits, once a week.'),'Enter the Guild Proving Grounds (guild boss, level 40+)',1.3)}
+const MSID=mons.slice();
+/* v0.12.6: world bosses. Each wakes on a fixed schedule (every two hours, for 40 minutes) at a known place; online its
+   health lives on the world server and is shared by everyone fighting it, and everyone who helped gets the kill. Loot once
+   a day. Offline the boss keeps the same schedule with local health. */
+const WBOSS={thornmaw:{x:-40,z:-115,off:0,where:'the meadow north of Ashford'},vaelzhar:{x:-1115,z:30,off:1,where:'the western Outlands'}},WB_EVERY=7200000,WB_UP=2400000,WBS={},WBM={};
+const wbNow=()=>Date.now()+SRVDT,wbCycle=b=>Math.floor((wbNow()-WBOSS[b].off*3600000)/WB_EVERY),wbStart=(b,c)=>c*WB_EVERY+WBOSS[b].off*3600000;
+Object.assign(MON,{thorn_sapling:{n:'Thorn sapling',lvl:24,hp:320,dmg:22,spd:3.6,shape:'blob',c:0x5a9a3a,sc:1,drop:['ancient_bark',.2],ag:10},
+ storm_elemental:{n:'Storm elemental',lvl:58,hp:1500,dmg:66,spd:4.6,shape:'ghost',c:0x7ac8ff,sc:1.4,fly:1,drop:['storm_core',.15],ag:12},
+ thornmaw:{n:'Thornmaw the Ancient',lvl:25,hp:40000,dmg:30,spd:0,shape:'golem',c:0x4a6a2a,sc:4.2,boss:1,group:1,wb:'thornmaw',rare:'heartseed',drop:['ancient_bark',3],ag:16,xp:6000,loot:['thornmaw_crown','heartwood_charm'],dloot:['ancient_bark',4]},
+ vaelzhar:{n:'Vael\'zhar, the Storm Tyrant',lvl:60,hp:150000,dmg:90,spd:0,shape:'bat',c:0x4a8aff,sc:5,fly:1,boss:1,group:1,wb:'vaelzhar',rare:'stormfeather',drop:['storm_core',3],ag:18,xp:24000,loot:['storm_mantle','storm_signet'],dloot:['storm_core',4]}});
+Object.assign(ITEMS,{ancient_bark:I('Ancient bark','mat',30,'#7a9a4a'),storm_core:I('Storm core','mat',220,'#7ac8ff'),heartseed:U('Thornmaw\'s Heartseed','junk',1200,'#9adf3a'),stormfeather:U('Stormfeather','junk',5000,'#bfe8ff'),
+ thornmaw_crown:U('Crown of Living Thorns','head',700,'#9adf3a',{def:11,hp:60,req:25}),heartwood_charm:U('Heartwood Charm','neck',700,'#9adf3a',{hp:60,pow:6,req:25}),
+ storm_mantle:U('Stormwoven Mantle','body',5000,'#7ac8ff',{def:34,hp:210,req:60}),storm_signet:U('Signet of the Storm','ring',5000,'#7ac8ff',{hp:170,pow:14,req:60}),
+ bark_salve:I('Bark salve','potion',40,'#7a9a4a',{heal:180}),rune_storm:I('Rune of storms','rune',2800,'#7ac8ff',{ench:'weapon',val:20})});
+RECIPES.push({id:'bark_salve',st:'lab',sk:'alchemy',lvl:20,xp:40,inp:{ancient_bark:2},out:2},{id:'rune_storm',st:'altar',sk:'enchanting',lvl:58,xp:640,inp:{storm_core:4},out:1});
+for(const b in WBOSS){const q=spawnMonster(b,WBOSS[b].x,WBOSS[b].z);q.wb=b;q.dead=true;q.hp=0;q.g.visible=false;q.rt=1e9;WBM[b]=q}
+function wbTick(){if(!S)return;const lines=[],now=wbNow();for(const b in WBOSS){const W=WBOSS[b],q=WBM[b],c=wbCycle(b),st=wbStart(b,c),up=now<st+WB_UP,srv=WBS[b]&&WBS[b].c===c?WBS[b]:null,
+  dead=mpOn?!!(srv&&srv.dead):!!(S.wbk&&S.wbk[b]===c),live=up&&!dead,n=MON[b].n;
+  if(!live){if(!q.dead){q.dead=true;q.hp=0;q.g.visible=false;if(P.target===q){P.target=null;P.attacking=false}}q.rt=1e9}
+  else if(q.dead){q.dead=false;q.x=q.sx;q.z=q.sz;q.state='idle';q.g.visible=true;q.max=srv?srv.max:q.d.hp;q.hp=srv?Math.max(.5,srv.hp):q.max;q.enr=false;q.cast=0;q.addsDone=0;q.mech=4}
+  if(live&&W.ann!==c){W.ann=c;if(state==='play')msg(`World boss: ${n} has awoken in ${W.where}!`,'#ffd166')}
+  const nx=wbStart(b,c+1);if(!live&&nx-now<600000&&W.soon!==c+1){W.soon=c+1;if(state==='play')msg(`World boss: ${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} minutes in ${W.where}.`,'#ffd166')}
+  if(live)lines.push(`⚔ ${n} is awake in ${W.where} · ${Math.max(1,Math.round(q.hp/q.max*100))}% · ${Math.max(1,Math.round((st+WB_UP-now)/60000))} min left`);
+  else if(nx-now<600000)lines.push(`${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} min in ${W.where}`)}
+ const el=$('#wbbar');if(el){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
+setInterval(wbTick,1000);
+MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
    never share a monster's health, owner or kill (until dungeons get private instances) */
 const HXID=50000,wsid=m=>m.sid+(m.hx>1?HXID:0);
@@ -2889,6 +2934,7 @@ function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit,t){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001)+critAdd(),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1)*dmgMul(t),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.004:0)+critDmgAdd();return{d:Math.round(d*(c?cm:1)),c}}
 function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
 function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;const eff=Math.max(0,Math.min(d,m.hp));METER.d+=eff;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(eff,split||CL().split);
+ if(m.wb&&mpOn){if(m.hp<=0)m.hp=.5;if(m.state!=='return')m.state='chase';mpSend({t:'wbhit',b:m.wb,d});return}
  if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25,b:m.d.boss?1:0,k:thrK()});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
 /* v0.10.0 threat: warriors are the tanks (double threat, more in Shield Wall); summons give their owner half */
@@ -2904,6 +2950,8 @@ function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
 function bossDown(m){if(!m.d.boss)return;const RL=rlocked(m);if(m.d.raid){if(RL)msg(`You already looted ${m.d.n} this week. Raid bosses give loot once a week (resets Monday 00:00 UTC).`,'#ffd166');else{S.rlk=S.rlk&&S.rlk.w===weekId()?S.rlk:{w:weekId(),b:{}};S.rlk.b[m.type]=1}}
+ if(m.d.wb){if(!mpOn){S.wbk=S.wbk||{};S.wbk[m.type]=wbCycle(m.type)}if(RL)msg(`You already looted ${m.d.n} today. World bosses give loot once a day (resets 00:00 UTC).`,'#ffd166');else{S.wbd=S.wbd||{};S.wbd[m.type]=dayNo();if(Math.random()<.03)addItem(m.d.rare,1,'World boss reward')}}
+ if(m.d.gboss){if(RL)msg(`Your share of ${m.d.n}'s loot was already taken this week (resets Monday 00:00 UTC).`,'#ffd166');else S.gbw=weekId()}
  if(m.d.dloot&&!m.add&&!RL)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='shattered_king'&&!RL&&Math.random()<.02)addItem('shattered_crown',1,'Raid reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(m.type==='pine_warden'&&Math.random()<.04)addItem('warden_acorn',1,'Dungeon reward');if(m.type==='ignar'&&Math.random()<.03)addItem('crown_of_cinders',1,'Dungeon reward');if(m.type==='gutrot'&&Math.random()<.04)addItem('gilded_goblin_crown',1,'Dungeon reward');if(m.hx>1)hxLoot(m);if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
@@ -2936,7 +2984,8 @@ function lootRoll(m){const pool=m.d.loot||[],me=id=>usableBy(ITEMS[id],S.cls),hx
  if(offW.length&&Math.random()<Math.min(1,P0.rare*hx))out.push(pick(offW));
  if(!out.length&&pool.length)out.push(pick(pool));
  return out}
-function rlocked(m){return !!(m.d.raid&&S.rlk&&S.rlk.w===weekId()&&S.rlk.b[m.type])}
+const dayNo=()=>Math.floor((Date.now()+SRVDT)/864e5);
+function rlocked(m){return !!((m.d.raid&&S.rlk&&S.rlk.w===weekId()&&S.rlk.b[m.type])||(m.d.wb&&S.wbd&&S.wbd[m.type]===dayNo())||(m.d.gboss&&S.gbw===weekId()))}
 function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?Math.max(1.6,m.max/m.d.hp):1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
  const drops=[];if(!m.add&&!rlocked(m)&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
  if(m.d.loot&&!rlocked(m))for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
@@ -3393,7 +3442,7 @@ const render={
    <div class="trow">${inp('gname','Guild name','24','100%')}</div><div class="trow">${inp('gtag','Tag (2-4)','4','110px')}<button class="btn" data-act="gcreate">Found guild · 1,000 gold</button></div><p class="m">You have ${S.gold} gold.</p>`];
   const me=GUILD.m.find(x=>x.id===myId())||{r:'member'},off=me.r!=='member',lead=me.r==='leader',RK={leader:0,officer:1,member:2};
   const mem=GUILD.m.slice().sort((a,b)=>(b.on-a.on)||(RK[a.r]-RK[b.r])||a.n.localeCompare(b.n));
-  return[`${esc(GUILD.n)} <${esc(GUILD.tag)}>`,`<p style="margin:0 0 8px;color:#7fe0c0">${esc(GUILD.motd)}</p>
+  return[`${esc(GUILD.n)} <${esc(GUILD.tag)}>`,`<p style="margin:0 0 8px;color:#7fe0c0">${esc(GUILD.motd)}</p><p class="m" id="gbrec" style="margin:0 0 8px">Guild boss (Guild Proving Grounds, west Ashford): ${GUILD.gb&&GUILD.gb.k?`Grimhorn defeated ${GUILD.gb.k} time${GUILD.gb.k>1?'s':''}${GUILD.gb.w===weekId()?' · already defeated this week':' · not yet defeated this week'}`:'Grimhorn has not been defeated yet'}.</p>
    ${off?`<div class="trow">${inp('gmotd','New message of the day','140','100%')}<button class="btn alt" data-act="gmotd">Set</button></div><div class="trow">${inp('ginv','Player name','16','100%')}<button class="btn alt" data-act="ginvite">Invite</button></div>`:''}
    <h3>Members · ${GUILD.m.filter(x=>x.on).length} online / ${GUILD.m.length}</h3>
    ${mem.map(x=>`<div class="trow"><span style="width:9px;height:9px;border-radius:50%;background:${x.on?'#7fd36a':'#555'};flex:none"></span><span class="nm"><b>${esc(x.n)}</b> <span class="m">${x.r}</span></span>${x.id!==myId()&&lead&&x.r==='member'?`<button class="btn alt" data-act="gpromote" data-id="${esc(x.n)}">Promote</button>`:''}${x.id!==myId()&&lead&&x.r==='officer'?`<button class="btn alt" data-act="gdemote" data-id="${esc(x.n)}">Demote</button>`:''}${x.id!==myId()&&(lead||(off&&x.r==='member'))?`<button class="btn alt" data-act="gkick" data-id="${esc(x.n)}">Remove</button>`:''}</div>`).join('')}
@@ -3679,6 +3728,9 @@ ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).d
  ['cd_lantern','Lamplighter','Find Haldric\'s Lantern in Copperback Depths',()=>haveAll('haldric_lantern')>0,'the Lamplighter'],
  ['ws_clear','Heart of the Pines','Clear Whisperpine Stronghold',()=>((S.bk||{}).pine_warden||0)>0],['ws_party','Band of Rangers','Clear Whisperpine Stronghold with three or more players',()=>!!(S.gach&&S.gach['Whisperpine Stronghold'])],
  ['ws_acorn','Pinewarden','Find the Golden Warden Acorn in Whisperpine Stronghold',()=>haveAll('warden_acorn')>0,'the Pinewarden'],
+ ['wb_thornmaw','Felled the Ancient','Help defeat Thornmaw the Ancient, the world boss north of Ashford',()=>((S.bk||{}).thornmaw||0)>0],['wb_vael','Eye of the Storm','Help defeat Vael\'zhar, the world boss of the Outlands',()=>((S.bk||{}).vaelzhar||0)>0],
+ ['wb_seed','The Treesinger','Find Thornmaw\'s Heartseed',()=>haveAll('heartseed')>0,'the Treesinger'],['wb_feather','The Stormborn','Find a Stormfeather from Vael\'zhar',()=>haveAll('stormfeather')>0,'the Stormborn'],
+ ['gb_kill','Proven Together','Defeat Grimhorn the Trial-Beast with your guild',()=>((S.bk||{}).grimhorn||0)>0],
  ['sc_clear','Kingbreaker','Defeat the Shattered King in the Shattered Crown raid',()=>((S.bk||{}).shattered_king||0)>0],['sc_raid','The Ten','Clear the Shattered Crown with eight or more players',()=>!!(S.gach&&S.gach['The Shattered Crown#raid'])],
  ['sc_crown','Crown Reforged','Find the Shattered Crown itself in the raid',()=>haveAll('shattered_crown')>0,'the Kingbreaker'],
  ['gu_clear','Down the Goblin Hole','Clear the Goblin Underground',()=>((S.bk||{}).gutrot||0)>0],['gu_party','Three\'s a Crowd','Clear the Goblin Underground with three or more players',()=>!!(S.gach&&S.gach['Goblin Underground'])],
@@ -4100,7 +4152,7 @@ function updateMonsters(dt){
 }
 /* aggression: the higher a monster is above you, the further away it notices you; far weaker monsters ignore you unless attacked */
 function aggroRange(m){if(m.add)return 40;if(m.d.elite)return m.d.ag;const diff=m.lvl-clsLvl(),base=m.d.ag;if(m.d.boss)return base;if(diff<=-8)return 0;return clamp(base*(1+diff*.12),3,base*2.2)}
-function bossTargets(m){const t=[{x:P.x,z:P.z}];for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead&&inDungeon(r.x)===inDungeon(m.x)&&Math.hypot(r.x-m.x,r.z-m.z)<45)t.push({x:r.x,z:r.z})}return t}
+function bossTargets(m){const t=[{x:P.x,z:P.z}];if(m.wb)return t;for(const id in MPL){const r=MPL[id];if(r.g&&!r.dead&&inDungeon(r.x)===inDungeon(m.x)&&Math.hypot(r.x-m.x,r.z-m.z)<45)t.push({x:r.x,z:r.z})}return t}
 /* v0.12.5: a soak circle. When it lands, if at least `need` players stand inside, they split `dmg` between them;
    if too few do, everyone nearby takes `fail`. */
 function soakCount(x,z,r){let n=!P.dead&&Math.hypot(P.x-x,P.z-z)<r?1:0;for(const id in MPL){const q=MPL[id];if(q.g&&!q.dead&&inDungeon(q.x)===inDungeon(x)&&Math.hypot(q.x-x,q.z-z)<r)n++}return n}
@@ -4140,7 +4192,11 @@ const DMECH={
  shattered_king:{mech:6,mechE:4.4,enr:.25,enrMsg:'The Shattered King takes up the last shard: the vault shakes with his fury!',circ:[4.4,420,0xffd166,1.5],big:{every:3,r:10,dmg:700,col:0xffb040,msg:'The Shattered King raises his sword for Kingsfall. Get away from him!'},
   chan:{every:4,t:3,dmg:1000,n:'Crown of Ruin',msg:'The Shattered King calls the Crown of Ruin. Stun him within 3 seconds!'},soak:{every:5,d:9,r:5,delay:4.5,dmg:2400,fail:900,col:0xffd166,msg:'A crown shard falls from the ceiling! At least {n} players must stand in the gold circle to share it!'},
   adds:{below:.66,t:'crown_wraith',n:4,l:60,h:1200,msg:'The Shattered King calls the crownless dead!'},adds2:{below:.33,t:'shard_sentinel',n:4,l:60,h:1400,msg:'The last shards wake as sentinels around the throne!'}},
- skrag:{mech:7,circ:[3.2,40,0x9adf3a,1.7],big:{every:3,r:7,dmg:70,col:0xc8a050,msg:'Grubnose winds up a Ground Pound. Get away from him!'},adds:{below:.5,t:'tunnel_goblin',n:2,l:9,h:150,msg:'Grubnose bellows for his diggers!'}},
+ thornmaw:{mech:6,circ:[3.6,120,0x6ad04a,1.6],big:{every:3,r:9,dmg:220,col:0x4a9a2a,msg:'Thornmaw drives its roots into the ground. Get away from it!'},adds:{below:.5,t:'thorn_sapling',n:3,l:24,h:320,msg:'Thorn saplings sprout around the Ancient!'}},
+ vaelzhar:{mech:5.5,mechE:4.4,enr:.2,enrMsg:'Vael\'zhar howls: the storm doubles in fury!',circ:[4,380,0x7ac8ff,1.5],big:{every:3,r:11,dmg:700,col:0x4a8aff,msg:'Vael\'zhar gathers a Thunderclap. Get away from it!'},spread:{every:4,r:6,dmg:480,col:0xbfe8ff,msg:'Static Charge! Spread out so no one is caught twice!'},adds:{below:.5,t:'storm_elemental',n:3,l:58,h:1500,msg:'Storm elementals crackle into being!'}},
+ grimhorn:{mech:6.5,mechE:5,enr:.25,enrMsg:'Grimhorn lowers its horns and charges wildly!',circ:[4,300,0xffc46a,1.6],big:{every:3,r:9,dmg:520,col:0xc8302a,msg:'Grimhorn rears up for a Stampede. Get away from it!'},
+  soak:{every:4,d:7,r:4.5,delay:4.5,dmg:1300,fail:600,col:0xffc46a,msg:'Grimhorn hurls a boulder! At least {n} guild members must stand in the gold circle to share it!'},adds:{below:.5,t:'trial_hound',n:3,l:48,h:900,msg:'Trial hounds are released into the pit!'}},
+skrag:{mech:7,circ:[3.2,40,0x9adf3a,1.7],big:{every:3,r:7,dmg:70,col:0xc8a050,msg:'Grubnose winds up a Ground Pound. Get away from him!'},adds:{below:.5,t:'tunnel_goblin',n:2,l:9,h:150,msg:'Grubnose bellows for his diggers!'}},
  grizzik:{mech:7.5,circ:[3.2,42,0x9adf3a,1.7],chan:{every:3,t:4,dmg:110,n:'Hex Storm',msg:'Grizzik starts chanting a Hex Storm. Stun him within 4 seconds!'},adds:{below:.6,t:'cave_rat',n:3,l:8,h:110,msg:'Grizzik calls the tunnel rats!'}},
  gutrot:{mech:6.5,mechE:5,enr:.3,enrMsg:'Gutrot, the Goblin King, flies into a tantrum!',circ:[3.4,46,0xffd166,1.6],safe:{every:4,pts:()=>GOB_NOOKS.map(([x,z])=>[2200+x,z]),r:3.2,delay:5,dmg:150,msg:'Gutrot lights the powder kegs! Everyone get into the one nook still glowing green!'},
   eye:{below:.5,every:2,x:2200,z:-190,r:8,dmg:80,col:0xffb040,msg:'Gutrot\'s hoard pile collapses in the middle of the hall. Get to the edges!'},adds:{below:.7,t:'goblin_slinger',n:2,l:10,h:130,msg:'Goblin slingers rush to defend their king!'}},
@@ -4158,7 +4214,7 @@ function dunMech(m,T){const D=(m.hx>1&&HXMECH[m.type])||DMECH[m.type];if(!D)retu
  if(D.adds2&&f<D.adds2.below&&!m.addsDone2){m.addsDone2=1;const A=D.adds2;for(let i=0;i<A.n;i++)spawnMonster(A.t,m.x+rnd(-6,6),m.z+rnd(-6,6),{add:true,state:'chase',lvl:A.l,max:A.h,hp:A.h});msg(A.msg,'#ff9a8a')}
  if(D.adds&&f<D.adds.below&&!m.addsDone&&mons.filter(a=>a.add&&!a.dead&&Math.hypot(a.x-m.x,a.z-m.z)<40).length<4){m.addsDone=1;const A=D.adds;for(let i=0;i<A.n;i++)spawnMonster(A.t,m.x+rnd(-5,5),m.z+rnd(-5,5),Object.assign({add:true,state:'chase',lvl:A.l,max:A.h,hp:A.h},A.dm?{hx:A.dm/MON[A.t].dmg}:{}));msg(A.msg,'#ff9a8a')}
  return true}
-function bmCast(m,k,x,z,r,delay,dmg,col,ex){if(window.__bmLog)window.__bmLog.push([m.type,k,Math.round(x),Math.round(z),r,dmg]);if(k==='safe')safeZone(x,z,r,delay,dmg,col);else if(k==='soak')soakZone(x,z,r,delay,dmg,ex.need,ex.fail,col);else tele(x,z,r,delay,dmg,col);if(mpOn)mpSend(Object.assign({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col},k==='soak'?{need:ex.need,fail:ex.fail}:{}))}
+function bmCast(m,k,x,z,r,delay,dmg,col,ex){if(window.__bmLog)window.__bmLog.push([m.type,k,Math.round(x),Math.round(z),r,dmg]);if(k==='safe')safeZone(x,z,r,delay,dmg,col);else if(k==='soak')soakZone(x,z,r,delay,dmg,ex.need,ex.fail,col);else tele(x,z,r,delay,dmg,col);if(mpOn&&!m.wb)mpSend(Object.assign({t:'bm',k,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r,delay,dmg,col},k==='soak'?{need:ex.need,fail:ex.fail}:{}))}
 function groupMech(m){const T=bossTargets(m),cx=m.sx,cz=m.sz,rp=(R)=>[cx+rnd(-R,R),cz+rnd(-R,R)];m.cast=(m.cast||0)+1;
  if(dunMech(m,T))return;
  if(m.type==='brann'){m.mech=7;T.forEach(t=>bmCast(m,'c',t.x,t.z,3.6,1.6,260,0xff7a1a));if(m.cast%3===0){bmCast(m,'c',m.x,m.z,9,2.2,420,0xff4a1a);msg('Forgemaster Brann heats the forge floor around him. Get away from him!','#ff9a8a')}}

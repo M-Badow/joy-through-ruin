@@ -11,10 +11,16 @@ const LFG_NEED = { tank: 1, heal: 1, dps: 1 }, LFG_SIZE = 3, LFG_ACCEPT = 30000;
 // v0.12.5: a party can become a raid of up to 10; the Shattered Crown raid needs one, at level 60, with a weekly lockout
 const RAID_MAX = 10, RAID_D = "Shattered Crown", RAID_LVL = 60, weekNo = () => Math.floor((Date.now() - 345600000) / 604800000);
 const pmax = p => (p && p.raid ? RAID_MAX : PARTY_MAX);
+// v0.12.6: world bosses wake every two hours (the Outlands one an hour later) for 40 minutes; their health is kept here
+const WB = { thornmaw: { x: -40, z: -115, off: 0, max: 40000, n: "Thornmaw the Ancient" }, vaelzhar: { x: -1115, z: 30, off: 1, max: 150000, n: "Vael'zhar, the Storm Tyrant" } }, WB_EVERY = 7200000, WB_UP = 2400000;
+// wbNow: the world-boss clock; WB_SHIFT (local test servers only) moves it so a test can run inside a boss's window
+const wbNow = () => Date.now() + (globalThis.__wbShift || 0);
+const wbCycle = b => Math.floor((wbNow() - WB[b].off * 3600000) / WB_EVERY), wbUp = (b, c) => wbNow() < c * WB_EVERY + WB[b].off * 3600000 + WB_UP;
+const GPG_D = "Guild Proving Grounds";
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
@@ -77,7 +83,7 @@ export class World extends DurableObject {
     this.igrace = new Map();  // uid -> {id, until}: a player who drops out returns to the same instance
     this.isw = 0;
     this.parties = new Map(); // pid -> {leader, m:[uid]}
-    this.rlk = new Map(); // uid -> raid lockout {w: week, i: instance, b: [boss sids]}
+    this.rlk = new Map(); this.wb = {}; globalThis.__wbShift = Number(env.WB_SHIFT) || 0; // uid -> raid lockout {w: week, i: instance, b: [boss sids]}
     this.pof = new Map();     // uid -> pid
     this.inv = new Map();     // invitee uid -> inviter uid
     this.treq = new Map();    // target uid -> requester uid
@@ -113,6 +119,7 @@ export class World extends DurableObject {
         }
         for (const [k, v] of pt.ikey || []) this.ikey.set(k, v);
         for (const [k, v] of pt.igrace || []) this.igrace.set(k, v);
+        for (const b in pt.wb || {}) if (WB[b]) { const e = this.wb[b] = Object.assign({ bc: 0, last: {} }, pt.wb[b]); for (const u in e.dmg || {}) e.last[u] = Date.now(); }
         this.ptLast = JSON.stringify(pt); this.ptRestored = Date.now();
       }
     });
@@ -126,7 +133,7 @@ export class World extends DurableObject {
     const g = this.guilds[gid];
     if (!g) return null;
     const on = new Set(this.users().map(w => this.att(w).id));
-    return { id: gid, n: g.n, tag: g.tag, leader: g.leader, motd: g.motd || "", m: Object.entries(g.m).map(([id, v]) => ({ id, n: v.n, r: v.r, on: on.has(id) })) };
+    return { id: gid, n: g.n, tag: g.tag, leader: g.leader, motd: g.motd || "", gb: g.gb || null, m: Object.entries(g.m).map(([id, v]) => ({ id, n: v.n, r: v.r, on: on.has(id) })) };
   }
   gsend(gid) { const g = this.guilds[gid]; if (!g) return; const v = this.gview(gid); for (const u in g.m) this.to(u, { t: "guild", g: v }); }
   gsys(gid, m) { const g = this.guilds[gid]; if (g) for (const u in g.m) this.sys(u, "[Guild] " + m); }
@@ -342,7 +349,7 @@ export class World extends DurableObject {
   }
 
   async ptSave() {
-    const pt = { seq: this.seq, parties: [...this.parties].map(([k, p]) => [k, Object.assign({}, p, { rc: null })]), insts: [...this.insts], ikey: [...this.ikey], igrace: [...this.igrace] }, j = JSON.stringify(pt);
+    const pt = { seq: this.seq, parties: [...this.parties].map(([k, p]) => [k, Object.assign({}, p, { rc: null })]), insts: [...this.insts], ikey: [...this.ikey], igrace: [...this.igrace], wb: this.wbSnap() }, j = JSON.stringify(pt);
     if (j === this.ptLast) return;
     this.ptLast = j; await this.ctx.storage.put("pt", pt);
   }
@@ -354,6 +361,9 @@ export class World extends DurableObject {
     if (!l || l.w !== weekNo()) l = { w: weekNo(), i: null, b: [] };
     this.rlk.set(uid, l); return l;
   }
+  wbGet(b) { const c = wbCycle(b); let e = this.wb[b]; if (!e || e.c !== c) e = this.wb[b] = { c, hp: WB[b].max, max: WB[b].max, dead: false, dmg: {}, last: {}, bc: 0 }; return e; }
+  wbSnap() { const o = {}; for (const b in this.wb) { const e = this.wb[b], st = e.max / 100; o[b] = { c: e.c, hp: e.dead ? 0 : Math.ceil(e.hp / st) * st, max: e.max, dead: e.dead, dmg: Object.fromEntries(Object.entries(e.dmg).map(([u, d]) => [u, Math.round(d / 250) * 250])) }; } return o; }
+  wbList() { return Object.keys(WB).map(b => { const e = this.wbGet(b); return [b, e.c, Math.ceil(e.hp), e.max, e.dead ? 1 : 0]; }); }
   partyOf(uid) { const p = this.pof.get(uid); return p ? this.parties.get(p) : null; }
   partySend(pid) {
     const p = this.parties.get(pid);
@@ -504,7 +514,7 @@ export class World extends DurableObject {
       for (const w of this.users(ws)) if (this.att(w).id === u.id) { try { w.close(4002, "Signed in elsewhere"); } catch (e) {} }
       ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0 });
       const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id && !b.inst).map(b => ({ id: b.id, n: b.n, s: b.s }));
-      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(null), now: Date.now() }));
+      ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(null), now: wbNow() }));
       const myg = this.gidOf(u.id);
       if (myg) { this.guilds[myg].m[u.id].n = name; this.gsend(myg); }
       this.all({ t: "j", id: u.id, n: name }, ws);
@@ -513,6 +523,7 @@ export class World extends DurableObject {
       { const pid = this.pof.get(u.id); if (pid && this.parties.has(pid)) this.partySend(pid); }   // party kept across a server restart
       for (const d of (await this.ctx.storage.get("pend:" + u.id)) || []) ws.send(JSON.stringify(Object.assign({ t: "tdone" }, d)));
       await this.ibxSend(u.id, true);
+      ws.send(JSON.stringify({ t: "wbst", l: this.wbList() }));
       if (this.isMod(u.id)) ws.send(JSON.stringify({ t: "mod" }));
       return;
     }
@@ -646,6 +657,10 @@ export class World extends DurableObject {
         const rt = keep ? 999999 : Math.max(int(m.rt, 5, 600), e.rtc || 0);
         e.until = keep ? Infinity : Date.now() + rt * 1000;
         if (keep) I.gate[sid] = 1;
+        if (keep && I.d === GPG_D) {
+          const gid = String(I.key || "").split("|")[0].slice(1), G = this.guilds[gid];
+          if (G) { G.gb = { w: weekNo(), k: ((G.gb && G.gb.k) || 0) + 1 }; this.gsys(gid, `Your guild defeated Grimhorn the Trial-Beast! (${G.gb.k} time${G.gb.k > 1 ? "s" : ""})`); await this.gsave(); this.gsend(gid); }
+        }
         if (keep && I.d === RAID_D) for (const u of new Set([...this.eligible(e, e.seen ? e : (this.pos(me) || e)), me])) {
           const l = await this.rlGet(u); l.i = a.inst; if (!l.b.includes(sid)) l.b.push(sid); await this.ctx.storage.put("rlk:" + u, l);
         }
@@ -657,6 +672,24 @@ export class World extends DurableObject {
         for (const u of by) { const p = this.partyOf(u); if (p) for (const v of p.m) gate.add(v); }
         this.room(a.inst, { t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
         e.dmg = {}; e.part = {}; this.thrReset(e);
+        return;
+      }
+      case "wbhit": {
+        // a hit on a world boss: the same per-second limit and damage cap as monsters, from near the boss, while it is awake
+        const b = str(m.b, 16), W = WB[b], lvl = (a.s && a.s.l) || 1, now = Date.now();
+        if (!W || a.inst) return;
+        if (now - (a.hw || 0) > 1000) { a.hw = now; a.hc = 0; }
+        a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
+        if (a.hc > MAX_HITS_PER_SEC) return;
+        const e = this.wbGet(b); if (e.dead || !wbUp(b, e.c)) return;
+        const at = this.pos(me); if (!at || this.dist(at, W) > 60) return;
+        const d = Math.min(int(m.d, 0, 100000), hitCap(lvl)); if (!d) return;
+        e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d; e.last[me] = now;
+        if (e.hp > 0) { if (now - e.bc > 400) { e.bc = now; this.all({ t: "wbhp", b, c: e.c, hp: Math.ceil(e.hp), max: e.max }); } return; }
+        e.dead = true; e.hp = 0;
+        const by = Object.keys(e.dmg).filter(u => e.dmg[u] >= e.max * 0.005 && now - e.last[u] < 180000);
+        if (!by.includes(me)) by.push(me);
+        this.all({ t: "wbdie", b, c: e.c, by, n: by.length });
         return;
       }
       case "mclaim": {
@@ -730,12 +763,14 @@ export class World extends DurableObject {
         const pp = this.partyOf(me), hx = pp ? (pp.hx && dn === "Cinder Hollow" ? 1 : 0) : (m.hx ? 1 : 0);
         this.isweep(true);
         const now = Date.now(); let id = null, how = "new";
+        const gid0 = dn === GPG_D ? this.gidOf(me) : null;
+        if (dn === GPG_D && !gid0) { ws.send(JSON.stringify({ t: "ideny", d: dn, m: "The Guild Proving Grounds are for guilds. Join or found a guild first." })); return; }
         const g = this.igrace.get(me), gi = g && this.insts.get(g.id);
-        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx && (dn !== RAID_D || gi.key === (this.pof.get(me) ? "p" + this.pof.get(me) : "u" + me) + "|" + dn + "|" + hx)) { id = g.id; how = "back"; }   // a raider who changed raid group does not slip back into the old raid
+        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx && (dn !== RAID_D || gi.key === (this.pof.get(me) ? "p" + this.pof.get(me) : "u" + me) + "|" + dn + "|" + hx) && (dn !== GPG_D || gi.key === "g" + gid0 + "|" + dn + "|" + hx)) { id = g.id; how = "back"; }   // a raider who changed raid group does not slip back into the old raid
         if (!id) {
-          const pid = this.pof.get(me), key = (pid ? "p" + pid : "u" + me) + "|" + dn + "|" + hx, ex = this.ikey.get(key);
+          const pid = this.pof.get(me), key = (gid0 ? "g" + gid0 : pid ? "p" + pid : "u" + me) + "|" + dn + "|" + hx, ex = this.ikey.get(key);
           // a party member who is already inside this dungeon (same difficulty) decides the party's instance
-          const p = this.partyOf(me), mate = p && p.m.map(u => this.roomOf(u)).find(i => i && this.insts.has(i) && this.insts.get(i).d === dn && this.insts.get(i).hx === hx);
+          const p = gid0 ? null : this.partyOf(me), mate = p && p.m.map(u => this.roomOf(u)).find(i => i && this.insts.has(i) && this.insts.get(i).d === dn && this.insts.get(i).hx === hx);
           if (mate) { id = mate; how = "party"; this.ikey.set(key, mate); }
           else if (ex && this.insts.has(ex)) { id = ex; how = pid ? "party" : "back"; }
           else { id = "i" + (this.seq++) + "_" + now.toString(36); this.insts.set(id, { d: dn, hx, key, gate: {}, empty: 0, created: now }); this.ikey.set(key, id); }

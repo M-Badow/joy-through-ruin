@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.5**
+**Current version: v0.12.6**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.6 | [versions/v0.12.6](versions/v0.12.6/) | Combat content, part 7: world bosses and a guild boss |
 | v0.12.5 | [versions/v0.12.5](versions/v0.12.5/) | Combat content, part 6: the Shattered Crown raid (level 60, 10 players) |
 | v0.12.4 | [versions/v0.12.4](versions/v0.12.4/) | Combat content, part 5: Goblin Underground (level 10) and Heroic Cinder Hollow (level 40–45) |
 | v0.12.3 | [versions/v0.12.3](versions/v0.12.3/) | Combat content, part 4: Emberfall Fortress (level 58–60) |
@@ -49,9 +50,19 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`).
 
 ## Changelog
+
+### v0.12.6
+- **World bosses** wake on a fixed schedule: every two hours, for 40 minutes. A banner at the top of the screen and a chat message warn 10 minutes before a boss wakes and announce it when it does. The banner also shows its health and the time left. Online, the world server keeps the boss's health, so everyone fighting it sees the same health and everyone's hits count. Everyone who helped (at least 0.5% of its health in the last three minutes) gets the kill and its loot. Loot is once a day per boss (resets 00:00 UTC). Offline, the bosses keep the same schedule with their own health.
+  - **Thornmaw the Ancient** (level 25) wakes on even UTC hours in the meadow north of Ashford. Get away from its root slam; saplings sprout below half health. Drops include the Crown of Living Thorns, the Heartwood Charm and ancient bark for the new Bark salve (Alchemy 20). The rare Thornmaw's Heartseed earns the title "the Treesinger".
+  - **Vael'zhar, the Storm Tyrant** (level 60) wakes on odd UTC hours in the western Outlands. It has Thunderclap, Static Charge marks (spread out), storm elementals and an enrage. Drops include the Stormwoven Mantle, the Signet of the Storm and storm cores for the Rune of storms (Enchanting 58). The rare Stormfeather earns the title "the Stormborn".
+- **Guild boss: the Guild Proving Grounds** (west Ashford, level 40+). Online, every member of a guild shares one instance, with or without a party. Players without a guild are turned away.
+  - **Grimhorn the Trial-Beast** has a Stampede, a soak circle that guild members must share, trial hounds and an enrage.
+  - Each player's loot is once a week. The guild panel shows how many times the guild has beaten Grimhorn, and whether it has this week.
+  - Trial tokens make a Guild tabard (Tailoring 30).
+- Five new achievements.
 
 ### v0.12.5
 - **Raid groups.** The party leader can turn a party into a raid of up to 10 players from the party menu (⋯ → Convert to raid). A raid with five or fewer players can be turned back into a party. Raid frames are compact and shown in two columns.
