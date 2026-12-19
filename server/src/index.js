@@ -16,11 +16,11 @@ const WB = { thornmaw: { x: -40, z: -115, off: 0, max: 40000, n: "Thornmaw the A
 // wbNow: the world-boss clock; WB_SHIFT (local test servers only) moves it so a test can run inside a boss's window
 const wbNow = () => Date.now() + (globalThis.__wbShift || 0);
 const wbCycle = b => Math.floor((wbNow() - WB[b].off * 3600000) / WB_EVERY), wbUp = (b, c) => wbNow() < c * WB_EVERY + WB[b].off * 3600000 + WB_UP;
-const GPG_D = "Guild Proving Grounds";
+const GPG_D = "Guild Proving Grounds", PIT_D = "Ember Pit";
 const PARTY_MAX = 5, SHARE_RANGE = 60, TRADE_RANGE = 25, GUILD_MAX = 50, DUEL_RANGE = 50, DUEL_TIME = 120000;
 const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
-const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [-900, -38], [-1100, 118], [-30, 25]];
+const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
@@ -937,6 +937,32 @@ export class World extends DurableObject {
         if (!on && p.m.length > PARTY_MAX) { this.sys(me, `A raid with more than ${PARTY_MAX} players cannot become a party.`); return; }
         p.raid = on; this.pcast(p, { t: "sys", m: on ? `The party is now a raid (up to ${RAID_MAX} players).` : "The raid is now a party (up to 5 players)." });
         this.partySend(this.pof.get(me));
+        return;
+      }
+      case "coop": {
+        // v0.12.7: gathering or crafting beside party members: tell the party where (at most every 1.5 s)
+        const p = this.partyOf(me), k = m.k === "c" ? "c" : "g", now = Date.now();
+        if (!p || now - (a.cpT || 0) < 1500) return;
+        a.cpT = now; ws.serializeAttachment(a);
+        this.pcast(p, { t: "coop", from: me, k, x: num(m.x), z: num(m.z) }, me);
+        return;
+      }
+      case "wv": {
+        // v0.12.7: the Ember Pit. Wave starts and hits are passed to the others in the same pit; hits are capped like
+        // monster hits, and only the group leader (or a player alone) starts waves.
+        const I = a.inst && this.insts.get(a.inst);
+        if (!I || I.d !== PIT_D) return;
+        const w = int(m.w, 1, 999);
+        if (m.k === "start") {
+          const p = this.partyOf(me); if (p && p.leader !== me) return;
+          this.room(a.inst, { t: "wv", k: "start", w, l: int(m.l, 1, 60) }, ws); return;
+        }
+        if (m.k !== "hit") return;
+        const now = Date.now(), lvl = (a.s && a.s.l) || 1;
+        if (now - (a.hw || 0) > 1000) { a.hw = now; a.hc = 0; }
+        a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
+        if (a.hc > MAX_HITS_PER_SEC) return;
+        this.room(a.inst, { t: "wv", k: "hit", w, i: int(m.i, 0, 99), d: Math.min(int(m.d, 0, 100000), hitCap(lvl)) }, ws);
         return;
       }
       case "pready": {

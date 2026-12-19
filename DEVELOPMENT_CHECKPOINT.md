@@ -1,7 +1,7 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.6` (from v0.12.5). Nothing on this branch is published, merged or deployed.
-Last updated: 18 Dec 2026 (Bahrain time).
+Branch: `dev-0.12.7` (from v0.12.6). Nothing on this branch is published, merged or deployed.
+Last updated: 19 Dec 2026 (Bahrain time).
 
 ## Progress
 
@@ -12,11 +12,23 @@ Last updated: 18 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 built on `dev-0.12.6`, awaiting release approval | 82% | 1060/1060 (50 suites and 2 unit tests, including 25 new checks) | survival, 5v5, group gathering/crafting to follow |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 built on `dev-0.12.7`, awaiting release approval | 90% | 1078/1078 (52 suites and 2 unit tests, including 18 new checks) | 5v5 battlegrounds to follow |
 | 7. Quests and story | Not started | 0% | – | |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 6 — part 8 (v0.12.7)
+
+- Patch scripts: `p69_client.py`, `p69_server.py`. Server: `coop` (passed to the party, at most every 1.5 s) and `wv`
+  (Ember Pit only: `start` from the group leader, `hit` capped like monster hits) relayed to the pit's instance room.
+- Client: `COOP`, `coopPing` / `coopNear` (gathering in `updateGather`, crafting in `craft`); the Ember Pit dx 2800,
+  `PIT_DOOR` (-52,40), brazier `pit_go`; `WV` run state, `wvBegin` / `wvStart` (waves as local adds, `m.wv` = [wave,
+  index], leash centred on the pit) / `wvNet` / `wvTick` / `wvEnd`; records `S.wvb`, `S.wvw`; achievements
+  wv_10 / wv_20 / wv_30, coop_g / coop_c.
+- Item sources (`buildSources`) now cover boss loot, dungeon rewards and rare drops given by code; before, their
+  tooltips said "no longer obtainable" (found by `test_p15_audit`).
+- Tests: `test_p42_pit.py`, `test_p43_pit_mp.py`; `test_p2_mp` waits for the mute instead of a fixed delay.
 
 ## Phase 6 — part 7 (v0.12.6)
 

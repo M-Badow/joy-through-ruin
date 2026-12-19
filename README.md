@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.6**
+**Current version: v0.12.7**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.12.7 | [versions/v0.12.7](versions/v0.12.7/) | Combat content, part 8: the Ember Pit (wave survival) and working together |
 | v0.12.6 | [versions/v0.12.6](versions/v0.12.6/) | Combat content, part 7: world bosses and a guild boss |
 | v0.12.5 | [versions/v0.12.5](versions/v0.12.5/) | Combat content, part 6: the Shattered Crown raid (level 60, 10 players) |
 | v0.12.4 | [versions/v0.12.4](versions/v0.12.4/) | Combat content, part 5: Goblin Underground (level 10) and Heroic Cinder Hollow (level 40–45) |
@@ -50,9 +51,23 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`).
 
 ## Changelog
+
+### v0.12.7
+- **The Ember Pit** (west Ashford, level 10+) is wave survival for 1 to 5 players.
+  - The group leader (or a player alone) lights the brazier to start the trial.
+  - Each wave has one more enemy than the last and is about 10% stronger, scaled to the starter's level. Every fifth wave brings a pit champion.
+  - Clearing a wave pays gold and experience, and every fifth wave also gives pit tokens, which make a Pit fighter's trophy (Smithing 20). The next wave starts 8 seconds later.
+  - Falling, or leaving the pit, ends your run. Your best wave is kept as your record.
+  - Online, each player's game fights its own copy of every wave monster, while all hits are shared. The group kills each monster together, and every player faces the whole wave.
+  - Three new achievements, including the title "the Undying" for clearing wave 30.
+- **Working together.** When a party member is doing the same kind of work within 12 m:
+  - **Gathering** gives 25% more experience and a 50% chance of an extra resource.
+  - **Crafting** gives 25% more experience and a 10% chance of an extra item for each item made (gear excepted).
+  - Two new achievements.
+- **Fix:** item tooltips said that boss loot, dungeon rewards and rare drops (from the Phase 6 dungeons, raid, world bosses and guild boss) were "no longer obtainable". They now say where each item comes from.
 
 ### v0.12.6
 - **World bosses** wake on a fixed schedule: every two hours, for 40 minutes. A banner at the top of the screen and a chat message warn 10 minutes before a boss wakes and announce it when it does. The banner also shows its health and the time left. Online, the world server keeps the boss's health, so everyone fighting it sees the same health and everyone's hits count. Everyone who helped (at least 0.5% of its health in the last three minutes) gets the kill and its loot. Loot is once a day per boss (resets 00:00 UTC). Offline, the bosses keep the same schedule with their own health.

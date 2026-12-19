@@ -926,7 +926,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.6';
+const SAVE_V=14,GAME_V='0.12.7';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1323,6 +1323,8 @@ function mpMsg(m){
  else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;delete MARKD[m.id];const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
   if(cred){rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
   else if((m.gate||[]).includes(me))openGate(q)}
+ else if(m.t==='coop'){COOP[m.from]={k:m.k,x:m.x,z:m.z,t:performance.now()}}
+ else if(m.t==='wv'){wvNet(m)}
  else if(m.t==='wbst'){for(const[b,c,hp,max,dead]of m.l||[])WBS[b]={c,hp,max,dead:!!dead};wbTick()}
  else if(m.t==='wbhp'){const o=WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:m.hp,max:m.max,dead:false});const q=WBM[m.b];if(q&&!q.dead&&o.c===wbCycle(m.b)){q.max=m.max;q.hp=Math.max(.5,m.hp)}}
  else if(m.t==='wbdie'){WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:0,dead:true});const q=WBM[m.b];msg(`World boss: ${MON[m.b].n} has been defeated by ${m.n} player${m.n>1?'s':''}!`,'#ffd166');
@@ -2209,7 +2211,7 @@ Object.assign(ITEMS,{
  [[0,-82],[0,-90]].forEach(([x,z])=>sp('rime_stalker',x,z));[[-14,-104],[14,-104]].forEach(([x,z])=>sp('rime_troll',x,z));sp('rimeheart',0,-118);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x6a8296,1,5.6,1,a,2.8,0)));g.add(part(GB,0x6a8296,6,1,1.1,0,5.8,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5),new THREE.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));pm.position.set(0,2.7,0);g.add(pm);
  station('dun4','The Rimeheart Caves',OXC-50,-138,4,g,()=>clsLvl()>=55?travel(1200,6,'You enter the Rimeheart Caves. Built for 1 to 3 players at level 55 to 60.'):msg(`The Rimeheart Caves are for level 55 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Rimeheart Caves (level 55–60)',1.4)}
-const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],GUILD_DOOR=[-70,30],GUILD_EXIT=[-70,36],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
+const TEMPLE_DAIS=[[-14,-174],[14,-174],[-14,-202],[14,-202]],DEPTH_BEAMS=[[-12,-50],[12,-50],[-12,-70],[12,-70]],DEPTH_LAMPS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],DEPTH_DOOR=[62,-90],WHIS_GLADES=[[-15,-174],[15,-174],[-15,-202],[15,-202]],WHIS_DOOR=[-85,-108],WHIS_EXIT=[-85,-102],EMBER_WARDS=[[-15,-174],[15,-174],[-15,-202],[15,-202]],EMBER_DOOR=[-1060,-20],EMBER_EXIT=[-1060,-14],RAID_DOOR=[-1120,-55],GUILD_DOOR=[-70,30],GUILD_EXIT=[-70,36],PIT_DOOR=[-52,40],PIT_EXIT=[-52,46],RAID_EXIT=[-1120,-49],RAID_PILLARS=[[-17,-214],[17,-214],[-17,-242],[17,-242]],GOB_NOOKS=[[-15,-174],[15,-174],[-15,-204],[15,-204]],GOB_DOOR=[130,18],GOB_EXIT=[130,24],HOLLOW_RUNES=[[-14,-176],[14,-176],[-14,-204],[14,-204]];
 /* v0.12.0: the Sunken Temple, a level 32-38 dungeon for 3 to 5 players. The tide-cult of the Drowned Oracle sank its
    temple beneath the Outlands marsh to keep the Oracle's eye from the surface; now the eye is opening. */
 {const DR5=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-44,z1:-10},{x0:-16,x1:16,z0:-76,z1:-42},{x0:-4,x1:4,z0:-106,z1:-74},{x0:-16,x1:16,z0:-138,z1:-104},{x0:-4,x1:4,z0:-168,z1:-136},{x0:-22,x1:22,z0:-210,z1:-166}];
@@ -2414,6 +2416,26 @@ function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weap
  spawnMonster('grimhorn',2600,-64);
  const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x5a5040,1,4.6,1,a,2.3,0)));g.add(part(GB,0x5a5040,6,.9,1.1,0,4.8,0));g.add(part(GB,0xc8302a,2.6,2.2,.12,0,3,0));
  station('gpg','Guild Proving Grounds',GUILD_DOOR[0],GUILD_DOOR[1],4,g,()=>clsLvl()<40?msg(`The Guild Proving Grounds are for level 40 and up (you are ${clsLvl()}).`,'#ff9a8a'):mpOn&&!GUILD?msg('The Guild Proving Grounds are for guilds. Join or found a guild first (G).','#ff9a8a'):travel(2600,6,'You enter the Guild Proving Grounds. Your guild shares this pit: Grimhorn the Trial-Beast waits, once a week.'),'Enter the Guild Proving Grounds (guild boss, level 40+)',1.3)}
+
+/* v0.12.7: the Ember Pit, wave survival for 1 to 5 players (level 10+). The group leader starts the trial; waves grow by
+   one monster and about 10% in strength each time, and every fifth wave brings a champion. Online each game runs its own
+   copy of every wave monster (it hunts that game's player) while all hits are shared through the world server, so the
+   party kills each monster together. Falling ends your run; the best wave is your record. */
+{const DR12=[{x0:-12,x1:12,z0:-12,z1:12},{x0:-4,x1:4,z0:-30,z1:-10},{x0:-26,x1:26,z0:-80,z1:-28}];
+ DUNS.push({dx:2800,R:DR12,n:'The Ember Pit',exit:PIT_EXIT,cp:[[2800,6]]});
+ buildDun(2800,[[-12,12,-12,12,1,0],[-26,26,-80,-28,0,1]],[[-4,4,-28,-12]],0x2a1a14,0x5a3424,0xff8a3d,PIT_EXIT,'Leave the Ember Pit');
+ for(const[x,z]of[[-24,-30],[24,-30],[-24,-78],[24,-78],[0,-80]]){scene.add(part(GCy,0x3a2418,1.4,1.6,1.4,2800+x,.8,z));scene.add(part(GS,0xff7a1a,.9,.9,.9,2800+x,2,z,{emissive:0xff5a1a,emissiveIntensity:.9}))}
+ const pd=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:0x3a1a10,transparent:true,opacity:.6}));pd.rotation.x=-Math.PI/2;pd.position.set(2800,.06,-54);scene.add(pd);
+ Object.assign(MON,{pit_ghoul:{n:'Pit ghoul',lvl:10,hp:200,dmg:12,spd:4.4,shape:'humanoid',c:0x8a6a5a,sc:1,look:{skin:0x8a7a6a,shirt:0x4a2a1a,pants:0x2a1a10,hair:0x1a1a1a},drop:[],ag:40},
+  pit_hound:{n:'Pit hound',lvl:10,hp:160,dmg:11,spd:5.6,shape:'quad',c:0x6a3a2a,sc:1.1,drop:[],ag:40},
+  pit_brute:{n:'Pit brute',lvl:10,hp:320,dmg:15,spd:3.6,shape:'golem',c:0x5a3a2a,sc:1.4,drop:[],ag:40},
+  pit_champion:{n:'Pit champion',lvl:10,hp:1200,dmg:20,spd:4,shape:'golem',c:0xc84a1a,sc:2.2,drop:[],ag:40}});
+ Object.assign(ITEMS,{pit_token:I('Pit token','mat',80,'#ff8a3d'),pit_trophy:U('Pit fighter\'s trophy','junk',900,'#ff8a3d')});
+ RECIPES.push({id:'pit_trophy',st:'forge',sk:'smithing',lvl:20,xp:150,inp:{pit_token:6},out:1});
+ const g=new THREE.Group();[-2.4,2.4].forEach(a=>g.add(part(GB,0x5a3424,1,4.4,1,a,2.2,0)));g.add(part(GB,0x5a3424,6,.9,1.1,0,4.6,0));g.add(part(GS,0xff7a1a,.7,.7,.7,0,5.4,0,{emissive:0xff5a1a,emissiveIntensity:1}));
+ station('pit','The Ember Pit',PIT_DOOR[0],PIT_DOOR[1],4,g,()=>clsLvl()<10?msg(`The Ember Pit is for level 10 and up (you are ${clsLvl()}).`,'#ff9a8a'):travel(2800,6,'You climb down into the Ember Pit. 1 to 5 players: the group leader starts the trial at the brazier.'),'Enter the Ember Pit (wave survival, 1 to 5 players)',1.3);
+ const br=new THREE.Group();br.add(part(GCy,0x3a2418,1.2,1.4,1.2,0,.7,0),part(GS,0xff7a1a,.9,.9,.9,0,1.8,0,{emissive:0xff5a1a,emissiveIntensity:1}));
+ station('pit_go','Brazier of trials',2800,-34,3,br,()=>wvBegin(),'Start the trial (group leader)',1)}
 const MSID=mons.slice();
 /* v0.12.6: world bosses. Each wakes on a fixed schedule (every two hours, for 40 minutes) at a known place; online its
    health lives on the world server and is shared by everyone fighting it, and everyone who helped gets the kill. Loot once
@@ -2438,8 +2460,34 @@ function wbTick(){if(!S)return;const lines=[],now=wbNow();for(const b in WBOSS){
   const nx=wbStart(b,c+1);if(!live&&nx-now<600000&&W.soon!==c+1){W.soon=c+1;if(state==='play')msg(`World boss: ${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} minutes in ${W.where}.`,'#ffd166')}
   if(live)lines.push(`⚔ ${n} is awake in ${W.where} · ${Math.max(1,Math.round(q.hp/q.max*100))}% · ${Math.max(1,Math.round((st+WB_UP-now)/60000))} min left`);
   else if(nx-now<600000)lines.push(`${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} min in ${W.where}`)}
- const el=$('#wbbar');if(el){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
+ const el=$('#wbbar');if(el&&!(WV&&WV.live)){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
 setInterval(wbTick,1000);
+/* Ember Pit runs. WV = the current run: {w: wave, L: level, live, next (time of the next wave), lead}. */
+let WV=null;const WVT=['pit_ghoul','pit_hound','pit_brute'];
+function wvLead(){return !mpOn||PARTY.m.length<2||PARTY.leader===myId()}
+function wvBegin(){if(WV&&WV.live){msg(`The trial is under way: wave ${WV.w}.`,'#ffd166');return}if(!wvLead()){msg('Only the group leader can start the trial.','#ff9a8a');return}
+ const L=clsLvl();if(mpOn&&MYINST)mpSend({t:'wv',k:'start',w:1,l:L});wvStart(1,L)}
+function wvStart(w,L){if(WV&&WV.live&&w<=WV.w)return;WV=WV&&WV.live?WV:{w:0,L,live:true,clr:0};WV.w=w;WV.L=L;WV.next=0;
+ wvClear();
+ const champ=w%5===0,n=champ?Math.min(8,2+Math.floor(w/5)):Math.min(12,3+w),f=1+.1*(w-1),hp=b=>Math.round((40+L*22)*b*f),dm=Math.round((4+L*1.15)*(1+.05*(w-1)));
+ for(let i=0;i<n;i++){const t=WVT[(i+w)%3],a=i/n*Math.PI*2,x=2800+Math.cos(a)*20,z=-54+Math.sin(a)*20;
+  const q=spawnMonster(t,x,z,{add:true,lvl:L,max:hp(t==='pit_brute'?1.5:t==='pit_hound'?.8:1),state:'chase',hx:dm/MON[t].dmg});q.hp=q.max;q.wv=[w,i];q.sx=2800;q.sz=-54}
+ if(champ){const q=spawnMonster('pit_champion',2800,-74,{add:true,lvl:L+2,max:hp(6),state:'chase',hx:dm*1.5/MON.pit_champion.dmg});q.hp=q.max;q.wv=[w,n];q.sx=2800;q.sz=-54}
+ msg(`Wave ${w}${champ?': a pit champion enters!':''} (${n+(champ?1:0)} enemies)`,'#ff8a3d')}
+function wvNet(m){if(m.k==='start')wvStart(m.w,m.l||clsLvl());else if(m.k==='hit'){const q=mons.find(x=>x.wv&&x.wv[0]===m.w&&x.wv[1]===m.i&&!x.dead);if(q){q.hp-=m.d;if(q.hp<=0)killMon(q)}}}
+function wvTick(){if(!WV||!WV.live)return;if(!inDungeon(P.x)||dunAt(P.x).dx!==2800){wvEnd('You left the Ember Pit');return}
+ if(P.dead){wvEnd('You fell');return}
+ const left=mons.filter(m=>m.wv&&m.wv[0]===WV.w&&!m.dead).length;
+ if(!left&&WV.clr<WV.w){WV.clr=WV.w;const w=WV.w,L=WV.L,gold=5*w+L,xp=Math.round(L*18*w);S.gold+=gold;addXP('c',S.cls,xp);if(w%5===0)addItem('pit_token',1+Math.floor(w/10),'Ember Pit');
+  if(w>(S.wvb||0)){S.wvb=w}const wk=weekId();S.wvw=S.wvw&&S.wvw.wk===wk&&S.wvw.w>=w?S.wvw:{wk,w};achCheck();
+  msg(`Wave ${w} cleared: +${gold} gold, +${xp} xp. Next wave in 8 seconds.`,'#9adf6a');WV.next=performance.now()+8000}
+ if(WV.next&&performance.now()>WV.next&&WV.clr===WV.w){WV.next=0;if(wvLead()){if(mpOn&&MYINST)mpSend({t:'wv',k:'start',w:WV.w+1,l:WV.L});wvStart(WV.w+1,WV.L)}else WV.next=performance.now()+15000}
+ const el=$('#wbbar');if(el&&WV.live){el.hidden=false;el.textContent=`Ember Pit · wave ${WV.w} · ${left} left · best ${S.wvb||0}`}}
+function wvClear(){for(const m of mons.filter(q=>q.wv)){mons.splice(mons.indexOf(m),1);scene.remove(m.g);unpick(m);if(P.target===m){P.target=null;P.attacking=false}}}
+function wvEnd(why){if(!WV)return;const w=WV.clr;WV.live=false;wvClear();
+ msg(`${why} after clearing ${w} wave${w===1?'':'s'}. Your best: wave ${S.wvb||0}.`,'#ffd166');WV=null;save()}
+setInterval(wvTick,500);
+
 MSID.forEach((m,i)=>m.sid=i);
 /* v0.9.14: Heroic Cinder Hollow monsters use their own ids on the world server (+50000), so Normal and Heroic players
    never share a monster's health, owner or kill (until dungeons get private instances) */
@@ -2934,6 +2982,7 @@ function basePow(){return 5+clsLvl()*.8+skLvl(CL().prim)*.8+wPow()}
 function roll(mult,crit,t){const c=crit||Math.random()<.08+skLvl('attack')*(isMelee()?.002:.001)+critAdd(),d=basePow()*mult*rnd(.85,1.15)*(P.might>0?1.2:1)*dmgMul(t),cm=1.75+(S.cls==='assassin'?skLvl('assassination')*.004:0)+critDmgAdd();return{d:Math.round(d*(c?cm:1)),c}}
 function combatXP(d,split){const b=d*.4;for(const k in split)addXP('s',k,b*split[k],1);addXP('s','vitality',b*.33,1)}
 function dealDmg(m,d,c,split,col){if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;const eff=Math.max(0,Math.min(d,m.hp));METER.d+=eff;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(eff,split||CL().split);
+ if(m.wv&&mpOn&&MYINST)mpSend({t:'wv',k:'hit',w:m.wv[0],i:m.wv[1],d});
  if(m.wb&&mpOn){if(m.hp<=0)m.hp=.5;if(m.state!=='return')m.state='chase';mpSend({t:'wbhit',b:m.wb,d});return}
  if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25,b:m.d.boss?1:0,k:thrK()});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
@@ -3256,15 +3305,21 @@ function startGather(n){if(P.mount)dismount();
  if(!needTool(d.sk))return;
  if(!n.alive){msg('There is nothing left here. It will grow back soon.','#ff9a8a');return}
  const tier=ITEMS[S.tools[TOOLFOR[d.sk]]].tier,tb=[0,0,.2,.35,.45,.52,.6][tier]||0;
- P.goto=null;P.gather={n,t:0,dur:2.4*(1-Math.min(.5,(skLvl(d.sk)-d.req)*.02))*(1-tb)};P.face=Math.atan2(n.x-P.x,n.z-P.z);
+ coopPing('g');P.goto=null;P.gather={n,t:0,dur:2.4*(1-Math.min(.5,(skLvl(d.sk)-d.req)*.02))*(1-tb)};P.face=Math.atan2(n.x-P.x,n.z-P.z);
 }
 function stopGather(){P.gather=null;$('#cast').hidden=true}
+/* v0.12.7: working together. While gathering or crafting, the game tells the party where (at most every 2 s); if a party
+   member did the same kind of work within 12 m in the last 6 s, both get a bonus. */
+const COOP={};let coopT=0;
+function coopPing(k){if(!mpOn||PARTY.m.length<2)return;const now=performance.now();if(now-coopT<2000)return;coopT=now;mpSend({t:'coop',k,x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10})}
+function coopNear(k){const now=performance.now();for(const id in COOP){const c=COOP[id];if(c.k===k&&now-c.t<6000&&PARTY.m.some(q=>q.id===id)&&Math.hypot(c.x-P.x,c.z-P.z)<12)return true}return false}
 function updateGather(dt){
  const g=P.gather;if(!g){return}const n=g.n,d=n.def;g.t+=dt;{const sn=Math.floor(g.t/.8);if(sn!==g.sn){g.sn=sn;sfx(d.sk)}}P.swing=P.swing>0?P.swing:(g.t%.8<.05?.3:0);
  $('#cast').hidden=false;$('#cast i').style.width=(g.t/g.dur*100)+'%';if(g.lab!==d.n){g.lab=d.n;$('#cast span').innerHTML=`${skillSVG(d.sk)}${ING[d.sk]} · ${d.n}`}
  if(g.t>=g.dur){if(!bagFree(d.item)){msg(`Your bag is full (${BAG} slots). Bank items at the chest in Ashford.`,'#ff9a8a');stopGather();return}addItem(d.item,1);if(d.extra&&Math.random()<d.extra[1])addItem(d.extra[0],1);if(d.seed&&Math.random()<d.seed[1]*(S.tools.sickle==='sela_sickle'?2:1)){addItem(d.seed[0],1);msg(`You find a ${ITEMS[d.seed[0]].n.toLowerCase()}.`,'#9adf6a')}
   for(const[q,st]of activeSteps())if(st.t==='get'&&st.from===d.sk&&!have(st.item)&&Math.random()<.25){msg(`You hook something shiny: ${ITEMS[st.item].n}!`,'#ffd166');addItem(st.item,1)}
   if(d.gems)for(const[gid,ch]of d.gems)if(Math.random()<ch*(S.tools.pickaxe==='master_pickaxe'?2:1)){addItem(gid,1);msg(`You find a ${ITEMS[gid].n.toLowerCase()}!`,'#7fd0ff')}
+  coopPing('g');if(coopNear('g')){S.coopG=1;if(Math.random()<.5&&gFree(d.item))addItem(d.item,1);addXP('s',d.sk,Math.round(d.xp*.25));floatText(P.x,P.y+3,P.z,'Gathering together','xp')}
   rareRoll(d.sk);addXP('s',d.sk,d.xp);g.t=0;if(d.dep&&Math.random()<d.dep){depleteNode(n);stopGather()}}
 }
 function maxCraft(r){return skLvl(r.sk)<r.lvl||!toolOK(r.sk)||(r.unlock&&!flag(r.unlock))?0:Math.min(...Object.entries(r.inp).map(([k,v])=>Math.floor(have(k)/v)))}
@@ -3274,6 +3329,7 @@ function craft(id,n){const r=RECIPES.find(x=>x.id===id);P.swing=.35;sfx(r&&r.st=
   if(r.sk==='cooking'&&Math.random()<Math.max(0,.45-(skLvl('cooking')-r.lvl)*.04)){invAdd('burnt_fish',1);burnt++;addXP('s',r.sk,Math.round(r.xp*.3),1);continue}
   if(isGear(r.id)&&out===1){const g=rollGear(r.id,{craft:1,margin:skLvl(r.sk)-r.lvl});invAdd(g,1);if(g!==r.id)msg(`You crafted a ${QNAME[rarOf(g)].toLowerCase()} ${ITEMS[g].n}!`,QCOL[rarOf(g)])}else{invAdd(r.id,out);if(capeP('extra',r.sk)&&Math.random()<capeP('extra',r.sk)){invAdd(r.id,out);made+=out}}made+=out;addXP('s',r.sk,r.xp,1)}
  if(ITEMS[r.id].t==='tool')belt(r.id);
+ coopPing('c');if(made&&coopNear('c')){S.coopC=1;addXP('s',r.sk,Math.round(r.xp*made/out*.25),1);let ex=0;for(let i=0;i<made/out;i++)if(Math.random()<.1&&!isGear(r.id)){invAdd(r.id,out);ex+=out}msg(`Crafting together: +25% ${SKILLS[r.sk]} xp${ex?` and ${ex} extra ${ITEMS[r.id].n}`:''}.`,'#9adf6a')}
  if(made){qEvent('craft',r.id,made);qEvent('get',r.id,made);if(ITEMS[r.id].leg)toast(`Legendary forged: ${ITEMS[r.id].n}`)}
  floatText(P.x,P.y+2.6,P.z,`+${Math.round(r.xp*n)} ${SKILLS[r.sk]} xp`,'xp');
  if(full&&!made&&!burnt){msg(`Your bag is full (${BAG} slots), so there is no room for the ${ITEMS[r.id].n}.`,'#ff9a8a');refreshPanel();return}
@@ -3592,6 +3648,12 @@ function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(i
  STARTER_TOOLS.forEach(id=>add(id,'Every new character starts with one'));
  add('burnt_fish','Burning food at the cooking fire');
  QUESTS.forEach(q=>q.steps.forEach(st=>(st.give||[]).forEach(([i])=>add(i,`Given during the quest ${q.n}`))));
+ // v0.12.7: boss loot, dungeon rewards and the rare drops that bosses give by code
+ for(const k in MON){const d=MON[k];if(d.lvl>LVCAP)continue;const w=d.wb?'world boss':d.raid?'raid boss':d.gboss?'guild boss':'boss';
+  (d.loot||[]).forEach(i=>add(i,`Loot from ${d.n} (${w}, level ${d.lvl})${d.lootCls?' · one for your class':''}`));if(d.dloot)add(d.dloot[0],`Always from ${d.n} (${w})`);if(d.rare)add(d.rare,`Rare drop from ${d.n} (${w}, 3%)`)}
+ for(const k in HXLOOT)HXLOOT[k].forEach(([i,c])=>add(i,`Loot from the Heroic ${MON[k].n} (Heroic Cinder Hollow)${c<1?` · ${Math.round(c*100)}%`:' · one for your class'}`));
+ [['deep_pearl','drowned_oracle',4],['haldric_lantern','haldric',4],['warden_acorn','pine_warden',4],['crown_of_cinders','ignar',3],['gilded_goblin_crown','gutrot',4],['shattered_crown','shattered_king',2]].forEach(([i,k,p])=>add(i,`Rare drop from ${MON[k].n} (${p}%)`));
+ add('ashen_mask','Rare drop from the Heroic Ashen Warden (3%)');add('pit_token','Ember Pit: every fifth wave you clear');add('emberheart','Heroic Cinder Hollow completion reward');
  for(const k in ITEMS)if(!ISRC[k]&&(ITEMS[k].u||ITEMS[k].t==='quest'))add(k,HIDE.has(k)?'Not available yet (above the level 60 cap)':'Earned in an earlier version of the game; no longer obtainable');
  for(const k of HIDE)ISRC[k]=['Not available yet (above the level 60 cap)'];}
 const QNAME=['Poor','Common','Uncommon','Rare','Epic','Legendary','Mythic'];
@@ -3728,6 +3790,8 @@ ACH.push(['st_clear','Into the Deep','Clear the Sunken Temple',()=>((S.bk||{}).d
  ['cd_lantern','Lamplighter','Find Haldric\'s Lantern in Copperback Depths',()=>haveAll('haldric_lantern')>0,'the Lamplighter'],
  ['ws_clear','Heart of the Pines','Clear Whisperpine Stronghold',()=>((S.bk||{}).pine_warden||0)>0],['ws_party','Band of Rangers','Clear Whisperpine Stronghold with three or more players',()=>!!(S.gach&&S.gach['Whisperpine Stronghold'])],
  ['ws_acorn','Pinewarden','Find the Golden Warden Acorn in Whisperpine Stronghold',()=>haveAll('warden_acorn')>0,'the Pinewarden'],
+ ['wv_10','Pit Fighter','Clear wave 10 in the Ember Pit',()=>(S.wvb||0)>=10],['wv_20','Pit Veteran','Clear wave 20 in the Ember Pit',()=>(S.wvb||0)>=20],['wv_30','The Undying','Clear wave 30 in the Ember Pit',()=>(S.wvb||0)>=30,'the Undying'],
+ ['coop_g','Many Hands','Gather beside a party member',()=>!!S.coopG],['coop_c','Shared Workshop','Craft beside a party member',()=>!!S.coopC],
  ['wb_thornmaw','Felled the Ancient','Help defeat Thornmaw the Ancient, the world boss north of Ashford',()=>((S.bk||{}).thornmaw||0)>0],['wb_vael','Eye of the Storm','Help defeat Vael\'zhar, the world boss of the Outlands',()=>((S.bk||{}).vaelzhar||0)>0],
  ['wb_seed','The Treesinger','Find Thornmaw\'s Heartseed',()=>haveAll('heartseed')>0,'the Treesinger'],['wb_feather','The Stormborn','Find a Stormfeather from Vael\'zhar',()=>haveAll('stormfeather')>0,'the Stormborn'],
  ['gb_kill','Proven Together','Defeat Grimhorn the Trial-Beast with your guild',()=>((S.bk||{}).grimhorn||0)>0],
