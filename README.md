@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.13.0**
+**Current version: v0.13.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.13.1 | [versions/v0.13.1](versions/v0.13.1/) | Quests and story, part 2: class and profession quests |
 | v0.13.0 | [versions/v0.13.0](versions/v0.13.0/) | Quests and story, part 1: a new quest journal and six new quests |
 | v0.12.8 | [versions/v0.12.8](versions/v0.12.8/) | Combat content, part 9: the Cinder Fields battleground (5 v 5) |
 | v0.12.7 | [versions/v0.12.7](versions/v0.12.7/) | Combat content, part 8: the Ember Pit (wave survival) and working together |
@@ -53,9 +54,25 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`).
 
 ## Changelog
+
+### v0.13.1
+- **Six class quests (level 15).** Each class has its own quest, and it is shown only to that class. Each rewards a quest-only class item between the oak and emberite tiers.
+  - **The Warden's Shield** (warrior, Warden Ilsa): find her father's shattered shield and have Torvald mend it with 3 iron bars. Then hang it in the Watch Hall (Defence XP) or carry it (gold). Reward: the Warden's aegis.
+  - **The Unfinished Ward** (mage, Elder Maren): wake three rune stones around the sanctuary in the order of Maren's verse. Reward: the Runewright staff.
+  - **The White Stag** (ranger, Old Wren): follow the stag's trail into Wolf Run, find the stag, then spare it (Hunting XP) or take the shot (gold). Reward: the White stag bow.
+  - **The Ember Vigil** (priest, Brother Aldous): gather sunleaf, keep the vigil at the Ember Shrine, and bless three old graves. Reward: the Vigil mace.
+  - **A Quiet Word** (assassin, Pell): find out who is stealing Pell's goods. Then tell Pell (gold) or warn the thief (Assassination XP). Reward: the Quiet dagger.
+  - **What the Dead Remember** (necromancer, Sela): bring bones to a nameless barrow. Then let the spirit rest (Faith XP) or bind it (Summoning XP). Reward: the Barrow staff.
+- **Three profession quests, with lasting bonuses:**
+  - **Torvald's Masterwork** (Smithing 15): forge an iron sword for Torvald to judge. Reward: Torvald's mark, +10% Smithing experience for good.
+  - **The Lake's Old King** (Fishing 15): catch the old pike in the deep pool. Sell it to Pell for 900 gold, or let it go to earn the Lake's favour, +10% Fishing experience for good.
+  - **Fever in the Mill** (Alchemy 15): brew three healing draughts for the miller's sick children. Reward: Sela's notes, +10% Alchemy experience for good.
+- 28 quests in all. Characters remember your choices in their greetings.
+- **Fix:** a quest you are not ready for no longer hides what a character offers. Pell's market now stays one click away, with "Do you need help with anything?" for the quest. Quests for another class never put a mark over a character.
+- **New things in the world:** rune stones by the sanctuary, Varn's shield by the ward stones, a barrow in the First Meadow, and the white stag. The stag appears only while you are tracking it.
 
 ### v0.13.0
 - **Quest journal:**

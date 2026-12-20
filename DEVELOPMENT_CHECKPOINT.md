@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.13.0` (from v0.12.8). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.13.1` (from v0.13.0). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -13,10 +13,21 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
-| 7. Quests and story (v0.13.0) | Part 1 built on dev-0.13.0 (not released) | 35% | 1125/1125 (55 suites and 2 unit tests, including 29 new checks) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
+| 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 (v0.13.1) built, not released | 70% | 1144/1144 (56 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 7 — part 2 (v0.13.1)
+
+- Patch script: `p72_client.py` (client only).
+- Class quests q20–q25 use `req.c`, and `qVis` hides them from other classes. Each rewards a class item: wardens_aegis, runewright_staff, stag_bow, vigil_mace, quiet_dagger, barrow_staff.
+- Profession quests q26–q28 unlock flags forgemark, lakeking and selawit. `PROFB` maps a skill to its flag, and `addXP` adds +10% when that flag is held.
+- `seq` steps can carry their own wording: `again`, `fail0`, `fail`.
+- New QOBJ: warden_shield, rune_*, track_*, white_stag, vigil, dead_drop, smuggler_cache, barrow, old_king. New GREETQ lines for q20, q22, q24, q25 and q27.
+- World: rune stones, shield, barrow mound, and the white stag (shown only while `qobjNeeded('white_stag')`).
+- `talkTo` and `npcMark` skip quests that `qVis` hides. A quest that is not ready yet now shows as a greeting option when the NPC offers services (Pell's market, Ilsa's heroic switch, Kaela's bounty), so it can no longer hide them.
+- Tests: `test_p47_class_prof.py` (19 checks).
 
 ## Phase 7 — part 1 (v0.13.0)
 
