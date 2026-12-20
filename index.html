@@ -286,6 +286,7 @@ body.cine #lbt,body.cine #lbb{height:14vh}
 .qmeta{display:flex;gap:6px;flex-wrap:wrap}.qmeta span{border:1px solid rgba(227,194,122,.4);border-radius:12px;padding:2px 10px;font-size:12px;color:#e3c27a}
 .pc .rok{color:#7fd36a;margin:3px 0}.pc .rno{color:#ff6b5b;margin:3px 0}.pc .rw{margin:3px 0}
 .qjr .qd{color:#8a8070;text-decoration:line-through;margin:4px 0}.qjr .qc{color:#ffd166;font-weight:700;margin:4px 0}.qfin{color:#ff6b5b;font:400 18px Marcellus,serif;margin-top:8px}
+.qrec{background:var(--plate2);border:1px solid var(--edge);border-radius:8px;padding:6px 8px;margin:6px 0}.qrec small{display:block;color:#bba}.qcat .tb{font-size:12px;padding:3px 7px}
 .qdone{text-align:center}.qdone .qdt{font:400 26px Marcellus,serif;color:#e3c27a;margin:4px 0 6px}.qdone .rw{text-align:left;max-width:320px;margin:3px auto}
 </style>
 <style>#hov{position:fixed;left:0;top:0;z-index:4;pointer-events:none;background:var(--plate2);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap}#hov b{font-size:14px}#hov small{display:block;color:var(--mute)}#hov[hidden]{display:none}</style>
@@ -591,6 +592,15 @@ Object.assign(QOBJ,{
  frozen_cart:{n:'Frozen supply cart',x:-958,z:-92,txt:'A cart from Ashford, half buried in snow. The driver is gone. Under the seat, wrapped in oilcloth, is a ledger.'},
  frost_shrine:{n:'Frostfell shrine',x:-948,z:-138,txt:'An ancient shrine, older than Ashford’s, sheathed in blue ice. Carved on it: a giant asleep beneath a burning crown.'},
  void_seal:{n:'Violet barrier',x:-1006,z:38,txt:'A wall of violet light runs east to west as far as you can see. Through it, the land is black glass and slow fire. The barrier hums, and will not let you pass. Not yet.'}});
+Object.assign(QOBJ,{
+ lamp_forge:{n:'Old lamp (forge)',x:-18,z:-23.5,txt:'Where iron sings. The wick takes the flame at once, and the lamp burns a deep forge-red.'},
+ lamp_loom:{n:'Old lamp (loom)',x:-8.5,z:11,txt:'Where the thread is spun. The second lamp catches, and a thin line of light seems to run back toward the forge.'},
+ lamp_dock:{n:'Old lamp (dock)',x:11,z:50,txt:'The water takes the third. The flame burns blue over the lake, and its reflection does not move with the waves.'},
+ lamp_shrine:{n:'Old lamp (shrine)',x:-3,z:-3,txt:'The heart where all is one. The last lamp flares, and for a heartbeat the four flames lean toward each other.'},
+ led_desk:{n:'Guildhouse desk',x:-7.5,z:13.5,txt:'The ledger’s place on the desk is empty. The floorboards are damp in a line toward the door, and a single silver fish scale is stuck to the wood.'},
+ led_page:{n:'Torn page',x:9.5,z:45,txt:'Caught in the reeds by the Boathouse: a torn ledger page. Every debt owed by the fishing boats is circled, twice, in a shaky hand.'},
+ led_tally:{n:'Torvald’s tally board',x:-23,z:-23.5,txt:'Torvald chalks every piece he forges. Last night’s column is full: twelve horseshoes, two hinges, a helm. He was at the anvil all night.'},
+ bell_crack:{n:'Cracked bell',x:-6,z:-62,txt:'You take the rope in both hands and pull. The cracked bell should clank, but it sings, clear and low, and from Golem Ridge, Sunfield and the meadow, three bells answer it.'}});
 const S_=(t,o,txt)=>Object.assign({t,txt},o);
 Object.assign(QMON,{
  soot_sprite:{base:'slime',n:'Soot Sprite',lvl:3,hp:90,dmg:4,sc:.8,c:0x3a3438,x:31,z:27,drop:['stolen_ember',1]},
@@ -600,6 +610,10 @@ Object.assign(QMON,{
 for(const k of ['soot_sprite','grub','gloomgill','thornback']){const q=QMON[k];MON[k]=Object.assign({},MON[q.base],{n:q.n,lvl:q.lvl,hp:q.hp,dmg:q.dmg,sc:q.sc,elite:1,ag:14,xp:Math.round(q.hp*.6),drop:q.drop||[null,0]},q.c?{c:q.c}:{})}
 Object.assign(ITEMS,{stolen_ember:I('Stolen ember','quest',0,'#ff8a3d'),iron_charts:I('Foreman’s iron charts','quest',0,'#c9c4c2'),old_lantern:I('Wren’s old lantern','quest',0,'#ffd166'),
  ward_salve:I('Ward salve','quest',0,'#7fd36a'),hollow_key:I('Hollow key','quest',0,'#ff6a1a'),hearth_charm:I('Hearthstone charm','neck',120,'#ff9a4a',{hp:30,pow:2,req:1})});
+/* v0.13.0: rewards and items of the Phase 7 quests */
+Object.assign(ITEMS,{lamplighter_ring:I('Lamplighter’s ring','ring',160,'#ffcf6a',{hp:40,pow:3,req:5}),maren_brooch:I('Maren’s brooch','neck',260,'#e3c27a',{hp:60,pow:4,req:8}),
+ wayfarer_ring:I('Wayfarer’s ring','ring',320,'#9ac0e0',{hp:80,pow:5,req:11}),bellringer_pendant:I('Bellringer’s pendant','neck',600,'#d8b45a',{hp:120,pow:7,req:18}),
+ sela_letter:I('Sela’s sealed letter','quest',0,'#e8d8b0')});
 /* RuneScape-style quests: requirements, rewards, a start point and many steps each.
    Dialogue lines: [speaker, text] where speaker is an NPC id, 'you' or '*' (narration); {cs:'id'} plays a cutscene. */
 const QUESTS=[
@@ -718,6 +732,57 @@ const QUESTS=[
    S_('inspect',{obj:'void_seal'},'Investigate the violet light at the edge of the Badlands'),
    S_('talk',{npc:'kaela',d:[['you','A wall of light, older than anything. Behind it, black glass and fire.'],['kaela','Then that is where the fire comes from. And that is where we go, when the wall falls.'],['kaela','Rest, hero. The road north will open. When it does, I want you with me.']]},'Tell Kaela what you saw')],
   rw:{g:2500,xp:{combat:50000}},done:'The story continues beyond the violet barrier in a future update.'}];
+QUESTS.push(
+ {id:'q14',n:'The Lamplighter’s Riddle',cat:'puzzle',lvl:6,diff:'Novice',len:'Short',qp:1,npc:'aldous',start:'Speak to Brother Aldous near the rune sanctuary west of the forge.',req:{q:['q1']},
+  d:[['aldous','Before the shrine was lit, Ashford had four lamps. The first lamplighter left a verse, so they would always be lit in the right order.'],['aldous','Lit wrongly, they are only lamps. Lit rightly... I would like to see it once, before I am too old to climb the sanctuary steps.'],['you','How does the verse go?'],['aldous','“Where iron sings, the first flame wakes. Then where the thread is spun. The water takes the third, and last, the heart where all is one.”']],
+  ask:'Will you light the four old lamps in the order of the verse?',no:'The lamps have waited a hundred years. They can wait a little longer.',locked:'Help Elder Maren with the hearths first. Then come and talk riddles with me.',remind:'Iron, thread, water, heart. Did you light them in that order?',
+  steps:[S_('seq',{objs:['lamp_forge','lamp_loom','lamp_dock','lamp_shrine'],hint:'“Where iron sings, the first flame wakes. Then where the thread is spun. The water takes the third, and last, the heart where all is one.”'},'Light the four old lamps in the order of the verse'),
+   S_('talk',{npc:'aldous',d:[['aldous','I saw it from the sanctuary steps. All four, and then a line of light between them, like a thread pulled tight.'],['aldous','The old lamplighter wore this ring. It warms in the dark. I think it would rather be on a hand that lights things.']]},'Tell Brother Aldous the lamps are lit')],
+  rw:{g:250,xp:{enchanting:600,combat:500},it:[['lamplighter_ring',1]]},done:'For one night, Ashford is lit the old way.'},
+ {id:'q15',n:'The Missing Ledger',cat:'investigation',lvl:9,diff:'Novice',len:'Medium',qp:1,npc:'maren',start:'Speak to Elder Maren in the Ashford village square.',req:{q:['q1']},
+  d:[['maren','The village ledger is gone. Every debt, every loan of seed and coin since the rebuilding. It was on the Guildhouse desk last night.'],['maren','I will not have the watch turn Ashford upside down. People talk, and debts are a shameful thing to have shouted in the street.'],['maren','Start at the desk. Follow what you find, and tell me who took it. Only me.']],
+  ask:'Will you find the ledger, quietly?',no:'Then I will keep pretending I have not noticed it is gone.',locked:'You are new here. Help me with the hearths first.',remind:'Any sign of the ledger? Remember, quietly.',
+  steps:[S_('inspect',{obj:'led_desk'},'Search the desk outside the Guildhouse'),S_('inspect',{obj:'led_page'},'Follow the damp trail to the Boathouse'),S_('inspect',{obj:'led_tally'},'Check where Torvald was last night'),
+   S_('deduce',{npc:'maren',q:'So. Who took the ledger?',opts:[
+    ['Torvald the Smith','torvald',[['maren','Torvald? His tally board says he forged all night. Half the village heard the hammer.'],['maren','I will have to tell him you named him. He will not thank either of us.'],['*','By evening the ledger turns up on the Guildhouse step. Nobody saw who left it.']]],
+    ['Sela the herbalist','sela',[['maren','Sela? She was out in the marsh until dawn, and nothing you found points to her.'],['maren','I hope she never hears of this. She has been called worse, and it was never true either.'],['*','By evening the ledger turns up on the Guildhouse step. Nobody saw who left it.']]],
+    ['Old Wren the fisherman','wren',[['maren','Wren... the fish scale, the damp trail, the circled debts. He lost two boats in the spring storms.'],['maren','He was ashamed, not greedy. He wanted to see how much he owed without having to ask.'],['*','An hour later Maren comes back with the ledger under her arm. Wren’s debt has been quietly crossed out.'],['maren','You did this kindly. Wear this. It was my mother’s, and she would have liked you.']]]]},'Tell Elder Maren who took the ledger')],
+  rw:{g:400,xp:{combat:1500},it:[['maren_brooch',1]],alt:{torvald:{g:120,xp:{combat:800},it:[]},sela:{g:120,xp:{combat:800},it:[]}}},rwNote:'Name the right person for the full reward.',done:'The ledger is back, and only you, Maren and the thief know where it went.'},
+ {id:'q16',n:'Old Roads',cat:'exploration',lvl:11,diff:'Intermediate',len:'Medium',qp:1,npc:'aldous',start:'Speak to Brother Aldous near the rune sanctuary.',req:{q:['q14']},
+  d:[['aldous','Before the ruin, four roads met in Ashford. The waystones are still out there, if the grass has not eaten them.'],['aldous','I am writing a chronicle of the valley. I need younger knees to find the stones, and younger eyes to read what is carved on them.']],
+  ask:'Will you find the four old waystones and map the old roads?',no:'They have been lost a long time. A little longer will not hurt them.',locked:'Light the old lamps first. A riddle is a good way to learn how I think.',remind:'How many waystones have you found?',
+  steps:[S_('visit',{r:4.5,pts:[{x:-110,z:-60,n:'Wolf Run waystone',txt:'“West to the pines, three days.” Someone has scratched a wolf’s head over the words.'},{x:-128,z:40,n:'Tuskfield waystone',txt:'“The boar fields. Mind the hedges.” The stone is chipped by tusks.'},{x:-95,z:105,n:'Silkfen waystone',txt:'“South-west, the marsh road. Walk in daylight.” Moss has grown into every letter.'},{x:100,z:60,n:'Redcap waystone',txt:'“East to the coast and the salt towns.” Below it, newer: “Road closed. Bandits.”'}]},'Find the four old waystones around the valley'),
+   S_('deduce',{npc:'aldous',q:'You have drawn the old roads. Will you give the map to my chronicle?',opts:[
+    ['Give Aldous the map for his chronicle','chron',[['aldous','Thank you. The chronicle will say who walked them, so the next traveller knows.'],['aldous','Let me show you how the stone-cutters wrote their runes. It is the oldest enchanting there is.']]],
+    ['Keep the map for yourself','keep',[['aldous','Hm. Maps are made to be used, I suppose, not shelved.'],['aldous','Take this as well, then. A wayfarer’s ring. If you are going to walk the old roads, walk them well.']]]]},'Bring your map of the old roads to Brother Aldous')],
+  rw:{g:450,xp:{combat:2500},alt:{chron:{xp:{combat:2500,enchanting:1800}},keep:{it:[['wayfarer_ring',1]]}}},rwNote:'Your choice at the end decides the rest: Enchanting XP or a Wayfarer’s ring.',done:'The old roads are on a map again.'},
+ {id:'q17',n:'Down the Goblin Hole',cat:'dungeon',grp:1,lvl:12,diff:'Intermediate',len:'Medium',qp:2,npc:'ilsa',start:'Speak to Warden Ilsa at the Watch Hall.',req:{q:['q2'],cls:9},
+  d:[['ilsa','The goblins are carrying iron out of the Hollows faster than any miner could. They are digging under it.'],['ilsa','There is a king down there now, they say. Gutrot. He is the one giving the orders.'],['ilsa','I cannot spare the watch. Gather a few friends if you can. Three of you would make it a fair fight.']],
+  ask:'Will you go down into the Goblin Underground and deal with Gutrot?',no:'Then keep your pack light when you pass the Hollows.',locked:'You are not ready for the goblin tunnels yet.',remind:'Is Gutrot still giving orders?',
+  steps:[S_('goto',{dungeon:1,place:'Goblin Underground'},'Enter the Goblin Underground (the gate in the Goblin Hollows, or the dungeon finder)'),S_('kill',{mon:'gutrot'},'Defeat Gutrot, the Goblin King'),
+   S_('talk',{npc:'ilsa',d:[['ilsa','Gutrot is dead? Then the digging will stop, at least for a season.'],['ilsa','You did what my whole watch could not. Ashford owes you.']]},'Report to Warden Ilsa')],
+  rw:{g:600,xp:{combat:4000},grp:{g:400,xp:1500}},rwNote:'Group bonus: +400 gold and +1,500 combat XP if you finish it in a party of 3 or more.',done:'The goblin tunnels are quiet for now.'},
+ {id:'q18',n:'A Letter Unsent',cat:'side',lvl:7,diff:'Novice',len:'Short',qp:1,npc:'sela',start:'Speak to Sela at her hut in the south-west marsh.',req:{q:['q1']},give:[['sela_letter',1]],
+  d:[['sela','You go down to the lake sometimes? Then you pass Old Wren.'],['sela','Twenty years ago I said something to him I should not have. I wrote this the next morning and never sent it.'],['sela','Take it to him. Do not read it. Or... do what you think is right. I am tired of deciding.']],
+  ask:'Will you carry Sela’s letter to Old Wren?',no:'Then it stays in the drawer another twenty years.',locked:'I do not know you well enough yet.',remind:'Did he read it? What did he say?',
+  steps:[S_('deduce',{npc:'wren',need:'sela_letter',wait:'Sela gave you something for me? You do not seem to have it.',pre:[['*','The wax seal is soft and old. It would open with a fingernail.']],q:'Old Wren is waiting.',opts:[
+    ['Hand Wren the letter with the seal unbroken','sealed',[['wren','From Sela? After all these years.'],['*','Wren reads it twice, then folds it very small and puts it inside his coat.'],['wren','Tell her I was wrong too. She will know what I mean.']]],
+    ['Break the seal and read it first','read',[['*','“Wren. You were right about the boat, and I was too proud to say so. I am sorry. S.”'],['wren','The seal is broken. You read it.'],['wren','...Well. At least someone else knows she said sorry. Tell her I was wrong too.']]]]},'Deliver Sela’s letter to Old Wren by the lake'),
+   S_('talk',{npc:'sela',dq:{sealed:[['sela','He said that? “Wrong too”?'],['sela','Twenty years. You could have read it, you know. Thank you for not.'],['sela','Here. And come by for salves when you need them. I will not charge you full price.']],read:[['sela','He said that? Good.'],['sela','You read it, did you not? I can see it on your face.'],['sela','It does not matter now. But next time someone trusts you with a seal, keep it.']]},d:[['sela','Well?']]},'Tell Sela what Wren said')],
+  rw:{g:250,xp:{alchemy:900,cooking:600},alt:{read:{g:150,xp:{alchemy:500}}}},rwNote:'How you deliver the letter changes the reward.',done:'Twenty years late, the letter arrived.'},
+ {id:'q19',n:'The Seventh Bell',cat:'hidden',hid:1,lvl:20,diff:'Experienced',len:'Medium',qp:2,npc:null,start:'Found by ringing the cracked bell on the North Road.',req:{cls:18},
+  d:[],ask:'',no:'',remind:'',
+  steps:[S_('visit',{r:4.5,pts:[{x:110,z:-110,n:'Bell post on Golem Ridge',txt:'An empty bell post, the beam scored where a bell once hung. Carved underneath: “Second hour”.'},{x:84,z:-40,n:'Bell post in Sunfield',txt:'The bell is still here, green with age. When you touch it, the cracked bell on the North Road hums in reply.'},{x:-60,z:110,n:'Bell post in the First Meadow',txt:'Only the post is left. Someone has tied a ribbon to it, fresh, as if they still come here to listen.'}]},'Find the three old bell posts around the valley'),
+   S_('inspect',{obj:'bell_crack'},'Return to the cracked bell on the North Road and ring it')],
+  rw:{g:900,xp:{combat:9000},it:[['bellringer_pendant',1]]},done:'Seven bells, and for a moment the whole valley hums.'});
+{const L={q1:3,q2:6,q3:12,q4:12,q5:15,q6:22,q7:28,q8:30,q9:35,q10:40,q11:48,q12:55,q13:58};QUESTS.forEach(q=>{q.lvl=q.lvl||L[q.id]||1;q.cat=q.cat||'main'})}
+const QCAT={main:'Main story',side:'Side',profession:'Profession',exploration:'Exploration',dungeon:'Dungeon',puzzle:'Puzzle',investigation:'Investigation',class:'Class',group:'Group',hidden:'Hidden'};
+// what you chose in a quest that remembers your choice, and how the people involved greet you afterwards
+const qcOf=id=>S&&S.qc?S.qc[id]:undefined;
+const GREETQ=[['torvald','q15','torvald','You told Maren I took her ledger. I have not forgotten it.'],['sela','q15','sela','I hear you think me a thief. Buy your salves elsewhere... or do not. I need the coin.'],['wren','q15','wren','You saw through me, and you were kind about it. The lake remembers kindness.'],
+ ['wren','q18','sealed','Sela’s letter is still in my coat. Thank you for not opening it.'],['wren','q18','read','You read Sela’s letter before I did. I suppose someone had to.'],['sela','q18','sealed','Twenty years, and one honest courier. Come by any time.'],['sela','q18','read','Some letters are for one pair of eyes. Remember that.'],
+ ['aldous','q16','chron','Your roads are in the chronicle now. Pilgrims have started walking them.'],['aldous','q16','keep','Still walking the old roads? Good. Maps are for using.']];
+function qcGreet(id){if(!S)return null;let t=null;for(const[n,q,k,line]of GREETQ)if(n===id&&qDoneId(q)&&qcOf(q)===k)t=line;return t}
 const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it again.',torvald:'Iron remembers every blow. So do I.',ilsa:'Eyes on the north gate. Always.',pell:'Coin for goods, goods for coin, and a smile for free.',aldous:'The trees remember what the village forgets.',wren:'The lake gives, if you are patient.',sela:'Every poison is a medicine in the right hands.'};
 
 
@@ -926,7 +991,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.12.8';
+const SAVE_V=14,GAME_V='0.13.0';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1270,7 +1335,7 @@ const COLL=[['cinder','Cinder trophies',['gravel_heart','widow_fang','ashen_crow
  ['rime','Rimeheart relics',['rime_blade','rime_staff','rime_bow','rime_mace','rime_fang','rimeheart_band']],['jewels','Jeweller’s case',['ruby_ring','emberheart_ring','frost_amulet','molten_ring']]];
 const colDone=k=>{const c=COLL.find(x=>x[0]===k);return c[2].every(i=>(S.col||{})[i]||haveAll(i))};
 const bk=k=>(S.bk||{})[k]||0,PRODSK=['mining','woodcutting','herbalism','hunting','fishing','farming','smithing','cooking','alchemy','tailoring','jewelcrafting','enchanting','construction','fletching','engineering'],maxSk=()=>Math.max(...PRODSK.filter(k=>SKILLS[k]).map(skLvl)) /* v0.9.14: combat skills no longer count for Artisan */,qn_=()=>QUESTS.filter(q=>qDoneId(q.id)).length;
-const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of Ashford','Complete 5 quests',()=>qn_()>=5,'the Steadfast'],['qall','Hero of Ashford','Complete every quest',()=>qn_()>=QUESTS.length,'Hero of Ashford'],
+const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of Ashford','Complete 5 quests',()=>qn_()>=5,'the Steadfast'],['qall','Hero of Ashford','Complete the main story',()=>QUESTS.filter(q=>q.cat==='main').every(q=>qDoneId(q.id)),'Hero of Ashford'],['qevery','Keeper of Tales','Complete every quest, hidden ones included',()=>qn_()>=QUESTS.length,'Keeper of Tales'],
  ['gravel','Rockbreaker','Defeat Gravelmaw',()=>bk('gravelmaw')>0],['widow','Webcutter','Defeat the Mother Widow',()=>bk('widow')>0],['warden','Crownbreaker','Defeat the Ashen Warden',()=>bk('warden')>0,'Crownbreaker'],
  ['heroic','Cinderbane','Defeat the Ashen Warden on heroic',()=>bk('h_warden')>0,'Cinderbane'],['giant','Giantslayer','Defeat Hrimnir the Frost Giant',()=>bk('hrimnir')>0,'Giantslayer'],['giant5','Old Enemies','Defeat Hrimnir 5 times',()=>bk('hrimnir')>=5],
  ['rime','Into the Cold','Defeat the Rimeheart Weaver',()=>bk('rimeheart')>0,'of the Rime'],['c30','Seasoned','Reach class level 30',()=>bestCls()>=30],['c60','Veteran','Reach class level 60',()=>bestCls()>=60,'the Veteran'],
@@ -1961,6 +2026,19 @@ for(const id in QOBJ){const o=QOBJ[id];o.id=id;
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,3,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.5;g.add(d,b,hit);g.visible=false;scene.add(g);
  anim.push(t=>{if(g.visible){d.rotation.y=t*2;d.position.y=3+Math.sin(t*3)*.2}});
  const e={kind:'int',id:'q_'+id,name:o.n,x:o.x,z:o.z,r:3.2,act:()=>inspectObj(o),label:'Investigate: '+o.n,g,cond:()=>qobjNeeded(id)};inter.push(e);pickable(g,e);qmarks.push({id,g})}
+/* v0.13.0: lamps, waystones and bells for the Phase 7 quests */
+const QLAMPS=[];
+{for(const k of ['lamp_forge','lamp_loom','lamp_dock','lamp_shrine']){const o=QOBJ[k],y=gy(o.x,o.z),g=new THREE.Group();g.position.set(o.x+.9,y,o.z);
+  g.add(part(GCy,0x2a2420,.12,2.6,.12,0,1.3,0),part(GB,0x3a3028,.5,.5,.5,0,2.75,0));const fl=part(GS,k==='lamp_dock'?0x7ab8ff:0xffb03a,.24,.3,.24,0,2.75,0,{emissive:k==='lamp_dock'?0x3a7aff:0xff7a10,emissiveIntensity:1.6});fl.castShadow=false;fl.visible=false;g.add(fl);scene.add(g);QLAMPS.push([k,fl])}
+ for(const p of QUESTS.find(q=>q.id==='q16').steps[0].pts){const y=gy(p.x,p.z),w=part(GB,0x8a847a,.7,1.5,.35,p.x+1.4,y+.7,p.z);w.rotation.y=.4;w.rotation.z=.08;scene.add(w,part(GB,0x5a5a4a,.9,.12,.5,p.x+1.4,y+.02,p.z))}
+ for(const p of QUESTS.find(q=>q.id==='q19').steps[0].pts){const y=gy(p.x,p.z),g=new THREE.Group();g.position.set(p.x+1.4,y,p.z);g.add(part(GB,0x4a3a2a,.25,3,.25,-.8,1.5,0),part(GB,0x4a3a2a,.25,3,.25,.8,1.5,0),part(GB,0x4a3a2a,2,.2,.25,0,3,0));
+  if(p.n.includes('Sunfield'))g.add(part(GC,0x5a8a6a,.55,.8,.55,0,2.45,0,{metalness:.5}));scene.add(g)}
+ const b=QOBJ.bell_crack,y=gy(b.x,b.z),g=new THREE.Group();g.position.set(b.x,y,b.z);g.add(part(GB,0x4a3a2a,.3,3.4,.3,-1,1.7,0),part(GB,0x4a3a2a,.3,3.4,.3,1,1.7,0),part(GB,0x4a3a2a,2.4,.25,.3,0,3.4,0),part(GC,0x8a7a4a,.7,1,.7,0,2.75,0,{metalness:.5}),part(GB,0x1a1410,.05,.6,.72,.2,2.6,.01));
+ scene.add(g);const e={kind:'int',id:'bell_hid',name:'Cracked bell',x:b.x,z:b.z,r:3.2,act:bellAct,label:'Ring: Cracked bell',g,cond:()=>!!S&&!S.q.q19};inter.push(e);pickable(g,e)}
+anim.push(()=>{if(!S)return;const s=S.q.q14,done=qDoneId('q14');for(const[k,fl]of QLAMPS)fl.visible=done||!!(s&&s.lit&&s.lit.includes(k))});
+function bellAct(){const q=qById.q19;if(!S||S.q.q19)return;if(!reqsMet(q)){dialog([['*','You pull the rope. The cracked bell gives a dull clank, and somewhere far off, something almost answers.'],['*','You feel you would understand it better with more experience (class level 18).']]);return}
+ dialog([['*','You pull the rope. The cracked bell should clank, but a low note comes out of it, and three fainter notes answer from far across the valley.'],['*','Carved into the beam: “Seven bells for the seven hours. When the bells are found, ring the seventh.”'],{who:'*',t:'Follow the answering bells?',opt:[['Find the other bells.',()=>acceptQuest('q19')],['Leave it be.',[['*','The bell is silent again.']]]]}])}
+ACH.push(['bell','Bellringer','Ring the seventh bell',()=>qDoneId('q19'),'the Bellringer'],['lore','Loremaster','Finish a puzzle, an investigation and an exploration quest',()=>['q14','q15','q16'].every(qDoneId)]);
 const thorns=new THREE.Group();scene.add(thorns);
 for(let v=-146;v<=-100;v+=1.8){[[-100,v],[v,-100]].forEach(([x,z])=>{const c=part(GC,(v|0)%2?0x2a3a1a:0x3a2a1a,.6,2.6+Math.abs(Math.sin(v))*1.2,.6,x,H(x,z)+1.2,z);c.rotation.z=Math.sin(v*3)*.3;thorns.add(c)})}
 function updateFlagsWorld(){thorns.visible=!flag('grove');storyWorld()}
@@ -2732,27 +2810,29 @@ const qById=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
 function flag(f){return!!(S&&S.flags&&S.flags[f])}
 const qDoneId=id=>!!(S&&S.q[id]&&S.q[id].st==='done');
 const bestCls=()=>Math.max(...Object.keys(CLASSES).map(c=>lvlOf(S.cx[c]||0)));
-function reqList(q){const r=q.req||{},o=[];(r.q||[]).forEach(id=>o.push([`Completion of ${qById[id].n}`,qDoneId(id),{q:id}]));if(r.cls)o.push([`Class level ${r.cls} (any class)`,!!S&&bestCls()>=r.cls,{cur:S?bestCls():0,need:r.cls}]);for(const k in r.sk||{})o.push([`Level ${r.sk[k]} ${SKILLS[k]}`,!!S&&skLvl(k)>=r.sk[k],{sk:k,cur:S?skLvl(k):0,need:r.sk[k]}]);return o}
+function reqList(q){const r=q.req||{},o=[];(r.q||[]).forEach(id=>o.push([`Completion of ${qById[id].n}`,qDoneId(id),{q:id}]));if(r.cls)o.push([`Class level ${r.cls} (any class)`,!!S&&bestCls()>=r.cls,{cur:S?bestCls():0,need:r.cls}]);for(const k in r.sk||{})o.push([`Level ${r.sk[k]} ${SKILLS[k]}`,!!S&&skLvl(k)>=r.sk[k],{sk:k,cur:S?skLvl(k):0,need:r.sk[k]}]);if(r.c)o.push([`Playing as a ${CLASSES[r.c].n}`,!!S&&S.cls===r.c,{cur:S?CLASSES[S.cls].n:'',need:CLASSES[r.c].n}]);return o}
 const reqsMet=q=>reqList(q).every(r=>r[1]);
 const qPoints=()=>QUESTS.filter(q=>qDoneId(q.id)).reduce((a,q)=>a+q.qp,0),qTotal=()=>QUESTS.reduce((a,q)=>a+q.qp,0);
-function rewardList(q){const r=q.rw,p=[`${q.qp} Quest point${q.qp>1?'s':''}`];for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat (class)':SKILLS[k]} XP`);if(r.g)p.push(`${r.g} gold`);(r.it||[]).forEach(([i,n])=>p.push((n>1?n+' × ':'')+qn(i)));if(r.cls)p.push(S&&r.cls[S.cls]?qn(r.cls[S.cls])+' <span class="m">(for your class)</span>':'A weapon for your class');(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p}
+const grpOK=()=>!!(PARTY&&PARTY.m&&PARTY.m.length>=3);
+function qRw(q,live){const b=q.rw,k=qcOf(q.id),a=b.alt&&k&&b.alt[k];let r=a?Object.assign({},b,a):b;if(b.grp&&live&&grpOK()){r=Object.assign({},r,{g:(r.g||0)+(b.grp.g||0),xp:Object.assign({},r.xp,{combat:((r.xp||{}).combat||0)+(b.grp.xp||0)}),grpOn:1})}return r}
+function rewardList(q){const dn=qDoneId(q.id),r=dn?qRw(q):q.rw,p=[`${q.qp} Quest point${q.qp>1?'s':''}`];for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat (class)':SKILLS[k]} XP`);if(r.g)p.push(`${r.g} gold`);(r.it||[]).forEach(([i,n])=>p.push((n>1?n+' × ':'')+qn(i)));if(r.cls)p.push(S&&r.cls[S.cls]?qn(r.cls[S.cls])+' <span class="m">(for your class)</span>':'A weapon for your class');(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));if(q.rwNote&&!dn)p.push(`<span class="m">${esc(q.rwNote)}</span>`);return p}
 function qStep(q){const s=S&&S.q[q.id];return s&&s.st==='active'?q.steps[s.step]:null}
 function activeSteps(){const o=[];if(!S)return o;for(const q of QUESTS){const st=qStep(q);if(st)o.push([q,st])}return o}
 const qmonNeeded=id=>activeSteps().some(([q,st])=>st.t==='kill'&&st.mon===id);
-const qobjNeeded=id=>activeSteps().some(([q,st])=>st.t==='inspect'&&st.obj===id);
+const qobjNeeded=id=>activeSteps().some(([q,st])=>st.t==='inspect'&&st.obj===id||st.t==='seq'&&st.objs.includes(id));
 function npcMark(id){if(!S||!id)return'';let silver=false;
- for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring')&&st.npc===id){if(st.t==='talk'||haveAll(st.item)>=(st.n||1))return'g?';silver=true}
+ for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring'||st.t==='deduce')&&st.npc===id){if(st.t==='talk'||st.t==='deduce'&&(!st.need||have(st.need))||st.t==='bring'&&haveAll(st.item)>=(st.n||1))return'g?';silver=true}
  for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='choose')return'g?';
  for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&reqsMet(q))return'g!';
  if(silver)return's?';for(const q of QUESTS)if(q.npc===id&&!S.q[q.id])return's!';for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='active')return's?';return''}
-function stepText(q,st){const s=S.q[q.id],n=st.n||1;let t=st.txt;if(st.t==='get')t+=` (${Math.min(Math.max(s.p,have(st.item)),n)}/${n})`;else if(st.t==='bring')t+=` (${Math.min(haveAll(st.item),n)}/${n})`;else if(n>1)t+=` (${Math.min(s.p,n)}/${n})`;return t}
+function stepText(q,st){const s=S.q[q.id],n=st.n||1;let t=st.txt;if(st.t==='get')t+=` (${Math.min(Math.max(s.p,have(st.item)),n)}/${n})`;else if(st.t==='bring')t+=` (${Math.min(haveAll(st.item),n)}/${n})`;else if(st.t==='seq')t+=` (${(s.lit||[]).length}/${st.objs.length})`;else if(st.t==='visit')t+=` (${(s.v||[]).length}/${st.pts.length})`;else if(n>1)t+=` (${Math.min(s.p,n)}/${n})`;return t}
 function rewardText(q){const r=q.rw,p=[];if(r.g)p.push(`${r.g} gold`);for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat':SKILLS[k]} xp`);(r.it||[]).forEach(([i])=>p.push(qn(i)));
  if(r.choice)p.push(`your choice of ${r.choice.length} unique ${r.choice.every(i=>ITEMS[i].t==='weapon')?'weapons':'items'}`);(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));return p.join(' · ')}
-function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.q[id]={st:'active',step:0,p:0};S.trk=id;sfx('quest');toast(`Quest started: ${q.n}`);msg(`Quest started: ${q.n}`,'#ffd166');msg(q.steps[0].txt);checkGoto();setTimeout(qCarry,0);tracker();save();refreshPanel()}
+function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.q[id]={st:'active',step:0,p:0};(q.give||[]).forEach(([i,n])=>addItem(i,n,true));S.trk=id;sfx('quest');toast(`Quest started: ${q.n}`);msg(`Quest started: ${q.n}`,'#ffd166');msg(q.steps[0].txt);checkGoto();setTimeout(qCarry,0);tracker();save();refreshPanel()}
 function advance(q){const s=S.q[q.id],st=q.steps[s.step];(st.give||[]).forEach(([i,n])=>addItem(i,n,true));(st.unlock||[]).forEach(f=>{if(!S.flags[f]){S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')}});if(st.unlock)updateFlagsWorld();if(st.cs)setTimeout(()=>playCS(st.cs),50);s.step++;s.p=0;
  if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
  else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto();setTimeout(qCarry,0)}tracker();save();refreshPanel()}
-function claim(id,pick){const q=qById[id],s=S.q[id],rw=q.rw;if(!s||s.st==='done')return;if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
+function claim(id,pick){const q=qById[id],s=S.q[id],rw=qRw(q,1);if(!s||s.st==='done')return;if(rw.grpOn)msg(`Group bonus: +${q.rw.grp.g} gold and +${q.rw.grp.xp.toLocaleString()} combat XP for finishing with a party of 3 or more.`,'#9fe0a0');if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
  for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n,true));if(rw.cls&&rw.cls[S.cls])addItem(rw.cls[S.cls],1,true);if(pick)addItem(pick,1,true);
  (rw.unlock||[]).forEach(f=>{if(!S.flags[f])msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a');S.flags[f]=1});updateFlagsWorld();
  toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n} (+${q.qp} quest point${q.qp>1?'s':''})`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');setTimeout(()=>{if(!CS&&!DLG)openPanel('qdone',q.id)},CS?100:300);
@@ -2762,9 +2842,17 @@ function qCarry(){if(!S)return;for(const[q,st]of activeSteps())if(st.t==='get'&&
 // v0.9.14: a "go into the dungeon" objective needs THAT dungeon (its name is the step's place), not any dungeon
 QUESTS.forEach(q=>q.steps.forEach(st=>{if(st.t==='goto'&&st.dungeon&&!st.dun)st.dun=st.place}));
 const dnorm=n=>String(n||'').replace(/^The /,''),inDun=(name,x,z)=>inDungeon(x)&&dnorm(dunAt(x).n)===dnorm(name)&&Math.abs(z)<200;
-function checkGoto(){if(!S||state!=='play')return;for(const[q,st]of activeSteps())if(st.t==='goto'&&(st.dungeon?inDun(st.dun,P.x,P.z):!inDungeon(P.x)&&Math.hypot(P.x-st.x,P.z-st.z)<st.r))advance(q)}
+function checkVisit(){for(const[q,st]of activeSteps()){if(st.t!=='visit'||inDungeon(P.x)||P.x<-400)continue;const s=S.q[q.id];s.v=s.v||[];
+  for(let i=0;i<st.pts.length;i++){const p=st.pts[i];if(s.v.includes(i)||Math.hypot(P.x-p.x,P.z-p.z)>(st.r||4))continue;s.v.push(i);sfx('quest');toast(`${p.n} (${s.v.length}/${st.pts.length})`);msg(`${p.n}: ${p.txt}`,'#ffe2b0');
+   if(s.v.length>=st.pts.length){s.v=null;advance(q);return}tracker();save()}}}
+function checkGoto(){if(!S||state!=='play')return;checkVisit();for(const[q,st]of activeSteps())if(st.t==='goto'&&(st.dungeon?inDun(st.dun,P.x,P.z):!inDungeon(P.x)&&Math.hypot(P.x-st.x,P.z-st.z)<st.r))advance(q)}
 function npcStep(qid){const q=qById[qid],st=qStep(q);if(!st)return;if(st.t==='bring'&&txHold(st.item,st.n||1))return;if(st.t==='bring'){const n=st.n||1;if(have(st.item)<n){msg(`You need ${n} ${ITEMS[st.item].n}.`,'#ff9a8a');return}invAdd(st.item,-n)}advance(q)}
-function inspectObj(o){const hit=activeSteps().find(([q,st])=>st.t==='inspect'&&st.obj===o.id);if(!hit)return;const[q,st]=hit;
+function qSeq(q,st,o){const s=S.q[q.id];s.lit=s.lit||[];if(s.lit.includes(o.id)){msg('That lamp is already lit.','#9a9');return}
+ if(st.objs[s.lit.length]!==o.id){const had=s.lit.length;s.lit=[];s.p=0;sfx('hurt');dialog([['*',had?'The flame gutters, and every lamp you lit goes dark. That was not the order of the verse.':'The wick will not take. This is not where the verse begins.'],['*',st.hint]]);tracker();save();return}
+ s.lit.push(o.id);s.p=s.lit.length;sfx('quest');tracker();save();dialog([['*',o.txt]],()=>{if(qStep(q)!==st)return;if(s.lit.length>=st.objs.length){s.lit=null;advance(q)}})}
+function qDecide(q,st,k){if(qStep(q)!==st)return;if(st.need){if(!have(st.need))return;takeItem(st.need,1)}S.qc=S.qc||{};S.qc[q.id]=k;advance(q)}
+function inspectObj(o){const sq=activeSteps().find(([q,st])=>st.t==='seq'&&st.objs.includes(o.id));if(sq){qSeq(sq[0],sq[1],o);return}
+ const hit=activeSteps().find(([q,st])=>st.t==='inspect'&&st.obj===o.id);if(!hit)return;const[q,st]=hit;
  if(st.need&&!have(st.need)){msg(`You need the ${ITEMS[st.need].n} for this.`,'#ff9a8a');return}dialog([['*',o.txt]],()=>{if(qStep(q)!==st)return;if(st.need)invAdd(st.need,-1);advance(q)})}
 function skillTab(){if(!S)return;let tot=0;
  const tiles=Object.keys(SKILLS).map(k=>{const xp=Math.floor(S.sx[k]),l=lvlOf(xp);tot+=l;
@@ -2791,7 +2879,13 @@ function tracker(){if(!S)return;const {act,q:tq}=trackedQ();
 $('#tracker').onclick=e=>{const d=e.target.closest('[data-q]');if(!d)return;S.trk=d.dataset.q;PIN=null;tracker();MAPQ=1;panelKind==='map'?refreshPanel():openPanel('map')};
 let MAPQ=0;
 /* ===== conversations (WoW-style dialogue box) and cut-scenes ===== */
-let DLG=null,CS=null,PIN=null,QF='all';
+let DLG=null,CS=null,PIN=null,QF='all',QC='all';
+const qVis=q=>!q.hid||!!(S&&S.q[q.id]);
+// difficulty against your current class level: grey trivial, green easy, gold fair, orange hard, red very hard
+function qDiff(q){const d=(q.lvl||1)-(S?clsLvl():1);return d<=-8?['Trivial','#9a9a9a']:d<=-3?['Easy','#7fd36a']:d<=2?['Fair','#ffd166']:d<=5?['Hard','#ff9a4a']:['Very hard','#ff6b5b']}
+function qDiffTag(q){const[l,c]=qDiff(q);return `<span style="color:${c}">Level ${q.lvl} · ${l}</span>`}
+// the quest to do next: the main story first if you can start it, else the startable quest nearest your level
+function qRec(){if(!S)return null;const av=QUESTS.filter(q=>!q.hid&&!S.q[q.id]&&q.npc&&reqsMet(q));if(!av.length)return null;const L=clsLvl(),m=av.filter(q=>q.cat==='main'&&q.lvl<=L+3);if(m.length)return m.sort((a,b)=>a.lvl-b.lvl)[0];return av.sort((a,b)=>Math.abs(a.lvl-L)-Math.abs(b.lvl-L)||a.lvl-b.lvl)[0]}
 if(matchMedia('(pointer:coarse)').matches)$('#dhint').textContent='Tap to continue ▸';
 const dlgEl=$('#dlg'),dname=$('#dname'),dtext=$('#dtext'),dopts=$('#dopts'),dhint=$('#dhint'),dpc=$('#dpc'),dcx=dpc.getContext('2d');
 function headShot(g,ctx,W){try{if(!pRT){pRT=new THREE.WebGLRenderTarget(96,96);pCam=new THREE.PerspectiveCamera(28,1,.2,8);pBuf=new Uint8Array(96*96*4);pImg=pcx.createImageData(96,96)}
@@ -2864,9 +2958,11 @@ function csCamera(dt){const s=CS.shots[CS.i];if(!s)return;CS.t+=dt;const k=_ce(M
  if(CS.t>=s.d+.6)csNext()}
 /* talking to NPCs */
 function talkTo(id){if(!S||!npcs[id]||CS)return;
+ for(const[q,st]of activeSteps())if(st.t==='deduce'&&st.npc===id){if(st.need&&!have(st.need)){dialog([[id,st.wait||'You have nothing for me.'],['*',`${q.n}: ${stepText(q,st)}`]]);return}
+  let pick=null;dialog([...(st.pre||[]),{who:id,t:st.q,opt:st.opts.map(([l,k,L])=>[l,[...L,()=>{pick=k}]])}],()=>{if(pick)qDecide(q,st,pick)});return}
  for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring')&&st.npc===id){
   if(st.t==='bring'&&haveAll(st.item)<(st.n||1)){dialog([[id,st.wait||`Bring me ${st.n||1} ${ITEMS[st.item].n}.`],['*',`${q.n}: ${stepText(q,st)}`]]);return}
-  dialog(st.d||[[id,st.say||'Well done.']],()=>{if(qStep(q)!==st)return;if(st.t==='bring'){if(haveAll(st.item)<(st.n||1)||txHold(st.item,st.n||1))return;takeItem(st.item,st.n||1)}advance(q)});return}
+  dialog((st.dq&&st.dq[qcOf(q.id)])||st.d||[[id,st.say||'Well done.']],()=>{if(qStep(q)!==st)return;if(st.t==='bring'){if(haveAll(st.item)<(st.n||1)||txHold(st.item,st.n||1))return;takeItem(st.item,st.n||1)}advance(q)});return}
  for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='choose'){openPanel('reward',q.id);return}
  // order: offer a quest you can start, then remind about one in progress, then explain a quest you are only a level or skill away from
  for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&reqsMet(q)){
@@ -2875,7 +2971,7 @@ function talkTo(id){if(!S||!npcs[id]||CS)return;
  for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='active'){const st=qStep(q);dialog([[id,q.remind],['*',`${q.n}: ${stepText(q,st)}`]]);return}
  for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&(q.req.q||[]).every(qDoneId)){dialog([[id,q.locked||'I may need your help one day.'],['*',`To start ${q.n} you need: ${reqList(q).filter(r=>!r[1]).map(r=>r[0]).join(', ')}.`]]);return}
  const o=[];if(id==='pell')o.push(['Let me see what you are selling.',()=>openPanel('market')]);if(id==='ilsa'&&flag('heroic'))o.push([S.heroic?'Set the Cinder Hollow back to normal.':'Make the Cinder Hollow heroic.',()=>heroicSet(!S.heroic)]);if(id==='kaela'&&flag('bounty'))o.push(['About the bounty on Hrimnir.',bounty]);o.push(['Goodbye.',()=>{}]);
- dialog([{who:id,t:GREET[id]||'Safe travels, friend.',opt:o}])}
+ dialog([{who:id,t:qcGreet(id)||GREET[id]||'Safe travels, friend.',opt:o}])}
 
 /* ===== hands-on tutorial for new characters (skippable, can be replayed from Settings) ===== */
 let KILLS=0;const TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -2926,9 +3022,11 @@ function wpTarget(){const t=doorRoute(qLoc()||tutLoc());if(!t||realm(t.x)!==real
 function qLoc(){const t=trackedQ();if(!t||!t.q)return null;const q=t.q,s=S.q[q.id];if(s.st==='choose')return null;const st=q.steps[s.step];let o=null,n='';
  const near=(arr)=>{let b=null,bd=1e9;for(const e of arr){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;b=e}}return b};
  if(st.t==='bring'&&haveAll(st.item)<(st.n||1)){o=near(nodes.filter(e=>e.def.item===st.item));if(o)n=o.def.n;else{o=near(mons.filter(m=>!m.dead&&m.d.drop&&m.d.drop[0]===st.item));if(o)n=o.d.n;else{const r=RECIPES.find(r=>r.id===st.item);o=r&&inter.find(e=>e.id===r.st);n=o&&o.name}}}
- if(!o&&(st.t==='talk'||st.t==='bring')){o=npcs[st.npc];n=o&&o.name}
+ if(!o&&(st.t==='talk'||st.t==='bring'||st.t==='deduce')){o=npcs[st.npc];n=o&&o.name}
  else if(st.t==='inspect'){o=QOBJ[st.obj];n=o&&o.n}
- else if(st.t==='goto'){o=st.dungeon?(inDungeon(P.x)?null:inter.find(e=>e.id==='gate_in')):{x:st.x,z:st.z};n=st.place||'Destination'}
+ else if(st.t==='seq'){const lit=s.lit||[];o=near(st.objs.filter(k=>!lit.includes(k)).map(k=>QOBJ[k]));n=o&&o.n}
+ else if(st.t==='visit'){const v=s.v||[];o=near(st.pts.filter((p,i)=>!v.includes(i)));n=o&&o.n}
+ else if(st.t==='goto'){o=st.dungeon?(inDungeon(P.x)?null:inter.find(e=>/^(dun\d+|gate_in)$/.test(e.id)&&dnorm(e.name)===dnorm(st.dun))||inter.find(e=>e.id==='gate_in')):{x:st.x,z:st.z};n=st.place||'Destination'}
  else if(st.t==='kill'){o=near(mons.filter(m=>m.type===st.mon&&!m.dead));n=o&&o.d.n;if(!o){const d=mons.find(m=>m.type===st.mon);if(d){o={x:d.sx,z:d.sz};n=d.d.n}}}
  else if(st.t==='craft'){const r=RECIPES.find(r=>r.id===st.item);o=r&&inter.find(e=>e.id===r.st);n=o&&o.name}
  else if(st.t==='sell'){o=inter.find(e=>e.id==='stall');n=o&&o.name}
@@ -3052,6 +3150,7 @@ function questWants(id){if(!S)return false;for(const q of QUESTS){const st=S.q[q
   for(let i=st.step||0;i<q.steps.length;i++){const x=q.steps[i];if((x.item===id||x.need===id)&&haveAll(id)<(x.n||1))return true}}return false}
 // v0.9.11: quest rewards come only from their quest: they cannot be traded, listed on the market or found anywhere else
 const QREWARD=new Set();QUESTS.forEach(q=>{(q.rw&&q.rw.it||[]).forEach(([i])=>QREWARD.add(i));Object.values(q.rw&&q.rw.cls||{}).forEach(i=>QREWARD.add(i));(q.rw&&q.rw.choice||[]).forEach(c=>[].concat(c).forEach(x=>Array.isArray(x)?QREWARD.add(x[0]):typeof x==='string'&&ITEMS[x]&&QREWARD.add(x)));q.steps.forEach(x=>(x.give||[]).forEach(([i])=>QREWARD.add(i)))});
+QUESTS.forEach(q=>Object.values(q.rw&&q.rw.alt||{}).forEach(a=>(a.it||[]).forEach(([i])=>QREWARD.add(i))));
 const giftOnly=id=>QREWARD.has(id);
 /* v0.9.14: boss loot is rolled per category, so every item in a boss's table can drop:
    a weapon for your class (always, when the table has one), armour for you, an accessory, a rare roll for another
@@ -3574,13 +3673,16 @@ const render={
    return `<div class="sk" data-act="open" data-id="skill" data-s="${k}">${skillSVG(k)}<b>${SKILLS[k]}</b><span>${l} / 99</span>${xbar(x,l)}<small>${esc(SKDESC[k])}</small><small>${x.toLocaleString()} xp${l<99?` · ${(XPT[l+1]-x).toLocaleString()} to level ${l+1}`:''}${nx?` · Next: ${esc(nx)}`:''}${tk?` · Tool: <span style="color:${S.tools[tk]?'#7fd36a':'#ff9a8a'}">${S.tools[tk]?esc(ITEMS[S.tools[tk]].n):'missing'}</span>`:''}</small></div>`}).join('')).join('');
   return['Skills',`<p class="m">Click any class or skill for its full guide. Six classes and 24 skills, each levelled to 99 on this one character. Total skill level <b>${totalSkill()}</b> of 2,376. Switch class at the Ember Shrine.</p><h3>Combat classes</h3>${cl}${grp}`]},
  quests(){const col=q=>qDoneId(q.id)?'done':S.q[q.id]?'prog':reqsMet(q)?'avail':'locked',ICO={done:['✓','Complete'],prog:['●','In progress'],avail:['!','Can start'],locked:['🔒','Requirements not met']};
-  const f=QF||'all',list=QUESTS.filter(q=>f==='all'||col(q)===f),cnt=k=>QUESTS.filter(q=>col(q)===k).length;
+  const VQ=QUESTS.filter(qVis),c0=QC||'all',f=QF||'all',inC=q=>c0==='all'||q.cat===c0||c0==='group'&&q.grp,list=VQ.filter(q=>(f==='all'||col(q)===f)&&inC(q)),cnt=k=>VQ.filter(q=>col(q)===k&&inC(q)).length,rec=qRec();
+  const cats=Object.keys(QCAT).filter(k=>VQ.some(q=>q.cat===k||k==='group'&&q.grp));
   return['Quest journal',`<div class="qpts">Quest points: <b>${qPoints()}</b> / ${qTotal()}</div>
-  <div class="qfilt" role="tablist">${[['all','All',QUESTS.length],['avail','Can start',cnt('avail')],['prog','In progress',cnt('prog')],['done','Complete',cnt('done')],['locked','Locked',cnt('locked')]].map(([k,l,n])=>`<button class="tb${f===k?' on':''}" role="tab" aria-selected="${f===k}" data-act="qf" data-id="${k}">${l} (${n})</button>`).join('')}</div>
-  <div class="qlist">${list.length?list.map(q=>{const c=col(q);return `<button class="qrow ${c}" data-act="open" data-id="quest" data-s="${q.id}" aria-label="${esc(q.n)}: ${ICO[c][1]}"><span class="qi ${c}" aria-hidden="true">${ICO[c][0]}</span><b>${esc(q.n)}</b><small>${q.diff} · ${q.len} · ${q.qp} QP</small></button>`}).join(''):'<p class="m">No quests in this list.</p>'}</div>`]},
+  ${rec?`<div class="qrec"><span class="m">Recommended next</span> <button class="btn alt" data-act="open" data-id="quest" data-s="${rec.id}">${esc(rec.n)}</button> <small>${esc(QCAT[rec.cat])} · level ${rec.lvl} · ${esc(rec.start)}</small></div>`:''}
+  <div class="qfilt qcat" role="tablist" aria-label="Quest type">${[['all','Every type'],...cats.map(k=>[k,QCAT[k]])].map(([k,l])=>`<button class="tb${c0===k?' on':''}" role="tab" aria-selected="${c0===k}" data-act="qcat" data-id="${k}">${l}</button>`).join('')}</div>
+  <div class="qfilt" role="tablist">${[['all','All',VQ.filter(inC).length],['avail','Can start',cnt('avail')],['prog','In progress',cnt('prog')],['done','Complete',cnt('done')],['locked','Locked',cnt('locked')]].map(([k,l,n])=>`<button class="tb${f===k?' on':''}" role="tab" aria-selected="${f===k}" data-act="qf" data-id="${k}">${l} (${n})</button>`).join('')}</div>
+  <div class="qlist">${list.length?list.map(q=>{const c=col(q);return `<button class="qrow ${c}" data-act="open" data-id="quest" data-s="${q.id}" aria-label="${esc(q.n)}: ${ICO[c][1]}"><span class="qi ${c}" aria-hidden="true">${ICO[c][0]}</span><b>${esc(q.n)}</b><small>${esc(QCAT[q.cat])} · ${qDiffTag(q)} · ${q.len} · ${q.qp} QP</small></button>`}).join(''):'<p class="m">No quests in this list.</p>'}</div>`]},
  quest(id){const q=qById[id];if(!q)return['Quest',''];const s=S.q[id],dn=qDoneId(id),rq=reqList(q);
   const jr=!s?`<p>I can start this quest by speaking to <b>${esc(npcs[q.npc].name)}</b>.</p>`:q.steps.map((st,i)=>dn||i<s.step?`<p class="qd">${esc(st.txt)}</p>`:i===s.step?(s.st==='choose'?`<p class="qc">Choose your reward. <button class="btn" data-act="open" data-id="reward" data-s="${id}">Choose</button></p>`:`<p class="qc">${esc(stepText(q,st))}</p>`):'').join('')+(dn?'<p class="qfin">QUEST COMPLETE!</p>':'');
-  return[q.n,`<div class="qmeta"><span>${q.diff}</span><span>${q.len}</span><span>${q.qp} quest point${q.qp>1?'s':''}</span></div>
+  return[q.n,`<div class="qmeta"><span>${esc(QCAT[q.cat])}${q.grp?' · group':''}</span><span>${qDiffTag(q)}</span><span>${q.diff}</span><span>${q.len}</span><span>${q.qp} quest point${q.qp>1?'s':''}</span></div>
   <h3>Start point</h3><p>${esc(q.start)}</p><p><button class="btn alt" data-act="qmap" data-id="${id}">${s&&!dn?'Show current task on map':'Show on map'}</button></p>
   <h3>Requirements</h3>${rq.length?rq.map(r=>{const x=r[2]||{},lab=x.q?`Completion of <a href="#" data-act="open" data-id="quest" data-s="${x.q}">${esc(qById[x.q].n)}</a>`:x.sk?`<a href="#" data-act="open" data-id="skill" data-s="${x.sk}">${esc(SKILLS[x.sk])}</a> level ${x.need} <span class="m">(you: ${x.cur})</span>`:`${esc(r[0])} <span class="m">(you: ${x.cur})</span>`;return `<p class="${r[1]?'rok':'rno'}"><span aria-hidden="true">${r[1]?'✓':'✗'}</span> <span class="sr">${r[1]?'Met:':'Not met:'}</span> ${lab}</p>`}).join(''):'<p class="rok">None</p>'}
   <h3>Rewards</h3>${rewardList(q).map(r=>`<p class="rw">◆ ${r}</p>`).join('')}
@@ -3680,7 +3782,7 @@ function buildSources(){ISRC={};const add=(id,t)=>{(ISRC[ibase(id)]=ISRC[ibase(i
  for(const r of RECIPES)add(r.id,`Crafted at the ${STN[r.st].toLowerCase()} · ${SKILLS[r.sk]} ${r.lvl}${r.out>1?` · makes ${r.out}`:''}`);
  for(const k in ITEMS){const it=ITEMS[k];if(it.t==='seed'&&!HIDE.has(k))add(it.crop,`Harvested from ${it.n.toLowerCase()} · Farming ${it.req}`)}
  SHOP.forEach(id=>add(id,`Sold by Pell the Trader for ${ITEMS[id].v} gold`));
- QUESTS.forEach(q=>{(q.rw.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}`));Object.entries(q.rw.cls||{}).forEach(([c,i])=>add(i,`Reward from the quest ${q.n} (${CLASSES[c]?CLASSES[c].n:c})`));(q.rw.choice||[]).forEach(i=>add(i,`Reward choice from the quest ${q.n}`))});for(const k in QMON){const q=QMON[k];if(q.drop)add(q.drop[0],`Carried by ${q.n}`)}
+ QUESTS.forEach(q=>{(q.rw.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}`));Object.entries(q.rw.cls||{}).forEach(([c,i])=>add(i,`Reward from the quest ${q.n} (${CLASSES[c]?CLASSES[c].n:c})`));(q.rw.choice||[]).forEach(i=>add(i,`Reward choice from the quest ${q.n}`));Object.values(q.rw.alt||{}).forEach(a=>(a.it||[]).forEach(([i])=>add(i,`Reward from the quest ${q.n}, depending on your choice`)));(q.give||[]).forEach(([i])=>add(i,`Given when you start the quest ${q.n}`))});for(const k in QMON){const q=QMON[k];if(q.drop)add(q.drop[0],`Carried by ${q.n}`)}
  for(const c in CLASSES)add(CLASSES[c].starter,`Starting weapon for the ${CLASSES[c].n}`);
  STARTER_TOOLS.forEach(id=>add(id,'Every new character starts with one'));
  add('burnt_fish','Burning food at the cooking fire');
@@ -3878,6 +3980,7 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
   else if(a==='comm'){const o=S.comm.o[+id];if(!o||o.done||have(o.item)<o.n)return;if(txHold(o.item,o.n))return;takeItem(o.item,o.n);o.done=true;S.commN=(S.commN||0)+1;S.gold+=o.gold;addXP('s',o.sk,o.xp);sfx('coin');msg(`${o.who} pays ${o.gold} gold for the ${ITEMS[o.item].n}.`,'#ffd166');save();refreshPanel()}
   else if(a==='title'){const v=$('#tsel').value;S.title=ACH.some(x=>x[4]===v&&S.ach[x[0]])?v:'';msg(S.title?`You are now known as ${S.name} ${S.title.startsWith('the')||S.title.startsWith('of')?S.title:'· '+S.title}.`:'Title removed.','#ffd166');save();refreshPanel()}
   else if(a==='qf'){QF=id;refreshPanel()}
+  else if(a==='qcat'){QC=id;refreshPanel()}
   else if(a==='rebind'){rebind=id;refreshPanel()}else if(a==='keyreset'){Object.assign(KEYS,KDEF);optSave();refreshPanel()}
   else if(a==='tutre'){closePanel();tutStart(0);save()}
   else if(a==='bkdl'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`JTR save ${S.name} ${new Date().toISOString().slice(0,10)}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}else if(a==='qmap'){const q=qById[id],st=S.q[id];if(st&&st.st==='active'){S.trk=id;PIN=null;tracker()}else{const n=npcs[q.npc];PIN={x:n.x,z:n.z,n:n.name,q:q.n,t:q.start}}const t=PIN||qLoc();MAPV.cx=null;openPanel('map');if(t&&realm(t.x)===realm(P.x)){MAPV.z=2;MAPV.cx=t.x;MAPV.cz=t.z;mapClamp();drawMap()}}

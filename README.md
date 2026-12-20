@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.12.8**
+**Current version: v0.13.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.13.0 | [versions/v0.13.0](versions/v0.13.0/) | Quests and story, part 1: a new quest journal and six new quests |
 | v0.12.8 | [versions/v0.12.8](versions/v0.12.8/) | Combat content, part 9: the Cinder Fields battleground (5 v 5) |
 | v0.12.7 | [versions/v0.12.7](versions/v0.12.7/) | Combat content, part 8: the Ember Pit (wave survival) and working together |
 | v0.12.6 | [versions/v0.12.6](versions/v0.12.6/) | Combat content, part 7: world bosses and a guild boss |
@@ -52,9 +53,30 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`).
 
 ## Changelog
+
+### v0.13.0
+- **Quest journal:**
+  - Every quest now has a type (main story, side, puzzle, investigation, exploration, dungeon or hidden) and a recommended level.
+  - Difficulty is coloured against your class level: Trivial, Easy, Fair, Hard or Very hard.
+  - A "Recommended next" box suggests the quest to do next. It picks the main story first, then the quest closest to your level.
+  - A row of type filters sits above the existing status filters. Dungeon quests that pay a group bonus are also listed under "Group".
+  - Hidden quests appear only once you find them.
+- **Six new quests (19 in all):**
+  - **The Lamplighter's Riddle** (puzzle, level 6, Brother Aldous): light Ashford's four old lamps in the order of an old verse. A wrong lamp puts them all out. Reward: the Lamplighter's ring.
+  - **The Missing Ledger** (investigation, level 9, Elder Maren): follow three clues and name who took the village ledger. The right answer earns Maren's brooch. A wrong answer pays less, and the person you accused remembers it.
+  - **Old Roads** (exploration, level 11, Brother Aldous): find four old waystones around the valley in any order. Then give the map to Aldous's chronicle for Enchanting experience, or keep it and get the Wayfarer's ring.
+  - **Down the Goblin Hole** (dungeon, level 12, Warden Ilsa): enter the Goblin Underground and defeat Gutrot. Finishing it in a party of 3 or more adds 400 gold and 1,500 combat experience.
+  - **A Letter Unsent** (side, level 7, Sela): carry a twenty-year-old letter to Old Wren. Delivering it sealed or reading it first changes the reward and how both of them greet you afterwards.
+  - **The Seventh Bell** (hidden, level 18+): ring the cracked bell near the North Road gate, find the three old bell posts, then ring it again. Reward: the Bellringer's pendant and the title "the Bellringer".
+- **Choices are remembered.** Your choices are kept in your save. They can change a quest's reward and how people greet you afterwards.
+- **New achievements:**
+  - Loremaster, for finishing a puzzle, an investigation and an exploration quest.
+  - Keeper of Tales (title), for finishing every quest, hidden ones included.
+  - Hero of Ashford now means finishing the main story. Players who already earned it keep it.
+- **New things in the world:** the four lamps, the waystones, the bell posts and the cracked bell.
 
 ### v0.12.8
 - **The Cinder Fields** is a battleground for two teams of up to 5 players each (online, level 10+). This completes Phase 6.

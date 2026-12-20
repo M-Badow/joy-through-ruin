@@ -1,7 +1,7 @@
 # JTR development checkpoint
 
-Branch: `dev-0.12.8` (from v0.12.7). Nothing on this branch is published, merged or deployed.
-Last updated: 19 Dec 2026 (Bahrain time).
+Branch: `dev-0.13.0` (from v0.12.8). Nothing on this branch is published, merged or deployed.
+Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
 
@@ -12,11 +12,38 @@ Last updated: 19 Dec 2026 (Bahrain time).
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
-| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 built on `dev-0.12.8`, awaiting release approval | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
-| 7. Quests and story | Not started | 0% | – | |
+| 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
+| 7. Quests and story (v0.13.0) | Part 1 built on dev-0.13.0 (not released) | 35% | 1125/1125 (55 suites and 2 unit tests, including 29 new checks) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 7 — part 1 (v0.13.0)
+
+- Patch script: `p71_client.py` (client only; the world server is unchanged).
+- Quest fields:
+  - `cat` (type, `QCAT` names it), `lvl` (recommended level) and `hid` (hidden until started).
+  - `grp` (group quest; `rw.grp` is the bonus for a party of 3 or more).
+  - `give` (items handed over on accept), `rw.alt[choice]` (the reward that replaces the default for that choice), `rwNote`.
+  - `req.c` (class requirement).
+- New step types:
+  - `seq`: ordered objects. Progress is kept in `S.q[id].lit`; `qSeq` handles it, and a wrong object resets the step.
+  - `visit`: several places in any order. Progress is kept in `S.q[id].v`; `checkVisit` runs from `checkGoto`.
+  - `deduce`: a decision at an NPC. `qDecide` stores the choice in `S.qc[id]` and takes `need`.
+  - A `talk` step can carry `dq` (lines chosen by the earlier choice).
+- Consequences:
+  - `qcOf`, `qRw` (alt reward and group bonus), `GREETQ` / `qcGreet` (greetings after a quest, by choice).
+- Journal:
+  - `QC` type filter, `qDiff` / `qDiffTag` (colour against class level), `qRec` (recommended next), `qVis` (hidden).
+  - `qLoc` handles `seq`, `visit` and `deduce`, and points dungeon objectives at that dungeon's gate.
+- World:
+  - Lamps (`QLAMPS`, a flame shows once lit), waystones, bell posts.
+  - The cracked bell: `bell_hid` starts q19 via `bellAct`; `bell_crack` finishes it.
+- New QOBJ entries: lamp_*, led_*, bell_crack.
+- Items: lamplighter_ring, maren_brooch, wayfarer_ring, bellringer_pendant, sela_letter.
+- Achievements: bell (title "the Bellringer"), lore, qevery (every quest, title "Keeper of Tales"); qall is now the main story.
+- Older tests updated for hidden quests: `test_p3d` counts visible quests, `test_p6` expects at least 19 quests (13 main story) and allows a hidden quest with no NPC.
+- Tests: `test_p46_quests.py` (29 checks).
 
 ## Phase 6 — part 9 (v0.12.8)
 
