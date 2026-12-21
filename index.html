@@ -286,6 +286,7 @@ body.cine #lbt,body.cine #lbb{height:14vh}
 .qmeta{display:flex;gap:6px;flex-wrap:wrap}.qmeta span{border:1px solid rgba(227,194,122,.4);border-radius:12px;padding:2px 10px;font-size:12px;color:#e3c27a}
 .pc .rok{color:#7fd36a;margin:3px 0}.pc .rno{color:#ff6b5b;margin:3px 0}.pc .rw{margin:3px 0}
 .qjr .qd{color:#8a8070;text-decoration:line-through;margin:4px 0}.qjr .qc{color:#ffd166;font-weight:700;margin:4px 0}.qfin{color:#ff6b5b;font:400 18px Marcellus,serif;margin-top:8px}
+.qlore{margin:4px 0 6px}.qlore p{margin:4px 0;font-size:13px;color:#dcd3c0}.qlore summary{cursor:pointer;color:var(--gold,#ffd166)}
 .qrec{background:var(--plate2);border:1px solid var(--edge);border-radius:8px;padding:6px 8px;margin:6px 0}.qrec small{display:block;color:#bba}.qcat .tb{font-size:12px;padding:3px 7px}
 .qdone{text-align:center}.qdone .qdt{font:400 26px Marcellus,serif;color:#e3c27a;margin:4px 0 6px}.qdone .rw{text-align:left;max-width:320px;margin:3px auto}
 </style>
@@ -614,6 +615,13 @@ Object.assign(QOBJ,{
  smuggler_cache:{n:'Smuggler’s cache',x:88,z:84,txt:'Under a tarp near the bandit camp: crates stamped with Pell’s own trade mark. Somebody is moving his goods without him.'},
  barrow:{n:'Barrow stone',x:-48,z:100,txt:'You lay the bones at the barrow and speak to whatever is underneath. The cold answers with a name: Edda, a shepherd, buried without one.'},
  old_king:{n:'Deep pool',x:12,z:48,txt:'You bait the line with trout and wait. At dusk the line goes heavy, and you pull out a pike as long as your arm, old and scarred, with a hook from some other century still in its lip.'},
+ scarred_oak:{n:'Scarred oak',x:-36,z:-104,txt:'An oak older than Ashford, split from root to crown. Thorns as thick as your wrist grow out of the wound. Whatever is under the meadow is drinking from it.'},
+ pillar_tall:{n:'Tall ice pillar',x:-1015,z:-100,txt:'You strike the tallest pillar. It answers with a note so low you feel it in your teeth, and it keeps sounding.'},
+ pillar_mid:{n:'Ice pillar',x:-985,z:-100,txt:'The middle pillar joins in, a voice above the first. The two notes hold together.'},
+ pillar_short:{n:'Small ice pillar',x:-990,z:-125,txt:'The smallest pillar sings last and highest. For a moment the three voices make a chord, and frost blooms across the snow in a ring around you.'},
+ waygate_log:{n:'Waygate log',x:12,z:-33,txt:'The waygate keeper’s log. Six carts out at night last spring, “by order of the Watch”, each signed with the quartermaster’s seal and a single letter: D.'},
+ market_ledger:{n:'Pell’s ledger',x:13,z:-6.5,txt:'Pell keeps careful books. Last spring, a line in red: “Emberite — buyer wanted 40 bars, cash, no questions. Refused. Smelled wrong.” The buyer signed “D.”'},
+ qm_crate:{n:'Quartermaster’s crates',x:-10,z:-35,txt:'Empty crates behind the Watch Hall, stencilled “Quartermaster Dunmore”. The corners are black with emberite dust.'},
  bell_crack:{n:'Cracked bell',x:-6,z:-62,txt:'You take the rope in both hands and pull. The cracked bell should clank, but it sings, clear and low, and from Golem Ridge, Sunfield and the meadow, three bells answer it.'}});
 const S_=(t,o,txt)=>Object.assign({t,txt},o);
 Object.assign(QMON,{
@@ -630,6 +638,8 @@ Object.assign(ITEMS,{lamplighter_ring:I('Lamplighter’s ring','ring',160,'#ffcf
  sela_letter:I('Sela’s sealed letter','quest',0,'#e8d8b0'),
  wardens_aegis:I('Warden’s aegis','off',110,'#8a9aa8',{def:10,req:14,cls:'warrior'}),runewright_staff:I('Runewright staff','weapon',110,'#7a9aff',{cls:'mage',pow:14,req:14,w:'staff'}),
  stag_bow:I('White stag bow','weapon',110,'#e8e8e0',{cls:'ranger',pow:14,req:14,w:'bow'}),vigil_mace:I('Vigil mace','weapon',110,'#ffcf6a',{cls:'priest',pow:14,req:14,w:'mace'}),
+ heartwood_ring:I('Heartwood ring','ring',420,'#7a9a4a',{hp:110,pow:8,req:24}),frostsong_ring:I('Frostsong ring','ring',700,'#9ae0ff',{hp:140,pow:9,req:38}),
+ wardens_seal:I('Warden’s seal','neck',900,'#c8a060',{hp:170,pow:11,req:44}),ember_sigil:I('Ember sigil','neck',2000,'#ffb040',{hp:230,pow:14,req:58}),
  quiet_dagger:I('Quiet dagger','weapon',110,'#5a5a6a',{cls:'assassin',pow:14,req:14,w:'dagger'}),barrow_staff:I('Barrow staff','weapon',110,'#8a5aff',{cls:'necromancer',pow:14,req:14,w:'staff'})});
 /* RuneScape-style quests: requirements, rewards, a start point and many steps each.
    Dialogue lines: [speaker, text] where speaker is an NPC id, 'you' or '*' (narration); {cs:'id'} plays a cutscene. */
@@ -753,7 +763,7 @@ QUESTS.push(
  {id:'q14',n:'The Lamplighter’s Riddle',cat:'puzzle',lvl:6,diff:'Novice',len:'Short',qp:1,npc:'aldous',start:'Speak to Brother Aldous near the rune sanctuary west of the forge.',req:{q:['q1']},
   d:[['aldous','Before the shrine was lit, Ashford had four lamps. The first lamplighter left a verse, so they would always be lit in the right order.'],['aldous','Lit wrongly, they are only lamps. Lit rightly... I would like to see it once, before I am too old to climb the sanctuary steps.'],['you','How does the verse go?'],['aldous','“Where iron sings, the first flame wakes. Then where the thread is spun. The water takes the third, and last, the heart where all is one.”']],
   ask:'Will you light the four old lamps in the order of the verse?',no:'The lamps have waited a hundred years. They can wait a little longer.',locked:'Help Elder Maren with the hearths first. Then come and talk riddles with me.',remind:'Iron, thread, water, heart. Did you light them in that order?',
-  steps:[S_('seq',{objs:['lamp_forge','lamp_loom','lamp_dock','lamp_shrine'],hint:'“Where iron sings, the first flame wakes. Then where the thread is spun. The water takes the third, and last, the heart where all is one.”'},'Light the four old lamps in the order of the verse'),
+  steps:[S_('seq',{objs:['lamp_forge','lamp_loom','lamp_dock','lamp_shrine'],hint:'“Where iron sings, the first flame wakes. Then where the thread is spun. The water takes the third, and last, the heart where all is one.”',cs:'q14_lamps'},'Light the four old lamps in the order of the verse'),
    S_('talk',{npc:'aldous',d:[['aldous','I saw it from the sanctuary steps. All four, and then a line of light between them, like a thread pulled tight.'],['aldous','The old lamplighter wore this ring. It warms in the dark. I think it would rather be on a hand that lights things.']]},'Tell Brother Aldous the lamps are lit')],
   rw:{g:250,xp:{enchanting:600,combat:500},it:[['lamplighter_ring',1]]},done:'For one night, Ashford is lit the old way.'},
  {id:'q15',n:'The Missing Ledger',cat:'investigation',lvl:9,diff:'Novice',len:'Medium',qp:1,npc:'maren',start:'Speak to Elder Maren in the Ashford village square.',req:{q:['q1']},
@@ -790,7 +800,7 @@ QUESTS.push(
  {id:'q19',n:'The Seventh Bell',cat:'hidden',hid:1,lvl:20,diff:'Experienced',len:'Medium',qp:2,npc:null,start:'Found by ringing the cracked bell on the North Road.',req:{cls:18},
   d:[],ask:'',no:'',remind:'',
   steps:[S_('visit',{r:4.5,pts:[{x:110,z:-110,n:'Bell post on Golem Ridge',txt:'An empty bell post, the beam scored where a bell once hung. Carved underneath: “Second hour”.'},{x:84,z:-40,n:'Bell post in Sunfield',txt:'The bell is still here, green with age. When you touch it, the cracked bell on the North Road hums in reply.'},{x:-60,z:110,n:'Bell post in the First Meadow',txt:'Only the post is left. Someone has tied a ribbon to it, fresh, as if they still come here to listen.'}]},'Find the three old bell posts around the valley'),
-   S_('inspect',{obj:'bell_crack'},'Return to the cracked bell on the North Road and ring it')],
+   S_('inspect',{obj:'bell_crack',cs:'q19_bells'},'Return to the cracked bell on the North Road and ring it')],
   rw:{g:900,xp:{combat:9000},it:[['bellringer_pendant',1]]},done:'Seven bells, and for a moment the whole valley hums.'});
 QUESTS.push(
  {id:'q20',n:'The Warden’s Shield',cat:'class',lvl:15,diff:'Intermediate',len:'Medium',qp:1,npc:'ilsa',start:'Speak to Warden Ilsa (warriors only).',req:{c:'warrior',cls:14},
@@ -860,6 +870,38 @@ QUESTS.push(
   steps:[S_('craft',{item:'healing_draught',n:3},'Brew 3 healing draughts'),
    S_('bring',{npc:'maren',item:'healing_draught',n:3,wait:'Sela said you would bring draughts for the children.',d:[['maren','Thank the shrine. The little one has not kept water down since morning.'],['*','By evening the fever breaks. Sela comes by, checks your draughts, and nods.'],['sela','Clean work. Take my notes. I learned more from them than from any teacher.']]},'Take the draughts to Elder Maren')],
   rw:{g:300,xp:{alchemy:2500},unlock:['selawit']},done:'The miller’s children are well again.'});
+QUESTS.push(
+ {id:'q29',n:'The Ancient in the Meadow',cat:'group',grp:1,lvl:25,diff:'Experienced',len:'Medium',qp:2,npc:'aldous',start:'Speak to Brother Aldous by the Rune Sanctuary (level 23).',req:{q:['q4'],cls:23},
+  d:[['aldous','The thorns we drove out of the forest did not go far. They went down, into the meadow north of the village.'],['aldous','Something grew there out of all that anger. The woodcutters call it Thornmaw. It wakes every two hours, and it is too big for one person.'],['aldous','Gather others. Look at the old oak first, so you know what you are fighting.']],
+  ask:'Will you gather a group and bring down Thornmaw?',no:'Then the meadow keeps growing thorns.',locked:'The forest is not finished with you yet. Help me with the thorns first.',remind:'Thornmaw wakes every two hours in the meadow on the North Road. Bring friends.',
+  steps:[S_('inspect',{obj:'scarred_oak'},'Look at the scarred oak in the meadow north of Ashford'),
+   S_('kill',{mon:'thornmaw'},'Defeat Thornmaw the Ancient when it wakes (world boss, every two hours)'),
+   S_('talk',{npc:'aldous',d:[['aldous','It is done? The oak will heal. Slowly. Oaks do everything slowly.'],['aldous','I carved this from the oak’s fallen branch. The wood is still warm, as if it remembers being alive.']]},'Return to Brother Aldous')],
+  rw:{g:900,xp:{combat:7000},it:[['heartwood_ring',1]],grp:{g:500,xp:3000}},rwNote:'Group bonus: +500 gold and +3,000 combat XP for finishing in a party of 3 or more.',done:'Thornmaw has fallen, and the oak is healing.'},
+ {id:'q30',n:'The Frozen Choir',cat:'puzzle',lvl:40,diff:'Master',len:'Short',qp:2,npc:'kaela',start:'Speak to Scout Kaela at her camp in the Outlands (after Tracks in the Snow).',req:{q:['q10'],cls:36},
+  d:[['kaela','There are three ice pillars around my camp. My grandmother called them the choir.'],['kaela','She said they sing when you strike them in the right order, and that the song is a warning.'],['kaela','“The oldest voice is the deepest. Let it sing first, and the youngest last.” I have never made it work.']],
+  ask:'Will you try to make the choir sing?',no:'They have been silent a long time. Perhaps that is better.',locked:'Help me find the lost carts first.',remind:'Oldest and deepest first, youngest last.',
+  steps:[S_('seq',{objs:['pillar_tall','pillar_mid','pillar_short'],hint:'“The oldest voice is the deepest. Let it sing first, and the youngest last.” The tallest pillar has the deepest voice.',again:'That pillar is still sounding.',fail0:'The pillar gives a flat, dead note. The song does not begin there.',fail:'The notes clash and the pillars fall silent together. You will have to start again.',cs:'q30_choir'},'Strike the three ice pillars in the order of the verse'),
+   S_('talk',{npc:'kaela',d:[['kaela','I heard it from here. The whole camp heard it.'],['kaela','That chord... I have heard it once before. The violet wall in the Badlands hums the same note.'],['kaela','So the choir was built as a warning about the wall. Someone knew, a very long time ago. Take this. It was hers.']]},'Tell Kaela the choir sang')],
+  rw:{g:1500,xp:{combat:18000},it:[['frostsong_ring',1]]},done:'The frozen choir has sung its warning.'},
+ {id:'q31',n:'The Ashford Buyer',cat:'investigation',lvl:46,diff:'Master',len:'Medium',qp:2,npc:'ilsa',start:'Speak to Warden Ilsa near the Watch Hall (after Frostfell).',req:{q:['q11'],cls:44},
+  d:[['ilsa','Kaela sent me a copy of the cart ledger. Iron, coal, emberite, all going north to wake that giant.'],['ilsa','The carts left from Ashford. Someone here sold our fire to whatever was waiting at Frostfell.'],['ilsa','I cannot ask openly. Half the Watch would be insulted and the other half would run. Find out who.']],
+  ask:'Will you find out who sold Ashford’s emberite north?',no:'Then I will keep looking at every face in the Watch Hall and wondering.',locked:'This is about Frostfell. Go north first.',remind:'Who sold the emberite? Find proof before you name anyone.',
+  steps:[S_('inspect',{obj:'waygate_log'},'Read the waygate keeper’s log'),S_('inspect',{obj:'market_ledger'},'Look at Pell’s trade ledger at the market'),S_('inspect',{obj:'qm_crate'},'Search behind the Watch Hall'),
+   S_('deduce',{npc:'ilsa',q:'Who was it?',opts:[
+    ['Pell the Trader','pell',[['ilsa','Pell? His own ledger says he refused the sale.'],['ilsa','...I will speak to him, but I think you are wrong. And now Pell will know he was suspected.']]],
+    ['Scout Kaela','kaela',[['ilsa','Kaela? She has been freezing in the Outlands for years, fighting the things those carts fed.'],['ilsa','No. I will not believe that without proof, and you have none.']]],
+    ['Quartermaster Dunmore','dunmore',[['ilsa','Dunmore. The seal, the crates, the letter D.'],['ilsa','He served under my father. He signed for the emberite as Watch supplies and sold it north for coin.'],['*','By nightfall Dunmore is in the Watch Hall cells. He does not deny it. He did not know what the buyers were, he says. He did not ask.'],['ilsa','Wear this. The Warden’s seal. My father would have given it to you himself.']]]]},'Tell Warden Ilsa who sold the emberite')],
+  rw:{g:2200,xp:{combat:26000},it:[['wardens_seal',1]],alt:{pell:{g:600,xp:{combat:12000},it:[]},kaela:{g:600,xp:{combat:12000},it:[]}}},rwNote:'Name the right person for the full reward.',done:'The person who sold Ashford’s fire has been found.'},
+ {id:'q32',n:'Homecoming',cat:'main',lvl:58,diff:'Grandmaster',len:'Medium',qp:3,npc:'maren',start:'Speak to Elder Maren in Ashford (after The Northern Badlands).',req:{q:['q13'],cls:58},
+  d:[['maren','You are back. Kaela’s letter came ahead of you. A wall of violet light, and fire behind it.'],['maren','That is for tomorrow. Tonight Ashford wants to thank you, and you are going to let it.'],['maren','Go and see everyone. They have things to say to you. Then come to the shrine.']],
+  ask:'Will you come home to Ashford for the night?',no:'The road will still be there tomorrow.',locked:'Kaela still needs you in the Badlands.',remind:'Go and see everyone, then come to the shrine.',
+  steps:[S_('talk',{npc:'torvald',d:()=>[['torvald','There you are. I made something, but Maren says I have to wait for the shrine.'],qcOf('q15')==='torvald'?['torvald','And... about the ledger. You named me, once. I was angry for a long time. I am not any more.']:['torvald','You came to my forge not knowing which end of a hammer to hold. Look at you.'],flag('forgemark')?['torvald','You still have my mark on your work. Good. Keep it there.']:['torvald','Go on. The others are waiting.']]},'See Torvald at the forge'),
+   S_('talk',{npc:'ilsa',d:()=>[['ilsa','The Watch wanted a parade. I told them you would hate it.'],qcOf('q31')==='dunmore'?['ilsa','Dunmore asked about you. He wanted to know if the fire he sold was put out. I told him it was. By you.']:['ilsa','We never did find out who sold the fire north. Maybe that is a job for another year.'],['ilsa','Thank you, from the Watch. And from me.']]},'See Warden Ilsa'),
+   S_('talk',{npc:'wren',d:()=>[['wren','The lake has been calm all week. It knows when something is ending.'],qDoneId('q18')?['wren','Sela and I have been talking again. Twenty years we lost. You carried the letter that ended that.']:['wren','I am too old for speeches. You did well.'],['wren','Elsie would have liked you.']]},'See Old Wren by the lake'),
+   S_('talk',{npc:'sela',d:()=>[['sela','You have been to the edge of the world and back, and you still come to see the marsh witch.'],qDoneId('q28')?['sela','The miller’s children are taller than me now. They ask about you.']:['sela','I have a tonic for the road. Do not make that face.'],['sela','Go on. Maren will not start without you.']]},'See Sela in the marsh'),
+   S_('talk',{npc:'maren',cs:'q32_home',d:[['maren','Everyone is here. Even Aldous came down from the sanctuary.'],['maren','When you first came, the hearths were cold and the shrine was dying. Look at it.'],['maren','Whatever is behind that wall, you will not face it alone. You are Ashford’s now.']]},'Come to the Ember Shrine')],
+  rw:{g:5000,xp:{combat:40000},it:[['ember_sigil',1]]},done:'Ashford has thanked its hero. The road south can wait one night.'});
 {const L={q1:3,q2:6,q3:12,q4:12,q5:15,q6:22,q7:28,q8:30,q9:35,q10:40,q11:48,q12:55,q13:58};QUESTS.forEach(q=>{q.lvl=q.lvl||L[q.id]||1;q.cat=q.cat||'main'})}
 const QCAT={main:'Main story',side:'Side',profession:'Profession',exploration:'Exploration',dungeon:'Dungeon',puzzle:'Puzzle',investigation:'Investigation',class:'Class',group:'Group',hidden:'Hidden'};
 // what you chose in a quest that remembers your choice, and how the people involved greet you afterwards
@@ -871,7 +913,15 @@ const GREETQ=[['torvald','q15','torvald','You told Maren I took her ledger. I ha
  ['wren','q22','spared','We both let it go. Some things should stay in the woods.'],['wren','q22','shot','Forty years I followed that stag. I do not know how I feel about it being gone.'],
  ['pell','q24','told','My apprentice sweeps the floor now, and counts nothing. Quietly done.'],['pell','q24','warned','My crates came back, and nobody will tell me how. I am not asking.'],
  ['sela','q25','rest','Edda’s name is on the barrow now. The sheep graze there again.'],['sela','q25','bound','Is she still with you? Treat her kindly.'],
- ['pell','q27','sold','The coast buyer still talks about that pike. Good business, friend.'],['pell','q27','freed','A fortune back in the lake. I still dream about it.']];
+ ['pell','q27','sold','The coast buyer still talks about that pike. Good business, friend.'],['pell','q27','freed','A fortune back in the lake. I still dream about it.'],
+ ['pell','q31','pell','You told Ilsa I sold the fire north. I refused that sale, and wrote it down. I remember who did not read it.'],['kaela','q31','kaela','Ilsa wrote asking if I sold emberite north. I have spent years fighting what it fed. Think on that.'],['ilsa','q31','dunmore','Dunmore is still in the cells. I visit him. I am not sure why.']];
+// what people say as the story moves on (the latest finished quest in the list wins; a remembered choice wins over these)
+const GREETP=[['maren','q1','The hearths have not gone cold since. I still check every night.'],['maren','q8','The shrine burns brighter than in my mother’s day. You did that.'],['maren','q32','You are Ashford’s now. Remember that, wherever the road goes.'],
+ ['torvald','q2','Your iron rings true now. Mostly.'],['torvald','q8','Emberite. I still cannot believe I forged a brazier of emberite.'],
+ ['ilsa','q5','The seal held. I sleep a little better.'],['ilsa','q7','Corvan’s crown is ash. Good riddance.'],['ilsa','q12','A frost giant. The scouts will be telling that story for years.'],
+ ['wren','q3','Elsie’s lantern hangs in my window now. It still lights.'],['aldous','q4','The thorns have withdrawn. The forest remembers you kindly.'],['aldous','q6','The Hollow is quieter. Not empty. Quieter.'],['aldous','q29','The old oak has a green shoot this year. Slowly, as I said.'],
+ ['kaela','q12','Hrimnir is dead, and the north is still cold. Some cold the giant did not cause.'],['kaela','q13','The violet wall. I dream about it. When it falls, I want you with me.'],['kaela','q30','The choir still hums at night, very faintly. I find I like it.']];
+function qpGreet(id){if(!S)return null;let t=null;for(const[n,q,line]of GREETP)if(n===id&&qDoneId(q))t=line;return t}
 function qcGreet(id){if(!S)return null;let t=null;for(const[n,q,k,line]of GREETQ)if(n===id&&qDoneId(q)&&qcOf(q)===k)t=line;return t}
 const GREET={maren:'Ashford was a ruin once, and we rebuilt it. We can do it again.',torvald:'Iron remembers every blow. So do I.',ilsa:'Eyes on the north gate. Always.',pell:'Coin for goods, goods for coin, and a smile for free.',aldous:'The trees remember what the village forgets.',wren:'The lake gives, if you are patient.',sela:'Every poison is a medicine in the right hands.'};
 
@@ -1081,7 +1131,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.13.1';
+const SAVE_V=14,GAME_V='0.13.2';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1425,7 +1475,7 @@ const COLL=[['cinder','Cinder trophies',['gravel_heart','widow_fang','ashen_crow
  ['rime','Rimeheart relics',['rime_blade','rime_staff','rime_bow','rime_mace','rime_fang','rimeheart_band']],['jewels','Jeweller’s case',['ruby_ring','emberheart_ring','frost_amulet','molten_ring']]];
 const colDone=k=>{const c=COLL.find(x=>x[0]===k);return c[2].every(i=>(S.col||{})[i]||haveAll(i))};
 const bk=k=>(S.bk||{})[k]||0,PRODSK=['mining','woodcutting','herbalism','hunting','fishing','farming','smithing','cooking','alchemy','tailoring','jewelcrafting','enchanting','construction','fletching','engineering'],maxSk=()=>Math.max(...PRODSK.filter(k=>SKILLS[k]).map(skLvl)) /* v0.9.14: combat skills no longer count for Artisan */,qn_=()=>QUESTS.filter(q=>qDoneId(q.id)).length;
-const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of Ashford','Complete 5 quests',()=>qn_()>=5,'the Steadfast'],['qall','Hero of Ashford','Complete the main story',()=>QUESTS.filter(q=>q.cat==='main').every(q=>qDoneId(q.id)),'Hero of Ashford'],['qevery','Keeper of Tales','Complete every quest, hidden ones included',()=>qn_()>=QUESTS.length,'Keeper of Tales'],
+const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of Ashford','Complete 5 quests',()=>qn_()>=5,'the Steadfast'],['qall','Hero of Ashford','Complete the main story',()=>QUESTS.filter(q=>q.cat==='main'&&q.id!=='q32').every(q=>qDoneId(q.id)),'Hero of Ashford'],['qevery','Keeper of Tales','Complete every quest, hidden ones included',()=>qn_()>=QUESTS.length,'Keeper of Tales'],
  ['gravel','Rockbreaker','Defeat Gravelmaw',()=>bk('gravelmaw')>0],['widow','Webcutter','Defeat the Mother Widow',()=>bk('widow')>0],['warden','Crownbreaker','Defeat the Ashen Warden',()=>bk('warden')>0,'Crownbreaker'],
  ['heroic','Cinderbane','Defeat the Ashen Warden on heroic',()=>bk('h_warden')>0,'Cinderbane'],['giant','Giantslayer','Defeat Hrimnir the Frost Giant',()=>bk('hrimnir')>0,'Giantslayer'],['giant5','Old Enemies','Defeat Hrimnir 5 times',()=>bk('hrimnir')>=5],
  ['rime','Into the Cold','Defeat the Rimeheart Weaver',()=>bk('rimeheart')>0,'of the Rime'],['c30','Seasoned','Reach class level 30',()=>bestCls()>=30],['c60','Veteran','Reach class level 60',()=>bestCls()>=60,'the Veteran'],
@@ -2125,6 +2175,8 @@ const QLAMPS=[];
   if(p.n.includes('Sunfield'))g.add(part(GC,0x5a8a6a,.55,.8,.55,0,2.45,0,{metalness:.5}));scene.add(g)}
  const b=QOBJ.bell_crack,y=gy(b.x,b.z),g=new THREE.Group();g.position.set(b.x,y,b.z);g.add(part(GB,0x4a3a2a,.3,3.4,.3,-1,1.7,0),part(GB,0x4a3a2a,.3,3.4,.3,1,1.7,0),part(GB,0x4a3a2a,2.4,.25,.3,0,3.4,0),part(GC,0x8a7a4a,.7,1,.7,0,2.75,0,{metalness:.5}),part(GB,0x1a1410,.05,.6,.72,.2,2.6,.01));
  scene.add(g);const e={kind:'int',id:'bell_hid',name:'Cracked bell',x:b.x,z:b.z,r:3.2,act:bellAct,label:'Ring: Cracked bell',g,cond:()=>!!S&&!S.q.q19};inter.push(e);pickable(g,e)}
+{for(const[k,h]of[['pillar_tall',7],['pillar_mid',4.6],['pillar_short',2.6]]){const o=QOBJ[k],y=gy(o.x,o.z),p=part(GCy,0xbfeaff,.9,h,.9,o.x+1.3,y+h/2,o.z,{emissive:0x3a7aa0,emissiveIntensity:.35,transparent:true,opacity:.85});scene.add(p)}
+ const oak=QOBJ.scarred_oak,yo=gy(oak.x,oak.z);scene.add(part(GCy,0x4a3424,1.4,6,1.4,oak.x+2,yo+3,oak.z),part(GB,0x1a120a,.3,4,.9,oak.x+2,yo+3,oak.z+.6),part(GS,0x3a5a2a,4,3,4,oak.x+2,yo+7,oak.z))}
 {for(const k of ['rune_ember','rune_frost','rune_stone']){const o=QOBJ[k],y=gy(o.x,o.z),r=part(GB,0x6a6a72,.6,1.6,.4,o.x+.8,y+.8,o.z);r.rotation.y=.3;scene.add(r)}
  const b=QOBJ.barrow;{const y=gy(b.x,b.z);scene.add(part(GS,0x5a6a4a,2.4,1,2.4,b.x+2,y,b.z),part(GB,0x7a7a72,.9,1.4,.3,b.x+.9,y+.7,b.z))}
  const w=QOBJ.warden_shield;{const y=gy(w.x,w.z),h=part(GCy,0x8a9aa8,.55,.08,.55,w.x+.6,y+.08,w.z);h.rotation.z=.3;scene.add(h)}
@@ -2136,6 +2188,17 @@ const QLAMPS=[];
 anim.push(()=>{if(!S)return;const s=S.q.q14,done=qDoneId('q14');for(const[k,fl]of QLAMPS)fl.visible=done||!!(s&&s.lit&&s.lit.includes(k))});
 function bellAct(){const q=qById.q19;if(!S||S.q.q19)return;if(!reqsMet(q)){dialog([['*','You pull the rope. The cracked bell gives a dull clank, and somewhere far off, something almost answers.'],['*','You feel you would understand it better with more experience (class level 18).']]);return}
  dialog([['*','You pull the rope. The cracked bell should clank, but a low note comes out of it, and three fainter notes answer from far across the valley.'],['*','Carved into the beam: “Seven bells for the seven hours. When the bells are found, ring the seventh.”'],{who:'*',t:'Follow the answering bells?',opt:[['Find the other bells.',()=>acceptQuest('q19')],['Leave it be.',[['*','The bell is silent again.']]]]}])}
+const LORE=[{id:'slate',n:'A child’s slate',x:-12,z:8,t:'Chalk on slate, in a child’s hand: “The day the fires came back Mama cried and then laughed. I am going to be a smith.”'},
+ {id:'tally',n:'Bandit’s tally',x:60,z:100,t:'Notches cut into a post: carts robbed, by month. Last spring the notches stop. Underneath, scratched hard: “Varro says no more Ashford carts. The Watch is back.”'},
+ {id:'cairn',n:'Boar-hunter’s cairn',x:-130,z:60,t:'A pile of tusks and a stone: “Here lies Old Brann, who said he could outrun a boar. He could not.” Someone has left fresh flowers.'},
+ {id:'warning',n:'Carved warning',x:-100,z:-90,t:'Cut deep into a pine: “THE THORNS LISTEN. DO NOT SPEAK OF FIRE.” The bark has grown half over it. It is very old.'},
+ {id:'letter',n:'A merchant’s letter',x:90,z:110,t:'Weatherproofed in oilcloth: “Dearest, the road is worse than they said. If I am late, I am not lost, only careful. Keep a light in the window.”'},
+ {id:'marker',n:'A scout’s marker',x:-985,z:-100,t:'A stone with a carved hand pointing south. Beneath it: “Ingrid of the Watch. I saw the violet light. Trust the choir.” Kaela’s grandmother.'}];
+{for(const l of LORE){const y=gy(l.x,l.z),g=new THREE.Group();g.position.set(l.x,y,l.z);g.add(part(GB,0x8a8478,.7,.9,.25,0,.45,0),part(GB,0xe8dcb8,.5,.5,.05,0,.6,.14,{emissive:0x3a3020,emissiveIntensity:.3}));scene.add(g);
+  const e={kind:'int',id:'lore_'+l.id,name:l.n,x:l.x,z:l.z,r:3.2,act:()=>loreRead(l),label:'Read: '+l.n,g};inter.push(e);pickable(g,e)}}
+function loreRead(l){if(!S)return;S.lore=S.lore||{};const nw=!S.lore[l.id];S.lore[l.id]=1;dialog([['*',l.t]]);if(nw){const n=Object.keys(S.lore).length;toast(`Lore found: ${l.n} (${n}/${LORE.length})`);sfx('quest');save()}}
+const loreN=()=>S&&S.lore?LORE.filter(l=>S.lore[l.id]).length:0;
+ACH.push(['archivist','Archivist','Find every lore note in the valley and beyond',()=>loreN()>=LORE.length,'the Archivist'],['home','Homecoming','Come home to Ashford after the Badlands',()=>qDoneId('q32'),'of Ashford']);
 ACH.push(['bell','Bellringer','Ring the seventh bell',()=>qDoneId('q19'),'the Bellringer'],['lore','Loremaster','Finish a puzzle, an investigation and an exploration quest',()=>['q14','q15','q16'].every(qDoneId)]);
 const thorns=new THREE.Group();scene.add(thorns);
 for(let v=-146;v<=-100;v+=1.8){[[-100,v],[v,-100]].forEach(([x,z])=>{const c=part(GC,(v|0)%2?0x2a3a1a:0x3a2a1a,.6,2.6+Math.abs(Math.sin(v))*1.2,.6,x,H(x,z)+1.2,z);c.rotation.z=Math.sin(v*3)*.3;thorns.add(c)})}
@@ -3039,6 +3102,15 @@ const CUTS={
   {d:3.5,a:{p:FRONT('maren',4,2.6),l:NP_('maren',2)},b:{p:FRONT('maren',2.6,2.3),l:NP_('maren',2.1)},sub:['maren','The fire of Ashford is safe. For now.']}]};
 const csEl=$('#csub');
 Object.assign(CUTS,{
+ q14_lamps:()=>{const L=['lamp_forge','lamp_loom','lamp_dock','lamp_shrine'].map(k=>QOBJ[k]);return[{d:4.5,a:{p:[-30,40,60],l:[0,0,10]},b:{p:[-10,30,40],l:[0,0,10]},sub:['*','Four flames, one after another, across Ashford.'],fn:()=>L.forEach((o,i)=>setTimeout(()=>{fxRing(o.x+.9,o.z,2,0xffb03a,.8);sfx('quest')},i*700))},
+  {d:4,a:{p:[-10,30,40],l:[0,0,10]},b:{p:[6,18,22],l:[0,1,6]},sub:['*','Then a thin thread of light runs between them, forge to loom to lake to shrine, and the whole village glows for a heartbeat.'],fn:()=>fxRing(0,0,14,0xffe2a0,1.6)}]},
+ q19_bells:()=>{const b=QOBJ.bell_crack;return[{d:4,a:{p:[b.x+8,6,b.z+8],l:[b.x,2.5,b.z]},b:{p:[b.x+3,3.5,b.z+4],l:[b.x,2.8,b.z]},sub:['*','The cracked bell sings, low and clear.'],fn:()=>{sfx('quest');fxRing(b.x,b.z,3,0xd8b45a,1)}},
+  {d:4.5,a:{p:[b.x,40,b.z+30],l:[b.x,0,b.z-10]},b:{p:[b.x,60,b.z+60],l:[b.x,0,b.z]},sub:['*','From Golem Ridge, from Sunfield, from the meadow, three bells answer. For a moment the whole valley hums.'],fn:()=>[[110,-110],[84,-40],[-60,110]].forEach(([x,z],i)=>setTimeout(()=>fxRing(x,z,6,0xffd166,1.4),i*600))}]},
+ q30_choir:()=>{const t=QOBJ.pillar_tall;return[{d:4.5,a:{p:[t.x+30,14,t.z+20],l:[t.x+15,3,t.z-8]},b:{p:[t.x+18,9,t.z+14],l:[t.x+15,3,t.z-8]},sub:['*','Three voices, deep, middle and high, and the snow between the pillars begins to shine.'],fn:()=>{sfx('quest');['pillar_tall','pillar_mid','pillar_short'].forEach((k,i)=>setTimeout(()=>fxRing(QOBJ[k].x,QOBJ[k].z,4,0x9ae8ff,1.2),i*500))}},
+  {d:4,a:{p:[t.x+18,9,t.z+14],l:[t.x+15,3,t.z-8]},b:{p:[t.x+15,40,t.z+30],l:[t.x,0,t.z+200]},sub:['*','Far to the south, at the edge of the Badlands, something violet flickers in answer.']}]},
+ q32_home:()=>[{d:4.5,a:{p:[0,26,30],l:[0,1,0]},b:{p:[0,10,14],l:[0,2,0]},sub:['*','Ashford gathers at the Ember Shrine. Lanterns in every window, and the old lamps lit along the road.'],fn:()=>{fxRing(0,0,6,0xffb040,1.4);sfx('quest')}},
+  {d:4,a:{p:[0,10,14],l:[0,2,0]},b:{p:[6,4,6],l:[0,3,0]},sub:['*','Torvald’s gift goes into the flame: a sigil of emberite, worked in the shape of the shrine itself.'],fn:()=>{fxRing(0,0,3,0xfff0b0,1);setTimeout(()=>fxRing(0,0,10,0xff8a3d,1.6),600)}},
+  {d:3.5,a:{p:FRONT('maren',4,2.6),l:NP_('maren',2)},b:{p:FRONT('maren',2.6,2.3),l:NP_('maren',2.1)},sub:['maren','To the one who came home.']}],
  q8_end:()=>[{d:4,a:{p:[0,20,26],l:[0,1,0]},b:{p:[0,7,11],l:[0,2.4,0]},sub:['*','The crown goes into the new fire. For a moment, it fights the flame.'],fn:()=>{fxRing(0,0,3,0xff6a1a,1.2);sfx('boss')}},
   {d:4,a:{p:[0,7,11],l:[0,2.4,0]},b:{p:[3,4,6],l:[0,3,0]},sub:['*','Then it cracks, and the shrine blazes white-gold, brighter than anyone living remembers.'],fn:()=>{fxRing(0,0,7,0xfff0b0,1.6);sfx('quest');storyWorld()}},
   {d:3.5,a:{p:FRONT('maren',4,2.6),l:NP_('maren',2)},b:{p:FRONT('maren',2.6,2.3),l:NP_('maren',2.1)},sub:['maren','Rest now, Corvan. We will keep it lit.']}],
@@ -3060,7 +3132,7 @@ function talkTo(id){if(!S||!npcs[id]||CS)return;
   let pick=null;dialog([...(st.pre||[]),{who:id,t:st.q,opt:st.opts.map(([l,k,L])=>[l,[...L,()=>{pick=k}]])}],()=>{if(pick)qDecide(q,st,pick)});return}
  for(const[q,st]of activeSteps())if((st.t==='talk'||st.t==='bring')&&st.npc===id){
   if(st.t==='bring'&&haveAll(st.item)<(st.n||1)){dialog([[id,st.wait||`Bring me ${st.n||1} ${ITEMS[st.item].n}.`],['*',`${q.n}: ${stepText(q,st)}`]]);return}
-  dialog((st.dq&&st.dq[qcOf(q.id)])||st.d||[[id,st.say||'Well done.']],()=>{if(qStep(q)!==st)return;if(st.t==='bring'){if(haveAll(st.item)<(st.n||1)||txHold(st.item,st.n||1))return;takeItem(st.item,st.n||1)}advance(q)});return}
+  dialog((st.dq&&st.dq[qcOf(q.id)])||(typeof st.d==='function'?st.d():st.d)||[[id,st.say||'Well done.']],()=>{if(qStep(q)!==st)return;if(st.t==='bring'){if(haveAll(st.item)<(st.n||1)||txHold(st.item,st.n||1))return;takeItem(st.item,st.n||1)}advance(q)});return}
  for(const q of QUESTS)if(q.npc===id&&S.q[q.id]&&S.q[q.id].st==='choose'){openPanel('reward',q.id);return}
  // order: offer a quest you can start, then remind about one in progress, then explain a quest you are only a level or skill away from
  for(const q of QUESTS)if(q.npc===id&&!S.q[q.id]&&qVis(q)&&reqsMet(q)){
@@ -3070,7 +3142,7 @@ function talkTo(id){if(!S||!npcs[id]||CS)return;
  const lq=QUESTS.find(q=>q.npc===id&&!S.q[q.id]&&qVis(q)&&(q.req.q||[]).every(qDoneId)),lql=lq&&[[id,lq.locked||'I may need your help one day.'],['*',`To start ${lq.n} you need: ${reqList(lq).filter(r=>!r[1]).map(r=>r[0]).join(', ')}.`]];
  const o=[];if(id==='pell')o.push(['Let me see what you are selling.',()=>openPanel('market')]);if(id==='ilsa'&&flag('heroic'))o.push([S.heroic?'Set the Cinder Hollow back to normal.':'Make the Cinder Hollow heroic.',()=>heroicSet(!S.heroic)]);if(id==='kaela'&&flag('bounty'))o.push(['About the bounty on Hrimnir.',bounty]);
  if(lq){if(!o.length){dialog(lql);return}o.push(['Do you need help with anything?',lql])}o.push(['Goodbye.',()=>{}]);
- dialog([{who:id,t:qcGreet(id)||GREET[id]||'Safe travels, friend.',opt:o}])}
+ dialog([{who:id,t:qcGreet(id)||qpGreet(id)||GREET[id]||'Safe travels, friend.',opt:o}])}
 
 /* ===== hands-on tutorial for new characters (skippable, can be replayed from Settings) ===== */
 let KILLS=0;const TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -3774,7 +3846,9 @@ const render={
  quests(){const col=q=>qDoneId(q.id)?'done':S.q[q.id]?'prog':reqsMet(q)?'avail':'locked',ICO={done:['✓','Complete'],prog:['●','In progress'],avail:['!','Can start'],locked:['🔒','Requirements not met']};
   const VQ=QUESTS.filter(qVis),c0=QC||'all',f=QF||'all',inC=q=>c0==='all'||q.cat===c0||c0==='group'&&q.grp,list=VQ.filter(q=>(f==='all'||col(q)===f)&&inC(q)),cnt=k=>VQ.filter(q=>col(q)===k&&inC(q)).length,rec=qRec();
   const cats=Object.keys(QCAT).filter(k=>VQ.some(q=>q.cat===k||k==='group'&&q.grp));
-  return['Quest journal',`<div class="qpts">Quest points: <b>${qPoints()}</b> / ${qTotal()}</div>
+  const lf=LORE.filter(l=>S.lore&&S.lore[l.id]);
+  return['Quest journal',`<div class="qpts">Quest points: <b>${qPoints()}</b> / ${qTotal()} · Lore found: <b>${lf.length}</b> / ${LORE.length}</div>
+  ${lf.length?`<details class="qlore"><summary>Lore you have found</summary>${lf.map(l=>`<p><b>${esc(l.n)}</b><br>${esc(l.t)}</p>`).join('')}</details>`:''}
   ${rec?`<div class="qrec"><span class="m">Recommended next</span> <button class="btn alt" data-act="open" data-id="quest" data-s="${rec.id}">${esc(rec.n)}</button> <small>${esc(QCAT[rec.cat])} · level ${rec.lvl} · ${esc(rec.start)}</small></div>`:''}
   <div class="qfilt qcat" role="tablist" aria-label="Quest type">${[['all','Every type'],...cats.map(k=>[k,QCAT[k]])].map(([k,l])=>`<button class="tb${c0===k?' on':''}" role="tab" aria-selected="${c0===k}" data-act="qcat" data-id="${k}">${l}</button>`).join('')}</div>
   <div class="qfilt" role="tablist">${[['all','All',VQ.filter(inC).length],['avail','Can start',cnt('avail')],['prog','In progress',cnt('prog')],['done','Complete',cnt('done')],['locked','Locked',cnt('locked')]].map(([k,l,n])=>`<button class="tb${f===k?' on':''}" role="tab" aria-selected="${f===k}" data-act="qf" data-id="${k}">${l} (${n})</button>`).join('')}</div>

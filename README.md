@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.13.1**
+**Current version: v0.13.2**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.13.2 | [versions/v0.13.2](versions/v0.13.2/) | Quests and story, part 3: epilogue, group quest, lore notes and cut-scenes |
 | v0.13.1 | [versions/v0.13.1](versions/v0.13.1/) | Quests and story, part 2: class and profession quests |
 | v0.13.0 | [versions/v0.13.0](versions/v0.13.0/) | Quests and story, part 1: a new quest journal and six new quests |
 | v0.12.8 | [versions/v0.12.8](versions/v0.12.8/) | Combat content, part 9: the Cinder Fields battleground (5 v 5) |
@@ -54,9 +55,20 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`).
 
 ## Changelog
+
+### v0.13.2
+- **Four more quests (32 in all; each character sees 27):**
+  - **The Ancient in the Meadow** (group, level 25, Brother Aldous): examine the scarred oak, then bring down Thornmaw, the world boss that wakes every two hours north of Ashford. Finishing in a party of 3 or more adds a group bonus. Reward: the Heartwood ring.
+  - **The Frozen Choir** (puzzle, level 40, Scout Kaela): strike three ice pillars in the order of an old verse. Their heights are the clue. Reward: the Frostsong ring, plus a hint about the violet wall.
+  - **The Ashford Buyer** (investigation, level 46, Warden Ilsa): find out who in Ashford sold the emberite that woke the frost giant. Naming the right person earns the Warden's seal. Naming the wrong one pays less and costs you their goodwill.
+  - **Homecoming** (main story epilogue, level 58, Elder Maren): after the Badlands, visit everyone in Ashford, then join the village at the Ember Shrine. What people say depends on what you did earlier, such as the ledger, Dunmore, Sela's letter and Torvald's mark. Reward: the Ember sigil and the Homecoming achievement (title "of Ashford").
+- **Characters' greetings now follow the story.** Maren, Torvald, Ilsa, Wren, Aldous and Kaela each say something new as the main story moves on. Lines about choices you made still take priority.
+- **Lore notes:** six readable notes are hidden around the valley and the Outlands. The quest journal shows how many you have found and keeps their text. Finding all six earns the Archivist achievement and title.
+- **New cut-scenes:** the four lamps lighting together, the seven bells, the frozen choir, and the homecoming at the shrine.
+- **New things in the world:** the scarred oak, the three ice pillars, and the lore notes.
 
 ### v0.13.1
 - **Six class quests (level 15).** Each class has its own quest, and it is shown only to that class. Each rewards a quest-only class item between the oak and emberite tiers.

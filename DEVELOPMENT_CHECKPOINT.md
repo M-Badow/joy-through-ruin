@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.13.1` (from v0.13.0). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.13.2` (from v0.13.1). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -13,10 +13,34 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
-| 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 (v0.13.1) built, not released | 70% | 1144/1144 (56 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
+| 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 (v0.13.2) built, not released | 95% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface | Not started | 0% | – | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 7 — part 3 (v0.13.2)
+
+- Patch script: `p73_client.py` (client only).
+- New quests:
+  - q29: group quest; its kill step is the world boss Thornmaw (credit comes through `wbdie` → `killMon`).
+  - q30: `seq` puzzle; the pillar heights show the order.
+  - q31: investigation with `alt` rewards and greetings.
+  - q32: main-story epilogue; its talk steps use `d` as a function, so the lines depend on earlier choices and flags.
+- New items: heartwood_ring, frostsong_ring, wardens_seal, ember_sigil.
+- New QOBJ: scarred_oak, pillar_*, waygate_log, market_ledger, qm_crate.
+- `GREETP` / `qpGreet`: greetings that follow the story. Order of priority: `qcGreet` (choices), then `qpGreet`, then `GREET`.
+- A `seq` step or an `inspect` step can carry `cs` (the cut-scene plays on `advance`).
+- New CUTS: q14_lamps, q19_bells, q30_choir, q32_home.
+- `LORE` (6 notes): `loreRead` stores to `S.lore`, and the journal shows a count and a "Lore you have found" list. Achievements: archivist, home.
+- Tests: `test_p48_story.py` (15 checks). `test_p47` now expects at least 28 quests.
+- Changes during the regression:
+  - `qall` (Hero of Ashford) stays q1–q13; the epilogue has its own achievement, `home`.
+  - market_ledger moved to (13,-6.5); it had been inside the wall of Pell's stall.
+- Test fixes during the regression:
+  - `test_p6` reads function dialogue and expects at least 13 main-story quests.
+  - `test_p46` ends the new cut-scenes before talking.
+  - `test_p3a` accepts that the tutorial's last step closes itself after 9 s.
+  - `test_p40` anchors its clock at 06:00 UTC. The old version failed whenever the next two-hour window fell on the next UTC day; this was a pre-existing problem, reproduced on v0.13.1.
 
 ## Phase 7 — part 2 (v0.13.1)
 
