@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.14.3**
+**Current version: v0.14.4**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.14.4 | [versions/v0.14.4](versions/v0.14.4/) | Equipment screen, party frames, touch controls |
 | v0.14.3 | [versions/v0.14.3](versions/v0.14.3/) | Sound and maps: ambience, footsteps, night and boss music, explored map |
 | v0.14.2 | [versions/v0.14.2](versions/v0.14.2/) | Graphics, part 3: day and night, weather, water, grass and monster animation |
 | v0.14.1 | [versions/v0.14.1](versions/v0.14.1/) | Graphics, part 2: characters, armour and animation |
@@ -62,6 +63,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.14.4
+- **Equipment screen.** Your gear now sits in slots around your character (head, neck and body on the left; weapon, off-hand and ring on the right), with item-quality borders and enhancement levels.
+  - Click or tap a slot to see what you wear there, with a Remove button. Clicking an empty slot highlights the bag items that fit it.
+  - Drag an item from your bag onto its slot to wear it, or select it and then click the slot (which glows).
+  - Bag items that are better than what you wear carry a green ▲. Your gear score is shown with your stats.
+- **Party frames.** Each member's frame is edged and named in their class colour and shows their class and level, yours included. Health bars turn yellow, then red, and pulse when low. Health text can show percent, numbers or nothing (Settings).
+- **Touch screens:**
+  - The joystick jumps to wherever your left thumb touches, and two fingers pinch to zoom.
+  - A Target button picks the nearest enemy, and Run keeps you running until you steer.
+  - Your phone gives a short buzz when a heavy hit lands. The floating joystick and vibration can be switched off in Settings.
 
 ### v0.14.3
 - **Ambience.** The world now sounds like where you are, on its own volume slider in Settings:

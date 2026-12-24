@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.14.3` (from dev-0.14.2; v0.14.0, v0.14.1 and v0.14.2 are not released yet). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.14.4` (from dev-0.14.3, which is released as v0.14.3). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -14,9 +14,27 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
-| 8. Graphics and interface (v0.14.0–) | Parts 1–3 built and tested (v0.14.0 interface, v0.14.1 characters, v0.14.2 world); part 4a built (v0.14.3 sound and maps); not released | 80% | v0.14.3: 1232 / 1232 (61 suites + 2 unit tests) | |
+| 8. Graphics and interface (v0.14.0–) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b built (v0.14.4 equipment screen, party frames, touch controls), not released | 95% | v0.14.4: 1254 / 1254 (62 suites + 2 unit tests) | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 8 — part 4b (v0.14.4): equipment screen, party frames, touch controls
+
+- Patch script: `p79_client.py` (client only; the world server is unchanged).
+- Equipment:
+  - `hero()` shows a paper doll: `dollSlot(sl)` buttons (`data-act="eqslot"`) around `#hpv`. `EQL` and `EQG` hold the slot names and empty-slot glyphs.
+  - `eqSlotClick(sl)`: equips the selected bag item if it fits; otherwise shows the worn item (`EQSEL`, with a Remove button) or highlights fitting bag items (`EQFIT`).
+  - Mouse dragging: bag gear is `draggable`; document-level dragstart, dragover and drop call `dropEquip(id,sl)`.
+  - `gsOf(id)` = power + armour + health/10; `gearScore()` sums worn items. `isUpg(id)` (usable, level allows, higher gear score) draws the ▲ badge.
+- Party frames: `CCOL` class colours (`--cc`), and `pfBar(hp,mh,dead)` (green >50%, yellow >25%, red and pulsing below; text from `OPT.pfn`: pct, num or off; `#pfnsel` in Settings). Your own row shows class and level. `#party{align-content:start}` and `.pm .ic` stop rows stretching.
+- A party mana/rage bar would need the world server to pass a resource field (it only passes known fields), so it is left for a later server change.
+- Touch:
+  - Capture-phase pointer listeners on the canvas. A touch on the left 42% (below the top 30%) moves `#joy` there (`.float`) and drives `JS` (`OPT.joyf`).
+  - `TPZ`/`PINCH` handle two-finger pinch on `cam.dist`. Fingers are forgotten on any pointerup or cancel (window listener), so a joystick finger never haunts a later pinch.
+  - `#tgtb` calls `tabTarget()`. `#autob` toggles `P.autorun` (forward until the joystick steers, back is pressed or a click-to-move starts).
+  - `hurtPlayer` calls `navigator.vibrate(35)` for hits over 12% of max health (`OPT.vib`).
+- Tests: `test_p53_gear_party_touch.py` (22 checks; the phone half uses CDP touch events at a spot clear of the buttons).
+- `test_p21_support.py`: the wait for the far party member had slipped into a comment, so the check raced the network; it is now a real wait (60 s).
 
 ## Phase 8 — part 4a (v0.14.3): sound and maps
 
