@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.13.2` (from v0.13.1). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.14.3` (from dev-0.14.2; v0.14.0, v0.14.1 and v0.14.2 are not released yet). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -13,10 +13,91 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
-| 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 (v0.13.2) built, not released | 95% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
-| 8. Graphics and interface | Not started | 0% | – | |
+| 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
+| 8. Graphics and interface (v0.14.0–) | Parts 1–3 built and tested (v0.14.0 interface, v0.14.1 characters, v0.14.2 world); part 4a built (v0.14.3 sound and maps); not released | 80% | v0.14.3: 1232 / 1232 (61 suites + 2 unit tests) | |
 | 9. Server and performance | Not started | 0% | – | |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 8 — part 4a (v0.14.3): sound and maps
+
+- Patch script: `p78_client.py` (client only). Part 4b (v0.14.4) will cover the equipment screen, party frames and touch controls.
+- Ambience:
+  - `AU.amb` is a third channel beside music and effects, with volume `AU.vol.a` (default .6, saved in `jtr-audio`) and the `#aua` slider in Settings.
+  - `ambTick()` runs every 250 ms. It sets five looping noise beds (`AMB.b`: wind, rain, water, rumble, fire) from `ambTargets()`, and plays short sounds drawn from `ambPool()` (birds, crickets, owl, drip, thunder, crackle).
+  - Both read `ambPlace()` (dungeon, room or outdoors; valley, tundra, badlands or void) plus `WLD.night`, `WLD.kind` and `WLD.wet`. The last 40 sounds played are kept in `AMB.log`.
+- Footsteps: `stepTick()` (called from `worldTick`) plays a step every 1.7 m on foot. `stepSurf(x,z)` picks stone, grass, wood, snow or dirt. `AMB.steps` and `AMB.last` count them.
+- Music:
+  - `trackParams(k)` gives the night version (bpm ×0.8, density ×0.55, sine lead, no bass) for village, meadow and tundra outdoors when `WLD.night>.6`.
+  - `bossFight()` switches to `TRACKS.boss`. `inCombat()` adds drums (`AU.drums`).
+- Explored map:
+  - `S.exp={v,o}` holds hex bit strings of 10 m cells (34×34 for the Ashford lands, 30×30 for the Outlands). `expTick()` (every 0.5 s) reveals a radius of about 2 cells.
+  - `expInit()` starts new characters with Ashford revealed; saves with any XP start fully revealed. Other helpers: `expSeen(x,z)` and `expPct(w)`.
+  - `expPct` counts only reachable cells (`expReach`/`expWalk`, which ignore quest locks such as the grove).
+  - `drawMap` lays the fog from `expFog(w)` (a smoothed n×n canvas) and hides names and icons of places not yet seen. Quest targets and players stay visible.
+  - `MAPV.hits` plus `mapTip()` show the name under the pointer in `#maptip`. `#mexp` shows the explored figure.
+- Achievement `cart` (Cartographer, title "the Wayfinder") at 90% of the Ashford lands.
+- Tests: `test_p52_sound_maps.py` (24 checks).
+- New characters also start with the cell of every Ashford building revealed (the map test checks every service icon).
+- Slow test machine: p7_replace sends both confirming clicks at once (two separate clicks could outlast the 8 s window); p46 waits for the lamp markers (they refresh once a game-second).
+
+## Phase 8 — part 3 (v0.14.2): the world
+
+- Patch scripts: `p76_client.py`, then `p77_client.py` (grass and flowers follow the Graphics setting; client only).
+- Shared state: `WLD` holds the time, weather and world objects (`wu` shader uniforms uT, uRain and uNight; stars, moon, rain, snow, grass, flowers, corpses). `worldTick(dt,T)` runs from the main loop.
+- Time: `dayT()` uses the server clock (`Date.now()+SRVDT`, `DAYLEN` 2400 s). `OPT.dn===false` fixes it at .45.
+- Sky and light:
+  - The sky, fog, hemisphere light and sun change with the time, outdoors only. `setEnv` still owns dungeon lighting and resets `WLD.k`.
+  - `SUNV` drives the shadow direction (the moon's at night). The clock is shown in `#wclock`.
+- Weather:
+  - `weatherAt(x,ms)` decides it by region (`wRegion`: rain in the valley, snow below x=-400, none in dungeons) and 10-minute slot, hashed with 32% or 45% odds and a 60 s blend.
+  - Rain is a LineSegments and snow a Points, both following the camera and hidden indoors. Low graphics quality draws fewer. `OPT.wx===false` turns weather off.
+- Water: the shared lake and river material gets a ripple shader via `onBeforeCompile`.
+- Vegetation: two InstancedMeshes (5000 grass and about 830 flowers; half on touch screens) with a wind-sway vertex shader. They are placed off water, out of buildings and away from town, and `frustumCulled` is off. `grassQ()` (called from `gfxApply`) shows all of them on High, half on Medium and none on Low (`WLD.gN`/`WLD.fN` hold the full counts).
+- Monsters:
+  - `m.hitT` makes a monster flinch on `dealDmg`; there is a forward lunge while swinging and a breathing scale at rest. Humanoid monsters use `poseFig`.
+  - `killMon` → `corpse(m)` clones the monster without its userData; the copy topples, sinks and is removed after 2.4 s (real time).
+- Telegraphs: `TELES` tracks active ones. The disc and ring pulse as they fill, and `#warnin` shows while the player is inside one.
+- Tests: `test_p51_world.py` (18 checks). The night-light check turns weather off, because rain hides the stars by design.
+- Slow test machine (software rendering at about 1 fps, roughly 90 s for one player to log in):
+  - The online tests run at Low graphics (`build_mp`) and start each suite with fresh server state.
+  - `player()` waits up to 2 minutes to enter the game, and a returning player waits for the title screen and Continue button.
+  - Longer waits in p17 (300 s per quest), p28 and p39 (party invites), p1_mp (walks back into the inn), p38 (waits for each soak circle and records hits without applying them) and p39 (one more soak cast).
+
+## Phase 8 — part 2 (v0.14.1): characters
+
+- Patch script: `p75_client.py` (client only).
+- `figure()` was rewritten:
+  - The torso uses `GTorso` (a square frustum).
+  - Legs: thigh, then `kneeL`/`kneeR` (shin and boot). Arms: upper arm, then `elbL`/`elbR` (forearm and hand). The weapon `hand` sits in `elbR`, `offh` in `elbL`.
+  - `head` is a group with the face. `hair` is a separate group (hidden under plate helms and hoods). There are also `skirt`, `paulL`/`paulR` and `body`.
+  - The userData keys used before are kept.
+- Looks:
+  - `HSTY` has 8 styles; `BEARDS` has 5.
+  - `lk.b` is now 0–4 (older saves with `true` show as 1, full beard). `lkStr`/`lkParse` keep the 5-digit network format.
+  - The Settings → Appearance section uses `data-act="look"`.
+- Armour: `armKind(id)` returns plate, leather or cloth by name. `dressFig(u,{h,b},cls)` is used by `updateLook` and `mpModel`.
+- Animation:
+  - `poseFig(u,a)` is shared by the player (`animPlayer`), other players (`mpTick`) and NPC walking.
+  - Cast or bow pose by `castCls`; gather pose by `P.gather.n.def.sk`. `P.craftT` (1.2 s) is set by `craft()`.
+- NPC and monster figures fold the head and hair into the body mesh, which keeps Ashford under its draw-call budget (`test_p4`). The player and other players keep them separate (`sepHead`) so helms can hide hair.
+- Tests: `test_p50_chars.py` (15 checks). `test_p2_mp` now waits up to 15 s for a friend to show as offline (slow machine).
+
+## Phase 8 — part 1 (v0.14.0): interface
+
+- Patch script: `p74_client.py` (client only).
+- HUD layout:
+  - `HUDL` lists the movable blocks: pf, tf, buffs, mm, tracker, leftcol (party), chatp, bar.
+  - `OPT.lay[id]={x,y,s}`, where x and y are fractions of the viewport and s is the scale.
+  - `hudApply` (also runs on resize, clamped to the screen), `hudEdit` (overlay `#hudlay` plus a `.hudh` handle per block; drag, wheel and −/+), `hudReset`.
+- Panel: `OPT.pan={x,y,w,h}` and `panApply`. Drag `#ptitle`, resize with `#presz`, double-click to reset. Turned off on touch screens.
+- Accessibility:
+  - `OPT.fs` → `--fs` (zoom on `#pc`, `#log`, `#tracker` and the dialogue).
+  - `OPT.hc`, `OPT.cb`, `OPT.rm`, `OPT.rf` → body classes `hc`, `cb`, `rm`, `rf`. `qDiff` uses colour-blind colours when `OPT.cb` is on.
+  - Settings inputs with `data-opt` bind generically.
+- `buffsUI` splits buffs and debuffs (`.deb`, `.sep`); `.low` marks effects with 5 s or less left.
+- `flashEl('pf'|'tf')` from `hurtPlayer` and `dealDmg`.
+- Tracker: a difficulty dot, and a `.tdist` line with distance and arrow, updated by `waypoint()`.
+- Tests: `test_p49_ui.py` (16 checks).
 
 ## Phase 7 — part 3 (v0.13.2)
 

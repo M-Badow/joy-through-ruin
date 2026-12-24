@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.13.2**
+**Current version: v0.14.3**
 
 ## Play
 
@@ -14,6 +14,10 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.14.3 | [versions/v0.14.3](versions/v0.14.3/) | Sound and maps: ambience, footsteps, night and boss music, explored map |
+| v0.14.2 | [versions/v0.14.2](versions/v0.14.2/) | Graphics, part 3: day and night, weather, water, grass and monster animation |
+| v0.14.1 | [versions/v0.14.1](versions/v0.14.1/) | Graphics, part 2: characters, armour and animation |
+| v0.14.0 | [versions/v0.14.0](versions/v0.14.0/) | Interface, part 1: custom HUD, movable panels, accessibility |
 | v0.13.2 | [versions/v0.13.2](versions/v0.13.2/) | Quests and story, part 3: epilogue, group quest, lore notes and cut-scenes |
 | v0.13.1 | [versions/v0.13.1](versions/v0.13.1/) | Quests and story, part 2: class and profession quests |
 | v0.13.0 | [versions/v0.13.0](versions/v0.13.0/) | Quests and story, part 1: a new quest journal and six new quests |
@@ -55,9 +59,63 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 | v0.2 | [versions/v0.2](versions/v0.2/) | Storyline quests, click-to-move pathfinding, OSRS-style levelling |
 | v0.1 | [versions/v0.1](versions/v0.1/) | First playable build: 6 classes, 24 skills, toolbelt, dungeon |
 
-Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`).
+Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.14.3
+- **Ambience.** The world now sounds like where you are, on its own volume slider in Settings:
+  - Wind everywhere outdoors, strongest in the Frostfell Tundra and at night. Rain you can hear, muffled indoors, and thunder in heavy storms.
+  - Water by the lake and river, and fires and forges that crackle.
+  - Birds by day and crickets and owls at night in the valley; a low rumble and dripping water in dungeons.
+- **Footsteps** that sound different on grass, stone, wooden floors, snow and dirt.
+- **Music.** At night the outdoor music plays slower and softer. Drums join in when monsters attack you, and bosses have their own music.
+- **Explored map.** The world map now fills in as you travel; places you have not seen yet stay dark and unnamed. Ashford is known from the start, and characters from earlier versions keep the whole map. The map shows how much you have explored, and pointing at a place shows its name.
+- **New achievement:** Cartographer (explore 90% of the Ashford lands), with the title "the Wayfinder".
+
+### v0.14.2
+- **Day and night.** A full day lasts 40 minutes and is the same for every player, because it follows the server clock.
+  - The sky, fog, light and shadows follow the sun, with warm dawn and dusk colours.
+  - Nights are dark blue with stars and a moon, but still playable.
+  - A clock under the minimap shows the time of day.
+- **Weather.** Rainy and clear spells change every 10 minutes and are the same for everyone in a region: rain in the valley, snow in the Outlands.
+  - Rain darkens the sky and shortens the view.
+  - No rain or snow falls indoors or in dungeons.
+- **Water.** The lake and river shimmer with moving ripples, more in the rain and darker at night.
+- **Grass and flowers.** Thousands of grass tufts and hundreds of wild flowers grow across the valley and sway in the wind. The Graphics setting controls how many: all on High, half on Medium, none on Low.
+- **Monster animation.** Monsters breathe at rest, flinch when hit and lunge when they strike. When they die they collapse and the body is cleared.
+- **Boss warnings.** Marked attack areas pulse as they fill. While you stand in one, "Move out of the marked area!" appears on screen.
+- **Settings.** You can turn off the day and night cycle (always daytime) and the weather effects.
+
+### v0.14.1
+- **Better-built characters.** Players and NPCs now have a tapered chest, a neck, knees and elbows, hands and boots, plus faces with brows, a nose, a mouth and ears.
+- **More looks.** There are 8 hairstyles (new: braid, crest, bun, curls) and 5 beard styles (full, moustache, goatee, long). A new **Appearance** section in Settings changes your hair, beard and colours at any time. Existing characters keep their look.
+- **Armour you can see.** Body armour shows as plate (with pauldrons), leather (light pauldrons) or cloth robes (with a skirt). Helmets show as plate helms with a nose guard (and a crest at higher tiers), leather caps or cloth hoods. Plate helms and hoods hide your hair. Other players appear the same way.
+- **Animation:**
+  - Walking and running bend the knees and elbows; standing still, you breathe.
+  - Melee swings twist the body. Mages, priests and necromancers raise both hands to cast, and rangers draw the bow.
+  - Gathering has its own poses: chopping and mining overhead, fishing with arms forward, and kneeling to pick herbs and crops.
+  - Crafting at a station shows hammering.
+  - Jumps tuck the knees, and riding sits properly.
+
+### v0.14.0
+- **Customisable HUD.** In Settings, choose **Edit HUD layout** to move and resize the player frame, target frame, buffs, minimap, quest tracker, party frames, chat and action bar.
+  - Drag a box to move it.
+  - Scroll on it, or use − and +, to resize it (60–160%).
+  - The layout is saved in this browser and stays on screen when the window changes size. **Reset HUD layout** puts everything back.
+- **Movable, resizable panels.** Drag a panel by its title and resize it from the bottom-right corner. The position is remembered. Double-click the title, or use **Reset panel position**, to put it back.
+- **Accessibility settings:**
+  - Text size, up to 140%.
+  - High contrast.
+  - Colour-blind friendly colours (blue and orange instead of green and red, including quest difficulty).
+  - Reduce motion (no flashing or pulsing interface effects).
+  - An easy-reading font.
+- **Buffs and debuffs:** debuffs are grouped after your buffs, have a red border, and are named as debuffs in their tooltip. Effects with 5 seconds or less left pulse.
+- **Combat feedback:**
+  - The player frame flashes red when you take a hit.
+  - The target frame flashes when you hit it.
+  - Critical hits are larger and glow.
+- **Clearer quest objectives:** each quest in the tracker shows a difficulty dot. The tracked quest also shows a live distance and an arrow pointing to the objective.
 
 ### v0.13.2
 - **Four more quests (32 in all; each character sees 27):**
