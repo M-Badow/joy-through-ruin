@@ -1154,7 +1154,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.15.0';
+const SAVE_V=14,GAME_V='0.15.1';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1571,7 +1571,7 @@ function mpConnect(){if(!ONLINE||!TOKEN||mpWS||KICKED||VEROLD)return;let ws;try{
   if(was)msg('Lost connection to the world server. Reconnecting…','#ff9a8a');mpLater()};
  ws.onerror=()=>{}}
 /* v0.15.0: version check. The world server says which client is newest and which is the oldest it accepts. */
-let SRVV=null,SRVST=null,VEROLD=false;
+let SRVV=null,SRVST=null,SRVTX=null,SRVBAK=null,TXQ='',VEROLD=false;
 const vcmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0?-1:1}return 0};
 function verCheck(){if(!SRVV)return;const b=$('#updban');if(SRVV.old||vcmp(GAME_V,SRVV.min)<0){VEROLD=true;b.hidden=false;b.className='hard';$('#updtx').textContent=`This copy of the game (v${GAME_V}) is too old for the world server. Reload to update to v${SRVV.latest} — your progress is safe.`;return}
  if(vcmp(GAME_V,SRVV.latest)<0&&!b.dataset.no){b.hidden=false;b.className='';$('#updtx').textContent=`A new version (v${SRVV.latest}) is out. Reload when you are ready — your progress is saved.`}}
@@ -1666,6 +1666,8 @@ function mpMsg(m){
  else if(m.t==='ver'){SRVV=m;verCheck()}
  else if(m.t==='pong'){NET.pong=Date.now()}
  else if(m.t==='mstat'){SRVST=m;if(panelKind==='srv')refreshPanel()}
+ else if(m.t==='mtx'){SRVTX=m;if(panelKind==='txlog')refreshPanel()}
+ else if(m.t==='mbak'){SRVBAK=m;if(panelKind==='baks')refreshPanel()}
  else if(m.t==='modlist'){SOC.ml=m;openPanel('modlist')}
  else if(m.t==='e'){msg(`${m.n} ${m.e}`,'#9fe0a0')}
  else if(m.t==='mcc'){const q=msid(m.id);if(q&&!q.dead&&(m.k==='root'||m.k==='stun'))q[m.k]=Math.max(q[m.k]||0,Math.min(8,+m.d||0))}}
@@ -1717,6 +1719,9 @@ function chatCmd(t){const m=t.match(/^\/(\w+)\s*(.*)$/);if(!m)return mpSend({t:'
  if(c==='bug')return openPanel('bug');
  if(c==='compensate'&&SOC.mod){const mm=rest.match(/^(\S+)\s+(\S+)\s*(\d+)?\s*(\d+)?\s*(.*)$/);if(!mm||(!ITEMS[mm[2]]&&mm[2]!=='gold'))return msg('Use /compensate name item_id amount [gold] [reason], or /compensate name gold amount','#ff9a8a');
    return mpSend(mm[2]==='gold'?{t:'mod',cmd:'comp',to:mm[1],items:{},gold:+mm[3]||0,why:mm[5]||''}:{t:'mod',cmd:'comp',to:mm[1],items:{[mm[2]]:+mm[3]||1},gold:+mm[4]||0,why:mm[5]||''})}
+ if(c==='tx'&&SOC.mod){TXQ=rest.trim();SRVTX=null;openPanel('txlog');return mpSend({t:'mtx',who:TXQ})}
+ if(c==='backups'&&SOC.mod){SRVBAK=null;openPanel('baks');return mpSend({t:'mbak'})}
+ if(c==='restore'&&SOC.mod){const mm=rest.match(/^(\d{4}-\d{2}-\d{2})\s+(\S+)$/);if(!mm)return msg('Use /restore YYYY-MM-DD key (for example /restore 2026-12-24 guilds). Owners only.','#ff9a8a');return mpSend({t:'mrestore',day:mm[1],key:mm[2]})}
  if(['mute','unmute','remove','reports','bugs','addmod','mod'].includes(c)&&SOC.mod){const mm=rest.match(/^(\S+)?\s*(\d+)?/);return mpSend({t:'mod',cmd:c==='remove'?'kick':c,to:mm[1]||'',mins:+mm[2]||30})}
  if(c==='who'){const n=Object.values(MPL).map(r=>r.name);return msg(n.length?'Online: '+n.join(', '):'No other real players online.','#9fe0a0')}
  msg('Chat commands: /p party · /g guild · /w name whisper · /r reply · /invite name · /leave · /kick name · /trade name · /duel name · /ginvite name · /gleave · /who','#9fe0a0')}
@@ -4077,7 +4082,7 @@ const render={
   <h3>Friends (${fr.filter(f=>f.on).length} online)</h3>${fr.length?fr.map(f=>`<div class="row"><span class="dot ${f.on?'on':''}"></span><div class="grow"><b>${esc(f.n)}</b><small>${f.on?'Online':'Offline'}</small></div>${f.on?`<button class="btn alt" data-act="fwh" data-id="${esc(f.n)}">Whisper</button><button class="btn alt" data-act="finv" data-id="${f.id}">Invite</button>`:''}<button class="btn alt" data-act="frem" data-id="${f.id}">Remove</button></div>`).join(''):'<p class="m">No friends yet. Click a player and choose Add friend, or type /friend name.</p>'}
   <p class="row"><input id="fname" maxlength="16" placeholder="Player name" aria-label="Player name"><button class="btn" data-act="faddn">Add friend</button><button class="btn alt" data-act="baddn">Block</button></p>
   <h3>Blocked (${SOC.bl.length})</h3>${SOC.bl.length?SOC.bl.map(b=>`<div class="row"><div class="grow"><b>${esc(b.n)}</b><small>You don’t see their chat, whispers, trades, party invites or duels.</small></div><button class="btn alt" data-act="brem" data-id="${b.id}">Unblock</button></div>`).join(''):'<p class="m">Nobody blocked.</p>'}
-  ${SOC.mod?'<h3>Moderation</h3><p><button class="btn alt" data-act="modr">Recent reports</button> <button class="btn alt" data-act="modb">Problem reports</button> <button class="btn alt" data-act="srvst">Server status</button></p><p class="m">Chat: /mute name minutes · /unmute name · /remove name · /addmod name</p>':''}`]},
+  ${SOC.mod?'<h3>Moderation</h3><p><button class="btn alt" data-act="modr">Recent reports</button> <button class="btn alt" data-act="modb">Problem reports</button> <button class="btn alt" data-act="srvst">Server status</button> <button class="btn alt" data-act="modtx">Transactions</button> <button class="btn alt" data-act="modbak">Backups</button></p><p class="m">Chat: /mute name minutes · /unmute name · /remove name · /addmod name</p>':''}`]},
  report(a){return['Report a player',`<p>Reporting <b>${esc(a.n)}</b>. Your report and the last few chat lines go to the moderators.</p>
   <p><select id="rwhy" aria-label="Reason"><option>Abusive chat</option><option>Spam or advertising</option><option>Cheating or exploits</option><option>Scam in a trade</option><option>Offensive name</option><option>Something else</option></select></p>
   <p><textarea id="rnote" maxlength="300" rows="3" placeholder="What happened? (optional)" style="width:100%"></textarea></p><p><button class="btn" data-act="repsend" data-id="${esc(a.id||'')}" data-s="${esc(a.to||a.n)}">Send report</button> <button class="btn alt" data-act="badd2" data-id="${esc(a.id||'')}" data-s="${esc(a.to||a.n)}">Block and report</button></p>`]},
@@ -4147,6 +4152,17 @@ const render={
   const specH=`<h3>${CLASSES[S.cls].n} specialisation</h3>${L<15&&!sp?`<p class="m">Reach ${CLASSES[S.cls].n} level 15 to choose a specialisation (you are ${L}).</p>`:`<div class="specs">${SPECS[S.cls].map(([k,n,d])=>`<button class="spc${sp===k?' on':''}" data-act="spec" data-id="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="m">Free to change here at any time. Your four abilities stay the same; the specialisation sharpens them.</p>`}
   <h3>Talents</h3><div class="tals">${TALENTS.map(([lv,a,b],i)=>`<div class="talr${L<lv?' lockd':''}"><span class="tl">Level ${lv}</span>${[a,b].map(([k,n,d])=>`<button class="spc${tl[i]===k?' on':''}" data-act="tal" data-id="${i}" data-s="${k}" ${L<lv?'disabled':''}><b>${n}</b><small>${d}</small></button>`).join('')}</div>`).join('')}</div>`;
   return['Ember Shrine',specH+`<h3>Classes</h3><p>The shrine lets you take up any combat style. Each class keeps its own level, so nothing is lost when you switch.</p>${Object.keys(CLASSES).map(c=>`<div class="row">${skillSVG(c)}<div class="grow"><b>${CLASSES[c].n} · level ${clsLvl(c)}</b><small>${CLASSES[c].role}. ${CLASSES[c].desc}</small><small>Abilities: ${ABIL[c].map(a=>a.n).join(', ')}</small></div>${c===S.cls?'<span class="m">Active</span>':`<button class="btn" data-act="cls" data-id="${c}">Attune</button>`}</div>`).join('')}`]},
+ txlog(){const z=SRVTX,it=o=>Object.entries(o&&o.items||o||{}).filter(([k])=>k!=='gold').map(([k,v])=>`${v}× ${esc((ITEMS[k.split('#')[0]]||{}).n||k)}`).join(', '),gd=o=>o&&o.gold?`${o.gold} gold`:'',side=o=>[it(o),gd(o)].filter(Boolean).join(', ')||'—';
+  const head=`<p class="row"><input id="txq" placeholder="Player name (empty: everyone)" value="${esc(TXQ)}" aria-label="Player name"> <button class="btn" data-act="modtx">Search</button></p>`;
+  if(!z)return ['Transactions',head+`<p class="m">${mpOn?'Asking the world server…':'Not connected to the world server.'}</p>`];
+  return ['Transactions',head+`<p class="m">${z.who?`${esc(z.who)}: ${z.uid?'':'no such player found. '}`:''}${z.l.length} of ${z.n} logged transactions (newest first). Trades, market sales, reward inbox, compensation and restores.</p>
+  <table class="srvt"><tr><th>When</th><th>What</th><th>Gave</th><th>Got</th></tr>${z.l.map(e=>`<tr><td>${new Date(e.t).toLocaleString()}</td><td>${esc(e.mk||'')}: ${esc(e.n||'')}</td><td>${esc(side(e.give))}</td><td>${esc(side(e.get))}</td></tr>`).join('')||'<tr><td colspan="4">None.</td></tr>'}</table>
+  ${z.mh&&z.mh.length?`<h3>Market history</h3>${z.mh.map(e=>`<p class="m">${new Date(e.t).toLocaleString()} · ${esc(JSON.stringify(Object.assign({},e,{t:undefined})).slice(0,160))}</p>`).join('')}`:''}`]},
+ baks(){const z=SRVBAK;if(!z)return ['Backups',`<p class="m">${mpOn?'Asking the world server…':'Not connected to the world server.'}</p>`];
+  return ['Backups',`<p class="m">The world server copies everything it stores once a day and keeps the last 7 days. Player saves have their own daily history in the database (see RECOVERY.md).</p>
+  <table class="srvt"><tr><th>Day</th><th>Entries</th><th>Size</th><th>Taken</th></tr>${z.l.slice().reverse().map(b=>`<tr><td>${b.day}</td><td>${b.n}</td><td>${Math.round(b.bytes/1024)} KB</td><td>${new Date(b.at).toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="4">No snapshot yet (the first is taken at 03:17 UTC).</td></tr>'}</table>
+  ${z.undo&&z.undo.length?`<h3>Undo points</h3><p class="m">Each restore keeps what it replaced: ${z.undo.slice().reverse().map(u=>`${esc(u.day)} (${esc(u.key)} from ${esc(u.from)}, ${new Date(u.at).toLocaleString()})`).join(' · ')}</p>`:''}
+  <p class="m">${z.admin?'Owner: restore with /restore YYYY-MM-DD key, for example /restore 2026-12-24 guilds, or soc: for every friends list. What a restore replaces is kept as an undo point (/restore u… key puts it back).':'Only the game owner can restore from a snapshot.'}</p>`]},
  srv(){const z=SRVST;if(!z)return ['Server status',`<p class="m">${mpOn?'Asking the world server…':'Not connected to the world server.'}</p>`];
   const up=z.up>=3600?`${Math.floor(z.up/3600)} h ${Math.floor(z.up%3600/60)} min`:`${Math.floor(z.up/60)} min`,mins=Math.max(1,Math.round((Date.now()-z.since)/60000)),tot=z.types.reduce((a,t)=>a+t[1],0);
   return ['Server status',`<p class="m">World server v${esc(z.sv)} · running ${up} · ${z.online} online · ${z.insts} dungeon instances · ${z.parties} parties</p>
@@ -4371,6 +4387,8 @@ ${ERRLOG.slice(-10).join('\n')}`)}catch(e){}msg('You are offline, so the report 
   else if(a==='modr'||a==='modb')mpSend({t:'mod',cmd:a==='modr'?'reports':'bugs'});
   else if(a==='signoth'){if(!sb||!ONLINE){msg('Sign in to your account first.','#ff9a8a');return}sb.auth.signOut({scope:'others'}).then(r=>{if(r&&r.error)throw r.error;msg('Every other device has been signed out of this account.','#9f9')}).catch(e=>msg('Could not sign out other devices: '+(e&&e.message||e),'#ff9a8a'))}
   else if(a==='srvst'){SRVST=null;openPanel('srv');mpSend({t:'mstat'})}
+  else if(a==='modtx'){const q=$('#txq');TXQ=q?q.value.trim():TXQ;SRVTX=null;openPanel('txlog');mpSend({t:'mtx',who:TXQ})}
+  else if(a==='modbak'){SRVBAK=null;openPanel('baks');mpSend({t:'mbak'})}
   else if(a==='pwchg'){const pw=$('#np1').value;if(pw.length<6){msg('Passwords need at least 6 characters.','#ff9a8a');return}sb.auth.updateUser({password:pw}).then(r=>msg(r.error?'Could not change the password: '+r.error.message:'Password changed.',r.error?'#ff9a8a':'#7fd36a'))}
   else if(a==='signall'){if(confirmAsk('Sign out on every device, including this one?'))(async()=>{save();await cloudPut(true);try{await sb.auth.signOut({scope:'global'})}catch(e){}location.reload()})()}
   else if(a==='bkres'){if(confirmAsk('Restore this backup? Your current progress is backed up first.'))restoreBackup(+id)}

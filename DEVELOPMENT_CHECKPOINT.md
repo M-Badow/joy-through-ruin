@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.15.0` (from dev-0.14.4, which is released as v0.14.4). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.15.1` (from dev-0.15.0, which is released as v0.15.0). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -15,8 +15,29 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
-| 9. Server and performance (v0.15.0–) | Part 1 built (v0.15.0 reliability: version check, reconnects, rate limits, error log, monitoring), not released | 25% | v0.15.0: 1271 / 1271 (63 suites + 2 unit tests) | server change: needs approval to deploy |
+| 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 built (v0.15.1 data safety: backups, restore, audit trail, transaction review), not released | 50% | v0.15.1: 1291 / 1291 (64 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 9 — part 2 (v0.15.1): data safety
+
+- Patch scripts: `s91_server.py` (world server) and `p81_client.py` (client).
+- New database scripts, for the owner to run once in Supabase (they are **not** applied by pushing): `supabase_rules_0151.sql`, `supabase_backup_daily.sql`, and `supabase_rollback_0151.sql` (puts back v0.9.14). Recovery procedures are in `RECOVERY.md`.
+- World server:
+  - `backup(force)` copies every stored key to `bak/<day>/<key>` in batches of 100, skipping `bak/`, `bakidx` and `bakundo`. `bakidx` lists the days (`BAK_KEEP` 7, older days are deleted with `bakDrop`).
+  - The daily cron (03:17 UTC) POSTs `https://world/backup`; the public routes never forward `/backup`.
+  - `restore(day,key)`: one key, or every key under a prefix ending in `:`. The entries it replaces are kept first under `bak/u<time>/` (`bakundo`, last 10), and cached guilds, mutes, mods, market and friends lists are reloaded.
+  - `mbak` (moderators): the list of days and undo points; `now:1` takes a snapshot on local test servers only. `mrestore` (owners only: the `ADMINS` setting, not in-game moderators) also writes a `tx` entry. `mtx` (moderators): the last 60 `tx` entries, for one player (by name or id) or everyone, plus that player's market history.
+  - `SERVER_V` / `CLIENT_LATEST` are 0.15.1.
+- Database:
+  - `jtr_check_save` adds impossible-value checks (gold must be numeric and not negative; no negative item counts or experience).
+  - `jtr_audit` records accepted saves with |Δxp| ≥ 50000, |Δgold| ≥ 5000, |Δitems| ≥ 200, any receipt or a new sign-in. It is kept 60 days, and players have no API access to it.
+  - `jtr.restore` (set only inside `jtr_restore_player`) skips the checks for that transaction.
+  - `players_history` plus `jtr_daily_backup()` (pg_cron at 03:30 UTC, kept 14 days). `jtr_history(username)` lists the copies.
+  - `jtr_restore_player(username, at)` keeps a "before restore" copy and sets `sq` to the higher of the two plus 1000, so late saves are refused as stale.
+- Client: moderator Transactions (`render.txlog`, `/tx name`) and Backups (`render.baks`, `/backups`) views; owners use `/restore day key`.
+- Tests:
+  - `test_p55_data_safety.py` (20 checks: the SQL rules, history, restore and rollback on PostgreSQL; snapshots, restore and log review on the world server).
+  - `tests/mp.py` `pg_reset` now applies the v0.15.1 rules and the history on top of v0.9.14, so p16 and p26 run on them.
 
 ## Phase 9 — part 1 (v0.15.0): server reliability
 

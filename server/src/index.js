@@ -28,7 +28,9 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.15.0", CLIENT_LATEST = "0.15.0", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.15.1", CLIENT_LATEST = "0.15.1", CLIENT_MIN = "0.13.0";
+// v0.15.1: daily snapshots of everything the world server stores, under "bak/<day>/<key>", kept BAK_KEEP days
+const BAK_KEEP = 7, bakDay = t => new Date(t).toISOString().slice(0, 10);
 const vcmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; };
 // v0.15.0: each connection may send RATE_PER messages a second on average, in bursts up to RATE_BURST; extra ones are
 // dropped, and a connection that keeps flooding (RATE_KICK dropped within 10 s) is closed.
@@ -51,6 +53,7 @@ export default {
   },
   // Daily keep-alive so the free Supabase project never pauses for inactivity.
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(env.WORLD.get(env.WORLD.idFromName("main")).fetch(new Request("https://world/backup", { method: "POST" })).catch(() => {}));
     ctx.waitUntil(Promise.all([
       fetch(SB_URL + "/auth/v1/health", { headers: { apikey: SB_KEY } }),
       fetch(SB_URL + "/rest/v1/players?select=id&limit=1", { headers: { apikey: SB_KEY } }),
@@ -163,6 +166,11 @@ export class World extends DurableObject {
   }
 
   async fetch(req) {
+    // reachable only from this Worker's own cron: the public routes above never forward /backup
+    if (new URL(req.url).pathname === "/backup" && req.method === "POST") {
+      const r = await this.backup(false);
+      return new Response(JSON.stringify(r), { headers: { ...HDR, "content-type": "application/json" } });
+    }
     if (new URL(req.url).pathname === "/health") {
       const w = this.statWin(), n = Object.values(w.t).reduce((a, x) => a + x.n, 0), ms = Object.values(w.t).reduce((a, x) => a + x.ms, 0);
       return new Response(JSON.stringify({ ok: true, v: SERVER_V, client: CLIENT_LATEST, online: this.users().length, up: Math.round((Date.now() - this.boot) / 1000), msgs: n, avgMs: n ? Math.round(ms / n * 100) / 100 : 0, errors: w.e, dropped: w.d, since: w.since }), { headers: { ...HDR, "content-type": "application/json", "cache-control": "no-store" } });
@@ -220,6 +228,51 @@ export class World extends DurableObject {
     if (now - r.told > 10000) { r.told = now; try { ws.send(JSON.stringify({ t: "sys", m: "You are sending actions too fast; some were ignored." })); } catch (x) {} }
     return false;
   }
+  // ----- v0.15.1 backups: copy every stored key to bak/<day>/<key>; keep BAK_KEEP days; restore single keys or prefixes -----
+  async backup(force) {
+    const day = bakDay(Date.now()), idx = (await this.ctx.storage.get("bakidx")) || [];
+    if (!force && idx.some(b => b.day === day)) return { ok: true, day, skipped: true };
+    let n = 0, bytes = 0, batch = {}, k = 0;
+    const all = await this.ctx.storage.list();
+    for (const [key, val] of all) {
+      if (key.startsWith("bak/") || key === "bakidx" || key === "bakundo") continue;
+      batch["bak/" + day + "/" + key] = val; n++; k++;
+      try { bytes += JSON.stringify(val).length; } catch (e) {}
+      if (k >= 100) { await this.ctx.storage.put(batch); batch = {}; k = 0; }
+    }
+    if (k) await this.ctx.storage.put(batch);
+    const next = idx.filter(b => b.day !== day).concat([{ day, n, bytes, at: Date.now() }]).sort((a, b) => a.day < b.day ? -1 : 1);
+    while (next.length > BAK_KEEP) { const old = next.shift(); await this.bakDrop(old.day); }
+    await this.ctx.storage.put("bakidx", next);
+    return { ok: true, day, n, bytes };
+  }
+  async bakDrop(day) {
+    const keys = [...(await this.ctx.storage.list({ prefix: "bak/" + day + "/" })).keys()];
+    for (let i = 0; i < keys.length; i += 100) await this.ctx.storage.delete(keys.slice(i, i + 100));
+  }
+  // put back keys from one day's snapshot (a single key, or every key under a prefix ending in ":"), then reload what is cached
+  // the entries it replaces are kept first under bak/u<time>/ (an "undo point", itself restorable; the last 10 are kept)
+  async restore(day, key) {
+    const pre = "bak/" + day + "/", src = key.endsWith(":") ? await this.ctx.storage.list({ prefix: pre + key }) : new Map([[pre + key, await this.ctx.storage.get(pre + key)]]);
+    const put = {}; let n = 0;
+    for (const [bk, v] of src) { if (v === undefined) continue; put[bk.slice(pre.length)] = v; n++; }
+    const ks = Object.keys(put), undo = "u" + Date.now(), keep = {};
+    for (const x of ks) { const cur = await this.ctx.storage.get(x); if (cur !== undefined) keep["bak/" + undo + "/" + x] = cur; }
+    const kk = Object.keys(keep);
+    for (let i = 0; i < kk.length; i += 100) { const o = {}; for (const x of kk.slice(i, i + 100)) o[x] = keep[x]; await this.ctx.storage.put(o); }
+    const ul = ((await this.ctx.storage.get("bakundo")) || []).concat([{ day: undo, from: day, key, n: kk.length, at: Date.now() }]);
+    while (ul.length > 10) await this.bakDrop(ul.shift().day);
+    await this.ctx.storage.put("bakundo", ul);
+    this.lastUndo = undo;
+    for (let i = 0; i < ks.length; i += 100) { const o = {}; for (const x of ks.slice(i, i + 100)) o[x] = put[x]; await this.ctx.storage.put(o); }
+    if (put.guilds) this.guilds = put.guilds;
+    if (put.mutes) this.mutes = put.mutes;
+    if (put.mods) this.mods = put.mods;
+    if (put.mkt) this.mkt = null;
+    for (const x of ks) if (x.startsWith("soc:")) this.soc.delete(x.slice(4));
+    return n;
+  }
+  isAdmin(uid) { return String(this.env.ADMINS || "").split(",").map(x => x.trim()).includes(uid); }
   async logPush(key, item, cap) { const l = (await this.ctx.storage.get(key)) || []; l.push(item); while (l.length > cap) l.shift(); await this.ctx.storage.put(key, l); return l.length; }
   // ----- trades: deliveries are stored until each side confirms, so a disconnect can never lose or duplicate items -----
   // v0.9.14: every delivery that brings gold or items carries a receipt signed with RCPT_KEY (a Worker secret). The save
@@ -627,6 +680,34 @@ export class World extends DurableObject {
 
     switch (m.t) {
       case "boom": if (this.env.DEV_AUTH === "1") throw new Error("test error (local servers only)"); return;
+      case "mbak": {
+        // moderators: the list of snapshots (and, on local test servers, take one now)
+        if (!this.isMod(me)) return;
+        if (m.now && this.env.DEV_AUTH === "1") await this.backup(true);
+        ws.send(JSON.stringify({ t: "mbak", l: (await this.ctx.storage.get("bakidx")) || [], undo: (await this.ctx.storage.get("bakundo")) || [], admin: this.isAdmin(me) }));
+        return;
+      }
+      case "mrestore": {
+        // owners only (the ADMINS setting, never a moderator added in game): put back one key or prefix from a snapshot
+        if (!this.isAdmin(me)) return;
+        const day = /^(\d{4}-\d{2}-\d{2}|u\d{10,15})$/.test(str(m.day, 16)) ? str(m.day, 16) : "", key = str(m.key, 80);
+        if (!day || !/^[a-z]+(:[A-Za-z0-9_.:-]*)?$/.test(key) || key.startsWith("bak")) { this.sys(me, "Restore: give a day (YYYY-MM-DD) and a key such as guilds, mkt, soc:<id> or soc:"); return; }
+        if (!((await this.ctx.storage.get("bakidx")) || []).concat((await this.ctx.storage.get("bakundo")) || []).some(b => b.day === day)) { this.sys(me, "There is no snapshot for " + day + "."); return; }
+        const n = await this.restore(day, key);
+        await this.logPush("tx", { t: Date.now(), u: me, tid: "restore", n: "Restore " + key + " from " + day + " by " + (a.n || "an owner"), mk: "restore", give: {}, get: {} }, 2000);
+        this.sys(me, n ? `Restored ${n} stored entr${n === 1 ? "y" : "ies"} (${key}) from ${day}. What it replaced is kept as undo point ${this.lastUndo} (/restore ${this.lastUndo} ${key} puts it back).` : `Nothing stored under ${key} on ${day}.`);
+        return;
+      }
+      case "mtx": {
+        // moderators: the transaction log (trades, market, inbox, compensation, restores), optionally for one player
+        if (!this.isMod(me)) return;
+        const who = str(m.who, 40).toLowerCase(), all = (await this.ctx.storage.get("tx")) || [];
+        let uid = "";
+        if (who) { const w = this.byName(who); uid = w ? this.att(w).id : (/^[0-9a-f-]{36}$/.test(who) ? who : ""); if (!uid) { for (const g of Object.values(this.guilds)) for (const [id, x] of Object.entries(g.m || {})) if ((x.n || "").toLowerCase() === who) uid = id; } }
+        const l = (who ? all.filter(e => e.u === uid) : all).slice(-60).reverse();
+        ws.send(JSON.stringify({ t: "mtx", who, uid, n: all.length, l, mh: uid ? ((await this.ctx.storage.get("mh:" + uid)) || []).slice(-20).reverse() : [] }));
+        return;
+      }
       case "ping": ws.send(JSON.stringify({ t: "pong", k: int(m.k, 0, 1e9) })); return;
       case "mstat": {
         if (!this.isMod(me)) return;

@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.15.0**
+**Current version: v0.15.1**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.15.1 | [versions/v0.15.1](versions/v0.15.1/) | Data safety: backups, restore, audit trail, transaction review |
 | v0.15.0 | [versions/v0.15.0](versions/v0.15.0/) | Server reliability: version check, reconnects, rate limits, monitoring |
 | v0.14.4 | [versions/v0.14.4](versions/v0.14.4/) | Equipment screen, party frames, touch controls |
 | v0.14.3 | [versions/v0.14.3](versions/v0.14.3/) | Sound and maps: ambience, footsteps, night and boss music, explored map |
@@ -64,6 +65,14 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.15.1
+- **Backups and recovery** (see [RECOVERY.md](RECOVERY.md)):
+  - The world server copies everything it stores (guilds, market, friends lists, reward inboxes, transaction log) once a day and keeps a week of copies.
+  - The game owner can restore any of it in game. What a restore replaces is kept, so it can be undone.
+  - A database script keeps a daily copy of every player's save for 14 days, with a restore that wins over saves still arriving from an open window.
+- **Safer saves:** a new database rule refuses impossible saves (negative or non-numeric gold, negative item counts, negative experience). It records large gains and losses, and every receipt, in an audit trail kept 60 days. A rollback script puts back the previous rule.
+- **Moderators** can review the transaction log (trades, market, reward inbox, compensation, restores) for one player or everyone, and see the list of backups (`/tx name`, `/backups`). The owner restores with `/restore day key`.
 
 ### v0.15.0
 - **Staying connected.** If the connection to the world server drops, the game reconnects by itself and shows "Reconnecting in N s · Retry now" where the player count usually is (click it to retry at once). It reconnects straight away when your device comes back online or you return to the tab, renews an expired sign-in first, and notices a connection that has silently died.
