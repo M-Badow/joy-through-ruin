@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.14.4` (from dev-0.14.3, which is released as v0.14.3). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.15.0` (from dev-0.14.4, which is released as v0.14.4). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -14,9 +14,35 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
-| 8. Graphics and interface (v0.14.0–) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b built (v0.14.4 equipment screen, party frames, touch controls), not released | 95% | v0.14.4: 1254 / 1254 (62 suites + 2 unit tests) | |
-| 9. Server and performance | Not started | 0% | – | |
+| 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
+| 9. Server and performance (v0.15.0–) | Part 1 built (v0.15.0 reliability: version check, reconnects, rate limits, error log, monitoring), not released | 25% | v0.15.0: 1271 / 1271 (63 suites + 2 unit tests) | server change: needs approval to deploy |
 | 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+
+## Phase 9 — part 1 (v0.15.0): server reliability
+
+- Patch scripts: `s90_server.py` (world server) and `p80_client.py` (client). **The world server changes go live only when main is pushed (Workers Builds deploys it), so this release needs approval as a server change.**
+- Already in place before Phase 9 (no change needed):
+  - Sequenced cloud saves (`S.sq`, refused when stale) and one session per account ("signed in elsewhere").
+  - Refusal of saves from newer game versions, and save backups.
+  - The database save check (`jtr_check_save`) and signed receipts for trades, the market and the inbox.
+  - Server-side monster health and kills with damage caps, movement checks, a transaction log (`tx`), and reports and bugs logs.
+- World server:
+  - `SERVER_V`, `CLIENT_LATEST` and `CLIENT_MIN` with `vcmp`. Clients send `v` in `auth`; one older than `CLIENT_MIN` gets `{t:'ver',old:1}` and close code 4009; everyone else gets `{t:'ver',sv,latest,min}` after `wbst`.
+  - Only plain objects with a short text `t` count as messages (`curT="bad"` otherwise).
+  - `rate(ws)`: a token bucket of `RATE_PER` 40/s with bursts up to `RATE_BURST` 80. Extra messages are dropped with one warning per 10 s; `RATE_KICK` 200 drops within 10 s closes with 4008.
+  - `webSocketMessage` catches handler errors: `errLog` writes to the `errs` storage log (300 entries) and console.error, and `track(type,ms)` counts per type in 10-minute windows (`statWin`).
+  - `GET /health` returns JSON with the version, players online, uptime, message count, average time, errors and dropped messages (no personal data).
+  - `mstat` (moderators only) returns per-type counts and times, the previous window, the last 20 errors, and instance and party counts. `ping` answers `pong`.
+  - The party state field `rs` (resource 0–100) is passed through. `boom` throws only on local dev servers (DEV_AUTH) to test the error log.
+- Client:
+  - `verCheck()` shows `#updban`: a soft banner (Later) when `GAME_V < latest`, or a hard one when below `min` or closed with 4009 (`VEROLD` stops reconnecting).
+  - `mpLater(d)`: doubling wait up to 30 s with ±30% jitter. `mpNow()` retries at once (the `online` event, the tab becoming visible, clicking `#online`).
+  - Close code 4001 calls `mpToken()` (`sb.auth.refreshSession`) before retrying; 4008 waits 10 s.
+  - A heartbeat pings every 20 s; with no message from the server for 50 s the socket is closed and reconnected. `onlineCount()` shows the countdown.
+  - Party frames: `rsBar(v,cls)` in the class's resource colour (`r.rs` from `mpState`; older clients send none).
+  - Settings: "Sign out other devices" (`sb.auth.signOut({scope:'others'})`). Moderation: Server status (`render.srv`, from `SRVST`).
+- Tests: `test_p54_server_reliability.py` (17 checks: raw sockets for malformed data, errors, flooding and old versions).
+- Still to come in Phase 9: server-side loot and reward checks (kill rewards, quest rewards, achievements, daily resets), tighter database save rules, backups and recovery procedures, and transaction log review tools.
 
 ## Phase 8 — part 4b (v0.14.4): equipment screen, party frames, touch controls
 

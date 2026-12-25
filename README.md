@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.14.4**
+**Current version: v0.15.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.15.0 | [versions/v0.15.0](versions/v0.15.0/) | Server reliability: version check, reconnects, rate limits, monitoring |
 | v0.14.4 | [versions/v0.14.4](versions/v0.14.4/) | Equipment screen, party frames, touch controls |
 | v0.14.3 | [versions/v0.14.3](versions/v0.14.3/) | Sound and maps: ambience, footsteps, night and boss music, explored map |
 | v0.14.2 | [versions/v0.14.2](versions/v0.14.2/) | Graphics, part 3: day and night, weather, water, grass and monster animation |
@@ -63,6 +64,16 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.15.0
+- **Staying connected.** If the connection to the world server drops, the game reconnects by itself and shows "Reconnecting in N s · Retry now" where the player count usually is (click it to retry at once). It reconnects straight away when your device comes back online or you return to the tab, renews an expired sign-in first, and notices a connection that has silently died.
+- **Updates.** When a newer version of the game is out, a banner offers to reload (or "Later"). A copy that is too old for the world server is asked to reload before playing online; progress is never lost.
+- **Party frames** now show each member's mana, rage, energy or focus under their health.
+- **Account protection:** Settings has "Sign out other devices", which ends every other session of your account.
+- **World server:**
+  - Ignores malformed messages and keeps a log of any error, so one bad message never disrupts the world.
+  - Limits how fast each connection can send, and closes one that floods.
+  - Has a public health check, and moderators get a Server status page (messages, timings, recent errors).
 
 ### v0.14.4
 - **Equipment screen.** Your gear now sits in slots around your character (head, neck and body on the left; weapon, off-hand and ring on the right), with item-quality borders and enhancement levels.

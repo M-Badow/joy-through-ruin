@@ -27,6 +27,12 @@ const ARENA = { x: -30, z: 40, r: 12 };
 // Anti-cheat: legitimate teleport destinations (shrine, dungeon doors, waygates, boat, arena gate)
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
+// v0.15.0: server version, the newest client and the oldest client still allowed to connect
+const SERVER_V = "0.15.0", CLIENT_LATEST = "0.15.0", CLIENT_MIN = "0.13.0";
+const vcmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; };
+// v0.15.0: each connection may send RATE_PER messages a second on average, in bursts up to RATE_BURST; extra ones are
+// dropped, and a connection that keeps flooding (RATE_KICK dropped within 10 s) is closed.
+const RATE_PER = 40, RATE_BURST = 80, RATE_KICK = 200, STAT_WIN = 600000;
 const hitCap = lvl => 350 + Math.max(1, lvl) * 30;
 const inArena = s => s && Math.hypot(s.x - ARENA.x, s.z - ARENA.z) <= ARENA.r + 1;
 
@@ -39,6 +45,7 @@ export default {
       return world.fetch(req);
     }
     if (url.pathname === "/count") return world.fetch(new Request("https://world/count"));
+    if (url.pathname === "/health") return world.fetch(new Request("https://world/health"));
     if (url.pathname === "/") return new Response("Joy Through Ruin world server is running.", { headers: HDR });
     return new Response("Not found", { status: 404, headers: HDR });
   },
@@ -61,7 +68,7 @@ function clean(s) {
     c: str(s.c, 12), l: num(s.l) | 0, w: str(s.w, 24), h: str(s.h, 24), b: str(s.b, 24), o: str(s.o, 24), d: s.d ? 1 : 0,
     hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), lk: /^\d{5}$/.test(s.lk) ? s.lk : "", g: "",
     // v0.10.0 party frames: shielded, healing over time, and debuffs (poison, bleed, burn)
-    ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
+    ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, rs: int(s.rs, 0, 100), db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
 }
 const MK_TAX = 0.05, MK_LIFE = 3 * 864e5, MK_PER = 10, MK_MAX = 400, EMPTY = () => ({ items: {}, gold: 0 });
 // v0.11.0: an item is a base id, or an instance "base#uid.e3.r4.gruby.n2.b" carrying its own record (b = soulbound)
@@ -81,6 +88,7 @@ function cleanOffer(o) {
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.boot = Date.now(); this.stw = null; this.stwPrev = null; this.rl = new WeakMap(); this.curT = "?";
     this.mons = new Map();    // sid (world) or "instanceId:sid" (dungeon instance) -> {hp,max,dead,until,owner,dmg,x,z}
     // v0.10.0: private dungeon instances. One per party (or solo player), dungeon and difficulty.
     this.insts = new Map();   // instance id -> {d, hx, key, gate:{sid:1}, empty, created}
@@ -155,6 +163,10 @@ export class World extends DurableObject {
   }
 
   async fetch(req) {
+    if (new URL(req.url).pathname === "/health") {
+      const w = this.statWin(), n = Object.values(w.t).reduce((a, x) => a + x.n, 0), ms = Object.values(w.t).reduce((a, x) => a + x.ms, 0);
+      return new Response(JSON.stringify({ ok: true, v: SERVER_V, client: CLIENT_LATEST, online: this.users().length, up: Math.round((Date.now() - this.boot) / 1000), msgs: n, avgMs: n ? Math.round(ms / n * 100) / 100 : 0, errors: w.e, dropped: w.d, since: w.since }), { headers: { ...HDR, "content-type": "application/json", "cache-control": "no-store" } });
+    }
     if (new URL(req.url).pathname === "/count") {
       return new Response(JSON.stringify({ online: this.users().length }), { headers: { ...HDR, "content-type": "application/json" } });
     }
@@ -188,6 +200,26 @@ export class World extends DurableObject {
   async presence(uid, n, on) { await this.socAll(); for (const w of this.users()) { const o = this.att(w).id, x = this.soc.get(o); if (o !== uid && x && x.fr[uid]) this.to(o, { t: "fon", id: uid, n, on }); } }
   muted(uid) { const u = this.mutes[uid]; return u && u > Date.now() ? Math.ceil((u - Date.now()) / 60000) : 0; }
   isMod(uid) { return !!this.mods[uid] || String(this.env.ADMINS || "").split(",").map(x => x.trim()).includes(uid); }
+  // ----- v0.15.0 monitoring: message counts and handling times per type in 10-minute windows, errors, dropped messages -----
+  statWin() { const now = Date.now(); if (!this.stw || now - this.stw.since >= STAT_WIN) { this.stwPrev = this.stw; this.stw = { since: now, t: {}, e: 0, d: 0 }; } return this.stw; }
+  track(ty, ms) { const w = this.statWin(), k = String(ty || "?").slice(0, 12), x = w.t[k] || (w.t[k] = { n: 0, ms: 0, max: 0 }); x.n++; x.ms += ms; if (ms > x.max) x.max = ms; }
+  async errLog(ws, raw, e) {
+    this.statWin().e++;
+    const a = ws ? this.att(ws) : {}, item = { t: Date.now(), u: a.id || "", ty: this.curT, m: String(e && e.message || e).slice(0, 200), st: String(e && e.stack || "").split("\n").slice(1, 4).map(x => x.trim()).join(" | ").slice(0, 400), len: typeof raw === "string" ? raw.length : 0 };
+    console.error("jtr error", item.ty, item.m);
+    try { await this.logPush("errs", item, 300); } catch (x) {}
+  }
+  rate(ws) {
+    const now = Date.now(); let r = this.rl.get(ws);
+    if (!r) { r = { tok: RATE_BURST, at: now, drop: 0, dropAt: now, told: 0 }; this.rl.set(ws, r); }
+    r.tok = Math.min(RATE_BURST, r.tok + (now - r.at) / 1000 * RATE_PER); r.at = now;
+    if (r.tok >= 1) { r.tok -= 1; return true; }
+    this.statWin().d++;
+    if (now - r.dropAt > 10000) { r.drop = 0; r.dropAt = now; }
+    if (++r.drop >= RATE_KICK) { try { ws.close(4008, "Too many messages"); } catch (x) {} return false; }
+    if (now - r.told > 10000) { r.told = now; try { ws.send(JSON.stringify({ t: "sys", m: "You are sending actions too fast; some were ignored." })); } catch (x) {} }
+    return false;
+  }
   async logPush(key, item, cap) { const l = (await this.ctx.storage.get(key)) || []; l.push(item); while (l.length > cap) l.shift(); await this.ctx.storage.put(key, l); return l.length; }
   // ----- trades: deliveries are stored until each side confirms, so a disconnect can never lose or duplicate items -----
   // v0.9.14: every delivery that brings gold or items carries a receipt signed with RCPT_KEY (a Worker secret). The save
@@ -543,15 +575,26 @@ export class World extends DurableObject {
   }
 
   // ---------- messages ----------
-  async webSocketMessage(ws, raw) { try { await this.onMsg(ws, raw); } finally { await this.ptSave(); } }
+  async webSocketMessage(ws, raw) {
+    const t0 = Date.now(); this.curT = "?";
+    try { await this.onMsg(ws, raw); } catch (e) { await this.errLog(ws, raw, e); }
+    finally { this.track(this.curT, Date.now() - t0); try { await this.ptSave(); } catch (e) { await this.errLog(ws, "", e); } }
+  }
   async onMsg(ws, raw) {
     if (typeof raw !== "string" || raw.length > 6000) return;
     let m;
-    try { m = JSON.parse(raw); } catch (e) { return; }
+    try { m = JSON.parse(raw); } catch (e) { this.curT = "bad"; return; }
+    // v0.15.0: only plain objects with a short text type are messages; anything else is ignored
+    if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.t !== "string" || m.t.length > 12) { this.curT = "bad"; return; }
+    this.curT = m.t;
+    if (!this.rate(ws)) return;
     const a = this.att(ws);
 
     if (!a.id) {
       if (m.t !== "auth" || typeof m.token !== "string") { ws.close(4001, "Sign in first"); return; }
+      // v0.15.0: clients older than CLIENT_MIN must reload before they can play online (clients before v0.15.0 send no version)
+      const cv = /^\d+\.\d+\.\d+$/.test(str(m.v, 12)) ? str(m.v, 12) : "";
+      if (cv && vcmp(cv, CLIENT_MIN) < 0) { ws.send(JSON.stringify({ t: "ver", sv: SERVER_V, latest: CLIENT_LATEST, min: CLIENT_MIN, old: 1 })); ws.close(4009, "Please reload the game"); return; }
       let u;
       if (this.env.DEV_AUTH === "1" && m.token.startsWith("dev:")) {
         const [, id, nm] = m.token.split(":"); u = { id, user_metadata: { display: nm } };
@@ -575,6 +618,7 @@ export class World extends DurableObject {
       for (const d of (await this.ctx.storage.get("pend:" + u.id)) || []) ws.send(JSON.stringify(Object.assign({ t: "tdone" }, d)));
       await this.ibxSend(u.id, true);
       ws.send(JSON.stringify({ t: "wbst", l: this.wbList() }));
+      ws.send(JSON.stringify({ t: "ver", sv: SERVER_V, latest: CLIENT_LATEST, min: CLIENT_MIN }));
       if (this.isMod(u.id)) ws.send(JSON.stringify({ t: "mod" }));
       return;
     }
@@ -582,6 +626,14 @@ export class World extends DurableObject {
     if (["c", "wh", "pc", "gc", "treq", "pinv", "dreq", "fadd", "badd", "frem", "brem"].includes(m.t)) await this.socAll();
 
     switch (m.t) {
+      case "boom": if (this.env.DEV_AUTH === "1") throw new Error("test error (local servers only)"); return;
+      case "ping": ws.send(JSON.stringify({ t: "pong", k: int(m.k, 0, 1e9) })); return;
+      case "mstat": {
+        if (!this.isMod(me)) return;
+        const w = this.statWin(), types = Object.entries(w.t).map(([k, x]) => [k, x.n, Math.round(x.ms / x.n * 100) / 100, x.max]).sort((p, q) => q[1] - p[1]).slice(0, 30);
+        ws.send(JSON.stringify({ t: "mstat", sv: SERVER_V, up: Math.round((Date.now() - this.boot) / 1000), online: this.users().length, since: w.since, e: w.e, d: w.d, types, prev: this.stwPrev ? { e: this.stwPrev.e, d: this.stwPrev.d, n: Object.values(this.stwPrev.t).reduce((a, x) => a + x.n, 0) } : null, errs: ((await this.ctx.storage.get("errs")) || []).slice(-20).reverse(), insts: this.insts.size, parties: this.parties.size }));
+        return;
+      }
       case "s": {
         if (!m.s || typeof m.s !== "object") return;
         const s = clean(m.s), now = Date.now();
