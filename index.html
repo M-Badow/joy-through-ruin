@@ -1154,7 +1154,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.15.1';
+const SAVE_V=14,GAME_V='0.15.2';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1509,15 +1509,16 @@ const PENDACK=new Set();let SAVEDTRD=new Set();
 function tackSend(tid){const o=S&&S.ovf&&S.ovf[tid];mpSend(o?{t:'tack',tid,ovf:o}:{t:'tack',tid})}
 function ackWhenSaved(tid){if(!tid)return;if(SAVEDTRD.has(tid)||!ONLINE){tackSend(tid);return}PENDACK.add(tid);save();cloudPut(true)}
 function flushAcks(saved){SAVEDTRD=new Set(saved);for(const t of[...PENDACK])if(SAVEDTRD.has(t)){tackSend(t);PENDACK.delete(t)}ibxUpload(false)}
-function tradeDone(m){S.trd=S.trd||[];if(m.tid&&S.trd.includes(m.tid)){ackWhenSaved(m.tid);return}RESV=null;
- const g=m.give||{items:{},gold:0},r=m.get||{items:{},gold:0};if(!m.mk||Object.keys(g.items).length||g.gold>500)backupSave(S,m.mk?'before market '+m.mk:'before trade with '+m.n);
+function tradeDone(m){S.trd=S.trd||[];if(m.tid&&S.trd.includes(m.tid)){ackWhenSaved(m.tid);return}if(m.mk!=='boss')RESV=null;
+ const g=m.give||{items:{},gold:0},r=m.get||{items:{},gold:0};if(m.mk!=='boss'&&(!m.mk||Object.keys(g.items).length||g.gold>500))backupSave(S,m.mk?'before market '+m.mk:'before trade with '+m.n);
  for(const id in g.items)if(ITEMS[id])takeItem(id,Math.min(haveAll(id),g.items[id]));S.gold=Math.max(0,S.gold-Math.min(S.gold,g.gold||0));
- const ov={};for(const id in r.items)if(ITEMS[id]){const n=r.items[id],room=ITEMS[id].t==='mount'?n:Math.min(n,bagRoom(id)+(bankFits(id)?1e9:0));if(room>0)addItem(id,room);if(n-room>0)ov[id]=n-room}S.gold+=r.gold||0;
+ const ov={};for(const id in r.items)if(ITEMS[id]){const n=r.items[id],room=ITEMS[id].t==='mount'?n:Math.min(n,bagRoom(id)+(bankFits(id)?1e9:0));if(room>0){if(m.mk==='boss'&&isGear(id))for(let i=0;i<room;i++)addItem(rollGear(id,{boss:1,hx:!!m.hx}),1);else addItem(id,room)}if(n-room>0)ov[id]=n-room}S.gold+=r.gold||0;
  if(Object.keys(ov).length&&m.tid){S.ovf=S.ovf||{};S.ovf[m.tid]=ov;toast('Reward inbox');msg(`Your bag and bank are full, so ${ibxWhat({items:ov})} went to your reward inbox.`,'#ffb36b')}
  if(m.rc&&m.rc.s){S.rcpt=(S.rcpt||[]).filter(x=>x.t!==m.rc.t);S.rcpt.push(m.rc);while(S.rcpt.length>100)S.rcpt.shift()}
  if(m.tid){S.trd.push(m.tid);while(S.trd.length>100)S.trd.shift()}
  const got=[...Object.keys(r.items).filter(id=>ITEMS[id]).map(id=>`${r.items[id]>1?r.items[id]+' ':''}${ITEMS[id].n}`),r.gold?r.gold+' gold':''].filter(Boolean).join(', ');
- if(m.mk){if(m.mk==='sold'||m.mk==='fill')S.mkN=(S.mkN||0)+1;msg(mkNote(m,got),'#ffd166')}else{msg(`Trade with ${m.n} complete.${got?' You received '+got+'.':''}`,'#ffd166');TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}save();
+ if(m.mk==='boss'){msg(`${m.n}: you receive ${got}.`,'#ffb36b');if(got)toast(got.length>40?'Boss loot':got)}
+ else if(m.mk){if(m.mk==='sold'||m.mk==='fill')S.mkN=(S.mkN||0)+1;msg(mkNote(m,got),'#ffd166')}else{msg(`Trade with ${m.n} complete.${got?' You received '+got+'.':''}`,'#ffd166');TR=null;if(panelKind==='trade'){panelKind=null;$('#panel').hidden=true}}save();
  ackWhenSaved(m.tid);refreshPanel()}
 /* player market (online): the server holds listings and orders; items and gold move only through stored deliveries */
 let MKP=null,MKT=0,MKF={id:'',n:1,p:0,o:''};
@@ -2804,8 +2805,13 @@ Object.assign(ITEMS,{magma_helm:U('Magmaforged Helm','head',900,'#ff8a3d',{def:1
  cinderbane_bow:U('Cinderbane Bow','weapon',1200,'#ff8a3d',{cls:'ranger',pow:41,req:44,w:'bow'}),cinderbane_mace:U('Cinderbane Mace','weapon',1200,'#ff8a3d',{cls:'priest',pow:41,req:44,w:'mace'}),cinderbane_fang:U('Cinderbane Fang','weapon',1200,'#ff8a3d',{cls:'assassin',pow:41,req:44,w:'dagger'}),
  ashen_mask:U('Ashen Warden\'s Mask','junk',3000,'#c0b8b0'),cinder_tonic:I('Cinder tonic','potion',70,'#ff8a3d',{heal:420})});
 RECIPES.push({id:'cinder_tonic',st:'lab',sk:'alchemy',lvl:42,xp:110,inp:{emberheart:1,dewcap:2},out:1});
-const HXLOOT={gravelmaw:[['magma_helm',.5]],widow:[['widowsilk_pendant',.5]],warden:[['cinderbane_blade',1],['cinderbane_staff',1],['cinderbane_bow',1],['cinderbane_mace',1],['cinderbane_fang',1]]};
-function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weapon'&&!usableBy(ITEMS[id],S.cls))continue;if(Math.random()<ch)addItem(rollGear(id,{boss:1,hx:1}),1,'Heroic reward')}if(m.type==='warden'&&Math.random()<.03)addItem('ashen_mask',1,'Heroic reward')}
+const HXLOOT={gravelmaw:[['magma_helm',.5]],widow:[['widowsilk_pendant',.5]],warden:[['cinderbane_blade',1],['cinderbane_staff',1],['cinderbane_bow',1],['cinderbane_mace',1],['cinderbane_fang',1],['ashen_mask',.03]]};
+// v0.15.2: special boss drops as data (the world server's loot table is generated from this and HXLOOT)
+const BSPECIAL={shattered_king:[['shattered_crown',.02]],drowned_oracle:[['deep_pearl',.04]],haldric:[['haldric_lantern',.04]],pine_warden:[['warden_acorn',.04]],ignar:[['crown_of_cinders',.03]],gutrot:[['gilded_goblin_crown',.04]]};
+function hxLoot(m){for(const[id,ch]of HXLOOT[m.type]||[]){if(ITEMS[id].t==='weapon'&&!usableBy(ITEMS[id],S.cls))continue;if(Math.random()<ch)addItem(rollGear(id,{boss:1,hx:1}),1,'Heroic reward')}}
+// v0.15.2: with a world server from v0.15.2, boss loot (table loot, special drops, dungeon rewards, heroic loot, emberheart,
+// world-boss rares) is rolled and lockouts are kept by the server, and arrives as a signed delivery
+const srvLoot=m=>!!(m&&m.d&&m.d.boss&&mpOn&&SRVV&&vcmp(SRVV.sv,'0.15.2')>=0&&(m.d.wb||m.sid!=null));
 
 /* v0.12.5: the Shattered Crown, a raid for 10 players at level 60. When Ignar fell, the crown that burned Ashford broke in
    four. Its shards are held in the vaults below the Outlands by Vorn, Lady Morwen and Gorvath, and the last of them by the
@@ -3493,7 +3499,7 @@ function flashEl(id){const e=document.getElementById(id);if(!e||document.body.cl
 function dealDmg(m,d,c,split,col){if(m===P.target)flashEl('tf');if(m&&m.g&&m.kind!=='pc')m.hitT=.22;if(m.kind==='pc'){if(!pvpOK(m))return;floatText(m.x,gy(m.x,m.z)+2.4,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;mpSend({t:'pvp',id:m.id,d});return}if(m.dead)return;const eff=Math.max(0,Math.min(d,m.hp));METER.d+=eff;m.hp-=d;m.tgt=null;floatText(m.x,gy(m.x,m.z)+m.h,m.z,d+(c?'!':''),c?'crit':(col||''));P.combatT=0;combatXP(eff,split||CL().split);
  if(m.wv&&mpOn&&MYINST)mpSend({t:'wv',k:'hit',w:m.wv[0],i:m.wv[1],d});
  if(m.wb&&mpOn){if(m.hp<=0)m.hp=.5;if(m.state!=='return')m.state='chase';mpSend({t:'wbhit',b:m.wb,d});return}
- if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25,b:m.d.boss?1:0,k:thrK()});if(m.hp<=0)m.hp=.5;return}
+ if(isSync(m)){if(!m.owner)mClaim(m);if(m.owner===myId()&&m.state!=='return')m.state='chase';mpSend({t:'mhit',id:wsid(m),d,max:m.max,rt:m.d.boss?150:25,b:m.d.boss?1:0,k:thrK(),ty:m.d.boss&&!m.add?m.type:undefined});if(m.hp<=0)m.hp=.5;return}
  if(m.state!=='return')m.state='chase';if(m.hp<=0)killMon(m)}
 /* v0.10.0 threat: warriors are the tanks (double threat, more in Shield Wall); summons give their owner half */
 let HITK=1;const thrK=()=>+(HITK*(S.cls==='warrior'?2:1)*(S.cls==='warrior'&&P.wall>0?1.5:1)).toFixed(2);
@@ -3508,9 +3514,10 @@ function breakStealth(){P.stealth=0;stealthLook(false)}
 function killMon(m){if(m.g&&m.g.visible&&!m.dead)corpse(m);m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
 function bossDown(m){if(!m.d.boss)return;const RL=rlocked(m);if(m.d.raid){if(RL)msg(`You already looted ${m.d.n} this week. Raid bosses give loot once a week (resets Monday 00:00 UTC).`,'#ffd166');else{S.rlk=S.rlk&&S.rlk.w===weekId()?S.rlk:{w:weekId(),b:{}};S.rlk.b[m.type]=1}}
- if(m.d.wb){if(!mpOn){S.wbk=S.wbk||{};S.wbk[m.type]=wbCycle(m.type)}if(RL)msg(`You already looted ${m.d.n} today. World bosses give loot once a day (resets 00:00 UTC).`,'#ffd166');else{S.wbd=S.wbd||{};S.wbd[m.type]=dayNo();if(Math.random()<.03)addItem(m.d.rare,1,'World boss reward')}}
+ const SL=srvLoot(m);
+ if(m.d.wb){if(!mpOn){S.wbk=S.wbk||{};S.wbk[m.type]=wbCycle(m.type)}if(RL)msg(`You already looted ${m.d.n} today. World bosses give loot once a day (resets 00:00 UTC).`,'#ffd166');else{S.wbd=S.wbd||{};S.wbd[m.type]=dayNo();if(!SL&&Math.random()<.03)addItem(m.d.rare,1,'World boss reward')}}
  if(m.d.gboss){if(RL)msg(`Your share of ${m.d.n}'s loot was already taken this week (resets Monday 00:00 UTC).`,'#ffd166');else S.gbw=weekId()}
- if(m.d.dloot&&!m.add&&!RL)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(m.type==='shattered_king'&&!RL&&Math.random()<.02)addItem('shattered_crown',1,'Raid reward');if(m.type==='drowned_oracle'&&Math.random()<.04)addItem('deep_pearl',1,'Dungeon reward');if(m.type==='haldric'&&Math.random()<.04)addItem('haldric_lantern',1,'Dungeon reward');if(m.type==='pine_warden'&&Math.random()<.04)addItem('warden_acorn',1,'Dungeon reward');if(m.type==='ignar'&&Math.random()<.03)addItem('crown_of_cinders',1,'Dungeon reward');if(m.type==='gutrot'&&Math.random()<.04)addItem('gilded_goblin_crown',1,'Dungeon reward');if(m.hx>1)hxLoot(m);if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
+ if(!SL){if(m.d.dloot&&!m.add&&!RL)addItem(m.d.dloot[0],m.d.dloot[1],'Dungeon reward');if(!RL)for(const[id,ch]of BSPECIAL[m.type]||[])if(Math.random()<ch)addItem(id,1,m.d.raid?'Raid reward':'Dungeon reward');if(m.hx>1)hxLoot(m)}if(inDungeon(m.x))dunCP(m);S.bk=S.bk||{};S.bk[m.type]=(S.bk[m.type]||0)+1;if(m.hx>1)S.bk['h_'+m.type]=(S.bk['h_'+m.type]||0)+1;sfx('boss');toast(`${m.d.n} is defeated!`);msg(`${m.d.n} has fallen.`,'#ffb36b');openGate(m);runCheck(m)}
 function openGate(m){if(m.type in gateOpen&&!gateOpen[m.type]){gateOpen[m.type]=true;gateMesh[m.type].visible=false;msg('A gate grinds open somewhere deeper inside.')}}
 /* v0.9.14: taking part in a shared fight is reported to the world server: damage taken (tanking) and healing while fighting.
    Only players who really took part are credited with the kill, its XP, loot, quest progress, statistics and achievements. */
@@ -3546,8 +3553,8 @@ function lootRoll(m){const pool=m.d.loot||[],me=id=>usableBy(ITEMS[id],S.cls),hx
 const dayNo=()=>Math.floor((Date.now()+SRVDT)/864e5);
 function rlocked(m){return !!((m.d.raid&&S.rlk&&S.rlk.w===weekId()&&S.rlk.b[m.type])||(m.d.wb&&S.wbd&&S.wbd[m.type]===dayNo())||(m.d.gboss&&S.gbw===weekId()))}
 function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.d.hp*.4))*(m.hx>1?Math.max(1.6,m.max/m.d.hp):1)),xp=full?base:Math.round(base*.5);addXP('c',S.cls,xp);if(!full)msg(`Party share: ${xp} ${CL().n} XP from ${m.d.n}.`,'#d0a8ff');const gold=Math.round(m.lvl*rnd(1.5,3.5)*(m.d.boss?6:m.d.elite?3:1)*(S.house>=5?1.1:1)*(S.eq.ring==='merchant_ring'?1.15:1));
- const drops=[];if(!m.add&&!rlocked(m)&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
- if(m.d.loot&&!rlocked(m))for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
+ const drops=[],SL=srvLoot(m);if(!m.add&&!rlocked(m)&&m.d.drop[0]&&(!questOnly(m.d.drop[0])||questWants(m.d.drop[0]))&&Math.random()<Math.min(1,m.d.drop[1]*(m.hx>1?1.5:1)))drops.push([m.d.drop[0],1]);if(!SL&&m.hx>1&&m.d.boss)drops.push(['emberheart',1]);
+ if(!SL&&m.d.loot&&!rlocked(m))for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)*(spec()==='guardian'?1.2:1)*(tal('iron')?1.1:1)}
 function hurtPlayer(dmg){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');flashEl('pf');if(TOUCH&&OPT.vib!==false&&navigator.vibrate&&dmg>maxHP()*.12){try{navigator.vibrate(35);P.vibN=(P.vibN||0)+1}catch(x){}}if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;if(P.avT>T)d*=.7;if(P.fadeT>T)d*=.7;d=Math.max(1,Math.round(d));partNote(d,0);

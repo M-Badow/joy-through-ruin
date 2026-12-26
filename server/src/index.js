@@ -1,6 +1,7 @@
 // Joy Through Ruin - world server (Cloudflare Worker + Durable Object)
 // Relays players, runs shared monster health/kills, parties, whispers and trades.
 import { DurableObject } from "cloudflare:workers";
+import { BOSSES, LOOTIT } from "./bossloot.js";
 
 const SB_URL = "https://vnnegkglkcsstjsugrdn.supabase.co";
 const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
@@ -28,7 +29,10 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.15.1", CLIENT_LATEST = "0.15.1", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.15.2", CLIENT_LATEST = "0.15.2", CLIENT_MIN = "0.13.0";
+// v0.15.2 boss loot: the same boss gives one player loot at most once in BL_CD (blocks fake "boss" kills being
+// repeated), and at most BL_DAY boss loots a day
+const BL_CD = 600000, BL_DAY = 60;
 // v0.15.1: daily snapshots of everything the world server stores, under "bak/<day>/<key>", kept BAK_KEEP days
 const BAK_KEEP = 7, bakDay = t => new Date(t).toISOString().slice(0, 10);
 const vcmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; } return 0; };
@@ -291,6 +295,61 @@ export class World extends DurableObject {
     l.push(d); await this.ctx.storage.put(k, l);
     await this.logPush("tx", { t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get }, 2000);
     this.to(uid, Object.assign({ t: "tdone" }, d));
+  }
+
+  // ----- v0.15.2 boss loot, rolled on the server -----
+  // Checks that the kill fits the boss (its full health, and raid, guild and world bosses only where they live),
+  // applies each player's lockouts, rolls with the game's own chances for that player's class, and delivers the loot
+  // with a signed receipt. Gear arrives as its base id; the client gives it its random stats, as it always has.
+  bossRoll(B, ty, cls, hx) {
+    const items = {}, add = (id, n) => { if (id && LOOTIT[id]) items[id] = (items[id] || 0) + (n || 1); };
+    const R = Math.random, pick = a => a[Math.floor(R() * a.length)], me = id => !!(LOOTIT[id] && LOOTIT[id][1].includes(cls));
+    const cat = id => (LOOTIT[id] ? LOOTIT[id][0] : ""), P0 = B.p, k = hx ? 1.5 : 1, pool = B.loot || [], out = [];
+    if (pool.length) {
+      if (!B.cls) out.push(pick(pool));
+      else {
+        const W = pool.filter(id => cat(id) === "weapon"), A = pool.filter(id => cat(id) === "armour"), C = pool.filter(id => cat(id) === "acc"), X = pool.filter(id => cat(id) === "special");
+        const myW = W.filter(me), myA = A.filter(me), myC = C.filter(me), offW = W.filter(id => !me(id));
+        if (X.length && R() < Math.min(1, (P0.special || 0) * k)) out.push(pick(X));
+        else if (myW.length) out.push(pick(myW));
+        if (myA.length && ((!myW.length && !out.length) || R() < Math.min(1, P0.armour * k))) out.push(pick(myA));
+        if (myC.length && (!out.length || R() < Math.min(1, P0.acc * k))) out.push(pick(myC));
+        if (offW.length && R() < Math.min(1, P0.rare * k)) out.push(pick(offW));
+        if (!out.length) out.push(pick(pool));
+      }
+    }
+    for (const id of out) add(id);
+    if (B.dl) add(B.dl[0], B.dl[1]);
+    for (const [id, ch] of B.sp || []) if (R() < ch) add(id);
+    if (hx) { for (const [id, ch] of B.hx || []) { if (cat(id) === "weapon" && !me(id)) continue; if (R() < ch) add(id); } add("emberheart"); }
+    if (B.wb && B.wbr && R() < 0.03) add(B.wbr);
+    return items;
+  }
+  async bossLoot(by, ty, o) {
+    const B = BOSSES[ty]; if (!B) return;
+    const I = o.I || null, d = I ? I.d : null;
+    if (B.wb ? !o.wb : o.wb) return;
+    if ((o.max || 0) < B.hp * 0.9) return;
+    if (B.raid && d !== RAID_D) return;
+    if (B.gb && d !== GPG_D) return;
+    const hx = !!(I && I.hx), now = Date.now(), day = Math.floor(now / 864e5), wk = weekNo();
+    for (const u of by) {
+      const w = this.sock(u); if (!w) continue;
+      const cls = String((this.att(w).s && this.att(w).s.c) || ""), k = "blk:" + u;
+      let L = (await this.ctx.storage.get(k)) || {};
+      if (L.d !== day) { L.d = day; L.n = 0; L.wb = {}; }
+      if (L.w !== wk) { L.w = wk; L.r = {}; L.gb = 0; }
+      L.cd = L.cd || {}; for (const t in L.cd) if (now - L.cd[t] > BL_CD) delete L.cd[t];
+      const why = B.raid && L.r[ty] ? `You already looted ${B.n} this week.` : B.wb && L.wb[ty] ? `You already looted ${B.n} today.` : B.gb && L.gb ? `Your loot from ${B.n} this week is already taken.` : L.cd[ty] ? `${B.n} gave you loot a few minutes ago.` : L.n >= BL_DAY ? "You have had the most boss loot for today." : "";
+      if (why) { if (!B.raid && !B.wb && !B.gb) this.to(u, { t: "sys", m: why + " No loot this time." }); continue; }
+      const items = this.bossRoll(B, ty, cls, hx);
+      if (B.raid) L.r[ty] = 1; if (B.wb) L.wb[ty] = 1; if (B.gb) L.gb = 1;
+      L.cd[ty] = now; L.n++;
+      await this.ctx.storage.put(k, L);
+      if (!Object.keys(items).length) continue;
+      const tid = "bl" + now.toString(36) + "_" + (this.seq++) + "_" + u.slice(0, 8);
+      await this.deliver(u, { tid, n: B.n, mk: "boss", ty, hx: hx ? 1 : 0, give: { items: {}, gold: 0 }, get: { items, gold: 0 } });
+    }
   }
 
   // ----- v0.11.2 reward inbox: rewards that fit neither the bag nor the bank wait here, on the server, until claimed -----
@@ -824,6 +883,7 @@ export class World extends DurableObject {
         if (d > hitCap(lvl)) d = hitCap(lvl);
         const key = this.mk(a, sid), e = this.mon(key, max);
         if (m.b) e.boss = true;
+        if (m.b && !e.ty && BOSSES[m.ty] && !BOSSES[m.ty].wb) e.ty = m.ty;
         if (e.dead || !d) return;
         // v0.9.13: the largest health and respawn time any player reports wins, so one modified client cannot
         // shrink a monster or make a boss respawn in seconds; and hits must come from near the monster
@@ -856,6 +916,7 @@ export class World extends DurableObject {
         const gate = new Set(by);
         for (const u of by) { const p = this.partyOf(u); if (p) for (const v of p.m) gate.add(v); }
         this.room(a.inst, { t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
+        if (e.ty) await this.bossLoot([...by], e.ty, { max: e.max, I, sid });
         e.dmg = {}; e.part = {}; this.thrReset(e);
         return;
       }
@@ -875,6 +936,7 @@ export class World extends DurableObject {
         const by = Object.keys(e.dmg).filter(u => e.dmg[u] >= e.max * 0.005 && now - e.last[u] < 180000);
         if (!by.includes(me)) by.push(me);
         this.all({ t: "wbdie", b, c: e.c, by, n: by.length });
+        if (BOSSES[b]) await this.bossLoot(by, b, { max: e.max, wb: 1 });
         return;
       }
       case "mclaim": {

@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.15.1**
+**Current version: v0.15.2**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.15.2 | [versions/v0.15.2](versions/v0.15.2/) | Boss loot rolled by the world server |
 | v0.15.1 | [versions/v0.15.1](versions/v0.15.1/) | Data safety: backups, restore, audit trail, transaction review |
 | v0.15.0 | [versions/v0.15.0](versions/v0.15.0/) | Server reliability: version check, reconnects, rate limits, monitoring |
 | v0.14.4 | [versions/v0.14.4](versions/v0.14.4/) | Equipment screen, party frames, touch controls |
@@ -65,6 +66,15 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.15.2
+- **Boss loot comes from the world server.** When you play online, the world server rolls the loot of every boss you help defeat:
+  - Each player gets loot rolled for their own class, with the same chances as before (heroic bonuses, special drops, world-boss rares, dungeon rewards).
+  - The loot arrives as a server delivery with a signed receipt, like a trade, and appears in the transaction log. Gear still gets its random stats in the game.
+  - The server keeps the boss lockouts (raid bosses once a week, world bosses once a day, the guild boss once a week). The same boss gives one player loot at most once in 10 minutes, and a kill that does not fit the boss gives nothing.
+  - Offline, or with an older world server, the game rolls boss loot as before.
+- **Database:** `supabase_rules_0152.sql` (optional, run once in Supabase) writes saves whose boss items rise by more than their receipts cover to the audit trail. It does not refuse them. `supabase_rollback_0152.sql` undoes it.
+- For developers: the server's loot table (`server/src/bossloot.js`) is generated from the game's data by `tests/gen_bossloot.py`, and a test checks they match.
 
 ### v0.15.1
 - **Backups and recovery** (see [RECOVERY.md](RECOVERY.md)):

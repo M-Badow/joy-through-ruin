@@ -19,7 +19,10 @@ Run these in Supabase (SQL Editor → New query → paste → Run), in this orde
 2. `supabase_backup_daily.sql`: the daily save history and the restore function.
    - If it reports that pg_cron is missing: turn it on under Database → Extensions → pg_cron, then run the file again.
 
-If the new rules cause any problem, run `supabase_rollback_0151.sql`. It puts back the v0.9.14 rule exactly.
+3. `supabase_rules_0152.sql` (v0.15.2, optional): the same rules, plus an audit note when a save's boss items rise by more than its receipts cover.
+   Query: `select * from jtr_audit where note like 'boss items%' order by at desc;`
+
+If the new rules cause any problem, run `supabase_rollback_0152.sql` (back to the v0.15.1 rules) or `supabase_rollback_0151.sql` (back to the v0.9.14 rule exactly).
 
 ## A player says they lost progress
 
