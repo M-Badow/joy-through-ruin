@@ -2,6 +2,7 @@
 // Relays players, runs shared monster health/kills, parties, whispers and trades.
 import { DurableObject } from "cloudflare:workers";
 import { BOSSES, LOOTIT } from "./bossloot.js";
+import { QUESTS, ACHK } from "./progress.js";
 
 const SB_URL = "https://vnnegkglkcsstjsugrdn.supabase.co";
 const SB_KEY = "sb_publishable_apQZr2oZdfVt86t3dRirqg_9L4vhDv6";
@@ -29,7 +30,7 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.15.2", CLIENT_LATEST = "0.15.2", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.15.3", CLIENT_LATEST = "0.15.3", CLIENT_MIN = "0.13.0";
 // v0.15.2 boss loot: the same boss gives one player loot at most once in BL_CD (blocks fake "boss" kills being
 // repeated), and at most BL_DAY boss loots a day
 const BL_CD = 600000, BL_DAY = 60;
@@ -764,7 +765,31 @@ export class World extends DurableObject {
         let uid = "";
         if (who) { const w = this.byName(who); uid = w ? this.att(w).id : (/^[0-9a-f-]{36}$/.test(who) ? who : ""); if (!uid) { for (const g of Object.values(this.guilds)) for (const [id, x] of Object.entries(g.m || {})) if ((x.n || "").toLowerCase() === who) uid = id; } }
         const l = (who ? all.filter(e => e.u === uid) : all).slice(-60).reverse();
-        ws.send(JSON.stringify({ t: "mtx", who, uid, n: all.length, l, mh: uid ? ((await this.ctx.storage.get("mh:" + uid)) || []).slice(-20).reverse() : [] }));
+        const pr = uid ? await this.ctx.storage.get("prog:" + uid) : null;
+        const prog = pr ? { nq: Object.keys(pr.q).length, na: Object.keys(pr.a).length, odd: pr.odd.slice(-20).reverse(), last: [...Object.entries(pr.q).map(([k, t]) => ["quest " + k, t]), ...Object.entries(pr.a).map(([k, t]) => ["achievement " + k, t])].sort((x, y) => y[1] - x[1]).slice(0, 12) } : null;
+        ws.send(JSON.stringify({ t: "mtx", who, uid, n: all.length, l, prog, mh: uid ? ((await this.ctx.storage.get("mh:" + uid)) || []).slice(-20).reverse() : [] }));
+        return;
+      }
+      case "prog": {
+        // v0.15.3 progress ledger: the first time each finished quest and earned achievement was reported, and anything
+        // out of order (for moderators; the database refuses impossible saves on its own)
+        const qs = (Array.isArray(m.q) ? m.q : []).slice(0, 100).map(x => str(x, 12)).filter(x => QUESTS[x]);
+        const as = (Array.isArray(m.a) ? m.a : []).slice(0, 300).map(x => str(x, 32)).filter(x => /^[a-z0-9_]+$/.test(x));
+        const k = "prog:" + me, L = (await this.ctx.storage.get(k)) || { q: {}, a: {}, odd: [] }, now = Date.now(), done = new Set(qs);
+        let ch = false;
+        for (const id of qs) if (!L.q[id]) {
+          L.q[id] = now; ch = true;
+          const miss = QUESTS[id].q.filter(x => !done.has(x));
+          if (miss.length) L.odd.push({ t: now, k: "quest " + id, why: "finished without " + miss.join(", ") });
+        }
+        for (const id of as) if (!L.a[id] && Object.keys(L.a).length < 300) {
+          L.a[id] = now; ch = true;
+          const r = ACHK[id], nq = qs.length, all = Object.keys(QUESTS).length;
+          if (r && ((r[0] === "q" && nq < r[1]) || (r[0] === "qevery" && nq < all) || (r[0] === "qall" && Object.entries(QUESTS).some(([q, x]) => x.main && q !== "q32" && !done.has(q)))))
+            L.odd.push({ t: now, k: "achievement " + id, why: `earned with ${nq} quests finished` });
+        }
+        if (L.odd.length > 50) L.odd = L.odd.slice(-50);
+        if (ch) await this.ctx.storage.put(k, L);
         return;
       }
       case "ping": ws.send(JSON.stringify({ t: "pong", k: int(m.k, 0, 1e9) })); return;

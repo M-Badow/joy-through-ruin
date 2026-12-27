@@ -1154,7 +1154,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.15.2';
+const SAVE_V=14,GAME_V='0.15.3';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1557,6 +1557,9 @@ const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of
  ...COLL.map(([k,n,l])=>['col_'+k,n,`Collect: ${l.map(i=>ITEMS[i]?ITEMS[i].n:i).join(', ')}`,()=>colDone(k)])].filter(a=>a[2]);
 function achCheck(){if(!S||state!=='play')return;S.ach=S.ach||{};let got=0;for(const[id,n,d,t,ti]of ACH){if(S.ach[id])continue;let ok=false;try{ok=t()}catch(e){}if(ok){S.ach[id]=Date.now();got++;toast(`Achievement: ${n}`);msg(`Achievement unlocked: ${n}. ${d}.${ti?` New title: “${ti}”.`:''}`,'#ffd166');sfx('quest')}}if(got){save();if(panelKind==='ach')refreshPanel()}}
 setInterval(achCheck,4000);
+// v0.15.3: report finished quests and earned achievements to the world server's progress ledger when they change
+let PROGK='';function progSend(){if(!S||!mpOn||!SRVV||vcmp(SRVV.sv,'0.15.3')<0)return;const q=Object.keys(S.q||{}).filter(qDoneId).sort(),a=Object.keys(S.ach||{}).sort(),k=q.join()+'|'+a.join();if(k===PROGK)return;PROGK=k;mpSend({t:'prog',q,a})}
+setInterval(progSend,15000);
 function onlineCount(){const n=Object.keys(MPL).length,el=$('#online');if(mpOn){el.textContent=`${n+1} player${n?'s':''} online`;el.classList.remove('recon');el.title='';return}
  if(VEROLD){el.textContent='Offline: reload to update';el.classList.add('recon');return}
  if(ONLINE&&!KICKED){const w=Math.max(0,Math.ceil((mpNext-Date.now())/1000));el.textContent=mpWS?'Connecting…':w?`Reconnecting in ${w}s · Retry now`:'Reconnecting…';el.classList.add('recon');el.title='Click to try again now';return}
@@ -1664,7 +1667,7 @@ function mpMsg(m){
  else if(m.t==='soc'){SOC.fr=m.fr;SOC.bl=m.bl;if(panelKind==='social')refreshPanel()}
  else if(m.t==='fon'){const f=SOC.fr.find(x=>x.id===m.id);if(f){f.on=m.on;msg(`${m.n} is now ${m.on?'online':'offline'}.`,'#9fe0a0');if(panelKind==='social')refreshPanel()}}
  else if(m.t==='mod'){SOC.mod=true}
- else if(m.t==='ver'){SRVV=m;verCheck()}
+ else if(m.t==='ver'){SRVV=m;verCheck();PROGK='';setTimeout(progSend,3000)}
  else if(m.t==='pong'){NET.pong=Date.now()}
  else if(m.t==='mstat'){SRVST=m;if(panelKind==='srv')refreshPanel()}
  else if(m.t==='mtx'){SRVTX=m;if(panelKind==='txlog')refreshPanel()}
@@ -4164,6 +4167,7 @@ const render={
   if(!z)return ['Transactions',head+`<p class="m">${mpOn?'Asking the world server…':'Not connected to the world server.'}</p>`];
   return ['Transactions',head+`<p class="m">${z.who?`${esc(z.who)}: ${z.uid?'':'no such player found. '}`:''}${z.l.length} of ${z.n} logged transactions (newest first). Trades, market sales, reward inbox, compensation and restores.</p>
   <table class="srvt"><tr><th>When</th><th>What</th><th>Gave</th><th>Got</th></tr>${z.l.map(e=>`<tr><td>${new Date(e.t).toLocaleString()}</td><td>${esc(e.mk||'')}: ${esc(e.n||'')}</td><td>${esc(side(e.give))}</td><td>${esc(side(e.get))}</td></tr>`).join('')||'<tr><td colspan="4">None.</td></tr>'}</table>
+  ${z.prog?`<h3>Progress ledger</h3><p class="m">${z.prog.nq} quests finished and ${z.prog.na} achievements earned, as the game reported them. Most recent first:</p>${z.prog.last.map(([k,t])=>`<p class="m">${new Date(t).toLocaleString()} · ${esc(k)}</p>`).join('')}${z.prog.odd.length?`<p class="m" style="color:#ff9a8a">Out of order (${z.prog.odd.length}):</p>${z.prog.odd.map(o=>`<p class="m">${new Date(o.t).toLocaleString()} · ${esc(o.k)}: ${esc(o.why)}</p>`).join('')}`:'<p class="m">Nothing out of order.</p>'}`:''}
   ${z.mh&&z.mh.length?`<h3>Market history</h3>${z.mh.map(e=>`<p class="m">${new Date(e.t).toLocaleString()} · ${esc(JSON.stringify(Object.assign({},e,{t:undefined})).slice(0,160))}</p>`).join('')}`:''}`]},
  baks(){const z=SRVBAK;if(!z)return ['Backups',`<p class="m">${mpOn?'Asking the world server…':'Not connected to the world server.'}</p>`];
   return ['Backups',`<p class="m">The world server copies everything it stores once a day and keeps the last 7 days. Player saves have their own daily history in the database (see RECOVERY.md).</p>

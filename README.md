@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.15.2**
+**Current version: v0.15.3**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.15.3 | [versions/v0.15.3](versions/v0.15.3/) | Progression checks: quests, achievements, levels |
 | v0.15.2 | [versions/v0.15.2](versions/v0.15.2/) | Boss loot rolled by the world server |
 | v0.15.1 | [versions/v0.15.1](versions/v0.15.1/) | Data safety: backups, restore, audit trail, transaction review |
 | v0.15.0 | [versions/v0.15.0](versions/v0.15.0/) | Server reliability: version check, reconnects, rate limits, monitoring |
@@ -66,6 +67,14 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.15.3
+- **Progression checks.** A new database rule (`supabase_rules_0153.sql`, run once in Supabase) refuses a save when:
+  - a quest is started or finished before the quests it needs, or below its class or skill level;
+  - an achievement appears that the save does not meet (quests finished, main story, class levels, skill levels, total level).
+  - Only quests and achievements that are new in a save are judged, so progress an earlier version allowed is never refused. New characters and first uploads are checked too. `supabase_rollback_0153.sql` puts back the v0.15.2 rules.
+- **Progress ledger.** The world server records when each player first finished each quest and earned each achievement, and notes anything out of order. Moderators see it under Social → Moderation → Transactions when they search a player.
+- For developers: the rules are generated from the game's data by `tests/gen_progress.py` (`server/src/progress.js` and the SQL files), and a test checks they match.
 
 ### v0.15.2
 - **Boss loot comes from the world server.** When you play online, the world server rolls the loot of every boss you help defeat:

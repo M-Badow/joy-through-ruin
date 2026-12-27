@@ -21,8 +21,10 @@ Run these in Supabase (SQL Editor → New query → paste → Run), in this orde
 
 3. `supabase_rules_0152.sql` (v0.15.2, optional): the same rules, plus an audit note when a save's boss items rise by more than its receipts cover.
    Query: `select * from jtr_audit where note like 'boss items%' order by at desc;`
+4. `supabase_rules_0153.sql` (v0.15.3): the same rules, plus progression checks (quests out of order or below their level, achievements a save does not meet). It needs file 1 first.
+   A player whose save is refused for this sees "The server refused to save this progress (…)" in the game. Check the moderators' Transactions view (Progress ledger) and the save in Supabase.
 
-If the new rules cause any problem, run `supabase_rollback_0152.sql` (back to the v0.15.1 rules) or `supabase_rollback_0151.sql` (back to the v0.9.14 rule exactly).
+If the new rules cause any problem, run `supabase_rollback_0153.sql` (back to the v0.15.2 rules), `supabase_rollback_0152.sql` (back to the v0.15.1 rules) or `supabase_rollback_0151.sql` (back to the v0.9.14 rule exactly).
 
 ## A player says they lost progress
 
