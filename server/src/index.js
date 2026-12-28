@@ -30,7 +30,7 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.15.3", CLIENT_LATEST = "0.15.3", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.16.0", CLIENT_LATEST = "0.16.0", CLIENT_MIN = "0.13.0";
 // v0.15.2 boss loot: the same boss gives one player loot at most once in BL_CD (blocks fake "boss" kills being
 // repeated), and at most BL_DAY boss loots a day
 const BL_CD = 600000, BL_DAY = 60;

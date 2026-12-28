@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.15.3` (from dev-0.15.2, which is released as v0.15.2). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.16.0` (from dev-0.15.3, which is released as v0.15.3). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -15,8 +15,16 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
-| 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b built (v0.15.3 progression checks), not released; Phase 9 complete once released | 90% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
-| 10. Final verification | Not started | 0% | – | load tests need a separate test server |
+| 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
+| 10. Final verification | Part 1 built (v0.16.0 full sweep, coverage map, two fixes), not released; part 2 next (load tests on a local world server, FPS on the owner's computer) | 40% | v0.16.0: 1344 / 1344 (67 suites + 2 unit tests) | FPS needs real hardware |
+
+## Phase 10 — part 1 (v0.16.0): the full sweep
+
+- `tests/test_p58_sweep.py` (20 checks) walks the game's data: every class/spec/ability cast at 60 on a target; every node, rare find and recipe (each crafted once, with tools, retrying burnt food); every quest's data and a walk of all 32 quests in prerequisite order; every item has a source (or is in the game's own `HIDE` list above the cap); every gear requirement (one level short refused, at level accepted, wrong class refused); level 60 limits (XP stops, requirements above 60 hidden, sealed dungeons closed; open-world monsters above 60 are listed, not failed: obsidian golem, fire drake, the Cinderwyrm); every achievement check runs; collections; every dungeon has a boss; every boss spawned, killable and drops real loot; every panel on phone portrait/landscape (touch), a narrow desktop window and a small laptop; every key action remapped, swap, new key works and is saved.
+- Fixes (`p84_client.py`): `barFit()` shrinks the desktop action bar to the window (only when it must, so the player's own size stays exact); participation reports (`mpart`) now wait 1.7 s since the last one (checked every 0.5 s) and keep their numbers until sent, because the world server drops reports under 1.5 s apart and a late 2 s timer could land inside that; `rune_ward2` duplicate: the level 20 Rune of stone is now `stone_rune` (not `rune_stone`, which is a quest object).
+- `TESTING.md`: Phase 10 coverage map.
+- Test fixes: `test_p18_credit` opened fights with a full-strength hit that could kill the monster on the server outright (a critical beats 110 health); the openers are now small taps, and the healer stands beside the monster as their own screen shows it. Passed 5 runs in a row (it used to fail about one run in three).
+- Next: part 2, load tests (headless bots against a local world server: 20/50/100 players, parties, a 10-player raid, simultaneous trades and market, item loss and duplicate rewards, a long stability run) and FPS measured on the owner's computer in the built-in browser.
 
 ## Phase 9 — part 3b (v0.15.3): progression checks
 

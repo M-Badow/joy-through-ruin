@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.15.3**
+**Current version: v0.16.0**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.16.0 | [versions/v0.16.0](versions/v0.16.0/) | Full test sweep; action bar fits narrow windows; healer and tank credit on busy devices; rune fix |
 | v0.15.3 | [versions/v0.15.3](versions/v0.15.3/) | Progression checks: quests, achievements, levels |
 | v0.15.2 | [versions/v0.15.2](versions/v0.15.2/) | Boss loot rolled by the world server |
 | v0.15.1 | [versions/v0.15.1](versions/v0.15.1/) | Data safety: backups, restore, audit trail, transaction review |
@@ -67,6 +68,13 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.16.0
+- **Fixes found by the new full test sweep:**
+  - On a narrow desktop window the action bar ran off the right edge. It now shrinks to fit the window (your own bar size still applies). Phones keep their own layout.
+  - On a busy device a healer's or tank's contribution to a fight could be dropped, so they sometimes missed kill credit. The game now times these reports so the world server always accepts them.
+  - Two items shared one id, so the level 40 Rune of frost warding was shown as the Rune of stone and the Rune of stone could not be made. The Rune of stone now has its own id and recipe. Runes you already hold are kept and are the Rune of frost warding (+8).
+- For developers: `tests/test_p58_sweep.py` checks every class, specialisation and ability, every skill, node and recipe, every quest (walked from start to reward), every item source, every equipment requirement, every achievement, collection, dungeon and boss, the level 60 limits, every panel on phone and small screens, and remapping of every key. `TESTING.md` maps each Phase 10 requirement to its tests.
 
 ### v0.15.3
 - **Progression checks.** A new database rule (`supabase_rules_0153.sql`, run once in Supabase) refuses a save when:
