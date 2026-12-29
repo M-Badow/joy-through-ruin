@@ -30,7 +30,9 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.16.0", CLIENT_LATEST = "0.16.0", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.16.1", CLIENT_LATEST = "0.16.1", CLIENT_MIN = "0.13.0";
+// v0.16.1: position updates at full rate within NEAR_POS metres (and to party members), every FAR_POS ms beyond
+const NEAR_POS = 240, FAR_POS = 3000;
 // v0.15.2 boss loot: the same boss gives one player loot at most once in BL_CD (blocks fake "boss" kills being
 // repeated), and at most BL_DAY boss loots a day
 const BL_CD = 600000, BL_DAY = 60;
@@ -186,12 +188,12 @@ export class World extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ id: null });
+    (this.ac && this.ac.delete(server), server.serializeAttachment({ id: null }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
   // ---------- helpers ----------
-  att(w) { return w.deserializeAttachment() || {}; }
+  att(w) { this.ac = this.ac || new WeakMap(); let a = this.ac.get(w); if (!a) { a = w.deserializeAttachment() || {}; this.ac.set(w, a); } return a; }
   users(except) { return this.ctx.getWebSockets().filter(w => w !== except && this.att(w).id); }
   sock(uid) { return this.users().find(w => this.att(w).id === uid); }
   byName(n) { n = String(n || "").toLowerCase(); return this.users().find(w => (this.att(w).n || "").toLowerCase() === n); }
@@ -404,6 +406,38 @@ export class World extends DurableObject {
   kInst(key) { return typeof key === "string" ? key.slice(0, key.indexOf(":")) : null; }
   kSid(key) { return typeof key === "string" ? +key.slice(key.indexOf(":") + 1) : key; }
   room(inst, msg, except) { const d = JSON.stringify(msg); for (const w of this.users(except)) if ((this.att(w).inst || null) === (inst || null)) try { w.send(d); } catch (e) {} }
+  roomPos(a, me, s, except) {
+    const d = JSON.stringify({ t: "s", id: me, s }), now = Date.now(), p = this.partyOf(me);
+    this.fpos = this.fpos || new Map();
+    const far = now - (this.fpos.get(me) || 0) >= FAR_POS; if (far) this.fpos.set(me, now);
+    let near = 0;
+    for (const w of this.users(except)) {
+      const b = this.att(w); if ((b.inst || null) !== (a.inst || null)) continue;
+      const q = b.s, close = !!q && Math.abs(q.x - s.x) <= NEAR_POS && Math.abs(q.z - s.z) <= NEAR_POS && Math.hypot(q.x - s.x, q.z - s.z) <= NEAR_POS;
+      if (close) near++;
+      if (!far && !close && !(p && p.m.includes(b.id))) continue;
+      if (b.sb) this.posQ(w, me, s); else try { w.send(d); } catch (e) {}
+    }
+    // how often this player should send: five a second with someone in view, once a second when alone (told on change)
+    const r = near ? 5 : 1; this.prate = this.prate || new Map();
+    if (this.prate.get(me) !== r) { this.prate.set(me, r); try { except.send(JSON.stringify({ t: "pr", r })); } catch (e) {} }
+  }
+  // v0.16.1: positions for v0.16.1+ clients go out together every 100 ms, one frame per player instead of one per mover
+  posQ(w, id, s) {
+    this.pq = this.pq || new Map(); let q = this.pq.get(w); if (!q) { q = new Map(); this.pq.set(w, q); }
+    q.set(id, s);
+    if (!this.pqT) this.pqT = setTimeout(() => this.posFlush(), 100);
+  }
+  posFlush() {
+    this.pqT = null; const pq = this.pq; this.pq = new Map(); if (!pq || !pq.size) return;
+    const byId = new Map(); for (const w of this.users()) byId.set(this.att(w).id, w);
+    for (const [w, q] of pq) {
+      const b = this.att(w); if (!b.id) continue;
+      const l = [];
+      for (const [id, s] of q) { const sw = byId.get(id); if (sw && (this.att(sw).inst || null) === (b.inst || null)) l.push([id, s]); }   // no ghosts of players who left or moved away
+      if (l.length) try { w.send(JSON.stringify({ t: "sb", l })); } catch (e) {}
+    }
+  }
   roomOf(uid) { const w = this.sock(uid); return w ? this.att(w).inst || null : null; }
   members(inst) { return this.users().filter(w => this.att(w).inst === inst); }
   isweep(force) {
@@ -719,7 +753,7 @@ export class World extends DurableObject {
       const md = u.user_metadata || {};
       const name = String(md.display || md.username || "Player").slice(0, 16);
       for (const w of this.users(ws)) if (this.att(w).id === u.id) { try { w.close(4002, "Signed in elsewhere"); } catch (e) {} }
-      ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0 });
+      (this.ac && this.ac.delete(ws), this.prate && this.prate.delete(u.id), ws.serializeAttachment({ id: u.id, n: name, s: null, lc: 0, sb: cv && vcmp(cv, "0.16.1") >= 0 ? 1 : 0 }));
       const players = this.users(ws).map(w => this.att(w)).filter(b => b.id !== u.id && !b.inst).map(b => ({ id: b.id, n: b.n, s: b.s }));
       ws.send(JSON.stringify({ t: "w", id: u.id, n: name, players, mons: this.monList(null), now: wbNow() }));
       const myg = this.gidOf(u.id);
@@ -820,7 +854,7 @@ export class World extends DurableObject {
         a.s = s; ws.serializeAttachment(a);
         const d = this.duels.get(me);
         if (d && (this.dist(s, this.pos(d.o)) > DUEL_RANGE || Date.now() - d.start > DUEL_TIME)) this.duelEnd(me, `The duel between ${a.n} and ${this.name(d.o)} ended in a draw.`);
-        this.room(a.inst, { t: "s", id: me, s }, ws);
+        this.roomPos(a, me, s, ws);
         { const bid = this.bgOf.get(me); if (bid) this.bgTick(bid); else if (this.bgq.length) this.bgMatch(); }
         this.isweep();
         return;
@@ -1046,7 +1080,7 @@ export class World extends DurableObject {
         const gid0 = dn === GPG_D ? this.gidOf(me) : null;
         if (dn === GPG_D && !gid0) { ws.send(JSON.stringify({ t: "ideny", d: dn, m: "The Guild Proving Grounds are for guilds. Join or found a guild first." })); return; }
         const g = this.igrace.get(me), gi = g && this.insts.get(g.id);
-        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx && (dn !== RAID_D || gi.key === (this.pof.get(me) ? "p" + this.pof.get(me) : "u" + me) + "|" + dn + "|" + hx) && (dn !== GPG_D || gi.key === "g" + gid0 + "|" + dn + "|" + hx)) { id = g.id; how = "back"; }   // a raider who changed raid group does not slip back into the old raid
+        if (g && g.until > now && gi && gi.d === dn && gi.hx === hx && gi.key === (gid0 ? "g" + gid0 : this.pof.get(me) ? "p" + this.pof.get(me) : "u" + me) + "|" + dn + "|" + hx) { id = g.id; how = "back"; }   // only back into a copy of the same group: someone who changed group does not slip into the old group's copy
         if (!id) {
           const pid = this.pof.get(me), key = (gid0 ? "g" + gid0 : pid ? "p" + pid : "u" + me) + "|" + dn + "|" + hx, ex = this.ikey.get(key);
           // a party member who is already inside this dungeon (same difficulty) decides the party's instance

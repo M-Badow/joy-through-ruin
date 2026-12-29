@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.0` (from dev-0.15.3, which is released as v0.15.3). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.16.1` (from dev-0.16.0, which is released as v0.16.0). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -16,7 +16,17 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
 | 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
-| 10. Final verification | Part 1 built (v0.16.0 full sweep, coverage map, two fixes), not released; part 2 next (load tests on a local world server, FPS on the owner's computer) | 40% | v0.16.0: 1344 / 1344 (67 suites + 2 unit tests) | FPS needs real hardware |
+| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 built (v0.16.1 load tests and server fixes), not released; then an eight-hour stability run and FPS on the owner's computer | 70% | v0.16.1: 1355 / 1355 (68 suites + 2 unit tests) | FPS needs real hardware |
+
+## Phase 10 — part 2 (v0.16.1): load tests
+
+- `tests/load/bots.mjs` (headless WebSocket bots; spread or crowd; parties, raid, trades, market races, churn, ledgers and conservation, traces with `--trace <bot>`), `tests/load/run_load.py` (fresh server per run; per-interval CPU from /proc for workerd and the bots; `players:seconds[:spread|one]`, `--soak`). Results in `TESTING.md`.
+- Server fixes (`s95_server.py`): `roomPos` (full rate within NEAR_POS 240 m and to party members, else every FAR_POS 3 s); `pr` send-rate hint (5/s with someone in view, 1/s alone; reset on auth); `posQ`/`posFlush` batching every 100 ms as `sb` for clients from v0.16.1 (`sb` flag in the connection data from the auth version; flush drops senders who left or changed area); `att()` WeakMap cache (two writes of brand-new objects clear it); dungeon grace re-entry only with the same group key.
+- Client (`p85_client.py`): `MPI` (seconds between position sends, set by `pr`, 0.2 on each connection), `sb` handling.
+- `test_p59_net_scale.py` (11): near vs far position rates, batching, send-rate hint, dungeon copy after a group change.
+- Measured (test machine): 20/50/100 players spread and crowded, no loss, no duplicates, 100 crowd p50 39 ms p99 160 ms at 70% of a core. Production ceiling: about 1,000 inbound messages a second per Durable Object, reached at about 100 players all moving in view of others.
+- Regression 1355/1355 (68 suites + 2 unit). p41, p48 and p23 flaked once and passed alone; p59 had been put in the database group of the regression script by mistake (passes 11/11 in the normal group).
+- Still to do: an eight-hour stability run (`run_load.py --soak 20:28800`) and frame rates on the owner's computer.
 
 ## Phase 10 — part 1 (v0.16.0): the full sweep
 

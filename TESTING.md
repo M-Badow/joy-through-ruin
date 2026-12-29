@@ -43,6 +43,51 @@ what cannot be measured on the test machine.
 
 ## Load and performance (Phase 10 part 2)
 
-To be filled in with measured results: concurrent players (20, 50, 100), parties of 1–5, a 10-player raid, an 8-hour
-stability run, item loss and duplicate rewards. Frame rates need real hardware: the test machine renders in software at
-about 1 frame per second, so FPS targets are measured on the owner's computer.
+`tests/load/bots.mjs` runs headless players (plain WebSocket clients) against a local world server; `tests/load/run_load.py`
+starts a fresh server, runs them and samples the server's CPU and memory. Each bot moves (five updates a second, or what
+the server asks for), pings every 2 s, chats, joins parties of 1–5 that enter a dungeon copy and kill a monster together,
+trades with another bot, lists and races for market goods, and drops its connection now and then (5% of bots each round)
+and comes back. Ten of them form a raid and kill a raid boss. Every bot keeps a ledger changed only by server deliveries;
+at the end all listings are cancelled and the totals are compared with the start.
+
+`spread` puts players in ten groups at least 300 m apart (towns and camps); `crowd` puts everyone in one town (the worst
+case: everyone can see everyone).
+
+### Results (v0.16.1, test machine: 2 cores, local `wrangler dev`)
+
+| Players | Where | Round trip p50 / p99 | Server CPU (one core) | Parties credited in full | Raid (10) | Trades | Market buys | Items or gold lost | Duplicate deliveries |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 | spread | 3 / 14 ms | 8% | all but a test-bot fault¹ | 10/10, loot once each | – (one bot per group) | – | none | none |
+| 50 | spread | 12 / 39 ms | 34% | 480 / 480 | 10/10, loot once each | 335 / 338² | 288 / 288 | none | none |
+| 50 | crowd | 13 / 40 ms | 38% | 512 / 512 | 10/10, loot once each | 330 / 333² | 333 / 333 | none | none |
+| 100 | spread | 33 / 144 ms | 65% | 548 / 550 | 10/10, loot once each | 327 / 330² | 330 / 330 | none | none |
+| 100 | crowd | 39 / 160 ms | 70% | 550 / 550 | 10/10, loot once each | 327 / 330² | 330 / 330 | none | none |
+
+¹ The bots picked some monster ids above the game's limit (99999), which the server rightly ignores; fixed in the bots.
+² The few trades that did not happen were refused because the two players were more than 25 m apart, as designed.
+
+Before the fixes below, the same test at 50 players in one town gave a round trip of 116 ms (p50) and 2 s (p99), the server
+stopped answering its health check after two minutes, and at 100 players no ping came back within 2 s.
+
+### What the load test changed (v0.16.1)
+
+- Positions go at full rate only to players within 240 m (the game draws 230 m at most) and to party members; everyone
+  else gets one every 3 s.
+- A player with nobody in view is told to send once a second instead of five times.
+- Positions for v0.16.1 clients are gathered and sent every 100 ms as one message instead of one message per mover.
+- The server keeps each connection's data in memory instead of reading it back from storage for every player on every
+  position update (that read was the biggest cost: handling time per message fell from about 1.7 ms to 0.2 ms).
+- A player who left a dungeon and joined another group went back into the old group's copy for up to 10 minutes. The way
+  back now needs the same group, as raids already did.
+
+### Production capacity
+
+Cloudflare gives one Durable Object a soft limit of about 1,000 requests a second, and WebSocket messages count. With
+100 players all moving and in view of others, the world server receives about 1,000 messages a second, so that is where
+one world server reaches its limit. With players spread out (the usual case), alone players send a fifth as much.
+Beyond that the world would need to be split across several server objects (for example one per region of the map).
+
+### Frame rates
+
+The test machine renders in software at about 1 frame per second, so frame-rate targets (60 fps desktop, 30 fps mobile)
+are measured on real hardware.
