@@ -80,6 +80,36 @@ stopped answering its health check after two minutes, and at 100 players no ping
 - A player who left a dungeon and joined another group went back into the old group's copy for up to 10 minutes. The way
   back now needs the same group, as raids already did.
 
+### Eight-hour stability run (v0.16.2)
+
+`python3 tests/load/run_load.py --soak 30:28800:one`: 30 players in one town, on Cloudflare's runtime (workerd) started
+directly. Every hour everyone stops and all items and gold are counted. Only time the machine really ran is counted.
+
+| Measure | Result |
+|---|---|
+| Running time | 8 h 0 min, no stalls |
+| Round trip p50 / p99 / worst | 1 / 7 / 31 ms; p99 in the first hour 7–10 ms, in the last 5–7 ms |
+| Server CPU (one core), hour by hour | 6.3, 5.9, 6.3, 6.0, 6.4, 6.2, 5.5, 5.3% |
+| Server memory | 222 MB after one hour, 242 MB at the end |
+| Messages in / out | 5.2 million / 7.9 million |
+| Party fights credited in full | 15,042 / 15,042 |
+| Raids credited in full | 16 / 16; loot once per player (weekly limit held) |
+| Trades | 16,947 of 16,950 (3 refused: players too far apart, as designed) |
+| Market purchases | 16,950 / 16,950 |
+| Dropped connections, all recovered | 3,353 |
+| Deliveries / duplicates | 73,454 / 0 |
+| Items lost or made, gold unaccounted for | 0 / 0 (checked every hour) |
+| Server errors | 0 |
+
+An earlier attempt on `wrangler dev` slowed down over hours and stopped answering after about 7.5 hours (no items or gold
+were lost). The cause was the development tool, not the game: `wrangler dev` always attaches a debugger, and with it
+workerd keeps a trace list that grows with every message (35 of 45 samples of the busy server were in that code). The same
+game code without the debugger stays level. `wrangler dev` also records a trace of every message on disk, which the test
+harness now switches off.
+
+On the same setup, 100 players in one town: round trip 5 / 68 ms (p50 / p99), 26% of a core, nothing lost (5 minutes).
+The table above was measured on `wrangler dev`, so its CPU and round-trip figures are higher than the game's own.
+
 ### Production capacity
 
 Cloudflare gives one Durable Object a soft limit of about 1,000 requests a second, and WebSocket messages count. With

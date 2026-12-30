@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.1` (from dev-0.16.0, which is released as v0.16.0). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.16.2` (from dev-0.16.1, which is released as v0.16.1). Nothing on this branch is published, merged or deployed.
 Last updated: 20 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -16,7 +16,14 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
 | 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
-| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 built (v0.16.1 load tests and server fixes), not released; then an eight-hour stability run and FPS on the owner's computer | 70% | v0.16.1: 1355 / 1355 (68 suites + 2 unit tests) | FPS needs real hardware |
+| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 built (v0.16.2: eight-hour stability run passed, server log fixes), not released; then FPS on the owner's computer and a phone | 90% | v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+
+## Phase 10 — part 3 (v0.16.2): eight-hour stability run
+
+- Passed on bare workerd (`tests/load/world.capnp`, `run_load.py --soak 30:28800:one`); results in `TESTING.md`. `wrangler dev` cannot be used for long runs: its debugger makes workerd's async trace list grow (found with gdb samples); tracing to disk is off in `tests/mp.py` (`X_LOCAL_OBSERVABILITY=false`).
+- Server (`s96_server.py`): paged transaction log `txp:<6 digits>` (50 entries a page, last 2000 kept; `txLoad` converts the old `tx` key, also one put back by `/restore`; `txAll` sorts by time); `ptSave(ty)` at most once a second after `s` and `ping`; all `ikey` entries of a closed copy removed, leftovers dropped at start. Client (`p86_client.py`): version only.
+- `test_tx_unit.cjs` (13). Regression: 24 suites (online, database and the full sweep) and 3 unit tests, 433/433. The offline suites were not rerun: the game file differs from v0.16.1 only in its version number. p54 (statistics window rolled over mid-check) and p59 (threshold too tight on a slow stretch) failed once each; the tests were made robust and pass.
+- Still to do: frame rates on the owner's computer and a phone.
 
 ## Phase 10 — part 2 (v0.16.1): load tests
 

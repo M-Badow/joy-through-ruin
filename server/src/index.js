@@ -30,9 +30,11 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.16.1", CLIENT_LATEST = "0.16.1", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.16.2", CLIENT_LATEST = "0.16.2", CLIENT_MIN = "0.13.0";
 // v0.16.1: position updates at full rate within NEAR_POS metres (and to party members), every FAR_POS ms beyond
 const NEAR_POS = 240, FAR_POS = 3000;
+// v0.16.2: the transaction log keeps the last TX_KEEP entries in pages of TX_PAGE
+const TX_PAGE = 50, TX_KEEP = 2000;
 // v0.15.2 boss loot: the same boss gives one player loot at most once in BL_CD (blocks fake "boss" kills being
 // repeated), and at most BL_DAY boss loots a day
 const BL_CD = 600000, BL_DAY = 60;
@@ -141,7 +143,7 @@ export class World extends DurableObject {
           // bosses killed in an instance stay dead for the life of the instance
           for (const sid in I.gate || {}) this.mons.set(id + ":" + sid, { hp: 0, max: 1, dead: true, until: Infinity, rt: 999999, owner: null, dmg: {}, part: {}, x: 0, z: 0, thr: {} });
         }
-        for (const [k, v] of pt.ikey || []) this.ikey.set(k, v);
+        for (const [k, v] of pt.ikey || []) if (this.insts.has(v)) this.ikey.set(k, v);
         for (const [k, v] of pt.igrace || []) this.igrace.set(k, v);
         for (const b in pt.wb || {}) if (WB[b]) { const e = this.wb[b] = Object.assign({ bc: 0, last: {} }, pt.wb[b]); for (const u in e.dmg || {}) e.last[u] = Date.now(); }
         this.ptLast = JSON.stringify(pt); this.ptRestored = Date.now();
@@ -276,10 +278,33 @@ export class World extends DurableObject {
     if (put.mutes) this.mutes = put.mutes;
     if (put.mods) this.mods = put.mods;
     if (put.mkt) this.mkt = null;
+    if (ks.some(x => x === "tx" || x.startsWith("txp:"))) this.txs = null;
     for (const x of ks) if (x.startsWith("soc:")) this.soc.delete(x.slice(4));
     return n;
   }
   isAdmin(uid) { return String(this.env.ADMINS || "").split(",").map(x => x.trim()).includes(uid); }
+  // v0.16.2: the transaction log in pages of TX_PAGE entries ("txp:000001"...), newest page last
+  async txLoad() {
+    if (this.txs) return this.txs;
+    const old = await this.ctx.storage.get("tx");
+    if (Array.isArray(old)) {   // the log of v0.16.1 and earlier, or one put back by /restore
+      const have = [...(await this.ctx.storage.list({ prefix: "txp:" })).keys()], seen = have.length ? Number(have[have.length - 1].slice(4)) : 0;
+      const pages = {}; let no = seen;
+      for (let i = 0; i < old.length; i += TX_PAGE) pages["txp:" + String(++no).padStart(6, "0")] = old.slice(i, i + TX_PAGE);
+      const kk = Object.keys(pages); for (let i = 0; i < kk.length; i += 100) await this.ctx.storage.put(Object.fromEntries(kk.slice(i, i + 100).map(k => [k, pages[k]])));
+      await this.ctx.storage.delete("tx");
+    }
+    const all = await this.ctx.storage.list({ prefix: "txp:" }), keys = [...all.keys()], last = keys[keys.length - 1];
+    this.txs = { keys, no: last ? Number(last.slice(4)) : 0, page: last ? all.get(last) : [] };
+    return this.txs;
+  }
+  async txAdd(e) {
+    const T = await this.txLoad();
+    if (!T.keys.length || T.page.length >= TX_PAGE) { T.no++; T.page = []; T.keys.push("txp:" + String(T.no).padStart(6, "0")); }
+    T.page.push(e); await this.ctx.storage.put(T.keys[T.keys.length - 1], T.page);
+    while (T.keys.length > TX_KEEP / TX_PAGE + 1) await this.ctx.storage.delete(T.keys.shift());
+  }
+  async txAll() { await this.txLoad(); return [...(await this.ctx.storage.list({ prefix: "txp:" })).values()].flat().sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-TX_KEEP); }
   async logPush(key, item, cap) { const l = (await this.ctx.storage.get(key)) || []; l.push(item); while (l.length > cap) l.shift(); await this.ctx.storage.put(key, l); return l.length; }
   // ----- trades: deliveries are stored until each side confirms, so a disconnect can never lose or duplicate items -----
   // v0.9.14: every delivery that brings gold or items carries a receipt signed with RCPT_KEY (a Worker secret). The save
@@ -296,7 +321,7 @@ export class World extends DurableObject {
     const g = int(d.get && d.get.gold, 0, 1e12), i = Object.values((d.get && d.get.items) || {}).reduce((a, b) => a + int(b, 0, 1e9), 0);
     if (this.env.RCPT_KEY && (g > 0 || i > 0)) { const ts = Date.now(); d.rc = { t: d.tid, g, i, ts, s: await this.sign(`${uid}|${d.tid}|${g}|${i}|${ts}`) }; }
     l.push(d); await this.ctx.storage.put(k, l);
-    await this.logPush("tx", { t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get }, 2000);
+    await this.txAdd({ t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get });
     this.to(uid, Object.assign({ t: "tdone" }, d));
   }
 
@@ -452,7 +477,7 @@ export class World extends DurableObject {
       if (this.members(id).length) { I.empty = 0; continue; }
       if (!I.empty) { I.empty = now; continue; }
       if (now - I.empty < this.idle()) continue;
-      this.insts.delete(id); if (this.ikey.get(I.key) === id) this.ikey.delete(I.key);
+      this.insts.delete(id); for (const [k, v] of this.ikey) if (v === id) this.ikey.delete(k);
       for (const k of [...this.mons.keys()]) if (this.kInst(k) === id) this.mons.delete(k);
     }
   }
@@ -533,8 +558,10 @@ export class World extends DurableObject {
     }
   }
 
-  async ptSave() {
+  async ptSave(ty) {
+    if ((ty === "s" || ty === "ping") && Date.now() - (this.ptAt || 0) < 1000) return;   // these change nothing kept here
     const pt = { seq: this.seq, parties: [...this.parties].map(([k, p]) => [k, Object.assign({}, p, { rc: null })]), insts: [...this.insts], ikey: [...this.ikey], igrace: [...this.igrace], wb: this.wbSnap() }, j = JSON.stringify(pt);
+    this.ptAt = Date.now();
     if (j === this.ptLast) return;
     this.ptLast = j; await this.ctx.storage.put("pt", pt);
   }
@@ -725,7 +752,7 @@ export class World extends DurableObject {
   async webSocketMessage(ws, raw) {
     const t0 = Date.now(); this.curT = "?";
     try { await this.onMsg(ws, raw); } catch (e) { await this.errLog(ws, raw, e); }
-    finally { this.track(this.curT, Date.now() - t0); try { await this.ptSave(); } catch (e) { await this.errLog(ws, "", e); } }
+    finally { this.track(this.curT, Date.now() - t0); try { await this.ptSave(this.curT); } catch (e) { await this.errLog(ws, "", e); } }
   }
   async onMsg(ws, raw) {
     if (typeof raw !== "string" || raw.length > 6000) return;
@@ -788,14 +815,14 @@ export class World extends DurableObject {
         if (!day || !/^[a-z]+(:[A-Za-z0-9_.:-]*)?$/.test(key) || key.startsWith("bak")) { this.sys(me, "Restore: give a day (YYYY-MM-DD) and a key such as guilds, mkt, soc:<id> or soc:"); return; }
         if (!((await this.ctx.storage.get("bakidx")) || []).concat((await this.ctx.storage.get("bakundo")) || []).some(b => b.day === day)) { this.sys(me, "There is no snapshot for " + day + "."); return; }
         const n = await this.restore(day, key);
-        await this.logPush("tx", { t: Date.now(), u: me, tid: "restore", n: "Restore " + key + " from " + day + " by " + (a.n || "an owner"), mk: "restore", give: {}, get: {} }, 2000);
+        await this.txAdd({ t: Date.now(), u: me, tid: "restore", n: "Restore " + key + " from " + day + " by " + (a.n || "an owner"), mk: "restore", give: {}, get: {} });
         this.sys(me, n ? `Restored ${n} stored entr${n === 1 ? "y" : "ies"} (${key}) from ${day}. What it replaced is kept as undo point ${this.lastUndo} (/restore ${this.lastUndo} ${key} puts it back).` : `Nothing stored under ${key} on ${day}.`);
         return;
       }
       case "mtx": {
         // moderators: the transaction log (trades, market, inbox, compensation, restores), optionally for one player
         if (!this.isMod(me)) return;
-        const who = str(m.who, 40).toLowerCase(), all = (await this.ctx.storage.get("tx")) || [];
+        const who = str(m.who, 40).toLowerCase(), all = await this.txAll();
         let uid = "";
         if (who) { const w = this.byName(who); uid = w ? this.att(w).id : (/^[0-9a-f-]{36}$/.test(who) ? who : ""); if (!uid) { for (const g of Object.values(this.guilds)) for (const [id, x] of Object.entries(g.m || {})) if ((x.n || "").toLowerCase() === who) uid = id; } }
         const l = (who ? all.filter(e => e.u === uid) : all).slice(-60).reverse();
@@ -1448,7 +1475,7 @@ export class World extends DurableObject {
         }
         l.push(d);
         await this.ctx.storage.put({ [k]: l, [bk]: b.filter(x => x !== e) });
-        await this.logPush("tx", { t: Date.now(), u: me, tid, n: "Reward inbox", mk: "inbox", give: d.give, get: d.get }, 2000);
+        await this.txAdd({ t: Date.now(), u: me, tid, n: "Reward inbox", mk: "inbox", give: d.give, get: d.get });
         this.to(me, Object.assign({ t: "tdone" }, d)); await this.ibxSend(me);
         return;
       }
@@ -1559,14 +1586,14 @@ export class World extends DurableObject {
         if (cmd === "mute" && tid) { const mins = int(m.mins, 1, 10080); this.mutes[tid] = Date.now() + mins * 60000; await this.ctx.storage.put("mutes", this.mutes); this.sys(tid, `A moderator muted you for ${mins} minutes.`); this.sys(me, `${this.att(w).n} muted for ${mins} minutes.`); }
         else if (cmd === "unmute" && tid) { delete this.mutes[tid]; await this.ctx.storage.put("mutes", this.mutes); this.sys(me, `${this.att(w).n} unmuted.`); }
         else if (cmd === "kick" && tid) { this.sys(me, `${this.att(w).n} was removed from the world.`); try { w.close(4004, "Removed by a moderator"); } catch (e) {} }
-        else if (cmd === "tx") { const l = (await this.ctx.storage.get("tx")) || []; this.to(me, { t: "modlist", kind: "tx", l: l.slice(-25).reverse() }); }
+        else if (cmd === "tx") { const l = await this.txAll(); this.to(me, { t: "modlist", kind: "tx", l: l.slice(-25).reverse() }); }
         else if (cmd === "reports" || cmd === "bugs") { const l = (await this.ctx.storage.get(cmd)) || []; this.to(me, { t: "modlist", kind: cmd, l: l.slice(-25).reverse() }); }
         else if (cmd === "addmod" && tid) { this.mods[tid] = this.att(w).n; await this.ctx.storage.put("mods", this.mods); this.to(tid, { t: "mod" }); this.sys(me, `${this.att(w).n} is now a moderator.`); }
         else if (cmd === "comp" && tid) {   // v0.11.2 compensation goes to the player's reward inbox
           const items = this.ibxItems(m.items, 1e5), gold = int(m.gold, 0, 1e7);
           if (!Object.keys(items).length && !gold) return this.sys(me, "Nothing to send.");
           const ok = await this.ibxPut(tid, { iid: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), src: "Compensation", n: str(m.why, 60), items, gold, ts: Date.now(), sv: 1 });
-          await this.logPush("tx", { t: Date.now(), u: tid, tid: "comp", n: "Compensation by " + (a.n || "a moderator"), mk: "comp", give: EMPTY(), get: { items, gold } }, 2000);
+          await this.txAdd({ t: Date.now(), u: tid, tid: "comp", n: "Compensation by " + (a.n || "a moderator"), mk: "comp", give: EMPTY(), get: { items, gold } });
           if (ok) { this.sys(me, `Compensation sent to ${this.att(w).n}'s reward inbox.`); await this.ibxSend(tid, false, true); this.sys(tid, "A moderator sent you compensation. It is waiting in your reward inbox."); }
           else this.sys(me, "That player's reward inbox is full.");
         }
