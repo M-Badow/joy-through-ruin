@@ -30,7 +30,7 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.16.2", CLIENT_LATEST = "0.16.2", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.16.3", CLIENT_LATEST = "0.16.3", CLIENT_MIN = "0.13.0";
 // v0.16.1: position updates at full rate within NEAR_POS metres (and to party members), every FAR_POS ms beyond
 const NEAR_POS = 240, FAR_POS = 3000;
 // v0.16.2: the transaction log keeps the last TX_KEEP entries in pages of TX_PAGE
@@ -393,7 +393,7 @@ export class World extends DurableObject {
   }
   async ibxSend(uid, init, nw) {
     const l = (await this.ctx.storage.get("ibx:" + uid)) || [];
-    this.to(uid, { t: "ibx", init: init ? 1 : 0, nw: nw ? 1 : 0, l: l.map(e => ({ iid: e.iid, src: e.src, n: e.n || "", items: e.items, gold: e.gold || 0, ts: e.ts })) });
+    this.to(uid, { t: "ibx", init: init ? 1 : 0, nw: nw ? 1 : 0, l: l.map(e => ({ iid: e.iid, src: e.src, n: e.n || "", items: e.items, gold: e.gold || 0, ts: e.ts, bg: e.bg || e.mk === "boss" ? 1 : undefined })) });
   }
   async ibxPut(uid, e) {   // used for compensation; trade and market overflow goes through "tack"
     const k = "ibx:" + uid, l = (await this.ctx.storage.get(k)) || [];
@@ -1443,7 +1443,7 @@ export class World extends DurableObject {
           for (const id in ov) { const n = Math.min(ov[id], int(got[id], 0, 1e9)); if (n > 0) items[id] = n; }
           const bk = "ibx:" + me, b = (await this.ctx.storage.get(bk)) || [];
           if (Object.keys(items).length && !b.some(e => e.iid === "d:" + d.tid))
-            b.push({ iid: "d:" + d.tid, src: d.mk === "inbox" ? "Reward inbox" : d.mk ? "Market" : "Trade", n: d.n || "", items, gold: 0, ts: Date.now(), sv: 1, mk: d.mk || "trade" });
+            b.push({ iid: "d:" + d.tid, src: d.mk === "boss" || d.bg ? "Boss loot" : d.mk === "inbox" ? "Reward inbox" : d.mk ? "Market" : "Trade", n: d.n || "", items, gold: 0, ts: Date.now(), sv: 1, mk: d.mk || "trade", ...(d.mk === "boss" || d.bg ? { bg: 1, hx: d.hx ? 1 : 0 } : {}) });
           await this.ctx.storage.put({ [k]: left, [bk]: b });
           this.to(me, { t: "tackd", tid: m.tid }); await this.ibxSend(me, false, true);
           return;
@@ -1469,6 +1469,7 @@ export class World extends DurableObject {
         const tid = "ib:" + iid, k = "pend:" + me, l = (await this.ctx.storage.get(k)) || [];
         if (l.some(x => x.tid === tid)) return;
         const d = { tid, give: EMPTY(), get: { items: e.items || {}, gold: int(e.gold, 0, 1e9) }, n: "Reward inbox", mk: "inbox" };
+        if (e.bg || e.mk === "boss") { d.bg = 1; d.hx = e.hx ? 1 : 0; }   // boss gear gets its random stats when it is claimed
         if (e.sv && this.env.RCPT_KEY) {
           const g = d.get.gold, i = Object.values(d.get.items).reduce((a, x) => a + int(x, 0, 1e9), 0), ts = Date.now();
           if (g > 0 || i > 0) d.rc = { t: tid, g, i, ts, s: await this.sign(`${me}|${tid}|${g}|${i}|${ts}`) };

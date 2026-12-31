@@ -1,7 +1,7 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.2` (from dev-0.16.1, which is released as v0.16.1). Nothing on this branch is published, merged or deployed.
-Last updated: 20 Dec 2026 (Bahrain time).
+Branch: `dev-0.16.3` (from dev-0.16.2, which is released as v0.16.2). Nothing on this branch is published, merged or deployed.
+Last updated: 30 Dec 2026 (Bahrain time).
 
 ## Progress
 
@@ -16,7 +16,16 @@ Last updated: 20 Dec 2026 (Bahrain time).
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
 | 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
-| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 built (v0.16.2: eight-hour stability run passed, server log fixes), not released; then FPS on the owner's computer and a phone | 90% | v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 (v0.16.3) release approved 31 Dec; then FPS on the owner's computer and a phone | 95% | v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+
+## Phase 10 — part 4 (v0.16.3): boss gear from the reward inbox
+
+- Cause: `tradeDone` sent overflow back as base ids and only rolled gear for `mk:'boss'`; an inbox claim arrives as `mk:'inbox'`, so the gear was added without stats.
+- Server (`s97_server.py`): the inbox entry carries `bg` (boss gear) and `hx`; `iclaim` puts them on the delivery; overflow of a claim keeps them; entries stored by older versions are recognised by `mk:'boss'`. Client (`p87_client.py`): `tradeDone` rolls gear when `m.bg` is set; the inbox shows a note. Older clients ignore the new fields (gear without stats, as before).
+- Regression: 25 suites that use deliveries, items, saves, bag, bank, market, raids and UI, plus the full sweep, and 3 unit tests: 492/492. The other offline suites were not rerun; they last ran on v0.16.1 (1355/1355).
+- Release approved 31 Dec 09:21.
+- Tests: `test_tx_unit.cjs` (+5, now 18), `test_p56_boss_loot.py` (+5, now 21: full bag and bank, claim, exactly one item with stats).
+- Still to do: frame rates on the owner's computer and a phone.
 
 ## Phase 10 — part 3 (v0.16.2): eight-hour stability run
 
@@ -57,7 +66,7 @@ Last updated: 20 Dec 2026 (Bahrain time).
 - Server: the first boss type reported for a monster sticks (`e.ty`). On death (`mdie`, `wbdie`) `bossLoot` checks max ≥ 90% of the boss's health, raid bosses only in the raid, guild boss only in the Proving Grounds, world bosses only via `wbhit`; heroic comes from the instance. Lockouts in `blk:<uid>` (raid weekly per boss, world boss daily per boss, guild boss weekly, 10-minute repeat block per boss, 60 boss loots a day). Loot goes through `deliver()` (signed receipt, tx log, pend queue).
 - Database: 0152 is audit-only on purpose (offline play still rolls boss loot without receipts).
 - Test infrastructure: `start_server` now copies every module in `server/src`.
-- Known gap: gear that overflows to the reward inbox arrives later without random stats (base copy).
+- Known gap (fixed in v0.16.3): gear that overflows to the reward inbox arrives later without random stats (base copy).
 
 ## Phase 9 — part 2 (v0.15.1): data safety
 
