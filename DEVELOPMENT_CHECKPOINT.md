@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.3` (from dev-0.16.2, which is released as v0.16.2). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.16.4` (from dev-0.16.3, which is released as v0.16.3). Nothing on this branch is published, merged or deployed.
 Last updated: 30 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -15,17 +15,26 @@ Last updated: 30 Dec 2026 (Bahrain time).
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
-| 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | v0.15.1 SQL scripts must be run in Supabase by the owner |
-| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 (v0.16.3) release approved 31 Dec; then FPS on the owner's computer and a phone | 95% | v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+| 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | all Supabase scripts (0151, daily backup, 0152, 0153) run by the owner on 1 Jan 2027; a live save was accepted afterwards |
+| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 released 31 Dec 09:23 (main a72fc90, tag v0.16.3, world server deployed); part 5 (v0.16.4) release approved 1 Jan 2027; desktop frame rate 60 fps, target met; phone not measured at the owner's request | 95% | v0.16.4: 1140 / 1140 (53 suites + 3 unit tests); v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+
+## Phase 10 — part 5 (v0.16.4): portrait and banner
+
+- Client (`p88_client.py`): `portrait` every 3 s or when class, look, gear or the figure changes; `renderer.shadowMap.autoUpdate` off while the small pictures (portrait, dialogue head, hero preview) are drawn; `#wbbar` placed between the player frame and the minimap and moved below `#tf` by a ResizeObserver; `#tracker` starts below the clock (ResizeObserver on `#mm`). Server (`s98_server.py`): version only.
+- Test: `test_p60_hud.py` (18): portrait, and overlaps at six window sizes with and without a target.
+- Regression: 53 suites (every offline suite except p29, plus the main online ones and the full sweep) and 3 unit tests, 1140/1140. The other 16 suites last passed on v0.16.2 or v0.16.3; the server differs from v0.16.3 only in its version number.
+- Release approved 1 Jan 2027 11:02. The phone frame rate is left out at the owner's request.
+- Known: in windows narrower than about 1300 px the chat covers the first slots of the action bar.
 
 ## Phase 10 — part 4 (v0.16.3): boss gear from the reward inbox
 
 - Cause: `tradeDone` sent overflow back as base ids and only rolled gear for `mk:'boss'`; an inbox claim arrives as `mk:'inbox'`, so the gear was added without stats.
 - Server (`s97_server.py`): the inbox entry carries `bg` (boss gear) and `hx`; `iclaim` puts them on the delivery; overflow of a claim keeps them; entries stored by older versions are recognised by `mk:'boss'`. Client (`p87_client.py`): `tradeDone` rolls gear when `m.bg` is set; the inbox shows a note. Older clients ignore the new fields (gear without stats, as before).
 - Regression: 25 suites that use deliveries, items, saves, bag, bank, market, raids and UI, plus the full sweep, and 3 unit tests: 492/492. The other offline suites were not rerun; they last ran on v0.16.1 (1355/1355).
-- Release approved 31 Dec 09:21.
+- Released 31 Dec 09:23 (main a72fc90).
 - Tests: `test_tx_unit.cjs` (+5, now 18), `test_p56_boss_loot.py` (+5, now 21: full bag and bank, claim, exactly one item with stats).
-- Still to do: frame rates on the owner's computer and a phone.
+- Desktop frame rate measured 31 Dec: 60 fps, target met (TESTING.md). Still to do: a phone.
+- Optional (branch dev-0.16.4): make the portrait cheaper (no shadow pass, redraw every few seconds or on gear change); the world boss banner covers the player frame in windows about 830 px wide.
 
 ## Phase 10 — part 3 (v0.16.2): eight-hour stability run
 

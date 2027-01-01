@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.16.3**
+**Current version: v0.16.4**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.16.4 | [versions/v0.16.4](versions/v0.16.4/) | Smoother frames; the world boss banner no longer covers other displays |
 | v0.16.3 | [versions/v0.16.3](versions/v0.16.3/) | Boss gear from the reward inbox keeps its random stats |
 | v0.16.2 | [versions/v0.16.2](versions/v0.16.2/) | Eight-hour stability run passed; lighter transaction log |
 | v0.16.1 | [versions/v0.16.1](versions/v0.16.1/) | World server handles 100 players (load-test fixes); dungeon copy after a group change |
@@ -71,6 +72,11 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.16.4
+- Smoother frames: your character's portrait used to draw the world's shadows a second time, twice a second. It now reuses the shadows already drawn and is redrawn every 3 seconds, or at once when your gear, look or class changes.
+- The world boss banner no longer covers your health and focus bars in narrow windows, or the target frame at any size: it moves below the target frame. Phones show a shorter text and hide it while you have a target.
+- The quest list no longer covers the clock under the minimap.
 
 ### v0.16.3
 - Boss gear that did not fit in your bag or bank and waited in the reward inbox used to arrive without its random stats. It now gets them when you claim it, exactly as if it had fitted straight away. Heroic gear keeps its heroic roll.

@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #party{position:static;width:200px;display:grid;gap:5px;z-index:4}#party.raid{width:310px;grid-template-columns:1fr 1fr;gap:3px}#party.raid>.ph,#party.raid>.hst,#party.raid>.meter,#party.raid>:not(.pm){grid-column:1/-1}#party.raid .pm{padding:2px 5px}#party.raid .pm .fn span{display:none}#party.raid .pm .fn b{font-size:11px}#party[hidden]{display:none}
 #party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
 #party .ph button{font-size:11px;min-height:24px;padding:2px 8px}#party .ph em.hx{color:#ff8a3d;font-style:normal}
-#wbbar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;font:700 12px system-ui;color:#ffd166;background:rgba(10,14,30,.82);border:1px solid #c8a04a;border-radius:8px;padding:4px 10px;pointer-events:none;text-align:center;max-width:min(640px,90vw)}#wbbar[hidden]{display:none}.soakn{position:fixed;transform:translate(-50%,-50%);font:800 16px system-ui;color:#ff9aff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}.soakn.ok{color:#9aff9a}.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
+#wbbar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;font:700 12px system-ui;color:#ffd166;background:rgba(10,14,30,.82);border:1px solid #c8a04a;border-radius:8px;padding:4px 10px;pointer-events:none;text-align:center;max-width:min(640px,calc(100vw - 660px));box-sizing:border-box;width:max-content}#wbbar[hidden]{display:none}.soakn{position:fixed;transform:translate(-50%,-50%);font:800 16px system-ui;color:#ff9aff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}.soakn.ok{color:#9aff9a}.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
 .meter{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 6px;font-size:11px}.meter .mh{display:grid;grid-template-columns:1fr 1fr;margin-left:60px;color:var(--mute)}.meter .mr{display:grid;grid-template-columns:56px 1fr 1fr;gap:4px;align-items:center;margin-top:2px}.meter .mr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6d4ff}
 .meter .mb{position:relative;height:13px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.meter .mb i{position:absolute;left:0;top:0;bottom:0;opacity:.75}.meter .mb em{position:relative;font-style:normal;padding-left:3px;text-shadow:0 1px 2px #000}
 .rolep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.rolep .btn{font-size:11px;padding:2px 4px;text-align:center!important}.rolep .btn.on{border-color:var(--gold,#e8c06a);color:var(--gold,#e8c06a)}
@@ -223,6 +223,8 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
  #menu{flex-direction:row!important;bottom:22px!important;right:8px}#menu .ib{width:42px!important;height:42px!important}
  #prompt{bottom:84px}#tut{bottom:80px;width:min(420px,60vw)}#dlg{bottom:70px;padding:8px 12px}#dtext{font-size:14px;min-height:36px}.dpw,#dpc{width:60px;height:60px}}
 @media (max-width:900px){#tracker{width:200px;top:250px;font-size:12px}#zone{font-size:20px}#zban .ln{width:20px}}
+@media (min-width:701px) and (max-width:1100px){#zban,#tf,#wbbar{left:calc(50% + 58px)}#tf{width:min(260px,calc(100vw - 540px))}#wbbar{max-width:calc(100vw - 540px)}}
+@media (max-width:700px){#wbbar{left:14px;top:108px;transform:none;max-width:calc(100vw - 154px);font-size:11px;padding:2px 7px}}
 @media (max-width:700px){
  #pf{width:200px;gap:8px;padding:6px 8px}.por,#pcv{width:46px;height:46px}#plv{min-width:20px;height:20px;font-size:11px;line-height:16px}.fn{font-size:14px}.fn span{font-size:10px}.bar{height:12px;margin-top:3px}.bar span{font-size:9px;line-height:12px}
  #zban{top:auto;bottom:auto;top:84px;left:14px;transform:none}#zone{font-size:15px}#zban .ln,#zban .dm{display:none}
@@ -1154,7 +1156,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.16.3';
+const SAVE_V=14,GAME_V='0.16.4';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -2920,16 +2922,20 @@ Object.assign(ITEMS,{ancient_bark:I('Ancient bark','mat',30,'#7a9a4a'),storm_cor
  bark_salve:I('Bark salve','potion',40,'#7a9a4a',{heal:180}),rune_storm:I('Rune of storms','rune',2800,'#7ac8ff',{ench:'weapon',val:20})});
 RECIPES.push({id:'bark_salve',st:'lab',sk:'alchemy',lvl:20,xp:40,inp:{ancient_bark:2},out:2},{id:'rune_storm',st:'altar',sk:'enchanting',lvl:58,xp:640,inp:{storm_core:4},out:1});
 for(const b in WBOSS){const q=spawnMonster(b,WBOSS[b].x,WBOSS[b].z);q.wb=b;q.dead=true;q.hp=0;q.g.visible=false;q.rt=1e9;WBM[b]=q}
-function wbTick(){if(!S)return;const lines=[],now=wbNow();for(const b in WBOSS){const W=WBOSS[b],q=WBM[b],c=wbCycle(b),st=wbStart(b,c),up=now<st+WB_UP,srv=WBS[b]&&WBS[b].c===c?WBS[b]:null,
+function wbTick(){if(!S)return;const nar=innerWidth<=700,lines=[],now=wbNow();for(const b in WBOSS){const W=WBOSS[b],q=WBM[b],c=wbCycle(b),st=wbStart(b,c),up=now<st+WB_UP,srv=WBS[b]&&WBS[b].c===c?WBS[b]:null,
   dead=mpOn?!!(srv&&srv.dead):!!(S.wbk&&S.wbk[b]===c),live=up&&!dead,n=MON[b].n;
   if(!live){if(!q.dead){q.dead=true;q.hp=0;q.g.visible=false;if(P.target===q){P.target=null;P.attacking=false}}q.rt=1e9}
   else if(q.dead){q.dead=false;q.x=q.sx;q.z=q.sz;q.state='idle';q.g.visible=true;q.max=srv?srv.max:q.d.hp;q.hp=srv?Math.max(.5,srv.hp):q.max;q.enr=false;q.cast=0;q.addsDone=0;q.mech=4}
   if(live&&W.ann!==c){W.ann=c;if(state==='play')msg(`World boss: ${n} has awoken in ${W.where}!`,'#ffd166')}
   const nx=wbStart(b,c+1);if(!live&&nx-now<600000&&W.soon!==c+1){W.soon=c+1;if(state==='play')msg(`World boss: ${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} minutes in ${W.where}.`,'#ffd166')}
-  if(live)lines.push(`⚔ ${n} is awake in ${W.where} · ${Math.max(1,Math.round(q.hp/q.max*100))}% · ${Math.max(1,Math.round((st+WB_UP-now)/60000))} min left`);
-  else if(nx-now<600000)lines.push(`${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} min in ${W.where}`)}
- const el=$('#wbbar');if(el&&!(WV&&WV.live)&&!BGM){const t=lines.join(' · ');el.hidden=!t||state!=='play';if(el.textContent!==t)el.textContent=t}}
+  if(live)lines.push((nar?`⚔ ${n.split(/,| the /)[0]} awake`:`⚔ ${n} is awake in ${W.where}`)+` · ${Math.max(1,Math.round(q.hp/q.max*100))}% · ${Math.max(1,Math.round((st+WB_UP-now)/60000))} min${nar?'':' left'}`);
+  else if(nx-now<600000)lines.push(nar?`${n.split(/,| the /)[0]} in ${Math.max(1,Math.round((nx-now)/60000))} min`:`${n} awakens in ${Math.max(1,Math.round((nx-now)/60000))} min in ${W.where}`)}
+ const el=$('#wbbar');if(el&&!(WV&&WV.live)&&!BGM){const t=lines.join(' · ');el.hidden=!t||state!=='play'||(nar&&!$('#tf').hidden);if(el.textContent!==t)el.textContent=t}}
 setInterval(wbTick,1000);
+// the banner sits below the target frame while there is a target
+if(window.ResizeObserver)new ResizeObserver(()=>{const t=$('#tf'),b=$('#wbbar');if(t&&b)b.style.top=t.hidden||!t.offsetHeight?'':t.offsetTop+t.offsetHeight+8+'px'}).observe($('#tf'));
+// the quest tracker starts below the minimap's text lines, however many there are
+if(window.ResizeObserver)new ResizeObserver(()=>{const m=$('#mm'),t=$('#tracker');if(m&&t&&m.offsetHeight)t.style.setProperty('top',Math.round(Math.max(m.getBoundingClientRect().bottom,$('#wclock').getBoundingClientRect().bottom))+4+'px','important')}).observe($('#mm'));
 /* Ember Pit runs. WV = the current run: {w: wave, L: level, live, next (time of the next wave), lead}. */
 let WV=null;const WVT=['pit_ghoul','pit_hound','pit_brute'];
 function wvLead(){return !mpOn||PARTY.m.length<2||PARTY.leader===myId()}
@@ -3263,7 +3269,7 @@ if(matchMedia('(pointer:coarse)').matches)$('#dhint').textContent='Tap to contin
 const dlgEl=$('#dlg'),dname=$('#dname'),dtext=$('#dtext'),dopts=$('#dopts'),dhint=$('#dhint'),dpc=$('#dpc'),dcx=dpc.getContext('2d');
 function headShot(g,ctx,W){try{if(!pRT){pRT=new THREE.WebGLRenderTarget(96,96);pCam=new THREE.PerspectiveCamera(28,1,.2,8);pBuf=new Uint8Array(96*96*4);pImg=pcx.createImageData(96,96)}
   const f=g.rotation.y,hx=g.position.x,hy=g.position.y+2.15,hz=g.position.z;pCam.position.set(hx+Math.sin(f)*2.1,hy+.25,hz+Math.cos(f)*2.1);pCam.lookAt(hx,hy-.02,hz);
-  const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(pRT);renderer.render(scene,pCam);renderer.readRenderTargetPixels(pRT,0,0,96,96,pBuf);renderer.setRenderTarget(null);scene.fog=fog;
+  const fog=scene.fog;scene.fog=null;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(pRT);try{renderer.render(scene,pCam)}finally{renderer.shadowMap.autoUpdate=true}renderer.readRenderTargetPixels(pRT,0,0,96,96,pBuf);renderer.setRenderTarget(null);scene.fog=fog;
   for(let y=0;y<96;y++)pImg.data.set(pBuf.subarray((95-y)*384,(96-y)*384),y*384);ctx.putImageData(pImg,0,0);return true}catch(e){return false}}
 function spkName(w){return w==='you'?S.name:w==='*'?'':npcs[w]?npcs[w].name:w}
 function dialog(lines,done){if(CS)return;closePanel();DLG={lines:lines.slice(),i:-1,done,typing:0,full:'',cam0:DLGCAM||{yaw:cam.yaw,dist:cam.dist,pitch:cam.pitch}};DLGCAM=DLG.cam0;dlgEl.hidden=false;for(const k in K)K[k]=false;P.goto=null;dNext()}
@@ -3388,7 +3394,7 @@ function heroPreview(){const cv=$('#hpv');if(!cv||!S)return;const ctx=cv.getCont
   if(key!==hpKey){if(hpFig)scene.remove(hpFig);hpFig=figure(lookOf(S.cls,S.look));const u=hpFig.userData;u.hand.add(weaponModel(S.eq.weapon));
    if(S.eq.off){const sh=part(GCy,ITEMS[S.eq.off].c,.42,.08,.42,0,0,.08);sh.rotation.x=Math.PI/2;u.offh.add(sh)}if(S.eq.head)u.helm.add(part(GS,ITEMS[S.eq.head].c,.38,.24,.4,0,0,0,{metalness:.3}));if(S.eq.body)u.torso.material=M(new THREE.Color(ITEMS[S.eq.body].c).getHex(),{metalness:.3});
    hpFig.position.set(40,-300,0);hpFig.rotation.y=.5;scene.add(hpFig);hpKey=key}
-  hpCam.position.set(40,-298.6,6.2);hpCam.lookAt(40,-298.85,0);const fog=scene.fog,bg=scene.background;scene.fog=null;scene.background=null;renderer.setClearColor(0,0);renderer.setRenderTarget(hpRT);renderer.clear();renderer.render(scene,hpCam);renderer.readRenderTargetPixels(hpRT,0,0,W,H,hpBuf);renderer.setRenderTarget(null);scene.fog=fog;scene.background=bg;
+  hpCam.position.set(40,-298.6,6.2);hpCam.lookAt(40,-298.85,0);const fog=scene.fog,bg=scene.background;scene.fog=null;scene.background=null;renderer.setClearColor(0,0);renderer.setRenderTarget(hpRT);renderer.clear();renderer.shadowMap.autoUpdate=false;try{renderer.render(scene,hpCam)}finally{renderer.shadowMap.autoUpdate=true}renderer.readRenderTargetPixels(hpRT,0,0,W,H,hpBuf);renderer.setRenderTarget(null);scene.fog=fog;scene.background=bg;
   for(let y=0;y<H;y++)hpImg.data.set(hpBuf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);ctx.clearRect(0,0,W,H);ctx.putImageData(hpImg,0,0)}catch(e){}}
 function enhCost(id){const lv=(iinfo(id).e||0)+1,it=ITEMS[id],r=RECIPES.find(x=>x.id===ibase(id)),bar=(r&&Object.keys(r.inp).find(k=>/_bar$|_plank$|_log$|cloth|leather|linen|silk|frostweave|spirit_thread|elderheart/.test(k)))||'iron_bar';
  if(lv<=5)return{bar,bars:lv*2,gold:Math.round(it.v*.4*lv)+20,lv,shard:0};
@@ -3425,12 +3431,12 @@ function waypoint(){const t=state==='play'&&!P.dead?wpTarget():null;if(!t){wpEl.
  wpEl.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`;wpEl.classList.toggle('edge',edge);
  {const td=document.querySelector('#tracker .trk .tdist');if(td){const ang=Math.atan2(sx-innerWidth/2,innerHeight/2-sy)*180/Math.PI,txt=`${Math.round(d)} m · ${t.n}`;if(td.dataset.t!==txt){td.dataset.t=txt;td.innerHTML=`<i style="transform:rotate(${Math.round(ang)}deg)">↑</i>${esc(txt)}`}}}
  const k=t.n+'|'+Math.round(d);if(k!==wpK){wpK=k;wpN.textContent=t.n;wpD.textContent=Math.round(d)+' m'}}
-/* portrait: the player's own face, rendered small every half second */
-let pRT=null,pCam=null,pBuf=null,pImg=null,pT=0;const pcv=$('#pcv'),pcx=pcv.getContext('2d');
-function portrait(dt){if(!PF||state!=='play')return;pT-=dt;if(pT>0)return;pT=.5;
+/* portrait: the player's own face, rendered small every 3 seconds and when class, look or gear change */
+let pKey='',pLast=null,pRT=null,pCam=null,pBuf=null,pImg=null,pT=0;const pcv=$('#pcv'),pcx=pcv.getContext('2d');
+function portrait(dt){if(!PF||state!=='play')return;pT-=dt;if(pT<1e8){const k=S.cls+lkStr(S.look)+Object.values(S.eq).join();if(k!==pKey||PF!==pLast){pKey=k;pLast=PF;pT=0}}if(pT>0)return;pT=3;
  try{if(!pRT){pRT=new THREE.WebGLRenderTarget(96,96);pCam=new THREE.PerspectiveCamera(28,1,.2,8);pBuf=new Uint8Array(96*96*4);pImg=pcx.createImageData(96,96)}
   const f=PF.rotation.y,hx=PF.position.x,hy=PF.position.y+2.15,hz=PF.position.z;pCam.position.set(hx+Math.sin(f)*2.1,hy+.25,hz+Math.cos(f)*2.1);pCam.lookAt(hx,hy-.02,hz);
-  const fog=scene.fog;scene.fog=null;renderer.setRenderTarget(pRT);renderer.render(scene,pCam);renderer.readRenderTargetPixels(pRT,0,0,96,96,pBuf);renderer.setRenderTarget(null);scene.fog=fog;
+  const fog=scene.fog;scene.fog=null;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(pRT);try{renderer.render(scene,pCam)}finally{renderer.shadowMap.autoUpdate=true}renderer.readRenderTargetPixels(pRT,0,0,96,96,pBuf);renderer.setRenderTarget(null);scene.fog=fog;
   for(let y=0;y<96;y++)pImg.data.set(pBuf.subarray((95-y)*384,(96-y)*384),y*384);pcx.putImageData(pImg,0,0)}catch(e){pT=1e9;pcx.fillStyle='#e3c27a';pcx.font='40px Marcellus';pcx.textAlign='center';pcx.fillText(CLASSES[S.cls].n[0],48,62)}}
 
 

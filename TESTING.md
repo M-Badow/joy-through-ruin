@@ -119,5 +119,25 @@ Beyond that the world would need to be split across several server objects (for 
 
 ### Frame rates
 
-The test machine renders in software at about 1 frame per second, so frame-rate targets (60 fps desktop, 30 fps mobile)
-are measured on real hardware.
+The test machine renders in software at about 1 frame per second, so frame rates are measured on real hardware.
+
+Desktop (target 60 fps): met. Measured 31 Dec 2026 on v0.16.3, GeForce GTX 1660 Ti, 60 Hz, built-in browser of the
+Claude app, Graphics "Automatic" (High), online. "Late" means more than 20 ms since the previous frame.
+
+| Place | Window | Average fps | Late frames | Longest gap |
+|---|---|---:|---:|---:|
+| Ashford, standing | 833x906 | 60.0 | 12 of 720 | 26 ms |
+| Walking north out of Ashford | 833x906 | 60.0 | 2 of 1440 | 21 ms |
+| Copperback Mines, walking | 833x906 | 60.0 | 24 of 1199 | 27 ms |
+| Copperback Depths, standing | 833x906 | 60.0 | 2 of 479 | 24 ms |
+| Copperback Depths, Grizzlemaw and sappers | 833x906 | 59.9 | 43 of 1317 | 40 ms |
+| Ashford, standing | 1920x1080 | 60.0 | 13 of 719 | 29 ms |
+| Ashford, walking | 1920x1080 | 60.0 | 14 of 539 | 23 ms |
+| Sunfield, walking | 1920x1080 | 60.0 | 10 of 599 | 30 ms |
+
+One single gap of 95 ms was seen in the first seconds of the first dungeon fight. The dungeon was not measured at
+1920x1080, and there were no other players nearby. A covered browser pane is limited to about 32 fps by the app, so the
+pane must be visible while measuring. Known cost: the character portrait draws the world a second time every half second
+(20 to 28 ms for that frame).
+
+Phone (target 30 fps): not measured, at the owner's request (1 Jan 2027).
