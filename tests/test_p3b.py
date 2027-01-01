@@ -17,7 +17,7 @@ async def main():
     await ev(pg,"P.x=0;P.z=6");x0=await ev(pg,"P.z");await pg.keyboard.down('w');await pg.wait_for_timeout(500);await pg.keyboard.up('w')
     check(R,'rebinding: the old key no longer moves',await ev(pg,"P.z")==x0)
     await ev(pg,"openPanel('settings')");await pg.click('[data-act="rebind"][data-id="bag"]');await pg.keyboard.press('b');await ev(pg,"closePanel()")
-    await pg.keyboard.press('b');await pg.wait_for_timeout(300);check(R,'rebound bag key opens the bag',await ev(pg,"panelKind")=='hero')
+    await pg.keyboard.press('b');await pg.wait_for_timeout(300);check(R,'rebound bag key opens the bag',await ev(pg,"!$('#bagtab').hidden"))
     await ev(pg,"closePanel()")
     # options persist across reload
     await ev(pg,"OPT.ui=1.15;OPT.plates='key';optSave();save()");await pg.reload();await pg.wait_for_timeout(1200);await pg.click('#loff');await pg.wait_for_timeout(300);await pg.click('#cbtn');await pg.wait_for_timeout(1500)

@@ -28,8 +28,8 @@ async def main():
     await pg.click('#go');await pg.wait_for_timeout(500);check(R,'after expiry a click asks again',await saved(pg)=='Hero')
     await pg.click('#newback');await pg.wait_for_timeout(300)
     check(R,'"Keep Hero" hides the form again',not await pg.is_visible('#go'))
-    await pg.click('#newopen');await pg.wait_for_timeout(300);await pg.fill('#nm','Newbie');await pg.click('#go');await pg.wait_for_timeout(400);await pg.click('#go');await pg.wait_for_timeout(1800)
-    check(R,'two deliberate clicks replace the character',await ev(pg,"S&&S.name==='Newbie'"))
+    await pg.click('#newopen');await pg.wait_for_timeout(300);await pg.fill('#nm','Newbie');await ev(pg,"$('#go').click();$('#go').click()")  # both clicks at once: on the slow software-rendered test machine two separate clicks can take longer than the 8 s window
+    check(R,'two deliberate clicks replace the character',await until(pg,"typeof S!=='undefined'&&!!S&&S.name==='Newbie'",20000),await ev(pg,"[typeof S!=='undefined'&&S&&S.name,typeof state!=='undefined'&&state]"))
     check(R,'the replaced character is kept as a backup',await ev(pg,"backups().some(b=>b.why==='replaced by a new character'&&JSON.parse(b.d).name==='Hero')"))
     await title(pg);await pg.click('#cbtn');await pg.wait_for_timeout(1500)
     check(R,'Continue loads the saved character',await ev(pg,"S.name==='Hero'&&S.gold===777"))

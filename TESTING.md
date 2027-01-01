@@ -9,6 +9,8 @@ what cannot be measured on the test machine.
 - Online suites use `tests/mp.py` as well: a local world server (`wrangler dev` on port 8787) with its own storage.
 - Database suites set `JTR_PG=1` and use a local PostgreSQL with the same save rules as Supabase (`pg_reset()` loads
   `supabase_setup.sql` and every rules file in order).
+- Audit checks (v0.16.5): `node --test tests/test_audit_server.cjs` (20, the server's message handlers with failing storage) and
+  `node tests/test_audit_browser.cjs` (open http://127.0.0.1:8768/, four window sizes). Both need `npm install --prefix tests three@0.128.0`.
 - Unit tests: `node tests/test_lfg_unit.cjs` and `node tests/test_items_unit.cjs` (world-server logic, no browser).
 - Generators: `python3 tests/gen_bossloot.py` and `python3 tests/gen_progress.py` rebuild the server tables and SQL
   rules from the game's data; `test_p56` and `test_p57` fail if anyone forgets.
@@ -137,7 +139,8 @@ Claude app, Graphics "Automatic" (High), online. "Late" means more than 20 ms si
 
 One single gap of 95 ms was seen in the first seconds of the first dungeon fight. The dungeon was not measured at
 1920x1080, and there were no other players nearby. A covered browser pane is limited to about 32 fps by the app, so the
-pane must be visible while measuring. Known cost: the character portrait draws the world a second time every half second
-(20 to 28 ms for that frame).
+pane must be visible while measuring. Known cost: redrawing the character portrait takes 20 to 28 ms for
+that frame, twice a second on v0.16.3. On v0.16.4 (1 Jan 2027, same computer, processor time only) it still takes about
+21 ms but comes every 3 seconds; 95% of frames need 7.6 ms or less.
 
 Phone (target 30 fps): not measured, at the owner's request (1 Jan 2027).

@@ -1,6 +1,6 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.4` (from dev-0.16.3, which is released as v0.16.3). Nothing on this branch is published, merged or deployed.
+Branch: `dev-0.16.5` (from dev-0.16.4, which is released as v0.16.4). Nothing on this branch is published, merged or deployed.
 Last updated: 30 Dec 2026 (Bahrain time).
 
 ## Progress
@@ -10,20 +10,28 @@ Last updated: 30 Dec 2026 (Bahrain time).
 | 1. Critical fixes (v0.9.14) | Released | 100% | 618/618 | None open |
 | 2. Multiplayer infrastructure (v0.10.0) | Released | 100% | all suites | None open |
 | 3. Combat and equipment (v0.11.0) | Released | 100% | 829/829 | None open |
-| 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities move to the guild work in a later phase |
+| 4. Skills and economy (v0.11.1) | Released 16 Dec 10:06 (main 3a3b897, tag v0.11.1, world server 01d8e3c5) | 100% | 867/867 (37 suites and 2 unit tests, including 38 new checks) | guild facilities were put off and never built (open) |
 | 5. Inventory, banking and rewards (v0.11.2) | Released 16 Dec 15:14 (main 5df0140, tag v0.11.2) | 100% | 912/912 (39 suites and 2 unit tests, including 45 new checks) | compensation reaches online players only |
 | 6. Combat content (v0.12.0) | Part 1 released 16 Dec 21:08 (main c9d7d46, tag v0.12.0); part 2 released 17 Dec 09:27 (main ad1bbc7, tag v0.12.1); part 3 released 17 Dec 16:00 (main 128b7da, tag v0.12.2); part 4 released 17 Dec 20:49 (main 756f3fb, tag v0.12.3); part 5 released 18 Dec 09:35 (main c074810, tag v0.12.4); part 6 released 18 Dec 16:53 (main 91e97e2, tag v0.12.5); part 7 released 19 Dec 05:27 (main 7125bc7, tag v0.12.6); part 8 released 19 Dec 14:02 (main 44735c0, tag v0.12.7); part 9 released 19 Dec 23:12 (main 0651278, tag v0.12.8) | 100% | 1096/1096 (54 suites and 2 unit tests, including 18 new checks) | all Phase 6 items built |
 | 7. Quests and story (v0.13.0–) | Part 1 released 20 Dec 08:15 (main 5f7d1d9, tag v0.13.0); part 2 released 20 Dec 22:05 (main 9a97758, tag v0.13.1); part 3 released 21 Dec 08:10 (main aa8fad6, tag v0.13.2); Phase 7 complete | 100% | 1159/1159 (57 suites and 2 unit tests) | parts 2–3: class, profession and group quests; epilogue; cut-scenes and NPC polish |
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
 | 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | all Supabase scripts (0151, daily backup, 0152, 0153) run by the owner on 1 Jan 2027; a live save was accepted afterwards |
-| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 released 31 Dec 09:23 (main a72fc90, tag v0.16.3, world server deployed); part 5 (v0.16.4) release approved 1 Jan 2027; desktop frame rate 60 fps, target met; phone not measured at the owner's request | 95% | v0.16.4: 1140 / 1140 (53 suites + 3 unit tests); v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+| 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 released 31 Dec 09:23 (main a72fc90, tag v0.16.3, world server deployed); part 5 released 1 Jan 2027 11:04 (main 4d1d79f, tag v0.16.4, world server deployed); desktop frame rate 60 fps, target met; phone not measured at the owner's request | 100% | v0.16.4: 1140 / 1140 (53 suites + 3 unit tests); v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+
+## v0.16.5: outside audit
+
+- ChatGPT audited v0.16.4 and wrote the fixes on a branch (`fixes/v0.16.5`, one commit). Merged after review, with two changes: `ptSave` saves `wbhit`, `wbtank` and `hack` at most once a second (a boss's death at once), and the support-credit times are kept in memory (`this.wbAck`) instead of the connection attachment.
+- Server: `settle(entries,{market,histories,lock})` replaces `deliver` (one storage transaction); `marketWrite` runs market changes one at a time; world boss credit is a list of [time, amount] (`wbCredit`, `wbEligible`, 3 minutes); `canQueue` checks level and quest access (`s.access`) for the finder and for entering a dungeon; the boss record is split into pages when large.
+- Client: `localRun` (offline dungeon runs), `noteParticipants` (group quests and group achievement), `collectItem`/`recoverCollections`, `fitChat`, `wbtank`.
+- Tests: p16, p26, p56, p5, p41, p2, p18, p19, p54, p36, p40, p12, p24, p31, p46, p48, p50, p60, p39, p1, p55, p57, p58, p22, p23 and the unit tests; p22, p46 and p48 updated for the new credit rules.
+- No database change.
 
 ## Phase 10 — part 5 (v0.16.4): portrait and banner
 
 - Client (`p88_client.py`): `portrait` every 3 s or when class, look, gear or the figure changes; `renderer.shadowMap.autoUpdate` off while the small pictures (portrait, dialogue head, hero preview) are drawn; `#wbbar` placed between the player frame and the minimap and moved below `#tf` by a ResizeObserver; `#tracker` starts below the clock (ResizeObserver on `#mm`). Server (`s98_server.py`): version only.
 - Test: `test_p60_hud.py` (18): portrait, and overlaps at six window sizes with and without a target.
 - Regression: 53 suites (every offline suite except p29, plus the main online ones and the full sweep) and 3 unit tests, 1140/1140. The other 16 suites last passed on v0.16.2 or v0.16.3; the server differs from v0.16.3 only in its version number.
-- Release approved 1 Jan 2027 11:02. The phone frame rate is left out at the owner's request.
+- Released 1 Jan 2027 11:04 (main 4d1d79f). Final report written. The phone frame rate is left out at the owner's request.
 - Known: in windows narrower than about 1300 px the chat covers the first slots of the action bar.
 
 ## Phase 10 — part 4 (v0.16.3): boss gear from the reward inbox

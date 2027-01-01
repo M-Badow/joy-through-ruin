@@ -7,7 +7,7 @@ async def main():
   async with async_playwright() as p:
     b,ctx,pg=await page(p,1366,768);await start(pg,'warrior');await ev(pg,"S.tut='done';tutShow();S.sx.herbalism=XPT[8];S.q.q1={st:'done',step:8,p:0};S.q.q2={st:'active',step:1,p:0}")
     await ev(pg,"openPanel('quests')");await pg.wait_for_timeout(300)
-    check(R,'journal shows status icons for every quest',await ev(pg,"document.querySelectorAll('.qrow .qi').length")==await ev(pg,"QUESTS.length"))
+    check(R,'journal shows status icons for every quest',await ev(pg,"document.querySelectorAll('.qrow .qi').length")==await ev(pg,"QUESTS.filter(qVis).length"))
     await pg.click('[data-act="qf"][data-id="done"]');await pg.wait_for_timeout(200)
     check(R,'filter: Complete shows only Cold Hearths',await ev(pg,"[...document.querySelectorAll('.qrow b')].map(e=>e.textContent).join()")=='Cold Hearths')
     await pg.click('[data-act="qf"][data-id="locked"]');await pg.wait_for_timeout(200)

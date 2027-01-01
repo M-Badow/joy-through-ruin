@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ember);outline-
 #party .ph{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d0a8ff;text-shadow:0 1px 2px #000}
 #party .ph button{font-size:11px;min-height:24px;padding:2px 8px}#party .ph em.hx{color:#ff8a3d;font-style:normal}
 #wbbar{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;font:700 12px system-ui;color:#ffd166;background:rgba(10,14,30,.82);border:1px solid #c8a04a;border-radius:8px;padding:4px 10px;pointer-events:none;text-align:center;max-width:min(640px,calc(100vw - 660px));box-sizing:border-box;width:max-content}#wbbar[hidden]{display:none}.soakn{position:fixed;transform:translate(-50%,-50%);font:800 16px system-ui;color:#ff9aff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:5}.soakn.ok{color:#9aff9a}.pm{position:relative}.pm .pmm{position:absolute;right:3px;bottom:13px;background:none;border:0;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;padding:0 3px}.pm .pmm:hover{color:#fff}.pm .rl{font-size:11px}.pm .rc.ok{color:#7fd36a}.pm .rc.no{color:#ff7a6a}.pm .rc{color:#ffd166}
-.meter{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 6px;font-size:11px}.meter .mh{display:grid;grid-template-columns:1fr 1fr;margin-left:60px;color:var(--mute)}.meter .mr{display:grid;grid-template-columns:56px 1fr 1fr;gap:4px;align-items:center;margin-top:2px}.meter .mr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6d4ff}
+.meter{background:var(--plate);border:1px solid #6a4a8a;border-radius:8px;padding:4px 6px;font-size:11px}.meter .mh{display:grid;grid-template-columns:1fr 1fr 1fr;margin-left:60px;color:var(--mute)}.meter .mr{display:grid;grid-template-columns:56px 1fr 1fr 1fr;gap:4px;align-items:center;margin-top:2px}.meter .mr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6d4ff}
 .meter .mb{position:relative;height:13px;background:rgba(0,0,0,.35);border-radius:3px;overflow:hidden}.meter .mb i{position:absolute;left:0;top:0;bottom:0;opacity:.75}.meter .mb em{position:relative;font-style:normal;padding-left:3px;text-shadow:0 1px 2px #000}
 .rolep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.rolep .btn{font-size:11px;padding:2px 4px;text-align:center!important}.rolep .btn.on{border-color:var(--gold,#e8c06a);color:var(--gold,#e8c06a)}
 #tMark{display:flex;gap:3px;margin-top:4px}#tMark[hidden]{display:none}#tMark button{flex:1;min-height:24px;background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:5px;color:#fff;cursor:pointer;font-size:13px}#tMark button.on{border-color:var(--gold,#e8c06a);background:rgba(232,192,106,.2)}
@@ -272,7 +272,11 @@ body.chatmin #chatp #log div:not(:last-child){display:none}body.chatmin #log{min
 #tut{position:fixed;left:50%;top:64px;transform:translateX(-50%);width:min(560px,92vw);z-index:6;background:linear-gradient(180deg,rgba(28,36,54,.95),rgba(12,16,26,.95));border:1px solid #c9a45a;border-radius:8px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 22px rgba(0,0,0,.55)}#tut[hidden]{display:none}
 #perf{position:fixed;left:50%;bottom:2px;transform:translateX(-50%);font:700 10px monospace;color:#9fe0a0;text-shadow:0 1px 2px #000;z-index:9;pointer-events:none}#perf[hidden]{display:none}
 #tut .tn{font:800 11px 'Nunito Sans';color:#c9a45a;white-space:nowrap}#tut .tt{flex:1;font-size:15px;line-height:1.4}#tut kbd{display:inline-block;min-width:20px;text-align:center;padding:0 5px;border:1px solid #8a6d3b;border-radius:4px;background:#0b0f18;color:#ffe9b0;font:800 12px 'Nunito Sans'}#tut button{background:none;border:1px solid rgba(227,194,122,.4);border-radius:5px;padding:5px 9px;font:600 12px 'Nunito Sans';color:#c8b48a}
-body.cine #tut{display:none}
+body.cine #tut,body:has(#panel:not([hidden]),#dlg:not([hidden]),#dsum:not([hidden])) #tut{display:none}
+@media(min-width:701px) and (min-height:501px){
+ body:has(#wbbar:not([hidden])) #tut{top:calc(var(--wb-top,64px) + var(--wb-height,42px) + 10px)}
+}
+.cab span strong{color:#f3cc78}
 #dlg{left:50%;bottom:118px;transform:translateX(-50%);width:min(740px,94vw);display:flex;gap:16px;padding:14px 18px 12px;border-radius:8px;z-index:7;cursor:pointer;user-select:none}#dlg[hidden]{display:none}
 .dpw{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(#2a3550,#0b0f18);box-shadow:0 0 0 2px #c9a45a,0 0 0 4px #1a1408,0 0 0 5px #8a7040}#dpc{width:84px;height:84px;display:block}
 #dlg.nar .dpw{display:none}.dt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -813,7 +817,7 @@ QUESTS.push(
   ask:'Will you go down into the Goblin Underground and deal with Gutrot?',no:'Then keep your pack light when you pass the Hollows.',locked:'You are not ready for the goblin tunnels yet.',remind:'Is Gutrot still giving orders?',
   steps:[S_('goto',{dungeon:1,place:'Goblin Underground'},'Enter the Goblin Underground (the gate in the Goblin Hollows, or the dungeon finder)'),S_('kill',{mon:'gutrot'},'Defeat Gutrot, the Goblin King'),
    S_('talk',{npc:'ilsa',d:[['ilsa','Gutrot is dead? Then the digging will stop, at least for a season.'],['ilsa','You did what my whole watch could not. Ashford owes you.']]},'Report to Warden Ilsa')],
-  rw:{g:600,xp:{combat:4000},grp:{g:400,xp:1500}},rwNote:'Group bonus: +400 gold and +1,500 combat XP if you finish it in a party of 3 or more.',done:'The goblin tunnels are quiet for now.'},
+  rw:{g:600,xp:{combat:4000},grp:{g:400,xp:1500}},rwNote:'Group bonus: +400 gold and +1,500 combat XP if at least 3 members of your party help defeat Gutrot.',done:'The goblin tunnels are quiet for now.'},
  {id:'q18',n:'A Letter Unsent',cat:'side',lvl:7,diff:'Novice',len:'Short',qp:1,npc:'sela',start:'Speak to Sela at her hut in the south-west marsh.',req:{q:['q1']},give:[['sela_letter',1]],
   d:[['sela','You go down to the lake sometimes? Then you pass Old Wren.'],['sela','Twenty years ago I said something to him I should not have. I wrote this the next morning and never sent it.'],['sela','Take it to him. Do not read it. Or... do what you think is right. I am tired of deciding.']],
   ask:'Will you carry Sela’s letter to Old Wren?',no:'Then it stays in the drawer another twenty years.',locked:'I do not know you well enough yet.',remind:'Did he read it? What did he say?',
@@ -902,7 +906,7 @@ QUESTS.push(
   steps:[S_('inspect',{obj:'scarred_oak'},'Look at the scarred oak in the meadow north of Ashford'),
    S_('kill',{mon:'thornmaw'},'Defeat Thornmaw the Ancient when it wakes (world boss, every two hours)'),
    S_('talk',{npc:'aldous',d:[['aldous','It is done? The oak will heal. Slowly. Oaks do everything slowly.'],['aldous','I carved this from the oak’s fallen branch. The wood is still warm, as if it remembers being alive.']]},'Return to Brother Aldous')],
-  rw:{g:900,xp:{combat:7000},it:[['heartwood_ring',1]],grp:{g:500,xp:3000}},rwNote:'Group bonus: +500 gold and +3,000 combat XP for finishing in a party of 3 or more.',done:'Thornmaw has fallen, and the oak is healing.'},
+  rw:{g:900,xp:{combat:7000},it:[['heartwood_ring',1]],grp:{g:500,xp:3000}},rwNote:'Group bonus: +500 gold and +3,000 combat XP if at least 3 members of your party help defeat Thornmaw.',done:'Thornmaw has fallen, and the oak is healing.'},
  {id:'q30',n:'The Frozen Choir',cat:'puzzle',lvl:40,diff:'Master',len:'Short',qp:2,npc:'kaela',start:'Speak to Scout Kaela at her camp in the Outlands (after Tracks in the Snow).',req:{q:['q10'],cls:36},
   d:[['kaela','There are three ice pillars around my camp. My grandmother called them the choir.'],['kaela','She said they sing when you strike them in the right order, and that the song is a warning.'],['kaela','“The oldest voice is the deepest. Let it sing first, and the youngest last.” I have never made it work.']],
   ask:'Will you try to make the choir sing?',no:'They have been silent a long time. Perhaps that is better.',locked:'Help me find the lost carts first.',remind:'Oldest and deepest first, youngest last.',
@@ -1156,7 +1160,7 @@ const KEY='emberfall-save-v1',BAG=28;
 let S=null;
 const newState=(name,cls)=>migrate({name,cls,cx:{},sx:{},inv:{},eq:{weapon:CLASSES[cls].starter},gold:25,q:{},got:{[CLASSES[cls].starter]:1}});
 /* Save schema versions. Each migration runs once, in order, and is never edited after release; add a new one instead. */
-const SAVE_V=14,GAME_V='0.16.4';
+const SAVE_V=14,GAME_V='0.16.5';
 const MIGRATIONS=[
  [1,s=>{if(s.inv.riding_horse){s.mounts.riding_horse=1;delete s.inv.riding_horse}if(s.inv.ember_warhorse){s.mounts.ember_warhorse=1;delete s.inv.ember_warhorse}}],
  [2,s=>{s.q={};s.trk=null}],                                   // v0.9.5: quest system rebuilt (unlocks and items kept)
@@ -1187,6 +1191,7 @@ function migrate(s){s.got=s.got||{};s.cx=s.cx||{};s.sx=s.sx||{};s.inv=s.inv||{};
  const from=s.v||(s.qv===2?2:0);if(from<SAVE_V&&from>0)backupSave(s,'before update to v'+GAME_V);
  for(const[v,f]of MIGRATIONS)if(v>from)f(s);
  if(!(s.v>SAVE_V))s.v=SAVE_V;s.qv=2;
+ recoverCollections(s);
  const ks=Object.keys(s.inv).filter(k=>s.inv[k]>0&&ITEMS[k]&&ITEMS[k].t!=='quest');if(ks.length>BAG){ks.sort((a,b)=>ITEMS[a].v*s.inv[a]-ITEMS[b].v*s.inv[b]).slice(0,ks.length-BAG).forEach(k=>{s.bank[k]=(s.bank[k]||0)+s.inv[k];delete s.inv[k]});s._moved=1}return s}
 /* local backups: the last 6 good saves of this character, kept in this browser (online and offline) */
 const bkKey=()=>'jtr-bk:'+(ONLINE&&USER?USER.id:'local');
@@ -1398,7 +1403,7 @@ function lfgJoin(){const ds=LFGF.ds.random?LFGD.filter(d=>!lfgReason(d)).map(d=>
  if(!ds.length){msg('Choose at least one dungeon you can enter.','#ff9a8a');return}const roles=Object.keys(LFGF.roles).filter(k=>LFGF.roles[k]);if(!roles.length){msg('Choose at least one role.','#ff9a8a');return}
  if(LFGF.hx&&!flag('heroic')){msg('Heroic needs the Cinderbane unlock (defeat the Ashen Warden first).','#ff9a8a');return}
  if(LFGF.hx&&clsLvl()<HX_LVL){msg(`Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a');return}
- mpSend({t:'lfgq',ds,hx:LFGF.hx,roles})}
+ mpSend({t:'lfgq',ds,random:!!LFGF.ds.random,hx:LFGF.hx,roles})}
 function lfgReplace(){const d=dunKey();if(!d)return;mpSend({t:'lfgq',ds:[d],hx:PARTY.hx?1:0,roles:[myRole()]})}
 function lfgGo(d,hx){const D=LFGD.find(x=>x[0]===d);if(!D)return;$('#lfgbox').hidden=true;if(dunKey()===d){msg('Your group is complete.','#9fe0a0');return}
  if(!inDungeon(P.x))S.lfgRet={x:Math.round(P.x*10)/10,z:Math.round(P.z*10)/10};if(P.mount)dismount();travel(D[4],D[5],`The dungeon finder takes you into ${d==='Cinder Hollow'?'the Cinder Hollow':'the '+d}${hx?' (Heroic)':''}.`);save()}
@@ -1411,9 +1416,9 @@ function pstatTick(dt){METER.h=Math.max(0,HST.eff-meterH0.v);if(!mpOn||PARTY.m.l
  const st={t:'pstat',d:Math.round(METER.d),h:Math.round(METER.h),tk:Math.round(METER.tk),dd:METER.dd},j=JSON.stringify(st);if(j!==pstatLast){pstatLast=j;mpSend(st)}}
 function meterRows(){const me={id:myId(),n:(S&&S.name)||'You',d:METER.d,h:METER.h,tk:METER.tk,dd:METER.dd};
  return [me,...PARTY.m.filter(p=>p.id!==myId()).map(p=>Object.assign({id:p.id,n:p.n,d:0,h:0,tk:0,dd:0},PMET[p.id]||{}))]}
-function meterHTML(){const rows=meterRows(),md=Math.max(1,...rows.map(r=>r.d)),mh=Math.max(1,...rows.map(r=>r.h));
+function meterHTML(){const rows=meterRows(),md=Math.max(1,...rows.map(r=>r.d)),mt=Math.max(1,...rows.map(r=>r.tk||0)),mh=Math.max(1,...rows.map(r=>r.h));
  const bar=(v,mx,c)=>`<span class="mb"><i style="width:${Math.round(v/mx*100)}%;background:${c}"></i><em>${Math.round(v).toLocaleString()}</em></span>`;
- return `<div class="meter"><div class="mh"><span>Damage</span><span>Healing</span></div>${rows.sort((a,b)=>b.d-a.d).map(r=>`<div class="mr"><b>${esc(r.n)}</b>${bar(r.d,md,'#e07a4a')}${bar(r.h,mh,'#6ad08a')}</div>`).join('')}</div>`}
+ return `<div class="meter"><div class="mh"><span>Damage</span><span>Healing</span><span>Taken</span></div>${rows.sort((a,b)=>b.d-a.d).map(r=>`<div class="mr"><b>${esc(r.n)}</b>${bar(r.d,md,'#e07a4a')}${bar(r.h,mh,'#6ad08a')}${bar(r.tk||0,mt,'#80bff4')}</div>`).join('')}</div>`}
 function myRole(){return PARTY.roles&&PARTY.roles[myId()]||ROLEDEF[S.cls]||'dps'}
 function setRole(r){mpSend({t:'prole',r})}
 function readyAnswer(ok){mpSend({t:'prdy',ok:ok?1:0});const b=$('#rcbox');if(b)b.hidden=true}
@@ -1428,10 +1433,21 @@ function inspect(id){const r=MPL[id];if(!r){msg('That player is too far away to 
  el.innerHTML=`<div class="ph"><b>${esc(r.name)}</b><button class="btn alt" id="inspX">Close</button></div><p class="m">${CLASSES[r.cls].n} · level ${r.lvl}${role?' · '+ROLE[role][1]:''}${r.tag?' · &lt;'+esc(r.tag)+'&gt;':''}</p>
   ${slot('Weapon',eq.w)}${slot('Off hand',eq.o)}${slot('Head',eq.h)}${slot('Body',eq.b)}<p class="m">Gear score ${gs}</p>`;el.hidden=false;$('#inspX').onclick=()=>el.hidden=true}
 /* dungeon run summary when the last boss of a dungeon falls in your instance */
-function runCheck(m){if(!MYINST||!RUN||RUN.done||RUN.id!==MYINST||!m.d.boss)return;const dn=dunAt(m.x);
- if(mons.some(q=>q.d.boss&&!q.dead&&!q.off&&q.x>dn.dx-150&&dunAt(q.x)===dn))return;RUN.done=true;dunComplete(dn,meterRows().length,RUN.hx);
- const t=Math.round((performance.now()-RUN.t0)/1000),rows=meterRows().sort((a,b)=>b.d-a.d),el=$('#dsum');
- el.innerHTML=`<h3>${esc(dn.n)} cleared${RUN.hx?' · Heroic':''}</h3><p class="m">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · ${rows.length} player${rows.length>1?'s':''} · ${rows.reduce((a,r)=>a+r.dd,0)} deaths</p>
+function noteParticipants(m,by){
+ const ids=new Set(by||[]),mine=myId();
+ const partyCount=new Set([mine,...PARTY.m.map(p=>p.id)].filter(u=>ids.has(u))).size;
+ if(m.d.boss&&RUN&&RUN.id===MYINST&&inDungeon(m.x)) RUN.credited=[...ids];
+ if(partyCount>=3)for(const [q,step] of activeSteps()){
+  if(q.rw?.grp&&step.t==='kill'&&step.mon===m.type)S.q[q.id].groupKill=true;
+ }
+}
+function runCheck(m){if(!MYINST||!RUN||RUN.done||RUN.id!==MYINST||!m.d.boss||!inDungeon(m.x))return;const dn=dunAt(m.x);
+ if(!Object.hasOwn(DUNREW,dn.n)||dunAt(P.x)!==dn||!inDungeon(P.x))return;
+ if(mons.some(q=>q.d.boss&&!q.dead&&!q.off&&q.x>dn.dx-150&&dunAt(q.x)===dn))return;RUN.done=true;
+ const credited=new Set(RUN.credited||[myId()]);
+ dunComplete(dn,credited.size,RUN.hx);
+ const t=Math.round((performance.now()-RUN.t0)/1000),rows=meterRows().filter(r=>credited.has(r.id)).sort((a,b)=>b.d-a.d),el=$('#dsum');
+ el.innerHTML=`<h3>${esc(dn.n)} cleared${RUN.hx?' · Heroic':''}</h3><p class="m">Time ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} · ${credited.size} player${credited.size>1?'s':''} · ${rows.reduce((a,r)=>a+r.dd,0)} deaths</p>
   <table><tr><th>Player</th><th>Damage</th><th>Healing</th><th>Taken</th><th>Deaths</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${Math.round(r.d).toLocaleString()}</td><td>${Math.round(r.h).toLocaleString()}</td><td>${Math.round(r.tk).toLocaleString()}</td><td>${r.dd}</td></tr>`).join('')}</table>
   <button class="btn" id="dsumX">Close</button>${S.lfgRet?' <button class="btn alt" id="dsumB">Teleport back</button>':''}`;el.hidden=false;$('#dsumX').onclick=()=>el.hidden=true;if($('#dsumB'))$('#dsumB').onclick=()=>{el.hidden=true;lfgBack()};msg(`${dn.n} cleared in ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}.`,'#ffd166')}
 function partyMenu(x,y){const pm=$('#pmenu'),lead=PARTY.leader===myId(),r=myRole();
@@ -1454,7 +1470,7 @@ function instTick(){if(!mpOn||!S||state!=='play')return;const d=dunKey();if(d===
 setInterval(instTick,400);
 function mpHide(id){const r=MPL[id];if(!r)return;if(r.g){scene.remove(r.g);unpick(r);r.g=null}r.key=null;if(r.horse){scene.remove(r.horse);r.horse=null}r.mountId='';
  if(r.petG){scene.remove(r.petG.g);r.petG=null}r.petId='';r.seen=false;r.hid=true;if(P.target===r){P.target=null;P.attacking=false}}
-function instApply(m){instApply.last=m;MYINST=m.id||null;if(m.id&&(!RUN||RUN.id!==m.id)){RUN={id:m.id,t0:performance.now(),hx:wantHx()&&m.d==='Cinder Hollow'};if(m.how==='new')meterReset()}for(const id in MPL)mpHide(id);(m.players||[]).forEach(p=>{const r=mpAdd(p.id,p.n,null);r.hid=false;if(p.s)mpState(r,p.s)});
+function instApply(m){instApply.last=m;MYINST=m.id||null;if(m.id&&(!RUN||RUN.id!==m.id)){DCP=null;RUN={id:m.id,t0:performance.now(),hx:!!m.hx&&m.d==='Cinder Hollow'};if(m.how==='new')meterReset()}for(const id in MPL)mpHide(id);(m.players||[]).forEach(p=>{const r=mpAdd(p.id,p.n,null);r.hid=false;if(p.s)mpState(r,p.s)});
  if(m.id){for(const q of mons){if(q.off||q.sid==null||!inDungeon(q.x)||dnorm(dunAt(q.x).n)!==m.d)continue;
    q.dead=false;q.hp=q.max;q.x=q.sx;q.z=q.sz;q.state='idle';q.owner=null;q.rx=null;q.dots=[];q.tgt=null;q.g.visible=true;if(P.target===q){P.target=null;P.attacking=false}}
   if(m.d==='Cinder Hollow'||m.d==='Shattered Crown')for(const k in gateOpen){const b=mons.find(x=>x.type===k);const open=!!(b&&(m.gate||[]).includes(b.sid));gateOpen[k]=open;if(gateMesh[k])gateMesh[k].visible=!open}
@@ -1548,7 +1564,13 @@ function mkPlayersH(){if(!mpOn)return'<p class="m">The player market works when 
 /* achievements, titles and collections */
 const COLL=[['cinder','Cinder trophies',['gravel_heart','widow_fang','ashen_crown']],['emberfall','The Emberfall arsenal',['emberfall_blade','emberfall_staff','emberfall_bow','emberfall_dagger','emberfall_mace']],
  ['rime','Rimeheart relics',['rime_blade','rime_staff','rime_bow','rime_mace','rime_fang','rimeheart_band']],['jewels','Jeweller’s case',['ruby_ring','emberheart_ring','frost_amulet','molten_ring']]];
-const colDone=k=>{const c=COLL.find(x=>x[0]===k);return c[2].every(i=>(S.col||{})[i]||haveAll(i))};
+const collectible=new Set(COLL.flatMap(c=>c[2]));
+function collectItem(s,id){if(!s||!id)return;const base=ibase(id);if(collectible.has(base)){s.col=s.col||{};s.col[base]=1}}
+function recoverCollections(s){
+ for(const bag of [s.inv,s.bank,s.col])for(const [id,n] of Object.entries(bag||{}))if(n>0)collectItem(s,id);
+ for(const id of Object.values(s.eq||{}))collectItem(s,id);
+}
+const colDone=k=>{const c=COLL.find(x=>x[0]===k);return c[2].every(i=>(S.col||{})[i]||haveAll(i)||Object.values(S.eq||{}).some(id=>id&&ibase(id)===i))};
 const bk=k=>(S.bk||{})[k]||0,PRODSK=['mining','woodcutting','herbalism','hunting','fishing','farming','smithing','cooking','alchemy','tailoring','jewelcrafting','enchanting','construction','fletching','engineering'],maxSk=()=>Math.max(...PRODSK.filter(k=>SKILLS[k]).map(skLvl)) /* v0.9.14: combat skills no longer count for Artisan */,qn_=()=>QUESTS.filter(q=>qDoneId(q.id)).length;
 const ACH=[['q1','First steps','Complete a quest',()=>qn_()>=1],['q5','Friend of Ashford','Complete 5 quests',()=>qn_()>=5,'the Steadfast'],['qall','Hero of Ashford','Complete the main story',()=>QUESTS.filter(q=>q.cat==='main'&&q.id!=='q32').every(q=>qDoneId(q.id)),'Hero of Ashford'],['qevery','Keeper of Tales','Complete every quest, hidden ones included',()=>qn_()>=QUESTS.length,'Keeper of Tales'],
  ['gravel','Rockbreaker','Defeat Gravelmaw',()=>bk('gravelmaw')>0],['widow','Webcutter','Defeat the Mother Widow',()=>bk('widow')>0],['warden','Crownbreaker','Defeat the Ashen Warden',()=>bk('warden')>0,'Crownbreaker'],
@@ -1627,7 +1649,7 @@ function mpMsg(m){
  else if(m.t==='mown'){const q=msid(m.id);if(!q)return;q.owner=m.o;if(m.o!==myId()){if(q.state==='chase')q.state='idle';q.rx=null}}
  else if(m.t==='mpos'){for(const[sid,x,z,f,st,sw]of m.l){const q=msid(sid);if(!q||q.dead)continue;q.owner=m.o;q.rx=x;q.rz=z;q.rf=f;q.rsw=sw}}
  else if(m.t==='mdie'){const q=msid(m.id);if(!q||q.off)return;delete MARKD[m.id];const me=myId(),cred=(m.by||[]).includes(me);if(!q.dead){q.dead=true;q.hp=0;q.dots=[];q.rt=m.rt;q.g.visible=false;q.owner=null;q.state='idle';q.rx=null;if(P.target===q){P.target=null;P.attacking=false}}
-  if(cred){rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
+  if(cred){noteParticipants(q,m.by);rewardKill(q,true);const others=(m.by||[]).filter(u=>u!==me).map(u=>MPL[u]&&MPL[u].name).filter(Boolean);if(others.length)msg(`Shared kill with ${others.join(', ')}.`,'#9fe0a0');bossDown(q)}
   else if((m.gate||[]).includes(me))openGate(q)}
  else if(m.t==='bgq'||m.t==='bgstart'||m.t==='bgst'||m.t==='bgev'||m.t==='bgend')bgNet(m);
  else if(m.t==='coop'){COOP[m.from]={k:m.k,x:m.x,z:m.z,t:performance.now()}}
@@ -1635,7 +1657,7 @@ function mpMsg(m){
  else if(m.t==='wbst'){for(const[b,c,hp,max,dead]of m.l||[])WBS[b]={c,hp,max,dead:!!dead};wbTick()}
  else if(m.t==='wbhp'){const o=WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:m.hp,max:m.max,dead:false});const q=WBM[m.b];if(q&&!q.dead&&o.c===wbCycle(m.b)){q.max=m.max;q.hp=Math.max(.5,m.hp)}}
  else if(m.t==='wbdie'){WBS[m.b]=Object.assign(WBS[m.b]||{},{c:m.c,hp:0,dead:true});const q=WBM[m.b];msg(`World boss: ${MON[m.b].n} has been defeated by ${m.n} player${m.n>1?'s':''}!`,'#ffd166');
-  if(q&&!q.dead){if((m.by||[]).includes(myId()))killMon(q);else{q.dead=true;q.hp=0;q.g.visible=false;if(P.target===q){P.target=null;P.attacking=false}}}wbTick()}
+  if(q&&!q.dead){if((m.by||[]).includes(myId())){noteParticipants(q,m.by);killMon(q)}else{q.dead=true;q.hp=0;q.g.visible=false;if(P.target===q){P.target=null;P.attacking=false}}}wbTick()}
  else if(m.t==='ideny'){msg(m.m,'#ff9a8a');CURDUN=null;if(inDungeon(P.x)){const D=dunAt(P.x);if(D&&D.exit)travel(D.exit[0],D.exit[1])}}
  else if(m.t==='party'){const hx0=wantHx(),was=PARTY.id;PARTY=m.m&&m.m.length?{id:m.id,leader:m.leader,m:m.m,roles:m.roles||{},hx:m.hx||0,raid:m.raid||0,rc:m.rc||null}:{id:null,leader:null,m:[],roles:{},hx:0,raid:0,rc:null};
   if(PARTY.id&&!PARTY.roles[myId()]&&!m.rq){setRole(ROLEDEF[S.cls]||'dps')}if(!PARTY.id){PMET={};MARKD={};$('#rcbox').hidden=true}if(PARTY.id!==was)PMET={};
@@ -1695,7 +1717,7 @@ function mpState(r,s){if(!s)return;r.cls=CLASSES[s.c]?s.c:'warrior';r.lvl=s.l||1
  if(s.k!==r.k){if(r.k){r.swing=.35;sfx('hit',r.x,r.z)}r.k=s.k}mpModel(r,s)}
 function mpTick(dt){
  if(mpOn&&state==='play'&&S){if(P.swing>mpPrevSw+.01)mpK++;mpPrevSw=P.swing;mpSendT+=dt;mpBeat+=dt;
-  if(mpSendT>=MPI){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),rs:Math.round(P.res||0),ab:P.absorb>0?1:0,ho:P.hot?1:0,db:Object.keys(P.deb||{}).join(','),r:P.mount||'',p:pet?pet.type:'',lk:lkStr(S.look)},j=JSON.stringify(st);
+  if(mpSendT>=MPI){mpSendT=0;const st={x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.jy*100)/100,f:Math.round(P.face*100)/100,m:P.moving?1:0,a:P.gather?'gat':P.attacking?'atk':'',k:mpK,access:(flag('hollow')?1:0)+(flag('heroic')?2:0),c:S.cls,l:clsLvl(),w:S.eq.weapon||'',h:S.eq.head||'',b:S.eq.body||'',o:S.eq.off||'',d:P.dead?1:0,hp:Math.round(P.hp),mh:maxHP(),rs:Math.round(P.res||0),ab:P.absorb>0?1:0,ho:P.hot?1:0,db:Object.keys(P.deb||{}).join(','),r:P.mount||'',p:pet?pet.type:'',lk:lkStr(S.look)},j=JSON.stringify(st);
    if(st.l!==mpLvl){mpLvl=st.l;mpBurst=12}if(j!==mpLast||mpBeat>4||mpBurst>0){if(mpBurst>0)mpBurst--;mpLast=j;mpBeat=0;mpSend({t:'s',s:st})}}
   mpPosT+=dt;if(mpPosT>=.2){mpPosT=0;const me=myId(),l=[];for(const q of MSID)if(q.owner===me&&!q.dead&&q.state!=='idle')l.push([wsid(q),Math.round(q.x*100)/100,Math.round(q.z*100)/100,Math.round(q.face*100)/100,q.state==='chase'?1:2,q.swc||0]);if(l.length)mpSend({t:'mpos',l})}
   mpPartyT+=dt;if(mpPartyT>.3&&PARTY.m.length){mpPartyT=0;partyUI()}}
@@ -2007,7 +2029,7 @@ function hut(x,z){const g=new THREE.Group(),ang=Math.atan2(-x,-z);g.position.set
 {const g=new THREE.Group();[-3.2,3.2].forEach(a=>g.add(part(GB,0x6a645c,1.4,7,1.4,a,3.5,0)));g.add(part(GB,0x6a645c,8,1.4,1.6,0,7.3,0));
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(5,6.4),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.75,side:THREE.DoubleSide}));pm.position.set(0,3.3,0);g.add(pm);
  anim.push(t=>{pm.material.opacity=.55+Math.sin(t*2)*.15});
- station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>flag('hollow')?(PARTY.m.length>1&&PARTY.hx&&clsLvl()<HX_LVL?msg(`Your party chose Heroic. Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a'):travel(DX,8,wantHx()?'You descend into the Heroic Cinder Hollow (level 40 to 45, 3 to 5 players).':'You descend into the Cinder Hollow.')):msg('The gate is sealed with a burning crown. Warden Ilsa may know more.','#ff9a8a'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
+ station('gate_in','Cinder Hollow',0,-128,5.5,g,()=>flag('hollow')?(clsLvl()<10?msg('The Cinder Hollow requires class level 10.','#ff9a8a'):PARTY.m.length>1&&PARTY.hx&&!flag('heroic')?msg('Heroic requires Cinderbane. Defeat the Ashen Warden first.','#ff9a8a'):PARTY.m.length>1&&PARTY.hx&&clsLvl()<HX_LVL?msg(`Your party chose Heroic. Heroic Cinder Hollow is for level ${HX_LVL} and up (you are ${clsLvl()}).`,'#ff9a8a'):travel(DX,8,wantHx()?'You descend into the Heroic Cinder Hollow (level 40 to 45, 3 to 5 players).':'You descend into the Cinder Hollow.')):msg('The gate is sealed with a burning crown. Warden Ilsa may know more.','#ff9a8a'),'Enter the Cinder Hollow (dungeon)');OB.push({x:-3.2,z:-128,r:1},{x:3.2,z:-128,r:1})}
 const LOOK=(shirt,hair,skin=0xf0c49a,pants=0x4a3a2c)=>({shirt,hair,skin,pants});
 const SKINS=[0xf6d2b0,0xf0c49a,0xd9a07a,0xa86e48,0x7a4a2e,0x4e2e1c],HAIRS=[0x2a1a10,0x5a3a22,0x8a5a2a,0xd8b060,0xb83a1a,0xe8e8e8,0x2a2a3a],PANTS=[0x4a3a2c,0x2a2a34,0x3a4a2a,0x5a2a2a,0x6a5a48],HSTY=['Short','Long','Shaved','Tail','Braid','Crest','Bun','Curls'],BEARDS=['None','Full','Moustache','Goatee','Long'];
 const lookOf=(cls,lk)=>{lk=lk||{};return Object.assign(LOOK(CLASSES[cls].shirt,HAIRS[lk.h]??0x5a3a22,SKINS[lk.s]??0xf0c49a,PANTS[lk.p]??0x4a3a2c),{belt:0x3a2a1a,hs:lk.y||0,beard:lk.b===true?1:(lk.b|0)})};
@@ -2805,7 +2827,7 @@ let DCULL=0;function dunCull(dt){DCULL-=dt;if(DCULL>0)return;DCULL=.4;const here
  [[0,-84],[0,-94]].forEach(([x,z])=>sp('cave_rat',x,z));[[-10,-112],[10,-114],[0,-118]].forEach(([x,z],i)=>sp(i===2?'goblin_slinger':'tunnel_goblin',x,z));sp('grizzik',0,-128);
  [[0,-150],[0,-158]].forEach(([x,z])=>sp('tunnel_goblin',x,z));[[-16,-172],[16,-172]].forEach(([x,z])=>sp('goblin_slinger',x,z));sp('gutrot',0,-190);
  const g=new THREE.Group();[-2.2,2.2].forEach(a=>g.add(part(GB,0x5a4a32,1,4,1,a,2,0)));g.add(part(GB,0x6a4a2a,5.4,.8,1.1,0,4.2,0));const pm=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.6),new THREE.MeshBasicMaterial({color:0x1a140c,side:THREE.DoubleSide}));pm.position.set(0,1.8,0);g.add(pm);
- station('dun9','Goblin Underground',GOB_DOOR[0],GOB_DOOR[1],4,g,()=>clsLvl()>=8?travel(2200,6,'You squeeze into the goblin tunnels. Built for 3 players around level 10.'):msg(`The Goblin Underground is for level 8 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Goblin Underground (level 10, 3 players)',1.2)}
+ station('dun9','Goblin Underground',GOB_DOOR[0],GOB_DOOR[1],4,g,()=>clsLvl()>=10?travel(2200,6,'You squeeze into the goblin tunnels. Built for 3 players around level 10.'):msg(`The Goblin Underground is for level 10 and up (you are ${clsLvl()}).`,'#ff9a8a'),'Enter the Goblin Underground (level 10, 3 players)',1.2)}
 /* v0.12.4: heroic-only parts of the Cinder Hollow: four ward runes in the Warden's hall (shown only on Heroic) and heroic loot */
 var HX_RUNES=new THREE.Group();{for(const[x,z]of HOLLOW_RUNES){const c=new THREE.Mesh(new THREE.CircleGeometry(3.2,20),new THREE.MeshBasicMaterial({color:0xffc46a,transparent:true,opacity:.25}));c.rotation.x=-Math.PI/2;c.position.set(600+x,.07,z);HX_RUNES.add(c)}HX_RUNES.visible=false;scene.add(HX_RUNES)}
 Object.assign(ITEMS,{magma_helm:U('Magmaforged Helm','head',900,'#ff8a3d',{def:18,hp:70,req:40}),widowsilk_pendant:U('Widowsilk Pendant','neck',1000,'#9adf3a',{hp:90,pow:7,req:42}),
@@ -2933,7 +2955,7 @@ function wbTick(){if(!S)return;const nar=innerWidth<=700,lines=[],now=wbNow();fo
  const el=$('#wbbar');if(el&&!(WV&&WV.live)&&!BGM){const t=lines.join(' · ');el.hidden=!t||state!=='play'||(nar&&!$('#tf').hidden);if(el.textContent!==t)el.textContent=t}}
 setInterval(wbTick,1000);
 // the banner sits below the target frame while there is a target
-if(window.ResizeObserver)new ResizeObserver(()=>{const t=$('#tf'),b=$('#wbbar');if(t&&b)b.style.top=t.hidden||!t.offsetHeight?'':t.offsetTop+t.offsetHeight+8+'px'}).observe($('#tf'));
+if(window.ResizeObserver)new ResizeObserver(()=>{const t=$('#tf'),b=$('#wbbar');if(t&&b){b.style.top=t.hidden||!t.offsetHeight?'':t.offsetTop+t.offsetHeight+8+'px';document.body.style.setProperty('--wb-top',b.style.top||'64px')}}).observe($('#tf'));
 // the quest tracker starts below the minimap's text lines, however many there are
 if(window.ResizeObserver)new ResizeObserver(()=>{const m=$('#mm'),t=$('#tracker');if(m&&t&&m.offsetHeight)t.style.setProperty('top',Math.round(Math.max(m.getBoundingClientRect().bottom,$('#wclock').getBoundingClientRect().bottom))+4+'px','important')}).observe($('#mm'));
 /* Ember Pit runs. WV = the current run: {w: wave, L: level, live, next (time of the next wave), lead}. */
@@ -3147,7 +3169,7 @@ function addXP(kind,key,amt,quiet){
  if(after>before){sfx('level');if(kind==='c'&&key==='ranger'&&[5,15,25].includes(after))msg('A new animal companion is ready to join you. Press P to choose it.','#9fe0a0');if(kind==='c'&&key===S.cls&&after===10&&!Object.keys(S.mounts).length)msg('You are now level 10: Pell the Trader can sell you a riding horse.','#ffd166');botCongrats();if(mpOn&&(kind==='c'||after%5===0||after>=30))mpSend({t:'e',e:`reached ${name} level ${after}!`});toast(`${name} level ${after}!`);msg(`Your ${name} level is now ${after}.`,'#ffd166');fxRing(P.x,P.z,4,0xffd166,.8);if(kind==='c'&&key===S.cls)P.hp=maxHP();save();skillTab();refreshPanel();return}
  skDirty=true;if(!quiet)refreshPanel();
 }
-function invAdd(id,n){S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];bagDirty=true}
+function invAdd(id,n){if(n>0)collectItem(S,id);S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];bagDirty=true}
 const nearBank=()=>!inDungeon(P.x)&&!!BANKE&&canUse(BANKE)&&Math.hypot(P.x-BANKE.x,P.z-BANKE.z)<4.5;
 // every bag slot in order: a stacking item is one slot with its count, any other item one slot per item
 function bagSlots(){const out=[];for(const k of bagList()){const c=S.inv[k];if(stacks(k)||freeSlot(k)&&ITEMS[k].t!=='tool')out.push([k,c]);else for(let i=0;i<c;i++)out.push([k,1])}return out}
@@ -3169,7 +3191,7 @@ const bagRoom=id=>freeSlot(id)?1e9:stacks(id)?(have(id)>0||bagUsed()<BAG?1e9:0):
 const bagFree=(id,n=1)=>bagRoom(id)>=n;
 // the bank holds bankSlots() different items; each stack takes one slot however large it is
 const BANK_BASE=120,bankSlots=()=>BANK_BASE+((S&&S.bankX)||0)*20+(S&&S.house>=7?40:0),bankUsed=()=>Object.keys(S.bank).filter(k=>S.bank[k]>0).length,bankFits=id=>(S.bank[id]||0)>0||bankUsed()<bankSlots();
-function addItem(id,n=1,src){if(S&&COLL.some(c=>c[2].includes(id))){S.col=S.col||{};S.col[id]=1}if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
+function addItem(id,n=1,src){collectItem(S,id);if(ITEMS[id].t==='mount'){S.mounts[id]=1;msg(`${ITEMS[id].n} is waiting in your stable. Press R to ride.`,'#ffd166');refreshPanel();return}
  const fit=Math.min(n,bagRoom(id));if(fit<n){const rest=n-fit;
   if(bankFits(id)){S.bank[id]=(S.bank[id]||0)+rest;msg(`Your bag is full, so ${rest>1?rest+' ':''}${ITEMS[id].n} went to your bank.`,'#ffb36b')}
   else ibxAdd(src===true?'Quest reward':src||'Item',{[id]:rest});
@@ -3192,8 +3214,8 @@ const bestCls=()=>Math.max(...Object.keys(CLASSES).map(c=>lvlOf(S.cx[c]||0)));
 function reqList(q){const r=q.req||{},o=[];(r.q||[]).forEach(id=>o.push([`Completion of ${qById[id].n}`,qDoneId(id),{q:id}]));if(r.cls)o.push([`Class level ${r.cls} (any class)`,!!S&&bestCls()>=r.cls,{cur:S?bestCls():0,need:r.cls}]);for(const k in r.sk||{})o.push([`Level ${r.sk[k]} ${SKILLS[k]}`,!!S&&skLvl(k)>=r.sk[k],{sk:k,cur:S?skLvl(k):0,need:r.sk[k]}]);if(r.c)o.push([`Playing as a ${CLASSES[r.c].n}`,!!S&&S.cls===r.c,{cur:S?CLASSES[S.cls].n:'',need:CLASSES[r.c].n}]);return o}
 const reqsMet=q=>reqList(q).every(r=>r[1]);
 const qPoints=()=>QUESTS.filter(q=>qDoneId(q.id)).reduce((a,q)=>a+q.qp,0),qTotal=()=>QUESTS.reduce((a,q)=>a+q.qp,0);
-const grpOK=()=>!!(PARTY&&PARTY.m&&PARTY.m.length>=3);
-function qRw(q,live){const b=q.rw,k=qcOf(q.id),a=b.alt&&k&&b.alt[k];let r=a?Object.assign({},b,a):b;if(b.grp&&live&&grpOK()){r=Object.assign({},r,{g:(r.g||0)+(b.grp.g||0),xp:Object.assign({},r.xp,{combat:((r.xp||{}).combat||0)+(b.grp.xp||0)}),grpOn:1})}return r}
+const grpOK=q=>!!S.q[q.id]?.groupKill;
+function qRw(q,live){const b=q.rw,k=qcOf(q.id),a=b.alt&&k&&b.alt[k];let r=a?Object.assign({},b,a):b;if(b.grp&&live&&grpOK(q)){r=Object.assign({},r,{g:(r.g||0)+(b.grp.g||0),xp:Object.assign({},r.xp,{combat:((r.xp||{}).combat||0)+(b.grp.xp||0)}),grpOn:1})}return r}
 function rewardList(q){const dn=qDoneId(q.id),r=dn?qRw(q):q.rw,p=[`${q.qp} Quest point${q.qp>1?'s':''}`];for(const k in r.xp||{})p.push(`${r.xp[k].toLocaleString()} ${k==='combat'?'combat (class)':SKILLS[k]} XP`);if(r.g)p.push(`${r.g} gold`);(r.it||[]).forEach(([i,n])=>p.push((n>1?n+' × ':'')+qn(i)));if(r.cls)p.push(S&&r.cls[S.cls]?qn(r.cls[S.cls])+' <span class="m">(for your class)</span>':'A weapon for your class');(r.unlock||[]).forEach(f=>p.push(`<span style="color:#7fd36a">${esc(UNLOCKS[f][1])}</span>`));if(q.rwNote&&!dn)p.push(`<span class="m">${esc(q.rwNote)}</span>`);return p}
 function qStep(q){const s=S&&S.q[q.id];return s&&s.st==='active'?q.steps[s.step]:null}
 function activeSteps(){const o=[];if(!S)return o;for(const q of QUESTS){const st=qStep(q);if(st)o.push([q,st])}return o}
@@ -3211,7 +3233,7 @@ function acceptQuest(id){const q=qById[id];if(!q||S.q[id]||!reqsMet(q))return;S.
 function advance(q){const s=S.q[q.id],st=q.steps[s.step];(st.give||[]).forEach(([i,n])=>addItem(i,n,true));(st.unlock||[]).forEach(f=>{if(!S.flags[f]){S.flags[f]=1;msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a')}});if(st.unlock)updateFlagsWorld();if(st.cs)setTimeout(()=>playCS(st.cs),50);s.step++;s.p=0;
  if(s.step>=q.steps.length){if(q.rw.choice){s.st='choose';toast('Choose your reward');msg(`${q.n}: choose your reward.`,'#ffd166');openPanel('reward',q.id)}else claim(q.id)}
  else{msg(`${q.n}: ${q.steps[s.step].txt}`,'#ffd166');checkGoto();setTimeout(qCarry,0)}tracker();save();refreshPanel()}
-function claim(id,pick){const q=qById[id],s=S.q[id],rw=qRw(q,1);if(!s||s.st==='done')return;if(rw.grpOn)msg(`Group bonus: +${q.rw.grp.g} gold and +${q.rw.grp.xp.toLocaleString()} combat XP for finishing with a party of 3 or more.`,'#9fe0a0');if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
+function claim(id,pick){const q=qById[id],s=S.q[id],rw=qRw(q,1);if(!s||s.st==='done')return;if(rw.grpOn)msg(`Group bonus: +${q.rw.grp.g} gold and +${q.rw.grp.xp.toLocaleString()} combat XP for defeating the boss together.`,'#9fe0a0');if(rw.choice&&!rw.choice.includes(pick))return;s.st='done';sfx('quest');S.gold+=rw.g||0;
  for(const k in rw.xp||{})addXP(k==='combat'?'c':'s',k==='combat'?S.cls:k,rw.xp[k]);(rw.it||[]).forEach(([i,n])=>addItem(i,n,true));if(rw.cls&&rw.cls[S.cls])addItem(rw.cls[S.cls],1,true);if(pick)addItem(pick,1,true);
  (rw.unlock||[]).forEach(f=>{if(!S.flags[f])msg(`Unlocked: ${UNLOCKS[f][1]}.`,'#7fd36a');S.flags[f]=1});updateFlagsWorld();
  toast(`Quest complete: ${q.n}`);msg(`Quest complete: ${q.n} (+${q.qp} quest point${q.qp>1?'s':''})`,'#ffd166');if(q.done)msg(q.done,'#ffe2b0');setTimeout(()=>{if(!CS&&!DLG)openPanel('qdone',q.id)},CS?100:300);
@@ -3523,7 +3545,7 @@ function healPlayer(h,faith){h=Math.round(h);if(h>=10)sfx('heal');const real=Mat
 const STEALTH_M=new THREE.MeshStandardMaterial({color:0x6a5a8a,transparent:true,opacity:.35,flatShading:true});
 function stealthLook(on){if(!PF)return;PF.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om)o.userData.om=o.material;o.material=STEALTH_M}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}})}
 function breakStealth(){P.stealth=0;stealthLook(false)}
-function killMon(m){if(m.g&&m.g.visible&&!m.dead)corpse(m);m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?150:m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
+function killMon(m){if(m.g&&m.g.visible&&!m.dead)corpse(m);m.dead=true;m.hp=0;m.dots=[];m.rt=m.d.boss?(!ONLINE&&RUN?.local&&inDungeon(m.x)?-1:150):m.add?-1:25;m.g.visible=false;if(P.target===m)P.target=null;
  if(m.add){rewardKill(m,1);return void(mons.splice(mons.indexOf(m),1),scene.remove(m.g),unpick(m))}rewardKill(m,1);bossDown(m)}
 function bossDown(m){if(!m.d.boss)return;const RL=rlocked(m);if(m.d.raid){if(RL)msg(`You already looted ${m.d.n} this week. Raid bosses give loot once a week (resets Monday 00:00 UTC).`,'#ffd166');else{S.rlk=S.rlk&&S.rlk.w===weekId()?S.rlk:{w:weekId(),b:{}};S.rlk.b[m.type]=1}}
  const SL=srvLoot(m);
@@ -3569,9 +3591,9 @@ function rewardKill(m,full){KILLS++;const base=Math.round((m.d.xp||Math.round(m.
  if(!SL&&m.d.loot&&!rlocked(m))for(const id of lootRoll(m))drops.push([rollGear(id,{boss:!!m.d.boss,hx:m.hx>1}),1]);dropLoot(m.x,m.z,drops,gold);
  if(m.add)return;qEvent('kill',m.type,1);save()}
 function effDef(){return armorDef()*(1+skLvl('defence')*.02)*(P.stone>0?1.5:1)*(spec()==='guardian'?1.2:1)*(tal('iron')?1.1:1)}
-function hurtPlayer(dmg){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');flashEl('pf');if(TOUCH&&OPT.vib!==false&&navigator.vibrate&&dmg>maxHP()*.12){try{navigator.vibrate(35);P.vibN=(P.vibN||0)+1}catch(x){}}if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;if(P.avT>T)d*=.7;if(P.fadeT>T)d*=.7;d=Math.max(1,Math.round(d));partNote(d,0);
+function hurtPlayer(dmg,wb){if(P.dead||state!=='play'||CS||DLG)return;sfx('hurt');flashEl('pf');if(TOUCH&&OPT.vib!==false&&navigator.vibrate&&dmg>maxHP()*.12){try{navigator.vibrate(35);P.vibN=(P.vibN||0)+1}catch(x){}}if(P.mount)dismount();const def=effDef();let d=dmg*(1-def/(def+40))*rnd(.9,1.1);if(P.wall>0)d*=.5;if(P.avT>T)d*=.7;if(P.fadeT>T)d*=.7;d=Math.max(1,Math.round(d));partNote(d,0);
  if(P.absorb>0){const a=Math.min(P.absorb,d);P.absorb-=a;d-=a;healAck(P.absorbFrom,0,0,a);floatText(P.x,P.y+2,P.z,'absorbed '+a,'heal');if(d<=0)return}
- if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard*(spec()==='beast'?1.6:1));d-=g}P.hp-=d;METER.tk+=d;if(tal('wind')&&windT<=0&&P.hp>0&&P.hp<maxHP()*.3){windT=60;healPlayer(maxHP()*.15);msg('Second wind!','#7fd36a')}P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
+ if(pet&&pet.d.guard&&d>1){const g=Math.round(d*pet.d.guard*(spec()==='beast'?1.6:1));d-=g}if(wb&&mpOn&&d>0)mpSend({t:'wbtank',b:wb,d:Math.min(d,P.hp)});P.hp-=d;METER.tk+=d;if(tal('wind')&&windT<=0&&P.hp>0&&P.hp<maxHP()*.3){windT=60;healPlayer(maxHP()*.15);msg('Second wind!','#7fd36a')}P.combatT=0;addXP('s','defence',d*.4,1);addXP('s','vitality',d*.13,1);if(S.cls==='warrior')P.res=Math.min(100,P.res+5);floatText(P.x,P.y+2,P.z,'-'+d,'hurt');if(P.gather)stopGather();
  if(P.hp<=0){P.hp=0;die()}}
 function die(){sfx('death');METER.dd++;if(P.mount)dismount();P.dead=true;removeMinion();breakStealth();P.absorb=0;P.target=null;P.attacking=false;P.deb={};P.hot=null;mons.forEach(m=>{if(m.state==='chase')m.state='return'});
  const helper=PARTY.m.some(p=>{const r=MPL[p.id];return p.id!==myId()&&r&&r.g&&!r.dead&&Math.hypot(r.x-P.x,r.z-P.z)<80});
@@ -3955,7 +3977,7 @@ function buySupply(id){const p=ITEMS[id].v;if(txHold(null,0,p))return;if(ITEMS[i
 /* travel */
 let lastEnv=null;
 function setEnv(d){if(lastEnv===d)return;lastEnv=d;WLD.k='';const c=d?0x1a1012:SKY;scene.background.set(c);scene.fog.color.set(c);scene.fog.near=d?25:70;scene.fog.far=d?90:200;hemi.intensity=d?.45:.8;hemi.color.set(d?0xffb080:0xfff2dd);sun.intensity=d?.25:.95}
-function travel(x,z,t){removeMinion();if(P.mount&&inDungeon(x))dismount();P.x=x;P.z=z;P.jy=P.vy=0;P.goto=null;P.target=null;P.attacking=false;stopGather();if(t)msg(t);cam.yaw=0;setEnv(inDungeon(x))}
+function travel(x,z,t){removeMinion();if(P.mount&&inDungeon(x))dismount();P.x=x;P.z=z;localRun();P.jy=P.vy=0;P.goto=null;P.target=null;P.attacking=false;stopGather();if(t)msg(t);cam.yaw=0;setEnv(inDungeon(x))}
 
 /* ================= UI panels ================= */
 let panelKind=null,panelArg=null,invSel=null,mkTab='sell',BQ='';
@@ -4083,7 +4105,7 @@ const render={
   const VQ=QUESTS.filter(qVis),c0=QC||'all',f=QF||'all',inC=q=>c0==='all'||q.cat===c0||c0==='group'&&q.grp,list=VQ.filter(q=>(f==='all'||col(q)===f)&&inC(q)),cnt=k=>VQ.filter(q=>col(q)===k&&inC(q)).length,rec=qRec();
   const cats=Object.keys(QCAT).filter(k=>VQ.some(q=>q.cat===k||k==='group'&&q.grp));
   const lf=LORE.filter(l=>S.lore&&S.lore[l.id]);
-  return['Quest journal',`<div class="qpts">Quest points: <b>${qPoints()}</b> / ${qTotal()} · Lore found: <b>${lf.length}</b> / ${LORE.length}</div>
+  return['Quest journal',`<div class="qpts">Quest points: <b>${qPoints()}</b> / ${qTotal()} · Completed: ${qn_()} / ${QUESTS.length} across all classes, including hidden quests · Lore found: <b>${lf.length}</b> / ${LORE.length}</div>
   ${lf.length?`<details class="qlore"><summary>Lore you have found</summary>${lf.map(l=>`<p><b>${esc(l.n)}</b><br>${esc(l.t)}</p>`).join('')}</details>`:''}
   ${rec?`<div class="qrec"><span class="m">Recommended next</span> <button class="btn alt" data-act="open" data-id="quest" data-s="${rec.id}">${esc(rec.n)}</button> <small>${esc(QCAT[rec.cat])} · level ${rec.lvl} · ${esc(rec.start)}</small></div>`:''}
   <div class="qfilt qcat" role="tablist" aria-label="Quest type">${[['all','Every type'],...cats.map(k=>[k,QCAT[k]])].map(([k,l])=>`<button class="tb${c0===k?' on':''}" role="tab" aria-selected="${c0===k}" data-act="qcat" data-id="${k}">${l}</button>`).join('')}</div>
@@ -4349,10 +4371,27 @@ render.inbox=()=>{const L=[...((S.ibxL)||[]).map(e=>Object.assign({loc:1},e)),..
  ${L.map(e=>`<div class="trow">${Object.keys(e.items||{}).filter(k=>ITEMS[k]).slice(0,4).map(k=>icon(k)).join('')}<span class="nm">${esc(ibxWhat(e))}<br><small class="m">${esc(e.src||'Reward')}${e.n?' · '+esc(e.n):''}${e.bg&&Object.keys(e.items||{}).some(isGear)?' · stats are rolled when you claim':''} · ${new Date(e.ts||Date.now()).toLocaleDateString()}</small></span>${e.loc&&ONLINE?'<small class="m">Sending to the server…</small>':IBXC.has(e.iid)?'<small class="m">Claiming…</small>':`<button class="btn alt sm" data-act="iclaim" data-id="${esc(e.iid)}" ${ibxFits(e.items||{})?'':'disabled title="No room in your bag or bank"'}>Claim</button>`}</div>`).join('')||'<p class="m">Your inbox is empty.</p>'}`]};
 
 /* v0.12.0: dungeon checkpoints, completion rewards, weekly dungeon objectives */
-let DCP=null;
-function dunCP(m){const D=dunAt(m.x);if(!D||!D.cp)return;let best=null;for(const c of D.cp)if(c[1]>=m.z-14&&(!best||c[1]<best[1]))best=c;if(best){DCP={dx:D.dx,x:best[0],z:best[1]};msg('Checkpoint reached: if you fall, you will wake here.','#9fe0a0')}}
-function wakeAfterDeath(){if(DCP&&inDungeon(P.x)&&dunAt(P.x).dx===DCP.dx){travel(DCP.x,DCP.z,`You wake at the last checkpoint in ${dunAt(P.x).n}.`);return}DCP=null;travel(0,6,'You wake beside the Ember Shrine.')}
-const weekId=()=>Math.floor((Date.now()-345600000)/604800000);   // weeks start on Monday 00:00 UTC
+let DCP=null,offlineRunSeq=0;
+// Offline characters own a local run. A disconnected online game must wait
+// for its existing server instance instead of awarding a second completion.
+function localRun(){
+ if(ONLINE)return;
+ const dn=inDungeon(P.x)?dunAt(P.x):null;
+ if(!dn||!Object.hasOwn(DUNREW,dn.n)){RUN=null;MYINST=null;DCP=null;return}
+ if(RUN?.local&&RUN.dx===dn.dx)return;
+ DCP=null;MYINST='offline-'+(++offlineRunSeq);
+ RUN={id:MYINST,local:true,dx:dn.dx,t0:performance.now(),hx:dn.dx===600&&wantHx()};
+ meterReset();
+ for(const q of mons){
+  if(q.off||q.add||!inDungeon(q.sx)||dunAt(q.sx)!==dn)continue;
+  Object.assign(q,{dead:false,hp:q.max,x:q.sx,z:q.sz,rt:0,state:'idle',owner:null,rx:null,dots:[],stun:0,root:0,enr:false,cast:0,addsDone:false});
+  q.g.visible=true;
+  if(q.type in gateOpen){gateOpen[q.type]=false;if(gateMesh[q.type])gateMesh[q.type].visible=true}
+ }
+}
+function dunCP(m){const D=dunAt(m.x);if(!D||!D.cp)return;let best=null;for(const c of D.cp)if(c[1]>=m.z-14&&(!best||c[1]<best[1]))best=c;if(best){DCP={run:MYINST,dx:D.dx,x:best[0],z:best[1]};msg('Checkpoint reached: if you fall, you will wake here.','#9fe0a0')}}
+function wakeAfterDeath(){if(DCP&&MYINST&&DCP.run===MYINST&&inDungeon(P.x)&&dunAt(P.x).dx===DCP.dx){travel(DCP.x,DCP.z,`You wake at the last checkpoint in ${dunAt(P.x).n}.`);return}DCP=null;travel(0,6,'You wake beside the Ember Shrine.')}
+const weekId=()=>Math.floor((Date.now()+SRVDT-345600000)/604800000);   // weeks start on Monday 00:00 UTC
 const DUNREW={'The Cinder Hollow':[150,600],'Copperback Depths':[250,1100],'Whisperpine Stronghold':[500,2400],'Emberfall Fortress':[900,4800],'Goblin Underground':[90,350],'The Shattered Crown':[1500,8000],'Heroic Cinder Hollow':[450,2200],'The Sunken Temple':[350,1600],'The Rimeheart Caves':[700,3200],'Frostforge Halls':[900,4000],'The Void Throne':[1200,6000]};
 function dunComplete(dn0,np,hx){const dn=hx&&dn0.dx===600?{n:'Heroic Cinder Hollow',dx:600}:dn0;S.wk=S.wk&&S.wk.id===weekId()?S.wk:{id:weekId(),done:{}};const [g,xp]=DUNREW[dn.n]||[200,800],first=!S.wk.done[dn.n];
  if(dn.n==='Goblin Underground')addItem('goblin_cog',2,'Dungeon reward');if(dn.n==='Heroic Cinder Hollow')addItem('emberheart',1,'Dungeon reward');
@@ -4620,7 +4659,21 @@ document.addEventListener('input',e=>{if(e.target.id==='sbsize'){OPT.barScale=+e
 addEventListener('resize',()=>{if(S&&state==='play'&&TOUCH&&$('#bar').classList.contains('mland')!==(innerWidth>=innerHeight))actionBar()});
 // v0.16.0: on a desktop window too narrow or short for the bar, shrink it to fit (the player's bar size still applies)
 function barFit(el){el=el||$('#bar');if(!el||TOUCH)return;const u=OPT.barScale||1;el.style.setProperty('--abs',u);const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
- const f=Math.min(1,(innerWidth-12)/(w*u),(innerHeight*.4)/(h*u));if(f<1)el.style.setProperty('--abs',String(+(u*f).toFixed(3)))}
+ const f=Math.min(1,(innerWidth-12)/(w*u),(innerHeight*.4)/(h*u));if(f<1)el.style.setProperty('--abs',String(+(u*f).toFixed(3)));fitChat(el)}
+function fitChat(el){
+ const chat=$('#chatp');if(!chat||TOUCH)return;
+ if(OPT.lay?.chatp){chat.style.width='';return}
+ chat.style.width='';chat.style.bottom='';
+ const r=el.getBoundingClientRect(),c=chat.getBoundingClientRect();
+ if(!c.width||!r.width||r.left>=c.right+8||r.right<=c.left||r.bottom<=c.top||r.top>=c.bottom)return;
+ const zoom=c.width/chat.offsetWidth,space=(r.left-c.left-10)/zoom;
+ if(space>=215)chat.style.width=Math.floor(space)+'px';
+ else chat.style.bottom=Math.ceil((innerHeight-r.top+10)/zoom)+'px';
+}
+if(typeof ResizeObserver!=='undefined'){
+ const wb=$('#wbbar');
+ new ResizeObserver(()=>document.body.style.setProperty('--wb-height',wb.offsetHeight+'px')).observe(wb);
+}
 addEventListener('resize',()=>{if(S&&state==='play')barFit()});
 document.addEventListener('change',e=>{if(e.target.id==='sbmb'){OPT.mbar=e.target.value;optSave();actionBar()}});
 function oldActionBar(){$('#bar').innerHTML=ABIL[S.cls].map((a,i)=>`<button class="ab" data-ab="${i}" aria-label="${a.n}">${abilSVG(a.n)}<span class="cd"></span><span class="cdt"></span><kbd>${keyLabel(KEYS['ab'+(i+1)])}</kbd><span class="lb">${a.n}</span></button>`).join('')
@@ -4715,7 +4768,7 @@ const HUDL=[['pf','Player'],['tf','Target'],['buffs','Buffs'],['mm','Minimap'],[
 function hudApply(){const L=OPT.lay||{},W=innerWidth,H=innerHeight;for(const[id]of HUDL){const el=document.getElementById(id);if(!el)continue;const o=L[id];
   if(!o){el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.transform=el.style.transformOrigin=el.style.position='';continue}
   const sc=o.s||1;el.style.position='fixed';el.style.right='auto';el.style.bottom='auto';el.style.transformOrigin='0 0';el.style.transform=id==='bar'?`scale(calc(${sc} * var(--abs,1)))`:`scale(${sc})`;
-  const w=el.offsetWidth*sc,h=el.offsetHeight*sc;el.style.left=Math.round(clamp(o.x*W,0,Math.max(0,W-Math.min(w,W))))+'px';el.style.top=Math.round(clamp(o.y*H,0,Math.max(0,H-Math.min(h,H))))+'px'}}
+  const w=el.offsetWidth*sc,h=el.offsetHeight*sc;el.style.left=Math.round(clamp(o.x*W,0,Math.max(0,W-Math.min(w,W))))+'px';el.style.top=Math.round(clamp(o.y*H,0,Math.max(0,H-Math.min(h,H))))+'px'}if(!TOUCH)requestAnimationFrame(()=>fitChat($('#bar')))}
 let HUDE=null;
 function hudEdit(on){const lay=$('#hudlay');if(!on){lay.hidden=true;document.querySelectorAll('.hudh').forEach(e=>e.remove());HUDE=null;optSave();return}
  if(panelKind)closePanel();lay.hidden=false;HUDE={};OPT.lay=OPT.lay||{};
@@ -4866,7 +4919,7 @@ function updateMonsters(dt){
     if(d.boss&&!m.stun)bossMech(m,dt)}
   }else if(m.state==='chase'){
    if(!alive||P.stealth>0||Math.hypot(m.x-m.sx,m.z-m.sz)>(d.boss?32:42)){m.state='return'}
-   else{P.combatT=0;const reach=monReach(m);if(dp>reach){tx=P.x;tz=P.z;mv=1}else{m.face=Math.atan2(P.x-m.x,P.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=(d.boss?2.2:2)/(m.enr?1.4:1);m.swing=.4;hurtPlayer(d.dmg*(m.enr?1.4:1)*(m.hx||1));const db=monDeb(m);if(db)addDeb(db,d.dmg*.2*(m.hx||1),6)}}
+   else{P.combatT=0;const reach=monReach(m);if(dp>reach){tx=P.x;tz=P.z;mv=1}else{m.face=Math.atan2(P.x-m.x,P.z-m.z);if(m.atkT<=0&&!m.stun){m.atkT=(d.boss?2.2:2)/(m.enr?1.4:1);m.swing=.4;hurtPlayer(d.dmg*(m.enr?1.4:1)*(m.hx||1),m.wb);const db=monDeb(m);if(db)addDeb(db,d.dmg*.2*(m.hx||1),6)}}
     if(d.boss&&!m.stun)bossMech(m,dt)}
   }else if(m.state==='return'){m.tgt=null;tx=m.sx;tz=m.sz;mv=1;sp=d.spd*1.6;m.hp=Math.min(m.max,m.hp+m.max*.5*dt);if(Math.hypot(m.x-m.sx,m.z-m.sz)<1){m.state='idle';m.hp=m.max}}
   if(mv&&!m.stun&&!(m.root&&m.state!=='return')){const dx=tx-m.x,dz=tz-m.z,l=Math.hypot(dx,dz);if(l>.05){const st=Math.min(l,sp*dt);tryMove(m,dx/l*st,dz/l*st,m.rad*.6);pushOut(m,m.rad*.6);m.face=Math.atan2(dx,dz);m.walk=1}}else m.walk=0;
@@ -5054,7 +5107,7 @@ function creatorUI(){const sw=(id,arr,k)=>$(id).innerHTML=arr.map((c,i)=>`<butto
  sw('#o_s',SKINS,'s');sw('#o_h',HAIRS,'h');sw('#o_p',PANTS,'p');
  $('#o_y').innerHTML=HSTY.map((n,i)=>`<button type="button" class="tb${LK.y===i?' on':''}" data-k="y" data-v="${i}">${n}</button>`).join('');
  $('#o_b').innerHTML=BEARDS.map((n,i)=>`<button type="button" class="tb${(+LK.b)===i?' on':''}" data-k="b" data-v="${i}">${n}</button>`).join('');
- const c=CLASSES[pick];$('#cinfo').innerHTML=`<h3>${skillSVG(pick)} ${c.n}</h3><p>${c.role} · uses ${c.res}</p><div class="cab">${ABIL[pick].map((a,i)=>`<span title="${a.cd?a.cd+'s cooldown':''}">${i+1} ${esc(a.n)}</span>`).join('')}</div>`;
+ const c=CLASSES[pick];$('#cinfo').innerHTML=`<h3>${skillSVG(pick)} ${c.n}</h3><p>${c.role} · uses ${c.res}</p><div class="cab">${[...ABIL[pick]].sort((a,b)=>a.lvl-b.lvl).map(a=>`<span title="${a.cd?a.cd+'s cooldown':''}"><strong>Lv ${a.lvl||1}</strong> ${esc(a.n)}${a.spec?' · '+esc(SPECS[pick].find(s=>s[0]===a.spec)?.[1]||a.spec):''}</span>`).join('')}</div>`;
  document.querySelectorAll('#creator [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;LK[k]=k==='b'?b.dataset.v==='1':+b.dataset.v;creatorUI()});
  document.querySelectorAll('#creator [data-rot]').forEach(b=>b.onclick=()=>{cRot+=+b.dataset.rot*.8});
  drawPreview()}
@@ -5075,14 +5128,14 @@ $('#go').onclick=async e=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');con
  clearTimeout(goArmT);
  if(s0)backupSave(s0,'replaced by a new character');const st=newState(n,pick);st.look=Object.assign({},LK);start(st)};
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').onclick({viaEnter:true})});
-function start(s){S=migrate(s);backupSave(S,'session start');$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
+function start(s){RUN=null;MYINST=null;DCP=null;S=migrate(s);backupSave(S,'session start');$('#title').hidden=true;$('#hud').hidden=false;state='play';P.x=0;P.z=6;P.face=Math.PI;cam.yaw=0;
  if(S.pos&&isFinite(S.pos.x)&&isFinite(S.pos.z)&&!sealed(S.pos.x,S.pos.z)&&!(LVCAP<72&&S.pos.x>=700&&S.pos.x<1100)){const sp=safeSpawn(S.pos.x,S.pos.z);if(sp){P.x=sp.x;P.z=sp.z;P.face=S.pos.f||0;cam.yaw=0;if(sp.moved)setTimeout(()=>msg('Ashford has been rebuilt since you were last here, so you start at the arrival point by the shrine.','#ffd166'),1500)}}
  {const off=[];for(const sl of Object.keys(S.eq||{})){const id=S.eq[sl];if(id&&(!ITEMS[id]||!gearOk(id,S.cls)||(sl==='off'&&S.cls!=='warrior'))){if(ITEMS[id])stash(id);S.eq[sl]=null;off.push(ITEMS[id]?ITEMS[id].n:id)}}
   if(off.length)setTimeout(()=>msg(`Your ${CLASSES[S.cls].n} cannot use ${off.join(', ')} yet, so ${off.length>1?'they were':'it was'} moved to your bag or bank.`,'#ffb36b'),3400)} // v0.9.14
  if(S.migRw){const n=S.migRw;delete S.migRw;setTimeout(()=>msg(`Quests you had already finished now give extra rewards: ${n} item${n>1?'s were':' was'} added to your bank.`,'#ffd166'),3200)}
  if(S.migAll){const n=S.migAll;delete S.migAll;delete S.migBag;setTimeout(()=>msg(`With the new 28-slot bag, everything you were carrying (${n} item${n>1?'s':''}) has been moved to your bank. Quest items stayed in your bag.`,'#ffd166'),2200)}
  if(S.migBag){const n=S.migBag;delete S.migBag;setTimeout(()=>msg(`Bags now work like OSRS: most items take one slot each, and only seeds, runes, bombs, nails and quest items stack. ${n} item${n>1?'s that no longer fit were':' that no longer fit was'} moved to your bank.`,'#ffd166'),2200)}
- P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
+ P.res=S.cls==='warrior'?0:100;P.hp=maxHP();buildPlayer();actionBar();tracker();skillTab();save();setEnv(inDungeon(P.x));localRun();if(ONLINE){delete S.claim;S.sess=SESS;CLAIM=true;lastUp='';cloudPut(true);cloudStat('Signed in as '+uname());mpConnect()}onlineCount();updateHouse();updateFarmLook();updateFlagsWorld();qmarks.forEach(m=>m.g.visible=qobjNeeded(m.id));
  if(S._moved){delete S._moved;msg(`Bags now hold ${BAG} different items. Your extra items were moved to the bank chest in Ashford.`,'#ffb36b')}msg(`Welcome to Joy Through Ruin, ${S.name}. Talk to the villagers with yellow names to find work.`,'#ffd166');msg(TOUCH?'Use the joystick to move and drag the screen to look around. The ··· button opens Help.':'Press H for controls. Drag to look around, W A S D to move.')}
 optApply();gfxApply();boot();$('#loading').remove();
 requestAnimationFrame(frame);

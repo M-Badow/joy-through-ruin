@@ -6,12 +6,12 @@ async def main():
   build();serve()
   async with async_playwright() as p:
     b,ctx,pg=await page(p,1366,768);await start(pg,'warrior');await ev(pg,"S.tut='done';tutShow()")
-    n=await ev(pg,"QUESTS.length");check(R,'13 quests in the journal (beta target 12-15)',n==13,n)
-    bad=await ev(pg,"""(()=>{const b=[];for(const q of QUESTS){if(!npcs[q.npc])b.push(q.id+' npc '+q.npc);for(const st of q.steps){
+    n=await ev(pg,"QUESTS.length");check(R,'at least 19 quests in the journal (13 main story)',n>=19 and await ev(pg,"QUESTS.filter(q=>q.cat==='main').length")>=13,n)
+    bad=await ev(pg,"""(()=>{const b=[];for(const q of QUESTS){if(!q.hid&&!npcs[q.npc])b.push(q.id+' npc '+q.npc);(q.give||[]).forEach(([i])=>!ITEMS[i]&&b.push(q.id+' give '+i));for(const st of q.steps){
       if(st.npc&&!npcs[st.npc])b.push(q.id+' step npc '+st.npc);if(st.item&&(!ITEMS[st.item]||HIDE.has(st.item)))b.push(q.id+' item '+st.item);
-      if(st.mon&&(!MON[st.mon]||MON[st.mon].lvl>LVCAP))b.push(q.id+' mon '+st.mon);if(st.obj&&!QOBJ[st.obj])b.push(q.id+' obj '+st.obj);
+      if(st.mon&&(!MON[st.mon]||MON[st.mon].lvl>LVCAP))b.push(q.id+' mon '+st.mon);if(st.obj&&!QOBJ[st.obj])b.push(q.id+' obj '+st.obj);(st.objs||[]).forEach(o=>!QOBJ[o]&&b.push(q.id+' seq '+o));
       if(st.need&&!ITEMS[st.need])b.push(q.id+' need');if(st.t==='craft'&&!RECIPES.some(r=>r.id===st.item))b.push(q.id+' no recipe '+st.item);
-      for(const l of (st.d||[]))if(l.cs&&!CUTS[l.cs])b.push(q.id+' cs '+l.cs);(st.give||[]).forEach(([i])=>!ITEMS[i]&&b.push(q.id+' give '+i))}
+      for(const l of ((typeof st.d==='function'?st.d():st.d)||[]))if(l.cs&&!CUTS[l.cs])b.push(q.id+' cs '+l.cs);(st.give||[]).forEach(([i])=>!ITEMS[i]&&b.push(q.id+' give '+i))}
       for(const l of q.d)if(l.cs&&!CUTS[l.cs])b.push(q.id+' cs '+l.cs);(q.rw.it||[]).forEach(([i])=>(!ITEMS[i]||HIDE.has(i))&&b.push(q.id+' reward '+i));
       for(const r of q.req.q||[])if(!qById[r])b.push(q.id+' req '+r)}return b})()""")
     check(R,'every quest references real NPCs, items, monsters, objects, recipes and cut-scenes (none sealed)',not bad,bad[:6])
@@ -37,7 +37,7 @@ async def main():
     await pg.wait_for_timeout(300);check(R,'experience bar says the extra XP is banked',await ev(pg,"/BANKED/.test(E.xpt.textContent)"),await ev(pg,"E.xpt.textContent"))
     # heroic
     hp0=await ev(pg,"mons.find(m=>m.type==='warden').max");await ev(pg,"travel(0,6);heroicSet(true)")
-    check(R,'heroic raises Hollow monster health 70%',await ev(pg,"mons.find(m=>m.type==='warden').max")==round(hp0*1.7))
+    check(R,'heroic makes the Ashen Warden a level 45 boss with 8,800 health',await ev(pg,"(()=>{const w=mons.find(m=>m.type==='warden');return w.max===8800&&w.lvl===45})()"))
     check(R,'heroic leaves overworld monsters alone',await ev(pg,"mons.filter(m=>m.x<400).every(m=>(m.hx||1)===1)"))
     await ev(pg,"travel(600,8)");await ev(pg,"heroicSet(false)");check(R,'cannot change difficulty inside the Hollow',await ev(pg,"S.heroic===true"))
     await ev(pg,"const m=mons.find(m=>m.type==='warden');m.hp=1;killMon(m)");check(R,'heroic boss kill counted',await ev(pg,"S.bk.h_warden")>=1)

@@ -41,7 +41,7 @@ async def main():
     # --- pre-0.9.5 save (old quest system): quests reset once, everything else kept
     old={"name":"Oldie","cls":"ranger","cx":{"ranger":20000},"sx":{"fishing":9000},"gold":900,"inv":{"raw_trout":5},"bank":{},"eq":{},"q":{"old_quest":{"st":"done"}},"flags":{}}
     pg.errs.clear();await load_save(pg,old)
-    check(R,'pre-0.9.5 save: XP, gold and items kept',await ev(pg,"S.cx.ranger===20000&&S.sx.fishing===9000&&S.gold===900&&have('raw_trout')===5"))
+    check(R,'pre-0.9.5 save: XP, gold and items kept',await ev(pg,"S.cx.ranger===20000&&S.sx.fishing===9000&&S.gold===900&&have('raw_trout')+(S.bank.raw_trout||0)===5"))
     check(R,'pre-0.9.5 save: old quest entries cleared once (as agreed for v0.9.5)',await ev(pg,"!S.q.old_quest"))
     check(R,'no errors with the old save',not pg.errs,pg.errs[:3])
     # --- fresh character: creator and tutorial

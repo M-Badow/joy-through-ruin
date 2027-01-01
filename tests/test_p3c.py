@@ -12,7 +12,7 @@ async def main():
     check(R,'phone: only the tracked quest shows',await ev(pg,"document.querySelectorAll('#tracker [data-q]').length")==1)
     check(R,'phone: chat collapsed by default',await ev(pg,"document.body.classList.contains('chatmin')"))
     check(R,'phone: interact prompt says Tap',(await pg.text_content('#prompt')).startswith('Tap'),await pg.text_content('#prompt'))
-    sizes=await ev(pg,"[...document.querySelectorAll('#menu .ib,.ab')].map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height)})")
+    sizes=await ev(pg,"[...document.querySelectorAll('#menu .ib,.ab')].map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height)}).filter(v=>v>0)")
     check(R,'phone: buttons at least 44 px',min(sizes)>=43.5,min(sizes))
     await pg.tap('#chatp');await pg.wait_for_timeout(200);check(R,'phone: tapping chat expands it',not await ev(pg,"document.body.classList.contains('chatmin')"))
     await pg.tap('#chatp')

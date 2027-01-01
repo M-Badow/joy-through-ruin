@@ -2,7 +2,7 @@
 
 A low-poly fantasy RPG prototype that runs in the browser. It combines real-time combat and dungeons with independent skill progression, gathering, crafting and trading.
 
-**Current version: v0.16.4**
+**Current version: v0.16.5**
 
 ## Play
 
@@ -14,6 +14,7 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 
 | Version | Folder | Highlights |
 |---|---|---|
+| v0.16.5 | [versions/v0.16.5](versions/v0.16.5/) | Fixes from an outside audit: safer trades, fairer group and world boss credit, clearer screen |
 | v0.16.4 | [versions/v0.16.4](versions/v0.16.4/) | Smoother frames; the world boss banner no longer covers other displays |
 | v0.16.3 | [versions/v0.16.3](versions/v0.16.3/) | Boss gear from the reward inbox keeps its random stats |
 | v0.16.2 | [versions/v0.16.2](versions/v0.16.2/) | Eight-hour stability run passed; lighter transaction log |
@@ -72,6 +73,17 @@ A low-poly fantasy RPG prototype that runs in the browser. It combines real-time
 Each release is also tagged in the Git history (`v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`, `v0.7`, `v0.8`, `v0.9`, `v0.9.1`, `v0.9.2`, `v0.9.3`, `v0.9.4`, `v0.9.5`, `v0.9.6`, `v0.9.6.1`, `v0.9.7`, `v0.9.8`, `v0.9.9`, `v0.9.10`, `v0.9.11`, `v0.9.12`, `v0.9.13`, `v0.9.14`, `v0.10.0`, `v0.11.0`, `v0.11.1`, `v0.11.2`, `v0.12.0`, `v0.12.1`, `v0.12.2`, `v0.12.3`, `v0.12.4`, `v0.12.5`, `v0.12.6`, `v0.12.7`, `v0.12.8`, `v0.13.0`, `v0.13.1`, `v0.13.2`, `v0.14.0`, `v0.14.1`, `v0.14.2`, `v0.14.3`).
 
 ## Changelog
+
+### v0.16.5
+Fixes found by an independent audit (ChatGPT) of v0.16.4, reviewed and tested on the real server runtime.
+- **Trades and market:** both sides of a trade are now saved in one step, and so are a market sale, its deliveries and its history. A crash in between can no longer deliver only one side. Boss loot and its cooldown are saved together too.
+- **World bosses:** credit counts damage, healing and tanking in the last three minutes, for everyone alike (0.5% of the boss's health, the last hit included).
+- **Group quests:** the group bonus is earned when three credited party members defeat the boss, and is kept until you hand the quest in.
+- **Dungeon finder:** Random Dungeon now includes every dungeon you can enter. The Goblin Underground needs level 10 at its entrance as well. Every member of a Heroic party needs the Heroic unlock.
+- **Playing offline:** clearing a dungeon now gives its completion rewards, and each visit starts a fresh run.
+- **Collections** recognise upgraded copies in the bag, the bank and worn gear.
+- **Screen:** the chat no longer covers the skill slots, the tutorial keeps clear of other panels, and the class preview shows the level of each ability. The party meter also shows damage taken.
+- For developers: every test suite is now in the repository, with two new audit suites.
 
 ### v0.16.4
 - Smoother frames: your character's portrait used to draw the world's shadows a second time, twice a second. It now reuses the shadows already drawn and is redrawn every 3 seconds, or at once when your gear, look or class changes.

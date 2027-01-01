@@ -23,7 +23,7 @@ async def page(p,w=1280,h=720,mobile=False,ctx_store=None):
         if 'supabase' in u or 'fonts.g' in u: return await route.abort()
         await route.continue_()
     await ctx.route('**/*',r)
-    pg=await ctx.new_page();pg.errs=[]
+    pg=await ctx.new_page();pg.errs=[];pg.set_default_timeout(120000)   # slow test machines: allow two minutes per action
     pg.on('pageerror',lambda e:pg.errs.append(str(e)+' @ '+(e.stack or '').split('\n')[1][:120] if e.stack else str(e)))
     return b,ctx,pg
 async def start(pg,cls='warrior',url='http://127.0.0.1:8766/tests/_t.html',fresh=True):

@@ -10,11 +10,18 @@ const HDR = { "access-control-allow-origin": "*", "content-type": "text/plain" }
 // v0.10.0 dungeon finder: groups of three (one tank, one healer, one damage) for the dungeons open at the level cap
 const LFG = { "Cinder Hollow": { lvl: 10, hx: true, hxLvl: 40 }, "Goblin Underground": { lvl: 10, hx: false }, "Copperback Depths": { lvl: 22, hx: false }, "Sunken Temple": { lvl: 32, hx: false }, "Whisperpine Stronghold": { lvl: 42, hx: false }, "Emberfall Fortress": { lvl: 58, hx: false }, "Rimeheart Caves": { lvl: 55, hx: false } };
 const LFG_NEED = { tank: 1, heal: 1, dps: 1 }, LFG_SIZE = 3, LFG_ACCEPT = 30000;
+// Legacy clients have no access mask. A new client advertises quest unlocks with its level.
+function canQueue(state, dungeon, heroic) {
+  const rule = LFG[dungeon];
+  if (!rule || !state || (state.l || 1) < (heroic ? rule.hxLvl : rule.lvl) || (heroic && !rule.hx)) return false;
+  const needed = heroic ? 3 : 1;
+  return dungeon !== "Cinder Hollow" || state.access == null || (state.access & needed) === needed;
+}
 // v0.12.5: a party can become a raid of up to 10; the Shattered Crown raid needs one, at level 60, with a weekly lockout
 const RAID_MAX = 10, RAID_D = "Shattered Crown", RAID_LVL = 60, weekNo = () => Math.floor((Date.now() - 345600000) / 604800000);
 const pmax = p => (p && p.raid ? RAID_MAX : PARTY_MAX);
 // v0.12.6: world bosses wake every two hours (the Outlands one an hour later) for 40 minutes; their health is kept here
-const WB = { thornmaw: { x: -40, z: -115, off: 0, max: 40000, n: "Thornmaw the Ancient" }, vaelzhar: { x: -1115, z: 30, off: 1, max: 150000, n: "Vael'zhar, the Storm Tyrant" } }, WB_EVERY = 7200000, WB_UP = 2400000;
+const WB = { thornmaw: { x: -40, z: -115, swing:30, off: 0, max: 40000, n: "Thornmaw the Ancient" }, vaelzhar: { x: -1115, z: 30, swing:90, off: 1, max: 150000, n: "Vael'zhar, the Storm Tyrant" } }, WB_EVERY = 7200000, WB_UP = 2400000;
 // wbNow: the world-boss clock; WB_SHIFT (local test servers only) moves it so a test can run inside a boss's window
 const wbNow = () => Date.now() + (globalThis.__wbShift || 0);
 const wbCycle = b => Math.floor((wbNow() - WB[b].off * 3600000) / WB_EVERY), wbUp = (b, c) => wbNow() < c * WB_EVERY + WB[b].off * 3600000 + WB_UP;
@@ -30,7 +37,7 @@ const ARENA = { x: -30, z: 40, r: 12 };
 const TP = [[0, 6], [600, 8], [0, -121], [10, 88], [10, 47.5], [-1000, -116], [9, -31], [800, 6], [1000, 6], [1200, 6], [1400, 6], [1400, -56], [1400, -118], [1400, -176], [-960, -128], [1600, 6], [1600, -56], [1600, -120], [1600, -176], [62, -84], [1800, 6], [1800, -56], [1800, -120], [1800, -176], [-85, -102], [2000, 6], [2000, -56], [2000, -120], [2000, -176], [-1060, -14], [2200, 6], [2200, -56], [2200, -120], [2200, -176], [130, 24], [2400, 6], [2400, -56], [2400, -134], [2400, -214], [2400, -296], [-1120, -49], [2600, 6], [-70, 36], [2800, 6], [-52, 46], [3000, 6], [3000, -30], [3000, -104], [-40, 24], [-900, -38], [-1100, 118], [-30, 25]];
 const MAX_SPEED = 24, BURST = 16, MAX_HITS_PER_SEC = 14;
 // v0.15.0: server version, the newest client and the oldest client still allowed to connect
-const SERVER_V = "0.16.4", CLIENT_LATEST = "0.16.4", CLIENT_MIN = "0.13.0";
+const SERVER_V = "0.16.5", CLIENT_LATEST = "0.16.5", CLIENT_MIN = "0.13.0";
 // v0.16.1: position updates at full rate within NEAR_POS metres (and to party members), every FAR_POS ms beyond
 const NEAR_POS = 240, FAR_POS = 3000;
 // v0.16.2: the transaction log keeps the last TX_KEEP entries in pages of TX_PAGE
@@ -80,7 +87,7 @@ function clean(s) {
     c: str(s.c, 12), l: num(s.l) | 0, w: str(s.w, 24), h: str(s.h, 24), b: str(s.b, 24), o: str(s.o, 24), d: s.d ? 1 : 0,
     hp: int(s.hp, 0, 1e6), mh: int(s.mh, 1, 1e6), r: str(s.r, 24), p: str(s.p, 12), lk: /^\d{5}$/.test(s.lk) ? s.lk : "", g: "",
     // v0.10.0 party frames: shielded, healing over time, and debuffs (poison, bleed, burn)
-    ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, rs: int(s.rs, 0, 100), db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
+    access: s.access == null ? null : int(s.access,0,3), ab: s.ab ? 1 : 0, ho: s.ho ? 1 : 0, rs: int(s.rs, 0, 100), db: str(s.db, 40).split(",").filter(k => ["poison", "bleed", "burn"].includes(k)).join(",") };
 }
 const MK_TAX = 0.05, MK_LIFE = 3 * 864e5, MK_PER = 10, MK_MAX = 400, EMPTY = () => ({ items: {}, gold: 0 });
 // v0.11.0: an item is a base id, or an instance "base#uid.e3.r4.gruby.n2.b" carrying its own record (b = soulbound)
@@ -134,7 +141,7 @@ export class World extends DurableObject {
       this.mutes = (await ctx.storage.get("mutes")) || {};
       this.mods = (await ctx.storage.get("mods")) || {};
       // v0.10.0: parties and dungeon instances survive the object hibernating while every player is idle
-      const pt = await ctx.storage.get("pt");
+      const pt = await this.readSnapshot();
       if (pt) {
         this.seq = Math.max(this.seq, pt.seq || 1);
         for (const [pid, p] of pt.parties || []) { p.rc = null; this.parties.set(pid, p); for (const u of p.m) this.pof.set(u, pid); }
@@ -145,7 +152,7 @@ export class World extends DurableObject {
         }
         for (const [k, v] of pt.ikey || []) if (this.insts.has(v)) this.ikey.set(k, v);
         for (const [k, v] of pt.igrace || []) this.igrace.set(k, v);
-        for (const b in pt.wb || {}) if (WB[b]) { const e = this.wb[b] = Object.assign({ bc: 0, last: {} }, pt.wb[b]); for (const u in e.dmg || {}) e.last[u] = Date.now(); }
+        for (const b in pt.wb || {}) if (WB[b]) this.wb[b] = this.restoreBoss(pt.wb[b]);
         this.ptLast = JSON.stringify(pt); this.ptRestored = Date.now();
       }
     });
@@ -314,15 +321,47 @@ export class World extends DurableObject {
     const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg)));
     return [...sig].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  async deliver(uid, d) {
-    const k = "pend:" + uid, l = (await this.ctx.storage.get(k)) || [];
-    const old = l.find(x => x.tid === d.tid);
-    if (old) { this.to(uid, Object.assign({ t: "tdone" }, old)); return; }
-    const g = int(d.get && d.get.gold, 0, 1e12), i = Object.values((d.get && d.get.items) || {}).reduce((a, b) => a + int(b, 0, 1e9), 0);
-    if (this.env.RCPT_KEY && (g > 0 || i > 0)) { const ts = Date.now(); d.rc = { t: d.tid, g, i, ts, s: await this.sign(`${uid}|${d.tid}|${g}|${i}|${ts}`) }; }
-    l.push(d); await this.ctx.storage.put(k, l);
-    await this.txAdd({ t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get });
-    this.to(uid, Object.assign({ t: "tdone" }, d));
+  // Sign before the retryable transaction. No network sends, RNG or cache
+  // mutations in its callback. Pending receipts remain replayable after restart.
+  async settle(entries, { market, histories = [], lock } = {}) {
+    for (const [uid,d] of entries) {
+      const g = int(d.get && d.get.gold, 0, 1e12), i = Object.values((d.get && d.get.items) || {}).reduce((a, b) => a + int(b, 0, 1e9), 0);
+      if (this.env.RCPT_KEY && (g > 0 || i > 0)) { const ts = Date.now(); d.rc = { t: d.tid, g, i, ts, s: await this.sign(`${uid}|${d.tid}|${g}|${i}|${ts}`) }; }
+    }
+    const ts = now0();
+    const committed = await this.ctx.storage.transaction(async tx => {
+      if (lock) {
+        const previous = await tx.get(lock.key);
+        if (JSON.stringify(previous) !== lock.before) throw Error("Lockout changed");
+        await tx.put(lock.key, lock.next);
+      }
+      if (market) {
+        const current = await tx.get("mkt");
+        if ((current?.rev || 0) !== (market.rev || 0)) throw Error("Market changed");
+        await tx.put("mkt", { ...market, rev: (market.rev || 0) + 1 });
+      }
+      const rows = [];
+      for (const [uid,d] of entries) {
+        const key = "pend:" + uid, pending = await tx.get(key) || [];
+        const old = pending.find(x => x.tid === d.tid);
+        if (!old) await tx.put(key, [...pending, d]);
+        rows.push([uid, old || d, !!old]);
+      }
+      for (const [uid,item] of histories) {
+        const key = "mh:" + uid, history = await tx.get(key) || [];
+        await tx.put(key, [...history, {t:ts,...item}].slice(-40));
+      }
+      return rows;
+    });
+    if (market) this.mkt = {...market, rev: (market.rev || 0) + 1};
+    // A notification/log failure must never turn a successful commit into a cancellation.
+    for (const [uid,d,duplicate] of committed) {
+      try { this.to(uid, {...d,t:"tdone"}); } catch (err) { console.error("Delivery queued",err); }
+      if (!duplicate) try {
+        await this.txAdd({ t: Date.now(), u: uid, tid: d.tid, n: d.n || "", mk: d.mk || "trade", give: d.give, get: d.get });
+      } catch (err) { console.error("Settlement log failed",err); }
+    }
+    if (market) this.all({ t:"mchg" });
   }
 
   // ----- v0.15.2 boss loot, rolled on the server -----
@@ -364,7 +403,8 @@ export class World extends DurableObject {
     for (const u of by) {
       const w = this.sock(u); if (!w) continue;
       const cls = String((this.att(w).s && this.att(w).s.c) || ""), k = "blk:" + u;
-      let L = (await this.ctx.storage.get(k)) || {};
+      const previous = await this.ctx.storage.get(k), before = JSON.stringify(previous);
+      let L = previous || {};
       if (L.d !== day) { L.d = day; L.n = 0; L.wb = {}; }
       if (L.w !== wk) { L.w = wk; L.r = {}; L.gb = 0; }
       L.cd = L.cd || {}; for (const t in L.cd) if (now - L.cd[t] > BL_CD) delete L.cd[t];
@@ -373,10 +413,10 @@ export class World extends DurableObject {
       const items = this.bossRoll(B, ty, cls, hx);
       if (B.raid) L.r[ty] = 1; if (B.wb) L.wb[ty] = 1; if (B.gb) L.gb = 1;
       L.cd[ty] = now; L.n++;
-      await this.ctx.storage.put(k, L);
-      if (!Object.keys(items).length) continue;
+      const lock = { key:k, before, next:L };
+      if (!Object.keys(items).length) { await this.settle([], {lock}); continue; }
       const tid = "bl" + now.toString(36) + "_" + (this.seq++) + "_" + u.slice(0, 8);
-      await this.deliver(u, { tid, n: B.n, mk: "boss", ty, hx: hx ? 1 : 0, give: { items: {}, gold: 0 }, get: { items, gold: 0 } });
+      await this.settle([[u, { tid, n: B.n, mk: "boss", ty, hx: hx ? 1 : 0, give: { items: {}, gold: 0 }, get: { items, gold: 0 } }]], {lock});
     }
   }
 
@@ -402,18 +442,30 @@ export class World extends DurableObject {
     l.push(e); await this.ctx.storage.put(k, l); return true;
   }
 
-  // ----- player market: every change of hands goes through deliver(), so it survives disconnects and reaches offline sellers -----
+  // ----- player market: every change of hands goes through settle(), so it survives disconnects and reaches offline sellers -----
   async mkLoad() { if (!this.mkt) this.mkt = Object.assign({ ls: [], os: [] }, (await this.ctx.storage.get("mkt")) || {}); return this.mkt; }
-  async mkSave() { await this.ctx.storage.put("mkt", this.mkt); this.all({ t: "mchg" }); }
-  async mkHist(uid, e) { await this.logPush("mh:" + uid, Object.assign({ t: now0() }, e), 40); }
+  async marketWrite(fn) {
+    const work = (this.marketTail || Promise.resolve()).then(fn);
+    this.marketTail = work.catch(() => {});
+    return work;
+  }
+  async commitMarket(M, rows, history) {
+    await this.settle(rows, {market:M, histories:history});
+  }
   avail(x) { return x.n - (this.mres.get(x.lid || x.oid) || 0); }
-  async mkSweep() { // listings and orders expire after 3 days and go back to their owner
-    const M = await this.mkLoad(), cut = now0() - MK_LIFE; let ch = false;
-    for (const L of M.ls.filter(L => L.t < cut && !this.mres.get(L.lid))) { M.ls = M.ls.filter(x => x !== L); ch = true;
-      await this.deliver(L.u, { tid: "mx:" + L.lid, give: EMPTY(), get: { items: { [L.id]: L.n }, gold: 0 }, n: "the Ember Exchange", mk: "expired", id: L.id, q: L.n }); await this.mkHist(L.u, { k: "expired", id: L.id, n: L.n, g: 0 }); }
-    for (const O of M.os.filter(O => O.t < cut && !this.mres.get(O.oid))) { M.os = M.os.filter(x => x !== O); ch = true;
-      await this.deliver(O.u, { tid: "mx:" + O.oid, give: EMPTY(), get: { items: {}, gold: O.n * O.p }, n: "the Ember Exchange", mk: "oexpired", id: O.id, q: O.n }); await this.mkHist(O.u, { k: "oexpired", id: O.id, n: O.n, g: O.n * O.p }); }
-    if (ch) await this.mkSave();
+  async mkSweep() { // expire individually so each refund and removal are indivisible
+    const cut = now0() - MK_LIFE, previous = await this.mkLoad();
+    for (const x of [...previous.ls, ...previous.os]) {
+      const ref = x.lid || x.oid;
+      if (x.t >= cut || this.mres.get(ref)) continue;
+      const M = structuredClone(await this.mkLoad()), list = x.lid ? M.ls : M.os;
+      const i = list.findIndex(y => (y.lid || y.oid) === ref);
+      if (i < 0) continue;
+      list.splice(i, 1);
+      const gold = x.lid ? 0 : x.n * x.p, mk = x.lid ? "expired" : "oexpired";
+      const d = {tid:"mx:"+ref, give:EMPTY(), get:{items:x.lid ? {[x.id]:x.n} : {},gold}, n:"the Ember Exchange",mk,id:x.id,q:x.n};
+      await this.commitMarket(M, [[x.u,d]], [[x.u,{k:mk,id:x.id,n:x.n,g:gold}]]);
+    }
   }
   async mkState(uid) { const M = await this.mkLoad();
     this.to(uid, { t: "mstate", ls: M.ls.map(L => ({ lid: L.lid, sn: L.sn, id: L.id, n: this.avail(L), p: L.p, t: L.t, mine: L.u === uid })).filter(L => L.n > 0 || L.mine),
@@ -558,12 +610,32 @@ export class World extends DurableObject {
     }
   }
 
+  // Long fights can hold many small contributions. Keep the compact party
+  // record compatible with older worlds and persist overflow in the same write.
+  async readSnapshot() {
+    const pt = await this.ctx.storage.get("pt");
+    if (!pt?.wbPages) return pt;
+    const parts = [];
+    for (let i=0;i<pt.wbPages;i++) parts.push(await this.ctx.storage.get("wbc:"+i));
+    pt.wb = JSON.parse(parts.join(""));
+    delete pt.wbPages;
+    return pt;
+  }
+  async writeSnapshot(pt) {
+    const credits = JSON.stringify(pt.wb);
+    if (credits.length < 24000) return this.ctx.storage.put("pt",pt);
+    const compact = {};
+    for (const [b,e] of Object.entries(pt.wb)) compact[b] = {...e,credit:{}};
+    const data = {pt:{...pt,wb:compact,wbPages:Math.ceil(credits.length/48000)}};
+    for (let i=0;i<data.pt.wbPages;i++) data["wbc:"+i] = credits.slice(i*48000,(i+1)*48000);
+    await this.ctx.storage.put(data);
+  }
   async ptSave(ty) {
-    if ((ty === "s" || ty === "ping") && Date.now() - (this.ptAt || 0) < 1000) return;   // these change nothing kept here
+    if (["s", "ping", "wbhit", "wbtank", "hack"].includes(ty) && Date.now() - (this.ptAt || 0) < 1000 && !Object.values(this.wb).some(e => e.dead && !e.sv)) return;   // frequent and small: at most once a second; a boss's death is saved at once
     const pt = { seq: this.seq, parties: [...this.parties].map(([k, p]) => [k, Object.assign({}, p, { rc: null })]), insts: [...this.insts], ikey: [...this.ikey], igrace: [...this.igrace], wb: this.wbSnap() }, j = JSON.stringify(pt);
     this.ptAt = Date.now();
-    if (j === this.ptLast) return;
-    this.ptLast = j; await this.ctx.storage.put("pt", pt);
+    if (j !== this.ptLast) { await this.writeSnapshot(pt); this.ptLast = j; }
+    for (const b in this.wb) if (this.wb[b].dead) this.wb[b].sv = 1;
   }
 
   // ---------- parties ----------
@@ -573,8 +645,31 @@ export class World extends DurableObject {
     if (!l || l.w !== weekNo()) l = { w: weekNo(), i: null, b: [] };
     this.rlk.set(uid, l); return l;
   }
-  wbGet(b) { const c = wbCycle(b); let e = this.wb[b]; if (!e || e.c !== c) e = this.wb[b] = { c, hp: WB[b].max, max: WB[b].max, dead: false, dmg: {}, last: {}, bc: 0 }; return e; }
-  wbSnap() { const o = {}; for (const b in this.wb) { const e = this.wb[b], st = e.max / 100; o[b] = { c: e.c, hp: e.dead ? 0 : Math.ceil(e.hp / st) * st, max: e.max, dead: e.dead, dmg: Object.fromEntries(Object.entries(e.dmg).map(([u, d]) => [u, Math.round(d / 250) * 250])) }; } return o; }
+  wbGet(b) { const c = wbCycle(b); let e = this.wb[b]; if (!e || e.c !== c) e = this.wb[b] = { c, hp: WB[b].max, max: WB[b].max, dead: false, credit: {}, bc: 0 }; return e; }
+  restoreBoss(saved) {
+    // Old snapshots have no timestamps. Preserve boss health without reviving stale credit.
+    return {c:saved.c, hp:saved.hp, max:saved.max, dead:saved.dead, bc:0, credit:saved.credit || {}};
+  }
+  wbSnap() {
+    const out = {};
+    for (const [b,e] of Object.entries(this.wb)) {
+      out[b] = {c:e.c,hp:e.hp,max:e.max,dead:e.dead,credit:e.dead ? {} : e.credit};
+    }
+    return out;
+  }
+  wbCredit(e, uid, amount, now) {
+    if (!(amount > 0)) return;
+    const q = e.credit[uid] ||= [];
+    q.push([now, amount]);
+    // Only the shortest recent suffix covering the threshold can affect future eligibility.
+    let sum = 0, i = q.length;
+    while (i && sum < e.max * .005 && now - q[i-1][0] < 180000) sum += q[--i][1];
+    if (i) q.splice(0,i);
+  }
+  wbEligible(e, now) {
+    return Object.keys(e.credit).filter(uid => e.credit[uid].reduce(
+      (n,[t,v]) => n + (now-t < 180000 ? v : 0),0) >= e.max * .005);
+  }
   wbList() { return Object.keys(WB).map(b => { const e = this.wbGet(b); return [b, e.c, Math.ceil(e.hp), e.max, e.dead ? 1 : 0]; }); }
   // ----- the Cinder Fields battleground -----
   bgMatch() {
@@ -743,6 +838,7 @@ export class World extends DurableObject {
     const tid = this.tof.get(uid);
     if (!tid) return;
     const t = this.trades.get(tid);
+    if (t && t.settling) return;
     this.trades.delete(tid);
     if (!t) { this.tof.delete(uid); return; }
     for (const u of [t.a, t.b]) { this.tof.delete(u); this.to(u, { t: "tclose", why }); }
@@ -955,6 +1051,17 @@ export class World extends DurableObject {
         // the receiver of a heal or shield reports how much was needed (effective), wasted (overheal) and absorbed
         const to = str(m.to, 64), p = this.partyOf(me);
         if (!p || !p.m.includes(to) || to === me) return;
+        const now = Date.now();
+        if (!a.inst && !this.roomOf(to) && this.dist(this.pos(me),this.pos(to)) <= 35) {
+          for (const [b,e] of Object.entries(this.wb)) {
+            if (e.dead || e.c !== wbCycle(b) || !wbUp(b,e.c) || this.dist(this.pos(to),WB[b]) > 60) continue;
+            const latest = e.credit[me]?.at(-1);
+            if (latest && now-latest[0] < 30000 && (m.e>0 || m.a>0) && now-((this.wbAck ||= new Map()).get(me+'>'+to)||0) >= 400) {
+              if (this.wbAck.size > 2000) this.wbAck.clear(); this.wbAck.set(me+'>'+to, now);
+              this.wbCredit(e,to,Math.min(a.s?.mh||1,int(m.e,0,5000)+int(m.a,0,6000)),now);
+            }
+          }
+        }
         this.to(to, { t: "hack", e: int(m.e, 0, 100000), o: int(m.o, 0, 100000), a: int(m.a, 0, 100000) });
         return;
       }
@@ -998,7 +1105,7 @@ export class World extends DurableObject {
         // v0.9.14: credit goes to real participants near the monster (not everyone near whoever landed the last hit);
         // gates also open for their party members, never for unrelated players
         const where = e.seen ? e : (this.pos(me) || e);
-        const by = new Set(this.eligible(e, where)); by.add(me);
+        const by = new Set(this.eligible(e, where).filter(u => (this.roomOf(u)||null) === (a.inst||null))); by.add(me);
         const gate = new Set(by);
         for (const u of by) { const p = this.partyOf(u); if (p) for (const v of p.m) gate.add(v); }
         this.room(a.inst, { t: "mdie", id: sid, by: [...by], gate: [...gate], dmg: e.dmg, rt });
@@ -1006,21 +1113,30 @@ export class World extends DurableObject {
         e.dmg = {}; e.part = {}; this.thrReset(e);
         return;
       }
+      case "wbtank": {
+        const b = str(m.b,16), W = WB[b], now = Date.now();
+        if (!Object.hasOwn(WB,b) || a.inst || a.s?.d || this.dist(this.pos(me),W)>60 || now-(a.wt || 0)<900) return;
+        const e = this.wbGet(b);
+        if (e.dead || !wbUp(b,e.c) || e.hp>=e.max) return;
+        a.wt=now; ws.serializeAttachment(a);
+        this.wbCredit(e,me,int(m.d,0,Math.min(Math.ceil(W.swing * 1.6),a.s?.mh || 1)),now);
+        return;
+      }
       case "wbhit": {
         // a hit on a world boss: the same per-second limit and damage cap as monsters, from near the boss, while it is awake
         const b = str(m.b, 16), W = WB[b], lvl = (a.s && a.s.l) || 1, now = Date.now();
-        if (!W || a.inst) return;
+        if (!Object.hasOwn(WB,b) || a.inst) return;
         if (now - (a.hw || 0) > 1000) { a.hw = now; a.hc = 0; }
         a.hc = (a.hc || 0) + 1; ws.serializeAttachment(a);
         if (a.hc > MAX_HITS_PER_SEC) return;
         const e = this.wbGet(b); if (e.dead || !wbUp(b, e.c)) return;
         const at = this.pos(me); if (!at || this.dist(at, W) > 60) return;
         const d = Math.min(int(m.d, 0, 100000), hitCap(lvl)); if (!d) return;
-        e.hp -= d; e.dmg[me] = (e.dmg[me] || 0) + d; e.last[me] = now;
+        this.wbCredit(e,me,Math.min(e.hp,d),now); e.hp -= d;
         if (e.hp > 0) { if (now - e.bc > 400) { e.bc = now; this.all({ t: "wbhp", b, c: e.c, hp: Math.ceil(e.hp), max: e.max }); } return; }
         e.dead = true; e.hp = 0;
-        const by = Object.keys(e.dmg).filter(u => e.dmg[u] >= e.max * 0.005 && now - e.last[u] < 180000);
-        if (!by.includes(me)) by.push(me);
+        const by = this.wbEligible(e,now);
+        e.credit = {};
         this.all({ t: "wbdie", b, c: e.c, by, n: by.length });
         if (BOSSES[b]) await this.bossLoot(by, b, { max: e.max, wb: 1 });
         return;
@@ -1101,7 +1217,11 @@ export class World extends DurableObject {
           ws.send(JSON.stringify(Object.assign(this.bgState(M), { s: { r: Math.floor(M.s.r), b: Math.floor(M.s.b) } })));
           return;
         }
-        const pp = this.partyOf(me), hx = pp ? (pp.hx && dn === "Cinder Hollow" ? 1 : 0) : (m.hx ? 1 : 0);
+        const pp = this.partyOf(me), hx = pp ? (pp.hx && dn === "Cinder Hollow" ? 1 : 0) : (m.hx && dn === "Cinder Hollow" ? 1 : 0);
+        if (Object.hasOwn(LFG,dn) && a.s && !canQueue(a.s,dn,hx)) {
+          ws.send(JSON.stringify({t:"ideny",d:dn,m:"Check the level and quest requirements for this dungeon."}));
+          return;
+        }
         this.isweep(true);
         const now = Date.now(); let id = null, how = "new";
         const gid0 = dn === GPG_D ? this.gidOf(me) : null;
@@ -1221,7 +1341,7 @@ export class World extends DurableObject {
         if (p && p.leader !== me) { this.sys(me, "Only the party leader can queue the party."); return; }
         if (mem.some(u => this.lfgOf.has(u))) return;
         if (mem.length >= LFG_SIZE) { this.sys(me, `A finder group has ${LFG_SIZE} players; your party is already full.`); return; }
-        const hx = m.hx ? 1 : 0, ds = (Array.isArray(m.ds) ? m.ds : []).map(d => txt(d, 40)).filter(d => LFG[d] && (!hx || LFG[d].hx)).slice(0, 4);
+        const hx = m.hx ? 1 : 0, ds = [...new Set((Array.isArray(m.ds) ? m.ds : []).map(d => txt(d,40)).filter(d => Object.hasOwn(LFG,d) && (!hx || LFG[d].hx)))];
         if (!ds.length) { this.sys(me, "Choose a dungeon you can enter."); return; }
         const roles = {};
         for (const u of mem) {
@@ -1232,8 +1352,10 @@ export class World extends DurableObject {
           const want = u === me && Array.isArray(m.roles) ? m.roles : p && p.roles && p.roles[u] ? [p.roles[u]] : ["dps"];
           roles[u] = want.filter(r => r in LFG_NEED); if (!roles[u].length) roles[u] = ["dps"];
         }
-        const okDs = ds.filter(d => mem.every(u => { const b = this.att(this.sock(u)); return ((b.s && b.s.l) || 1) >= (hx && LFG[d].hxLvl || LFG[d].lvl); }));
-        const id = "q" + this.seq++, e = { id, m: mem.slice(), roles, ds: okDs.length ? okDs : ds, hx, t: Date.now(), pid: p ? this.pof.get(me) : null, prop: null };
+        const okDs = ds.filter(d => mem.every(u => canQueue(this.att(this.sock(u)).s,d,hx)));
+        if (!okDs.length) return this.sys(me, "Your party has no shared eligible dungeon.");
+        if (m.random) for (let i=okDs.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [okDs[i],okDs[j]]=[okDs[j],okDs[i]]; }
+        const id = "q" + this.seq++, e = { id, m: mem.slice(), roles, ds:okDs, hx, t:Date.now(), pid:p ? this.pof.get(me) : null, prop:null };
         this.lfg.set(id, e); for (const u of mem) this.lfgOf.set(u, id);
         this.lfgStatus(e); this.lfgFind();
         return;
@@ -1423,14 +1545,23 @@ export class World extends DurableObject {
       case "tcancel": this.tradeEnd(me, `${a.n} cancelled the trade.`); return;
       case "tcok": {
         const tid = this.tof.get(me), t = tid && this.trades.get(tid);
-        if (!t || t.phase !== "commit" || m.tid !== tid) return;
+        if (!t || t.settling || t.phase !== "commit" || m.tid !== tid) return;
         t.cok[me] = true;
         if (!(t.cok[t.a] && t.cok[t.b])) return;
         clearTimeout(this.commits.get(tid)); this.commits.delete(tid);
-        this.trades.delete(tid); this.tof.delete(t.a); this.tof.delete(t.b);
+        t.settling = true;
         const na = this.name(t.a), nb = this.name(t.b), gid = tid + ":" + Date.now();
-        await this.deliver(t.a, { tid: gid, give: t.off[t.a], get: t.off[t.b], n: nb });
-        await this.deliver(t.b, { tid: gid, give: t.off[t.b], get: t.off[t.a], n: na });
+        try {
+          await this.settle([
+            [t.a, { tid:gid, give:t.off[t.a], get:t.off[t.b], n:nb }],
+            [t.b, { tid:gid, give:t.off[t.b], get:t.off[t.a], n:na }]
+          ]);
+        } catch (err) {
+          t.settling = false;
+          this.tradeEnd(me, "Trade could not be saved. No exchange was committed.");
+          throw err;
+        }
+        this.trades.delete(tid); this.tof.delete(t.a); this.tof.delete(t.b);
         return;
       }
       case "tcfail": { const tid = this.tof.get(me); if (tid) { clearTimeout(this.commits.get(tid)); this.commits.delete(tid); } this.tradeEnd(me, `The trade could not finish: ${txt(m.why, 120) || "something changed"}. Nothing changed hands.`); return; }
@@ -1482,7 +1613,7 @@ export class World extends DurableObject {
       }
 
       // ----- player market -----
-      case "mopen": await this.mkSweep(); await this.mkState(me); return;
+      case "mopen": await this.marketWrite(() => this.mkSweep()); await this.mkState(me); return;
       case "mlist": case "mord": {
         if (this.mcu.has(me)) return this.sys(me, "Wait for your last market action to finish.");
         const id = itemId(m.id), n = int(m.n, 1, 9999), p = int(m.p, 1, 1e6), M = await this.mkLoad(), ord = m.t === "mord", arr = ord ? M.os : M.ls;
@@ -1508,45 +1639,47 @@ export class World extends DurableObject {
         return;
       }
       case "mcfail": { const c = this.mcu.get(me) === m.cid && this.mcEnd(m.cid); if (c) this.sys(me, `The market action could not finish: ${txt(m.why, 120) || "something changed"}. Nothing changed hands.`); return; }
-      case "mcok": {
+      case "mcok": return this.marketWrite(async () => {
         if (this.mcu.get(me) !== m.cid) return;
-        const c = this.mcEnd(m.cid), M = await this.mkLoad(), id = c.id, n = c.n, tid = "m:" + m.cid;
+        const c = this.mcEnd(m.cid);
+        if (!c) return;
+        const M = structuredClone(await this.mkLoad()), rows = [], history = [], id = c.id, n = c.n, tid = "m:" + m.cid;
         if (c.k === "list") {
           M.ls.push({ lid: "L" + m.cid, u: me, sn: a.n, id, n, p: c.p, t: now0() });
-          await this.deliver(me, { tid, give: { items: { [id]: n }, gold: 0 }, get: EMPTY(), n: "the Ember Exchange", mk: "list", id, q: n });
-          await this.mkHist(me, { k: "list", id, n, g: c.p });
+          rows.push([me, { tid, give: { items: { [id]: n }, gold: 0 }, get: EMPTY(), n: "the Ember Exchange", mk: "list", id, q: n }]);
+          history.push([me, { k: "list", id, n, g: c.p }]);
         } else if (c.k === "ord") {
           M.os.push({ oid: "O" + m.cid, u: me, bn: a.n, id, n, p: c.p, t: now0() });
-          await this.deliver(me, { tid, give: { items: {}, gold: n * c.p }, get: EMPTY(), n: "the Ember Exchange", mk: "ord", id, q: n });
-          await this.mkHist(me, { k: "ord", id, n, g: c.p });
+          rows.push([me, { tid, give: { items: {}, gold: n * c.p }, get: EMPTY(), n: "the Ember Exchange", mk: "ord", id, q: n }]);
+          history.push([me, { k: "ord", id, n, g: c.p }]);
         } else {
           const fill = c.k === "fill", arr = fill ? M.os : M.ls, x = arr.find(y => (y.lid || y.oid) === c.ref);
           if (!x || x.n < n) { this.sys(me, "That offer changed before it finished. Nothing changed hands."); await this.mkState(me); return; }
           x.n -= n; if (x.n <= 0) arr.splice(arr.indexOf(x), 1);
           const g = n * c.p, tax = Math.ceil(g * MK_TAX);
           if (fill) { // the filler gets gold now; the order's gold was taken when it was placed
-            await this.deliver(me, { tid, give: { items: { [id]: n }, gold: 0 }, get: { items: {}, gold: g - tax }, n: x.bn, mk: "fill", id, q: n, tax });
-            await this.deliver(x.u, { tid: tid + ":o", give: EMPTY(), get: { items: { [id]: n }, gold: 0 }, n: a.n, mk: "ofilled", id, q: n });
-            await this.mkHist(me, { k: "fill", id, n, g: g - tax, w: x.bn }); await this.mkHist(x.u, { k: "ofilled", id, n, g, w: a.n });
+            rows.push([me, { tid, give: { items: { [id]: n }, gold: 0 }, get: { items: {}, gold: g - tax }, n: x.bn, mk: "fill", id, q: n, tax }]);
+            rows.push([x.u, { tid: tid + ":o", give: EMPTY(), get: { items: { [id]: n }, gold: 0 }, n: a.n, mk: "ofilled", id, q: n }]);
+            history.push([me, { k: "fill", id, n, g: g - tax, w: x.bn }]); history.push([x.u, { k: "ofilled", id, n, g, w: a.n }]);
           } else {
-            await this.deliver(me, { tid, give: { items: {}, gold: g }, get: { items: { [id]: n }, gold: 0 }, n: x.sn, mk: "buy", id, q: n });
-            await this.deliver(x.u, { tid: tid + ":s", give: EMPTY(), get: { items: {}, gold: g - tax }, n: a.n, mk: "sold", id, q: n, tax });
-            await this.mkHist(me, { k: "buy", id, n, g, w: x.sn }); await this.mkHist(x.u, { k: "sold", id, n, g: g - tax, w: a.n });
+            rows.push([me, { tid, give: { items: {}, gold: g }, get: { items: { [id]: n }, gold: 0 }, n: x.sn, mk: "buy", id, q: n }]);
+            rows.push([x.u, { tid: tid + ":s", give: EMPTY(), get: { items: {}, gold: g - tax }, n: a.n, mk: "sold", id, q: n, tax }]);
+            history.push([me, { k: "buy", id, n, g, w: x.sn }]); history.push([x.u, { k: "sold", id, n, g: g - tax, w: a.n }]);
           }
         }
-        await this.mkSave(); await this.mkState(me);
+        await this.commitMarket(M, rows, history); await this.mkState(me);
         return;
-      }
-      case "mcancel": {
-        const M = await this.mkLoad(), L = M.ls.find(x => x.lid === m.ref && x.u === me), O = !L && M.os.find(x => x.oid === m.ref && x.u === me), x = L || O;
+      });
+      case "mcancel": return this.marketWrite(async () => {
+        const M = structuredClone(await this.mkLoad()), rows = [], history = [], L = M.ls.find(x => x.lid === m.ref && x.u === me), O = !L && M.os.find(x => x.oid === m.ref && x.u === me), x = L || O;
         if (!x) return;
         if (this.mres.get(m.ref)) return this.sys(me, "Someone is buying from that right now. Try again in a moment.");
         if (L) M.ls.splice(M.ls.indexOf(L), 1); else M.os.splice(M.os.indexOf(O), 1);
-        await this.deliver(me, { tid: "mc:" + m.ref, give: EMPTY(), get: L ? { items: { [x.id]: x.n }, gold: 0 } : { items: {}, gold: x.n * x.p }, n: "the Ember Exchange", mk: L ? "cancel" : "ocancel", id: x.id, q: x.n });
-        await this.mkHist(me, { k: L ? "cancel" : "ocancel", id: x.id, n: x.n, g: L ? 0 : x.n * x.p });
-        await this.mkSave(); await this.mkState(me);
+        rows.push([me, { tid: "mc:" + m.ref, give: EMPTY(), get: L ? { items: { [x.id]: x.n }, gold: 0 } : { items: {}, gold: x.n * x.p }, n: "the Ember Exchange", mk: L ? "cancel" : "ocancel", id: x.id, q: x.n }]);
+        history.push([me, { k: L ? "cancel" : "ocancel", id: x.id, n: x.n, g: L ? 0 : x.n * x.p }]);
+        await this.commitMarket(M, rows, history); await this.mkState(me);
         return;
-      }
+      });
 
       // ----- friends, blocks, reports -----
       case "fadd": case "badd": {
@@ -1594,7 +1727,7 @@ export class World extends DurableObject {
           const items = this.ibxItems(m.items, 1e5), gold = int(m.gold, 0, 1e7);
           if (!Object.keys(items).length && !gold) return this.sys(me, "Nothing to send.");
           const ok = await this.ibxPut(tid, { iid: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), src: "Compensation", n: str(m.why, 60), items, gold, ts: Date.now(), sv: 1 });
-          await this.txAdd({ t: Date.now(), u: tid, tid: "comp", n: "Compensation by " + (a.n || "a moderator"), mk: "comp", give: EMPTY(), get: { items, gold } });
+          if (ok) await this.txAdd({ t: Date.now(), u: tid, tid: "comp", n: "Compensation by " + (a.n || "a moderator"), mk: "comp", give: EMPTY(), get: { items, gold } });
           if (ok) { this.sys(me, `Compensation sent to ${this.att(w).n}'s reward inbox.`); await this.ibxSend(tid, false, true); this.sys(tid, "A moderator sent you compensation. It is waiting in your reward inbox."); }
           else this.sys(me, "That player's reward inbox is full.");
         }
