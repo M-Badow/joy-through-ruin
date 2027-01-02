@@ -19,7 +19,7 @@ async def main():
       r[n]=json.loads(await ev(pg,"JSON.stringify({bg:scene.background.getHexString(),sun:+sun.intensity.toFixed(2),hemi:+hemi.intensity.toFixed(2),stars:WLD.stars.visible,moon:WLD.moon.visible,night:+WLD.night.toFixed(2),clock:$('#wclock').textContent,sunv:[SUNV.x|0,SUNV.y|0]})"))
     check(R,'midday is bright with no stars; the clock under the minimap says Day',r['noon']['sun']>.9 and not r['noon']['stars'] and r['noon']['clock'].startswith('Day 12:'),r['noon'])
     check(R,'dusk turns the sky warmer and dimmer, and the sun sits low',r['dusk']['clock'].startswith('Dusk') and r['dusk']['bg']!=r['noon']['bg'] and r['dusk']['sunv'][1]<r['noon']['sunv'][1],r['dusk'])
-    check(R,'night is dark blue with stars and a moon, and dimmer light (but not black)',r['night']['night']>.9 and r['night']['stars'] and r['night']['moon'] and r['night']['sun']<.3 and r['night']['hemi']>.3 and r['night']['clock'].startswith('Night'),r['night'])
+    check(R,'night is dark blue with stars and a moon, and dimmer light (but not black)',r['night']['night']>.9 and r['night']['stars'] and r['night']['moon'] and r['night']['sun']<.7*r['noon']['sun'] and r['night']['hemi']>.3 and r['night']['clock'].startswith('Night'),r['night'])
     await ev(pg,'OPT.wx=true')
     # everyone shares the clock: it comes from the server time
     s=json.loads(await ev(pg,"(()=>{const a=dayT();SRVDT+=DAYLEN*1000/4;const b=dayT();SRVDT-=DAYLEN*1000/4;return JSON.stringify({a,b})})()"))

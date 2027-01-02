@@ -1,7 +1,7 @@
 # JTR development checkpoint
 
-Branch: `dev-0.16.5` (from dev-0.16.4, which is released as v0.16.4). Nothing on this branch is published, merged or deployed.
-Last updated: 30 Dec 2026 (Bahrain time).
+Branch: `dev-0.17.0` (from dev-0.16.5, which is released as v0.16.5, main 2b97ecf, 2 Jan 2027 01:07). Release of v0.17.0 approved 2 Jan 2027.
+Last updated: 2 Jan 2027 (Bahrain time).
 
 ## Progress
 
@@ -17,6 +17,13 @@ Last updated: 30 Dec 2026 (Bahrain time).
 | 8. Graphics and interface (v0.14.0–v0.14.4) | Parts 1–4a released 24 Dec 08:45 (main 93585c4, tag v0.14.3); part 4b released 24 Dec 21:49 (main b223ea5, tag v0.14.4); Phase 8 complete | 100% | 1254 / 1254 (62 suites + 2 unit tests) | party mana bar needs a server field (Phase 9) |
 | 9. Server and performance (v0.15.0–) | Part 1 released 25 Dec 10:08 (main 694cd26, tag v0.15.0, world server deployed); part 2 released 25 Dec ~22:35 (main 5efeb19, tag v0.15.1); part 3a released 26 Dec 10:17 (main 06e0e3d, tag v0.15.2, world server deployed); part 3b released 27 Dec 10:08 (main 3b8c7ac, tag v0.15.3, world server deployed); Phase 9 complete | 100% | v0.15.3: 1324 / 1324 (66 suites + 2 unit tests) | all Supabase scripts (0151, daily backup, 0152, 0153) run by the owner on 1 Jan 2027; a live save was accepted afterwards |
 | 10. Final verification | Part 1 released 28 Dec 08:52 (main abc0711, tag v0.16.0, world server deployed); part 2 released 29 Dec 09:57 (main 6efebd0, tag v0.16.1, world server deployed); part 3 released 30 Dec 16:46 (main 0978370, tag v0.16.2, world server deployed; eight-hour stability run passed); part 4 released 31 Dec 09:23 (main a72fc90, tag v0.16.3, world server deployed); part 5 released 1 Jan 2027 11:04 (main 4d1d79f, tag v0.16.4, world server deployed); desktop frame rate 60 fps, target met; phone not measured at the owner's request | 100% | v0.16.4: 1140 / 1140 (53 suites + 3 unit tests); v0.16.3: 492 / 492 (25 suites + 3 unit tests); v0.16.2: 433 / 433 online, database, sweep and unit tests (offline suites last run on v0.16.1: 1355 / 1355) | FPS needs real hardware |
+
+## v0.17.0: graphics part 1, the world
+
+- Target set by the owner: the look and animation of WoW Forever. Client only; no save, rule or database change.
+- `index.html`: `FV` (shared mist and sun scatter), `NOISE`, `groundMat`, river water, `GX` (sky dome, light rays, bloom, grading; off on Low), `MOOD`, `VCM` (painted buildings) and `VCC` (characters and monsters), `FOL`/`treeGeo`/`treeSet` (trees), `LAWN` (grass around the player).
+- 385 / 385 checks in 13 suites. The other suites were not run. Frame rate on the owner's computer not reported yet.
+- Next: smoother characters, faces and armour, then animation, then monsters.
 
 ## v0.16.5: outside audit
 
